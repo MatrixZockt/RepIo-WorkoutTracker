@@ -526,9 +526,12 @@ def athletic_shape_female(o):
     aw = arm_weights(o)
     g = lambda x, c, w: math.exp(-((x - c) / w) ** 2)
     for v, w_arm in zip(o.data.vertices, aw):
-        p = v.co
-        if w_arm > 0.3 or p.z > 1.45:
+        # fade the shaping out over the arm and the head (a hard cut here tore the shoulder skin)
+        fade = (1 - _smoothstep(w_arm, 0.1, 0.6)) * (1 - _smoothstep(v.co.z, 1.40, 1.46))
+        if fade <= 0:
             continue
+        orig = v.co.copy()
+        p = v.co
         ax = abs(p.x)
         # V-taper: deltoid caps and upper back a little broader
         sh = g(p.z, 1.31, 0.065) * _ramp(ax, 0.09, 0.16)
@@ -559,6 +562,7 @@ def athletic_shape_female(o):
             q = g(p.z, 0.66, 0.11) * _ramp(ax, 0.03, 0.07) * (1 - _ramp(ax, 0.19, 0.22))
             p.y -= 0.005 * q
             p.x += math.copysign(0.003 * q, p.x)
+        v.co = orig.lerp(v.co.copy(), fade)
 
 
 def compress_chest(o):
@@ -631,18 +635,21 @@ def make_top(o):
     me = o.data
 
     def front_d(ax, z):
-        # round neckline between the straps, armholes dropping to the side under the arm
-        top = 1.300 + 0.35 * min(ax, 0.06) if ax < 0.122 else 1.321 - 1.6 * (ax - 0.122)
-        body = min(z - 1.105, top - z, 0.163 - ax)
-        strap = min(ax - 0.060, 0.124 - ax, 1.45 - z, z - 1.25)
+        # scoop neckline between the straps; deep armholes curving down to the band under the arm
+        if ax < 0.112:
+            top = 1.272 + 0.6 * min(ax, 0.068)
+        else:
+            top = 1.313 - 2.2 * (ax - 0.112)
+        body = min(z - 1.105, top - z, 0.160 - ax)
+        strap = min(ax - 0.070, 0.110 - ax, 1.45 - z, z - 1.25)
         return max(body, strap)
 
     def back_d(ax, z):
-        band = min(z - 1.105, 1.215 - z + 0.6 * max(0.0, ax - 0.13), 0.163 - ax)
+        band = min(z - 1.105, 1.205 - z + 0.5 * max(0.0, ax - 0.13), 0.160 - ax)
         # racerback: one strip up the spine that splits into two straps toward the shoulders
         u = min(1.0, max(0.0, (z - 1.24) / 0.17))
-        xc = 0.092 * u ** 1.3
-        racer = min(z - 1.15, 1.45 - z, 0.024 + 0.008 * u - abs(ax - xc))
+        xc = 0.090 * u ** 1.3
+        racer = min(z - 1.15, 1.45 - z, 0.020 + 0.006 * u - abs(ax - xc))
         return max(band, racer)
 
     def depth(p):
@@ -654,7 +661,8 @@ def make_top(o):
         return front_d(ax, z) * (1 - k) + back_d(ax, z) * k
 
     aw = arm_weights(o)
-    dvals = [min(depth(v.co), (0.45 - w) * 0.05) for v, w in zip(me.vertices, aw)]   # soft edge at the arm
+    dvals = [min(depth(v.co), (0.45 - w * (1 - _ramp(v.co.z, 1.27, 1.31))) * 0.05)    # off the arm below the armpit
+             for v, w in zip(me.vertices, aw)]
     attr = me.attributes["shorts"]
     old = [0.0] * len(me.vertices)
     attr.data.foreach_get("value", old)
@@ -665,18 +673,18 @@ def make_top(o):
     for i, (v, d) in enumerate(zip(me.vertices, dvals)):
         if d > 0.006:
             # the cups get a strong smooth so the compression shape is one piece (no cleavage)
-            cup = 1.0 if (v.co.y < -0.08 and 1.12 < v.co.z < 1.30 and abs(v.co.x) < 0.13) else 0.5
-            inner.add([i], cup * min(1.0, (d - 0.006) / 0.02), "REPLACE")
+            if v.co.y < -0.08 and 1.12 < v.co.z < 1.30 and abs(v.co.x) < 0.13:    # cups only
+                inner.add([i], min(1.0, (d - 0.006) / 0.02), "REPLACE")
         if d > -0.0015:
             lift.add([i], min(1.0, (d + 0.0015) / 0.004), "REPLACE")
         z0 = 1.105 + 0.036                                          # top edge of the elastic band
         if d > 0 and abs(v.co.z - z0) < 0.003:
             seam.add([i], 1 - abs(v.co.z - z0) / 0.003, "REPLACE")
     m = o.modifiers.new("TopFabric", "SMOOTH")
-    m.factor, m.iterations, m.vertex_group = 0.85, 30, "top_inner"
+    m.factor, m.iterations, m.vertex_group = 0.5, 8, "top_inner"           # keeps the body's shape: skin-tight
     apply_mod(o, "TopFabric")
     m = o.modifiers.new("TopLift", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = 0.003, 0.0, "NORMAL", "top_lift"
+    m.strength, m.mid_level, m.direction, m.vertex_group = 0.0012, 0.0, "NORMAL", "top_lift"
     apply_mod(o, "TopLift")
     m = o.modifiers.new("TopSeam", "DISPLACE")
     m.strength, m.mid_level, m.direction, m.vertex_group = -0.0008, 0.0, "NORMAL", "top_seam"
