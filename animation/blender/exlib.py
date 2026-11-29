@@ -27,7 +27,7 @@ pose.FINGER_SIGN = -1
 FINGER_HALF = {j: h * bc.HAND_SCALE for j, h in {1: 0.0095, 2: 0.0082, 3: 0.0070}.items()}
 THUMB_HALF = {j: h * bc.HAND_SCALE for j, h in {1: 0.0110, 2: 0.0095, 3: 0.0082}.items()}
 # anatomical thumb ranges (deg, + = flexion toward the palm): CMC flex/abduct/rotate, MCP, IP
-THUMB_RANGE = {"x1": (-40, 60), "z1": (-60, 60), "y1": (-90, 90), "x2": (-8, 60), "x3": (-10, 75)}
+THUMB_RANGE = {"x1": (-40, 60), "z1": (-60, 60), "y1": (-90, 90), "x2": (-5, 45), "x3": (-10, 40)}
 CLOSE_SPREAD = 0.75
 
 
@@ -284,12 +284,27 @@ def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
         d = q - c
         return q + (d - axis * d.dot(axis)).normalized() * off
     i1, i2 = rig.pose.bones[f"index1.{side}"], rig.pose.bones[f"index2.{side}"]
-    if mode == "thumbless":     # alongside the index finger, on the same side of the bar
-        off = tside * (FINGER_HALF[2] + THUMB_HALF[3])
-        A, B = mw @ i1.head.lerp(i1.tail, 0.5) + off, mw @ i2.head + off
-    else:                       # wrapped over the index finger from the far side
-        A = outward(mw @ i1.head.lerp(i1.tail, 0.5), FINGER_HALF[1] + THUMB_HALF[3] * 0.9)
-        B = outward(mw @ i2.head.lerp(i2.tail, 0.5), FINGER_HALF[2] + THUMB_HALF[3] * 0.9)
+    m2 = rig.pose.bones[f"middle2.{side}"]
+
+    def radial(p):
+        d = p - c
+        return (d - axis * d.dot(axis)).normalized()
+    if mode == "thumbless":
+        # not wrapped: the thumb lies straight along the bar on its own side, resting on it
+        root = mw @ rig.pose.bones[f"thumb1.{side}"].head
+        d = root - c
+        along = d.dot(axis)
+        rr = (d - axis * along).normalized() * (radius + THUMB_HALF[3])
+        reach = sum(lens) * 0.8
+        A = c + axis * along + tside * reach * 0.6 + rr
+        B = c + axis * along + tside * reach + rr
+        want_dir = tside
+    else:
+        # closed grip: round the far side of the bar, the end of the thumb lying across the
+        # middle phalanges of the index and middle fingers, pointing toward the little finger
+        A = outward(mw @ i2.head.lerp(i2.tail, 0.5), FINGER_HALF[2] + THUMB_HALF[3] * 0.9)
+        B = outward(mw @ m2.head.lerp(m2.tail, 0.5), FINGER_HALF[2] + THUMB_HALF[3] * 0.9)
+        want_dir = -tside
     AB = B - A
 
     def miss(t):
@@ -315,6 +330,8 @@ def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
                     if short > 0:
                         e += 30 * (short * 1000) ** 2
         e += (miss(pts[-1]) * 1000) ** 2 + 0.15 * ((pts[-1] - B).length * 1000) ** 2
+        d3 = (pts[5] - pts[3]).normalized()
+        e += 600 * (1 - d3.dot(want_dir))                # the thumb's last segment points the right way
         e += 0.002 * sum(a * a for a in v)          # prefer relaxed joints
         return e
 

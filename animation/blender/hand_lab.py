@@ -33,7 +33,16 @@ for v in cfg.get("variants", [{"name": "solver"}]):
     for k in ("thumb1", "thumb2", "thumb3"):
         if k in v:
             X.pose.set_local(rig.pose.bones[f"{k}.L"], *[tuple(x) for x in v[k]])
-    for az, el, view in ((-60, 15, "a"), (120, 25, "b"), (30, -35, "c")):
-        X.camera(target=tuple(hp), azimuth=az, elevation=el, distance=0.42, lens=60)
+    # views in the bar's frame: end-on from the thumb side, from the finger side, from the back of the hand
+    X.update()
+    rm = rig.matrix_world
+    fs = (rm @ rig.pose.bones["index1.L"].head.lerp(rig.pose.bones["index1.L"].tail, 0.5)) - c
+    fs = (fs - axis * fs.dot(axis)).normalized()
+    ts = axis if ((rm @ rig.pose.bones["index1.L"].head) - (rm @ rig.pose.bones["pinky1.L"].head)).dot(axis) > 0 else -axis
+    for d, view in ((ts * 0.9 + fs * 0.25, "end"), (fs + ts * 0.35, "fingers"), (-fs + ts * 0.35, "back")):
+        X.camera(target=tuple(c), azimuth=0, elevation=0, distance=0.4, lens=60)
+        cam = bpy.context.scene.camera
+        pos = c + d.normalized() * 0.32
+        cam.matrix_world = __import__("mathutils").Matrix.Translation(pos) @ (c - pos).to_track_quat("-Z", "Z").to_matrix().to_4x4()
         bpy.context.scene.render.filepath = f"{A}/renders/lab/{v['name']}_{view}.png"
         bpy.ops.render.render(write_still=True)
