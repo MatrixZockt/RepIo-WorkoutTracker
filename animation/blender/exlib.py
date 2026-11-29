@@ -135,6 +135,41 @@ def calibrate_poles(rig, T):
             c.pole_angle = math.radians(best[1])
 
 
+# ---- loads held in the hands -------------------------------------------------------------------
+GRIP_R = {"barbell": 0.01425, "ez_bar": 0.014, "dumbbell": 0.0155, "kettlebell": 0.017}
+
+
+def load_kind(spec):
+    """The hand-held load of a spec: barbell, ez_bar, dumbbell, kettlebell or None (bodyweight)."""
+    return next((e for e in spec["equipment"] if e in GRIP_R), None)
+
+
+def spawn_load(kind, count=1):
+    """count objects of a load kind; every one has its origin at the grip and the grip along local X."""
+    import equipment
+    out = []
+    for i in range(count):
+        if kind == "dumbbell":
+            out.append(equipment.dumbbell(f"Dumbbell.{i}"))
+        elif i == 0:
+            out.append(library_object(kind))
+        else:
+            o = out[0].copy()
+            bpy.context.collection.objects.link(o)
+            out.append(o)
+    return out
+
+
+def place_load(obj, centre, axis, up=(0, 0, 1)):
+    """Put a load's grip at `centre`, grip along `axis`, its local +Z as close to `up` as possible."""
+    x = V(axis).normalized()
+    z = V(up) - x * V(up).dot(x)
+    z = z.normalized() if z.length > 1e-6 else x.orthogonal().normalized()
+    m = Matrix((x, z.cross(x), z)).transposed().to_4x4()
+    m.translation = V(centre)
+    obj.matrix_world = m
+
+
 # ---- shoulder rhythm --------------------------------------------------------------------------
 RHYTHM, RHYTHM_MAX = 0.33, 30.0
 
