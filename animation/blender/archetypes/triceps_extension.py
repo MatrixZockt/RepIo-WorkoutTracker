@@ -91,8 +91,8 @@ def _arm_dirs(st, s, sx, a):
         b = V((0, 1, 0)) - u * u.y                       # forearm folds toward the forehead
     else:
         sh, hip = X.joint(rig, f"upperarm.{s}"), X.joint(rig, f"thigh.{s}")
-        u = (hip - sh).normalized()                      # along the torso, elbow back
-        u = (u + V((0, 0, 0.25))).normalized()
+        u = (hip - sh).normalized()                      # along the torso, elbow back, beside the body
+        u = (u + V((sx * 0.48, 0, 0.30))).normalized()
         b = V((0, 0, -1)) - u * u.z                      # forearm hangs down at 90 deg
         th = math.radians(P["flex"] * (1 - X.ease(a)))   # kickback: a = 0 bent ... a = 1 straight
         th = math.radians(P["flex"]) - th if False else th
