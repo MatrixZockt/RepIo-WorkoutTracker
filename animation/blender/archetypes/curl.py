@@ -2,7 +2,7 @@
 forward elbow drift and wrist curl at the top. Full (asymmetric) loop: the weight comes up faster
 than it is lowered, with a short squeeze at the top. a = 0 arms down, a = 1 top.
 
-The dumbbell hangs in the fingers (curl grip), so this family keeps its own grip fit; every phalanx
+The handle lies across the palm with a closed (wrapped) thumb; this family keeps its own finger fit; every phalanx
 closes until it touches the handle. Spec params (defaults = Standing Dumbbell Curl): twist,
 close_spread, handle_radius.
 """
@@ -16,9 +16,9 @@ import equipment
 import exlib as X
 import pose as P_
 
-DEFAULTS = dict(twist=-80.0, close_spread=0.75, handle_radius=0.0155)
+DEFAULTS = dict(thumb="wrapped", twist=-80.0, close_spread=0.75, handle_radius=0.0155)
 CAMERA = dict(target=[0, -0.02, 0.98], azimuth=-28, elevation=9, distance=3.75, lens=60)
-FINGER_HALF = {1: 0.0095, 2: 0.0082, 3: 0.0070}
+FINGER_HALF = X.FINGER_HALF
 
 
 def _p(spec):
@@ -51,7 +51,7 @@ def grip_matrix(side, R):
     palm = axis.cross(down).normalized()
     if palm.x * (1 if side == "L" else -1) > 0:
         palm = -palm
-    centre = mid + palm * (R + 0.013) + down * 0.016
+    centre = mid + palm * (R + 0.013 * bc.HAND_SCALE) + down * 0.016 * bc.HAND_SCALE
     y = down.cross(axis).normalized()
     m = Matrix((axis, y, axis.cross(y))).transposed().to_4x4()
     m.translation = centre
@@ -80,13 +80,13 @@ def _fit_grip(rig, side, db, P, grips):
             best = min(best, (math.degrees((pb.tail - pb.head).normalized().angle(mdir)), sgn * ang))
         spread[f] = best[1]
         P_.set_local(pb, ("Z", best[1]))
-    for f in ("index", "middle", "ring", "pinky", "thumb"):
+    for f in ("index", "middle", "ring", "pinky"):
         for j in (1, 2, 3):
             pb = rig.pose.bones[f"{f}{j}.{side}"]
             pre = [("Z", spread[f])] if j == 1 and f in spread else []
             target = P["handle_radius"] + FINGER_HALF[j]
             best, best_err = 0.0, 1e9
-            for a in range(0, (100 if f != "thumb" else 70) + 1, 2):
+            for a in range(0, 101, 2):
                 P_.set_local(pb, *pre, ("X", sign * a))
                 dist = _axis_dist(rig.matrix_world @ pb.tail, c, axis)
                 if abs(dist - target) < best_err:
@@ -96,6 +96,7 @@ def _fit_grip(rig, side, db, P, grips):
                     break
             P_.set_local(pb, *pre, ("X", sign * best))
             grips[pb.name] = pre + [("X", sign * best)]
+    grips.update(X.fit_thumb(rig, side, c, axis, P["handle_radius"], P["thumb"]))
 
 
 def build(spec, rig):
@@ -108,7 +109,7 @@ def build(spec, rig):
         db.parent_type = "BONE"
         db.parent_bone = f"hand.{side}"
         bpy.context.view_layer.update()
-        db.matrix_world = rig.matrix_world @ grip_matrix(side, P["handle_radius"])
+        db.matrix_world = rig.matrix_world @ X._dumbbell_grip_matrix(side, True, P["handle_radius"])   # handle across the palm
         if implement != "dumbbell":
             break                                     # one two-handed implement
     body = X.body()

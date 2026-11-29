@@ -2,8 +2,11 @@
 
   blender -b --python blender/grip_closeups.py -- specs/bench-press.toml
 -> renders/tests/grip_<id>_<a>_<view>.png
+   env TAG=before|after -> renders/compare/<id>_<a>_<view>_<TAG>.png (side-by-side on the live page)
+   env CHARACTER=male|female
 """
 import importlib
+import os
 import sys
 import tomllib
 
@@ -15,7 +18,7 @@ import exlib as X  # noqa: E402
 
 for path in sys.argv[sys.argv.index("--") + 1:]:
     spec = tomllib.load(open(path, "rb"))
-    rig = X.scene(res=700, samples=16)
+    rig = X.scene(res=700, samples=16, character=os.environ.get("CHARACTER", "male"))
     mod = importlib.import_module(f"archetypes.{spec['archetype']}")
     st = mod.build(spec, rig)
     X.highlight(spec["muscles"])
@@ -24,5 +27,8 @@ for path in sys.argv[sys.argv.index("--") + 1:]:
         hp = X.joint(rig, "hand.L", "tail")
         for az, view in ((-30, "a"), (150, "b")):
             X.camera(target=tuple(hp), azimuth=az, elevation=20, distance=0.55, lens=60)
-            bpy.context.scene.render.filepath = f"{A}/renders/tests/grip_{spec['id']}_{a}_{view}.png"
+            tag = os.environ.get("TAG")
+            out = (f"{A}/renders/compare/{spec['id']}_{a}_{view}_{tag}.png" if tag
+                   else f"{A}/renders/tests/grip_{spec['id']}_{a}_{view}.png")
+            bpy.context.scene.render.filepath = out
             bpy.ops.render.render(write_still=True)

@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(pad_top=0.47, rig_drop=0.118, rig_y=-1.10, grip_half=0.41,
+DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=12.0, pad_top=0.47, rig_drop=0.118, rig_y=-1.10, grip_half=0.41,
                 bar_top=[0.0, 0.245, 1.075], bar_bottom=[0.0, 0.095, 0.742], j_drift=0.02,
                 foot=[0.25, -0.74, 0.078], knee_pole=[0.30, -0.62, 1.30], elbow_pole=[0.45, -0.30, 0.30],
                 toe_out=14.0, bar_radius=0.01425, forearm_dir=[0, 0.15, 1])
@@ -55,7 +55,7 @@ def build(spec, rig):
     pt = bar_point(P, 0.5)
     st["grips"] = {}
     for s, sx in (("L", 1), ("R", -1)):
-        st["grips"].update(X.fit_fingers(rig, s, pt + V((sx * P["grip_half"], 0, 0)), (1, 0, 0), P["bar_radius"]))
+        st["grips"].update(X.fit_fingers(rig, s, pt + V((sx * P["grip_half"], 0, 0)), (1, 0, 0), P["bar_radius"], P["thumb"]))
     return st
 
 
@@ -64,7 +64,8 @@ def _arms(st, a):
     pt = bar_point(P, a)
     st["bar"].location = pt
     for s, sx in (("L", 1), ("R", -1)):
-        hm = X.hand_on_bar(rig, s, pt + V((sx * P["grip_half"], 0, 0)), (-sx, 0, 0), P["forearm_dir"])
+        hm = X.hand_on_bar(rig, s, pt + V((sx * P["grip_half"], 0, 0)), (-sx, 0, 0), P["forearm_dir"],
+                           seat=P["seat"], ext=P["wrist_ext"], radius=P["bar_radius"])
         X.set_hand(T, s, hm)
     X.update()
 

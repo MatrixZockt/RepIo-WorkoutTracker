@@ -24,7 +24,10 @@ import style  # noqa: E402
 V = Vector
 FPS, LOOP_FRAMES, UNIQUE = 20, 40, 21
 pose.FINGER_SIGN = -1
-FINGER_HALF = {1: 0.0095, 2: 0.0082, 3: 0.0070}
+FINGER_HALF = {j: h * bc.HAND_SCALE for j, h in {1: 0.0095, 2: 0.0082, 3: 0.0070}.items()}
+THUMB_HALF = {j: h * bc.HAND_SCALE for j, h in {1: 0.0110, 2: 0.0095, 3: 0.0082}.items()}
+# anatomical thumb ranges (deg, + = flexion toward the palm): CMC flex/abduct/rotate, MCP, IP
+THUMB_RANGE = {"x1": (-40, 60), "z1": (-60, 60), "y1": (-90, 90), "x2": (-8, 60), "x3": (-10, 75)}
 CLOSE_SPREAD = 0.75
 
 
@@ -118,10 +121,8 @@ def calibrate_poles(rig, T):
 
 
 # ---- grips ------------------------------------------------------------------------------------
-def _dumbbell_grip_matrix(side, press=False):
-    """Handle placement in armature REST space for this hand. press=False is the approved curl
-    grip (dumbbell hanging in the fingers); press=True puts a bar in the palm, stacked over the
-    wrist, so the palm carries the weight (presses, squats, pulldowns)."""
+def _hand_frame(side):
+    """Rest-space (armature) knuckle axis, wrist, knuckle midpoint, finger direction, palm normal."""
     f = (lambda v: v) if side == "L" else bc.mirror
     ki, kp = f(bc.FINGERS["index"][0]), f(bc.FINGERS["pinky"][0])
     wrist = f(bc.J["wrist"])
@@ -131,41 +132,56 @@ def _dumbbell_grip_matrix(side, press=False):
     palm = axis.cross(down).normalized()
     if palm.x * (1 if side == "L" else -1) > 0:
         palm = -palm
-    if press:   # bar rests in the palm, stacked over the wrist: the palm carries the weight
-        centre = wrist.lerp(mid, 0.55) + palm * (0.0145 + 0.007)
-    else:       # dumbbell hangs in the fingers (curl)
-        centre = mid + palm * (0.0155 + 0.013) + down * 0.016
+    return axis, wrist, mid, down, palm
+
+
+def _dumbbell_grip_matrix(side, press=False, radius=0.0145):
+    """Handle placement in armature REST space for this hand.
+    press=True  ("palm" seat): the bar lies low in the palm over the wrist, so the forearm bones
+                carry the load (presses, squats, push-type moves).
+    press=False ("fingers" seat): the bar sits at the base of the fingers (curls, pulls, hangs)."""
+    axis, wrist, mid, down, palm = _hand_frame(side)
+    if press:
+        centre = wrist.lerp(mid, 0.72) + palm * (radius + 0.007 * bc.HAND_SCALE)   # mid-palm, clear of the thumb root
+    else:
+        centre = mid + palm * (radius + 0.013 * bc.HAND_SCALE) + down * 0.016 * bc.HAND_SCALE
     y = down.cross(axis).normalized()
     m = Matrix((axis, y, axis.cross(y))).transposed().to_4x4()
     m.translation = centre
     return m
 
 
-def grip_offset(rig, side, press=True):
+def grip_offset(rig, side, press=True, radius=0.0145):
     """G: handle frame expressed in the hand bone's REST frame (constant for every grip)."""
     hand_rest = rig.data.bones[f"hand.{side}"].matrix_local
-    return hand_rest.inverted() @ _dumbbell_grip_matrix(side, press)
+    return hand_rest.inverted() @ _dumbbell_grip_matrix(side, press, radius)
 
 
-def hand_on_bar(rig, side, point, bar_axis, forearm_dir):
+def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, radius=0.0145):
     """World matrix for hand.<side> holding a bar at `point`. bar_axis points toward the index
-    finger side; the roll around the bar is chosen so the wrist stays straight along forearm_dir
-    (elbow -> wrist)."""
-    G = grip_offset(rig, side)
+    finger side. seat "palm" or "fingers" (see _dumbbell_grip_matrix). The roll around the bar is
+    chosen so the hand meets the forearm (forearm_dir, elbow -> wrist) at `ext` degrees of wrist
+    extension (back of the hand tilting back, as under a loaded bar); 0 = straight wrist."""
+    G = grip_offset(rig, side, seat == "palm", radius)
     Ginv = G.inverted()
+    hand_rest = rig.data.bones[f"hand.{side}"].matrix_local
+    palm_local = hand_rest.inverted().to_3x3() @ _hand_frame(side)[4]
     a = V(bar_axis).normalized()
     ref = V((0, 0, 1)) if abs(a.z) < 0.9 else V((0, 1, 0))
     y0 = (ref - a * ref.dot(a)).normalized()
     fd = V(forearm_dir).normalized()
     best = None
-    for deg in range(0, 360, 3):
-        q = Quaternion(a, math.radians(deg))
-        y = q @ y0
+    for deg in range(0, 360, 2):
+        y = Quaternion(a, math.radians(deg)) @ y0
         frame = Matrix((a, y, a.cross(y))).transposed().to_4x4()
         frame.translation = V(point)
-        hm = rig.matrix_world @ Matrix.Identity(4)
         hm = frame @ Ginv                                    # hand bone matrix (world)
-        score = hm.to_3x3().col[1].normalized().dot(fd)      # hand's long axis along the forearm
+        r = hm.to_3x3()
+        hy = r.col[1].normalized()
+        back = -(r @ palm_local)
+        back = (back - fd * back.dot(fd)).normalized()
+        e = math.degrees(math.atan2(hy.dot(back), hy.dot(fd)))   # + = wrist extension
+        score = -abs(e - ext)
         if best is None or score > best[0]:
             best = (score, hm)
     return best[1]
@@ -175,9 +191,14 @@ def set_hand(T, side, hand_world):
     T[f"hand.{side}"].matrix_world = hand_world
 
 
-def fit_fingers(rig, side, centre, axis, radius):
-    """Contact-fit the fingers around a cylinder (rest of the pose must already be set).
-    Returns {bone: [(axis, deg), ...]} to replay every frame."""
+def _axis_dist(p, c, axis):
+    d = p - c
+    return (d - axis * d.dot(axis)).length
+
+
+def fit_fingers(rig, side, centre, axis, radius, thumb="wrapped"):
+    """Contact-fit the fingers around a cylinder (rest of the pose must already be set), then the
+    thumb (fit_thumb, `thumb` = "wrapped" or "thumbless"). Returns {bone: [(axis, deg), ...]}."""
     out = {}
     sign = pose.FINGER_SIGN * (1 if side == "L" else -1)
     axis = V(axis).normalized()
@@ -194,28 +215,144 @@ def fit_fingers(rig, side, centre, axis, radius):
             best = min(best, (math.degrees((pb.tail - pb.head).normalized().angle(mdir)), sg * ang))
         spread[f] = best[1]
         pose.set_local(pb, ("Z", best[1]))
-    for f in ("index", "middle", "ring", "pinky", "thumb"):
+    for f in ("index", "middle", "ring", "pinky"):
         for j in (1, 2, 3):
             pb = rig.pose.bones[f"{f}{j}.{side}"]
             pre = [("Z", spread[f])] if j == 1 and f in spread else []
             target = radius + FINGER_HALF[j]
-            # the thumb tries both directions: it wraps over the bar the way that reaches it
-            signs = (sign, -sign) if f == "thumb" else (sign,)
-            best, err_best, touched = (sign, 0), 1e9, False
-            for sg in signs:
-                for a in range(0, (100 if f != "thumb" else 70) + 1, 2):
-                    pose.set_local(pb, *pre, ("X", sg * a))
-                    tip = rig.matrix_world @ pb.tail
-                    d = tip - V(centre)
-                    dist = (d - axis * d.dot(axis)).length
-                    if not touched and abs(dist - target) < err_best:
-                        best, err_best = (sg, a), abs(dist - target)
-                    if dist <= target:
-                        if not touched or a < best[1]:
-                            best, touched = (sg, a), True
-                        break
-            pose.set_local(pb, *pre, ("X", best[0] * best[1]))
-            out[pb.name] = pre + [("X", best[0] * best[1])]
+            best, err_best = 0, 1e9
+            for a in range(0, 101, 2):
+                pose.set_local(pb, *pre, ("X", sign * a))
+                dist = _axis_dist(rig.matrix_world @ pb.tail, V(centre), axis)
+                if abs(dist - target) < err_best:
+                    best, err_best = a, abs(dist - target)
+                if dist <= target:
+                    best = a
+                    break
+            pose.set_local(pb, *pre, ("X", sign * best))
+            out[pb.name] = pre + [("X", sign * best)]
+    out.update(fit_thumb(rig, side, centre, axis, radius, thumb))
+    return out
+
+
+def _rot(rots):
+    q = Quaternion()
+    for ax, deg in rots:
+        q = q @ Quaternion({"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[ax], math.radians(deg))
+    return q.to_matrix().to_4x4()
+
+
+def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
+    """Pose the thumb inside anatomical joint ranges (THUMB_RANGE) so that
+    wrapped:   it curls round the far side of the bar and its tip rests on the index finger's
+               middle phalanx (closed grip);
+    thumbless: it lies along the top of the bar beside the index finger (same side as the fingers).
+    The fingers must already be fitted. Solved by forward kinematics on the rest frames (fast grid
+    search + local refinement); every thumb segment is kept outside the bar and the fingers."""
+    update()
+    c, axis = V(centre), V(axis).normalized()
+    mw = rig.matrix_world
+    bones = [rig.data.bones[f"thumb{j}.{side}"] for j in (1, 2, 3)]
+    hand_m = mw @ rig.pose.bones[f"hand.{side}"].matrix
+    rel = [bones[0].parent.matrix_local.inverted() @ bones[0].matrix_local,
+           bones[0].matrix_local.inverted() @ bones[1].matrix_local,
+           bones[1].matrix_local.inverted() @ bones[2].matrix_local]
+    lens = [b.length for b in bones]
+    # flexion sign: thumb flexion curls the tip across the palm toward the little finger
+    def chain(r1, r2, r3):
+        m1 = hand_m @ rel[0] @ _rot(r1)
+        m2 = m1 @ rel[1] @ _rot(r2)
+        m3 = m2 @ rel[2] @ _rot(r3)
+        return [(m @ V((0, l * k, 0))) for m, l in ((m1, lens[0]), (m2, lens[1]), (m3, lens[2])) for k in (0.5, 1.0)]
+    to_pinky = (mw @ rig.pose.bones[f"pinky1.{side}"].head) - (mw @ rig.pose.bones[f"index1.{side}"].head)
+    tip0 = chain([], [], [])[-1]
+    sg = 1 if (chain([], [], [("X", 30)])[-1] - tip0).dot(to_pinky) > 0 else -1
+    sg1 = 1 if (chain([("X", 25)], [], [])[-1] - tip0).dot(to_pinky) > 0 else -1
+    # obstacles: index and middle finger segments (already posed)
+    obst = []
+    for f in ("index", "middle"):
+        for j in (1, 2, 3):
+            pb = rig.pose.bones[f"{f}{j}.{side}"]
+            for k in (0.25, 0.75):
+                obst.append((mw @ pb.head.lerp(pb.tail, k), FINGER_HALF[j]))
+    # thumb side along the bar
+    ki = mw @ rig.pose.bones[f"index1.{side}"].head
+    kp = mw @ rig.pose.bones[f"pinky1.{side}"].head
+    tside = axis if (ki - kp).dot(axis) > 0 else -axis
+    # target: a stretch of the index finger the thumb tip may rest on (B = preferred end)
+    def outward(q, off):
+        d = q - c
+        return q + (d - axis * d.dot(axis)).normalized() * off
+    i1, i2 = rig.pose.bones[f"index1.{side}"], rig.pose.bones[f"index2.{side}"]
+    if mode == "thumbless":     # alongside the index finger, on the same side of the bar
+        off = tside * (FINGER_HALF[2] + THUMB_HALF[3])
+        A, B = mw @ i1.head.lerp(i1.tail, 0.5) + off, mw @ i2.head + off
+    else:                       # wrapped over the index finger from the far side
+        A = outward(mw @ i1.head.lerp(i1.tail, 0.5), FINGER_HALF[1] + THUMB_HALF[3] * 0.9)
+        B = outward(mw @ i2.head.lerp(i2.tail, 0.5), FINGER_HALF[2] + THUMB_HALF[3] * 0.9)
+    AB = B - A
+
+    def miss(t):
+        u = min(1.0, max(0.0, (t - A).dot(AB) / AB.length_squared))
+        return (t - (A + AB * u)).length
+    P = B
+    halves = [THUMB_HALF[1], THUMB_HALF[1], THUMB_HALF[2], THUMB_HALF[2], THUMB_HALF[3], THUMB_HALF[3]]
+    R = THUMB_RANGE
+
+    def rots(x1, z1, y1, x2, x3):
+        return ([("X", sg1 * x1), ("Z", z1), ("Y", y1)], [("X", sg * x2)], [("X", sg * x3)])
+
+    def cost(v):
+        pts = chain(*rots(*v))
+        e = 0.0
+        for i, (p, h) in enumerate(zip(pts, halves)):
+            short = (radius + h * 0.92) - _axis_dist(p, c, axis)
+            if short > 0:
+                e += 30 * (short * 1000) ** 2
+            if i >= 2:
+                for o, oh in obst:
+                    short = (h + oh) * 0.9 - (p - o).length
+                    if short > 0:
+                        e += 30 * (short * 1000) ** 2
+        e += (miss(pts[-1]) * 1000) ** 2 + 0.15 * ((pts[-1] - B).length * 1000) ** 2
+        e += 0.002 * sum(a * a for a in v)          # prefer relaxed joints
+        return e
+
+    grid = lambda lo, hi, n: [lo + (hi - lo) * i / (n - 1) for i in range(n)]
+    best = (1e18, None)
+    for x1 in grid(*R["x1"], 7):
+        for z1 in grid(*R["z1"], 7):
+            for y1 in grid(*R["y1"], 9):
+                for x2 in grid(*R["x2"], 5):
+                    for x3 in grid(*R["x3"], 6):
+                        v = (x1, z1, y1, x2, x3)
+                        e = cost(v)
+                        if e < best[0]:
+                            best = (e, v)
+    v = list(best[1])
+    keys = ("x1", "z1", "y1", "x2", "x3")
+    for step in (6, 3, 1.5):
+        improved = True
+        while improved:
+            improved = False
+            for i, k in enumerate(keys):
+                for dv in (-step, step):
+                    w = list(v)
+                    w[i] = min(R[k][1], max(R[k][0], w[i] + dv))
+                    e = cost(w)
+                    if e < best[0] - 1e-6:
+                        best, v, improved = (e, tuple(w)), w, True
+    r1, r2, r3 = rots(*v)
+    tip = chain(r1, r2, r3)[-1]
+    print(f"THUMB {side} {mode}: x1={v[0]:.0f} z1={v[1]:.0f} y1={v[2]:.0f} x2={v[3]:.0f} x3={v[4]:.0f} "
+          f"tip miss {miss(tip) * 1000:.1f} mm cost {best[0]:.1f}", flush=True)
+    out = {f"thumb1.{side}": r1, f"thumb2.{side}": r2, f"thumb3.{side}": r3}
+    apply_fingers(rig, out)
+    if os.environ.get("THUMB_DEBUG"):
+        real = mw @ rig.pose.bones[f"thumb3.{side}"].tail
+        print(f"  FK check: model tip {tuple(round(x, 3) for x in tip)} real {tuple(round(x, 3) for x in real)} "
+              f"target {tuple(round(x, 3) for x in P)} reach {(P - (mw @ rig.pose.bones[f'thumb1.{side}'].head)).length * 1000:.0f} mm "
+              f"of {sum(lens) * 1000:.0f}", flush=True)
     return out
 
 

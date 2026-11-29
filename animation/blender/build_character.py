@@ -43,6 +43,14 @@ FINGERS = {
     "pinky": [V((0.4107, -0.0661, 0.7858)), V((0.4213, -0.0631, 0.7579)), V((0.4236, -0.0626, 0.7395))],
 }
 FRONT = V((0, -1, 0))
+# hands are enlarged about the wrist so they read at app size and match the athletic forearms;
+# the finger landmarks scale with them (the mesh gets the same scale in scale_hands)
+HAND_SCALE = 1.12
+_HAND_DIR = (J["hand_end"] - J["wrist"]).normalized()     # rest direction before scaling
+J["hand_end"] = J["wrist"] + (J["hand_end"] - J["wrist"]) * HAND_SCALE
+FINGERS = {k: [J["wrist"] + (p - J["wrist"]) * HAND_SCALE for p in pts] for k, pts in FINGERS.items()}
+# forearm twist joints: (name, start along elbow->wrist, share of the hand's roll they carry)
+TWIST = (("forearm_twist1", 0.5, 0.5), ("forearm_twist2", 0.82, 0.9))
 
 
 def mirror(v):
@@ -129,6 +137,10 @@ def build_armature():
              roll_z=hinge_z(f(J["elbow"]), f(J["wrist"]), lat), connect=True)
         bone(f"hand.{side}", f(J["wrist"]), f(J["hand_end"]), f"forearm.{side}",
              roll_z=hinge_z(f(J["wrist"]), f(J["hand_end"]), lat), connect=True)
+        for tname, t0, _share in TWIST:
+            b = bone(f"{tname}.{side}", f(J["elbow"]).lerp(f(J["wrist"]), t0), f(J["wrist"]), f"forearm.{side}",
+                     roll_z=hinge_z(f(J["elbow"]), f(J["wrist"]), lat))
+            b.use_deform = False
         # palm normal points to the body midline in the A-pose; fingers curl toward it
         k_index, k_pinky = f(FINGERS["index"][0]), f(FINGERS["pinky"][0])
         across = (k_index - k_pinky).normalized()
@@ -153,6 +165,66 @@ def build_armature():
     eb["root"].use_deform = False
     bpy.ops.object.mode_set(mode="OBJECT")
     return rig
+
+
+def _smoothstep(x, a, b):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def scale_hands(o):
+    """Enlarge both hands about the wrist (HAND_SCALE), blending to 1 across the wrist crease."""
+    for v in o.data.vertices:
+        p = v.co
+        side = 1 if p.x > 0 else -1
+        w = V((side * J["wrist"].x, J["wrist"].y, J["wrist"].z))
+        d = V((side * _HAND_DIR.x, _HAND_DIR.y, _HAND_DIR.z))
+        if abs(p.x) < 0.25 or (p - w).length > 0.30:
+            continue
+        k = 1 + (HAND_SCALE - 1) * _smoothstep((p - w).dot(d), -0.025, 0.012)
+        v.co = w + (p - w) * k
+
+
+def add_twist(o, rig):
+    """Spread the hand's roll along the forearm: two twist bones take over the distal forearm
+    weights (piecewise linear along elbow->wrist) and copy a share of the hand's local Y twist,
+    so turning the hand no longer wrings the skin at the wrist."""
+    marks = [0.0] + [t for _n, t, _s in TWIST]
+    for side in "LR":
+        e = J["elbow"] if side == "L" else mirror(J["elbow"])
+        w = J["wrist"] if side == "L" else mirror(J["wrist"])
+        axis, length = (w - e).normalized(), (w - e).length
+        names = [f"forearm.{side}"] + [f"{n}.{side}" for n, _t, _s in TWIST]
+        groups = [o.vertex_groups[names[0]]] + [o.vertex_groups.new(name=n) for n in names[1:]]
+        fi = groups[0].index
+        for v in o.data.vertices:
+            wt = next((g.weight for g in v.groups if g.group == fi), 0.0)
+            if wt <= 0:
+                continue
+            t = min(1.0, max(0.0, (v.co - e).dot(axis) / length))
+            share = [0.0] * len(marks)
+            for i in range(len(marks) - 1):
+                if marks[i] <= t <= marks[i + 1]:
+                    u = (t - marks[i]) / (marks[i + 1] - marks[i])
+                    share[i], share[i + 1] = 1 - u, u
+                    break
+            else:
+                share[-1] = 1.0
+            for g, sh in zip(groups, share):
+                if sh > 1e-4:
+                    g.add([v.index], wt * sh, "REPLACE")
+                elif g.index == fi:
+                    g.remove([v.index])
+        for n, _t, f in TWIST:
+            rig.data.bones[f"{n}.{side}"].use_deform = True
+            c = rig.pose.bones[f"{n}.{side}"].constraints.new("TRANSFORM")
+            c.target, c.subtarget = rig, f"hand.{side}"
+            c.target_space = c.owner_space = "LOCAL"
+            c.map_from = c.map_to = "ROTATION"
+            c.from_rotation_mode = "SWING_TWIST_Y"
+            c.from_min_y_rot, c.from_max_y_rot = -math.pi, math.pi
+            c.map_to_x_from, c.map_to_y_from, c.map_to_z_from = "X", "Y", "Z"
+            c.to_min_y_rot, c.to_max_y_rot = -math.pi * f, math.pi * f
 
 
 # ---- mannequin head: the sculpt's own natural head, stylised like a designer mannequin ----------
@@ -450,6 +522,7 @@ def main():
     step = lambda n: print(f"STEP {n} {time.time() - t0:.1f}s", flush=True)
     style.reset()
     body = load_body()
+    scale_hands(body)
     # weights are solved on the clean low-res cage, then carried to the sculpt
     cage = body.copy()
     cage.data = body.data.copy()
@@ -510,6 +583,7 @@ def main():
     muscles.write_masks(body)
     body.data.attributes.new("hl", "FLOAT", "POINT")
     step('muscle_attr')
+    add_twist(body, rig)
     body.data.materials.clear()
     body.data.materials.append(style.skin_material())
     for p in body.data.polygons:

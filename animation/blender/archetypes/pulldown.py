@@ -20,7 +20,7 @@ TOWER = V((0.0, -0.72, 0.0))                 # stack in front of the user (user 
 SEAT = V((0.0, 0.15, 0.47))
 FRONT_PULLEY = V((0.0, 0.02, 2.30))
 ROLLER = V((0.0, -0.03, 0.655))
-DEFAULTS = dict(grip_x=0.50, bar_top=[0.0, 0.10, 1.66], bar_bottom=[0.0, 0.03, 1.13], lean_start=6.0,
+DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=0.0, grip_x=0.50, bar_top=[0.0, 0.10, 1.66], bar_bottom=[0.0, 0.03, 1.13], lean_start=6.0,
                 lean_add=10.0, pin_plate=5, foot=[0.17, -0.27, 0.078], toe_out=10.0,
                 knee_pole=[0.22, -0.80, 0.60], elbow_pole=[0.65, 0.35, 0.80], handle_radius=0.017,
                 forearm_dir=[0, 0.05, 1])
@@ -97,7 +97,7 @@ def build(spec, rig):
     st["grips"] = {}
     for s, sx in (("L", 1), ("R", -1)):
         p, axis = grip_on_bar(P, bar_point(P, 0.5), sx)
-        st["grips"].update(X.fit_fingers(rig, s, p, axis, P["handle_radius"]))
+        st["grips"].update(X.fit_fingers(rig, s, p, axis, P["handle_radius"], P["thumb"]))
     return st
 
 
@@ -119,7 +119,8 @@ def _body(st, a):
     st["bar"].location = c
     for s, sx in (("L", 1), ("R", -1)):
         p, axis = grip_on_bar(P, c, sx)
-        hm = X.hand_on_bar(rig, s, p, -axis, P["forearm_dir"])        # index finger toward the centre
+        hm = X.hand_on_bar(rig, s, p, -axis, P["forearm_dir"], seat=P["seat"], ext=P["wrist_ext"],
+                           radius=P["handle_radius"])        # index finger toward the centre
         X.set_hand(T, s, hm)
     # physics: the cable is inextensible - whatever the bar comes down, the selected plates go up
     lift = (bar_point(P, 0.0) - c).length
