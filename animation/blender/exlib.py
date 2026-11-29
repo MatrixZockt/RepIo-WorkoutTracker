@@ -203,7 +203,7 @@ def load_penetration(rig, loads, tol=0.008, step=3):
 
 def scene_loads():
     """Objects that are hand-held loads in the current scene (barbell, dumbbells, ...)."""
-    names = ("barbell", "ez_bar", "kettlebell", "Dumbbell")
+    names = ("barbell", "ez_bar", "kettlebell", "Dumbbell", "pull_up_bar")
     return [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in names]
 
 
