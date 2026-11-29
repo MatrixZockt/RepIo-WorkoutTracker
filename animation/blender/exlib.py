@@ -31,6 +31,21 @@ THUMB_RANGE = {"x1": (-40, 60), "z1": (-60, 60), "y1": (-90, 90), "x2": (-5, 45)
 CLOSE_SPREAD = 0.75
 
 
+# ---- specs ------------------------------------------------------------------------------------
+CHARACTERS = ("male", "female")
+
+
+def spec_for(spec, character):
+    """Spec with its per-character overrides applied: [params.female] / [camera.female] tables
+    replace the shared values for that character only."""
+    out = dict(spec)
+    for key in ("params", "camera"):
+        base = spec.get(key, {})
+        shared = {k: v for k, v in base.items() if k not in CHARACTERS}
+        out[key] = {**shared, **base.get(character, {})}
+    return out
+
+
 # ---- scene ------------------------------------------------------------------------------------
 def scene(res=1080, samples=16, adaptive_threshold=0.05, fps=FPS, character="male"):
     """adaptive_threshold=None leaves Cycles' own adaptive-sampling defaults (the curl's setting)."""

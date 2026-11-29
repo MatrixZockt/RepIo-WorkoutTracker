@@ -22,6 +22,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy scikit-image
 export BLENDER_USER_RESOURCES=$PWD/blender-user      # keeps add-ons/config inside this folder
 # 2. character (~25 s) and equipment library (~4 min)
 blender -b --python blender/build_character.py
+CHARACTER=female blender -b --python blender/build_character.py   # same skeleton, sports top
 blender -b --python blender/build_equipment.py
 # 3. exercises: render + package + check (one Blender start per batch)
 .venv/bin/python tools_batch.py --approved                 # every approved spec
@@ -33,12 +34,13 @@ blender -b --python blender/build_equipment.py
 Every app exercise has a spec, `specs/<catalog-id>.toml`: name, archetype (base movement),
 equipment, target muscles, loop kind (`pingpong` 21 rendered frames played forward and back,
 `full` for asymmetric moves, `still` for holds and stretches), plus optional `camera`, `params`
-and `render` overrides. `tools_make_specs.py` writes a `draft` for every catalog entry; a spec
+and `render` overrides. A `[params.female]` (or `[camera.female]`) table overrides values for
+one character only, e.g. a lower lat-pulldown top for her shorter arms. `tools_make_specs.py` writes a `draft` for every catalog entry; a spec
 becomes `approved` once its clip has been reviewed. The motion itself lives in
 `blender/archetypes/<archetype>.py` (`build(spec, rig)` and `pose(state, a)`), shared by every
 exercise of that family; `blender/render_exercise.py` renders any spec for either character.
 Clips land in `output/<character>/<id>/` and every batch adds a row per clip to `output/qa.csv`
-(loop seam, cropped at the frame edge, size, render time).
+(loop seam, cropped at the frame edge, hand more than 5 mm off its bar, size, render time).
 
 Renders run on the graphics card (OptiX) by default; `RENDER_DEVICE=CPU` only as a fallback.
 
@@ -46,6 +48,8 @@ Renders run on the graphics card (OptiX) by default; `RENDER_DEVICE=CPU` only as
 | Path | What |
 |---|---|
 | `blender/build_character.py` | mannequin: CC0 body, faceless head, skeleton from the mesh's joint seams, shorts, muscle masks |
+| `blender/landmarks.py` | male <-> female mapping from the shared face-set seams (female skeleton, muscle outlines) |
+| `blender/hand_lab.py` | hand on a bar in isolation, for tuning grips by eye |
 | `blender/muscles.py` | anatomical highlights for the app's 18 muscle groups (`m_<group>` attributes) |
 | `blender/pose.py` | posing helpers (local rotations, aim, finger grip) |
 | `blender/equipment.py`, `build_equipment.py` | 70 equipment assets from one parts kit |

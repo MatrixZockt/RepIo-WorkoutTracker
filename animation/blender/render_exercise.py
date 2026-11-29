@@ -34,6 +34,7 @@ def load(path):
 
 def render(spec):
     t0 = time.time()
+    spec = X.spec_for(spec, CHARACTER)
     r = {"samples": 16, "adaptive_threshold": 0.05, "fps": X.FPS, "frames": 60, "res": 1080, **spec.get("render", {})}
     at = None if r["adaptive_threshold"] is False else r["adaptive_threshold"]   # TOML has no null
     rig = X.scene(res=r["res"], samples=r["samples"], adaptive_threshold=at, fps=r["fps"], character=CHARACTER)

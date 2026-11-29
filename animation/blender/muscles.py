@@ -18,6 +18,8 @@ import math
 
 import numpy as np
 
+import landmarks
+
 # rest-pose joints (left side), from build_character.J
 S, E, W = np.array((0.172, 0.006, 1.352)), np.array((0.2941, 0.0, 1.0905)), np.array((0.3758, -0.0635, 0.8816))
 H, K, A = np.array((0.093, -0.005, 0.885)), np.array((0.1389, 0.0173, 0.4478)), np.array((0.170, 0.038, 0.078))
@@ -128,6 +130,8 @@ def build_masks(obj):
     co = np.empty(n * 3, np.float32)
     me.vertices.foreach_get("co", co)
     co = co.reshape(n, 3).astype(np.float64)
+    if landmarks.CHARACTER != "male":       # outlines are drawn on the male: test in male space
+        co = landmarks.to_male(co)
     nor = np.empty(n * 3, np.float32)
     me.vertex_normals.foreach_get("vector", nor)
     nor = nor.reshape(n, 3).astype(np.float64)

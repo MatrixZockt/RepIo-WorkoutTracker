@@ -17,7 +17,7 @@ sys.path.insert(0, f"{A}/blender")
 import exlib as X  # noqa: E402
 
 for path in sys.argv[sys.argv.index("--") + 1:]:
-    spec = tomllib.load(open(path, "rb"))
+    spec = X.spec_for(tomllib.load(open(path, "rb")), os.environ.get("CHARACTER", "male"))
     rig = X.scene(res=700, samples=16, character=os.environ.get("CHARACTER", "male"))
     mod = importlib.import_module(f"archetypes.{spec['archetype']}")
     st = mod.build(spec, rig)

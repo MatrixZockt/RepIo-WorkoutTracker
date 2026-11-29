@@ -1,12 +1,15 @@
-"""Build the reusable RepDB-style male mannequin -> assets/character/mannequin_male.blend
+"""Build the reusable mannequin -> assets/character/mannequin_<CHARACTER>.blend (male default)
 
 Source body: Blender Studio "Human Base Meshes" realistic male (CC0), full multires
 sculpt detail. Joints come from the mesh's own face-set seams (every limb segment and
 finger phalanx is its own face set), so the skeleton sits exactly where the sculpt bends.
 
 Run:  BLENDER_USER_RESOURCES=animation/blender-user blender -b --python animation/blender/build_character.py
+      CHARACTER=female ... same command -> the female on the same skeleton (bones, names, twist
+      joints); her landmarks come from the male ones through landmarks.py.
 """
 import math
+import os
 import sys
 
 import bmesh
@@ -15,11 +18,15 @@ from mathutils import Matrix, Vector
 
 A = "/home/matrix/StudioProjects/RepIo/animation"
 sys.path.insert(0, f"{A}/blender")
+import landmarks  # noqa: E402
 import muscles  # noqa: E402
 import style  # noqa: E402
 
+CHARACTER = os.environ.get("CHARACTER", "male")
+
 LIB = f"{A}/third_party/hbm/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend"
-OUT = f"{A}/assets/character/mannequin_male.blend"
+OUT = f"{A}/assets/character/mannequin_{CHARACTER}.blend"
+SOURCE = {"male": "GEO-body_male_realistic", "female": "GEO-body_female_realistic"}[CHARACTER]
 V = Vector
 
 # ---- joint landmarks (object space, +X = character's LEFT, -Y = front) --------------------
@@ -43,6 +50,10 @@ FINGERS = {
     "pinky": [V((0.4107, -0.0661, 0.7858)), V((0.4213, -0.0631, 0.7579)), V((0.4236, -0.0626, 0.7395))],
 }
 FRONT = V((0, -1, 0))
+if CHARACTER != "male":           # carry every male landmark onto this body
+    J = {k: V(landmarks.female_point(v)) for k, v in J.items()}
+    FINGERS = {k: [V(landmarks.female_point(p)) for p in pts] for k, pts in FINGERS.items()}
+    J["pelvis"].x = J["spine"].x = J["chest"].x = J["neck"].x = J["head"].x = J["head_end"].x = 0.0
 # hands are enlarged about the wrist so they read at app size and match the athletic forearms;
 # the finger landmarks scale with them (the mesh gets the same scale in scale_hands)
 HAND_SCALE = 1.12
@@ -62,7 +73,7 @@ def mirror(v):
 
 def load_body():
     with bpy.data.libraries.load(LIB) as (src, dst):
-        dst.objects = ["GEO-body_male_realistic"]
+        dst.objects = [SOURCE]
     o = dst.objects[0]
     bpy.context.collection.objects.link(o)
     o.data = o.data.copy()
@@ -500,12 +511,22 @@ def athletic_shape(o):
         p.x *= 1 + 0.035 * sh
 
 
+def arm_weights(o):
+    """Per-vertex total weight on arm bones (garments never print onto arms or hands)."""
+    arm = {g.index for g in o.vertex_groups if g.name.split(".")[0].rstrip("0123456789").rstrip("_") in
+           ("upperarm", "upperarm_twist", "forearm", "forearm_twist", "hand", "thumb", "index", "middle", "ring", "pinky")}
+    return [sum(g.weight for g in v.groups if g.group in arm) for v in o.data.vertices]
+
+
 # ---- shorts: a shell lifted off the pelvis/thigh skin -------------------------------------
 def make_shorts(o):
     """Compression shorts as a region of the body itself (attribute `shorts`), so they fit like
     RepDB's: skin-tight, a clean hem, a faint 2-3 mm lip at the edges, fabric-smooth inside."""
     me = o.data
     waist_front, waist_back = 0.985, 1.005
+    if CHARACTER != "male":
+        waist_front = landmarks.female_point((0.0, -0.11, waist_front))[2]
+        waist_back = landmarks.female_point((0.0, 0.11, waist_back))[2]
 
     def depth(p):
         """Signed distance (m) inside the shorts; > 0 inside."""
@@ -521,7 +542,8 @@ def make_shorts(o):
         d_hem = (hem - s) * axis.length
         return min(d_waist, d_hem)
 
-    dvals = [depth(v.co) for v in me.vertices]
+    aw = arm_weights(o)
+    dvals = [min(depth(v.co), (0.45 - w) * 0.05) for v, w in zip(me.vertices, aw)]   # soft edge at the arm
     attr = me.attributes.get("shorts") or me.attributes.new("shorts", "FLOAT", "POINT")
     # 0.5 sits exactly on the boundary; the shader's 0.47..0.53 ramp gives a crisp, anti-aliased hem
     attr.data.foreach_set("value", [min(1.0, max(0.0, 0.5 + d / 0.004)) for d in dvals])
@@ -541,6 +563,46 @@ def make_shorts(o):
     apply_mod(o, "Lift")
     o.vertex_groups.remove(o.vertex_groups["shorts_inner"])
     o.vertex_groups.remove(o.vertex_groups["shorts_lift"])
+
+
+def make_top(o):
+    """Sports top for the female (same fabric/colour as the shorts, drawn through the `shorts`
+    attribute): under-bust band, scooped front, straight back, shoulder straps. Measured on the
+    female front/side views (renders/tests/plain_female_*.png)."""
+    me = o.data
+
+    def depth(p):
+        ax, y, z = abs(p.x), p.y, p.z
+        if ax > 0.17 or z < 1.05 or z > 1.50:
+            return -1.0
+        front = y < 0.0
+        bottom = 1.112 if front else 1.128
+        top = (1.232 + 0.36 * min(ax, 0.09)) if front else 1.262   # shallow scoop / straight back
+        body = min(z - bottom, top - z, 0.163 - ax)
+        strap = min(ax - 0.074, 0.112 - ax, 1.47 - z, z - (bottom + 0.05))   # over the shoulder
+        return max(body, strap)
+
+    aw = arm_weights(o)
+    dvals = [min(depth(v.co), (0.45 - w) * 0.05) for v, w in zip(me.vertices, aw)]   # soft edge at the arm
+    attr = me.attributes["shorts"]
+    old = [0.0] * len(me.vertices)
+    attr.data.foreach_get("value", old)
+    attr.data.foreach_set("value", [max(a, min(1.0, max(0.0, 0.5 + d / 0.004))) for a, d in zip(old, dvals)])
+    inner = o.vertex_groups.new(name="top_inner")
+    lift = o.vertex_groups.new(name="top_lift")
+    for i, d in enumerate(dvals):
+        if d > 0.006:
+            inner.add([i], min(1.0, (d - 0.006) / 0.02), "REPLACE")
+        if d > -0.0015:
+            lift.add([i], min(1.0, (d + 0.0015) / 0.004), "REPLACE")
+    m = o.modifiers.new("TopFabric", "SMOOTH")
+    m.factor, m.iterations, m.vertex_group = 0.6, 8, "top_inner"
+    apply_mod(o, "TopFabric")
+    m = o.modifiers.new("TopLift", "DISPLACE")
+    m.strength, m.mid_level, m.direction, m.vertex_group = 0.0025, 0.0, "NORMAL", "top_lift"
+    apply_mod(o, "TopLift")
+    o.vertex_groups.remove(o.vertex_groups["top_inner"])
+    o.vertex_groups.remove(o.vertex_groups["top_lift"])
 
 
 # ---- target-muscle highlight attribute ------------------------------------------------------
@@ -613,7 +675,7 @@ def main():
         if w > 0.01:
             nb.add([v.index], min(1.0, w), "REPLACE")
     m = body.modifiers.new("NeckBulk", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = 0.003, 0.0, "NORMAL", "neck_bulk"
+    m.strength, m.mid_level, m.direction, m.vertex_group = (0.003 if CHARACTER == "male" else 0.001), 0.0, "NORMAL", "neck_bulk"
     apply_mod(body, "NeckBulk")
     body.vertex_groups.remove(body.vertex_groups["neck_bulk"])
     bulk = body.vertex_groups.new(name="arm_bulk")
@@ -624,16 +686,24 @@ def main():
         if w > 0.01:
             bulk.add([v.index], min(1.0, w), "REPLACE")
     m = body.modifiers.new("ArmBulk", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = 0.0045, 0.0, "NORMAL", "arm_bulk"
+    m.strength, m.mid_level, m.direction, m.vertex_group = (0.0045 if CHARACTER == "male" else 0.0015), 0.0, "NORMAL", "arm_bulk"
     apply_mod(body, "ArmBulk")
     step('apply_mod')
     body.vertex_groups.remove(body.vertex_groups["arm_bulk"])
+    shift = V(landmarks.FEMALE_HEAD_SHIFT) if CHARACTER == "female" else V((0, 0, 0))
+    for v in body.data.vertices:            # head operations are measured on the male head
+        v.co += shift
     stylize_head(body)
     seal_face(body)
+    for v in body.data.vertices:
+        v.co -= shift
     step('stylize_head')
-    athletic_shape(body)
+    if CHARACTER == "male":
+        athletic_shape(body)
     step('athletic_shape')
     make_shorts(body)
+    if CHARACTER == "female":
+        make_top(body)
     step('make_shorts')
     bpy.data.objects.remove(cage)
     muscles.write_masks(body)

@@ -6,3 +6,6 @@ muscles = ["lats"]
 loop = "pingpong"
 status = "approved"
 camera = { target = [0, -0.20, 1.12], azimuth = 148, elevation = 12, distance = 5.2, lens = 55 }
+
+[params.female]
+bar_top = [0.0, 0.10, 1.58]     # shorter arms: same slight elbow bend at the top as the male
