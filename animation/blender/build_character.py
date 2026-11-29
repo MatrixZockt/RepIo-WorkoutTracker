@@ -518,6 +518,61 @@ def arm_weights(o):
     return [sum(g.weight for g in v.groups if g.group in arm) for v in o.data.vertices]
 
 
+def athletic_shape_female(o):
+    """Trained female figure, same idea as the male's athletic_shape: rounder, slightly broader
+    shoulders and upper back (V-taper), narrower waist and flatter stomach with faint abs, firmer
+    glutes, fuller quads, hips a touch narrower. Arms and hands are left alone (they hang close
+    to the hips). Measured on renders/tests/plain_female_*.png."""
+    aw = arm_weights(o)
+    g = lambda x, c, w: math.exp(-((x - c) / w) ** 2)
+    for v, w_arm in zip(o.data.vertices, aw):
+        p = v.co
+        if w_arm > 0.3 or p.z > 1.45:
+            continue
+        ax = abs(p.x)
+        # V-taper: deltoid caps and upper back a little broader
+        sh = g(p.z, 1.31, 0.065) * _ramp(ax, 0.09, 0.16)
+        back = g(p.z, 1.22, 0.08) * (1.0 if p.y > -0.02 else 0.4) * (1 - _ramp(ax, 0.15, 0.18))
+        p.x *= 1 + 0.055 * sh + 0.035 * back
+        # waist: narrower, stomach flatter
+        t = g(p.z, 1.03, 0.09)
+        p.x *= 1 - 0.05 * t
+        if p.y < 0:
+            p.y *= 1 - 0.09 * t * (1 - _ramp(ax, 0.10, 0.14))
+        # hips a touch narrower at the pelvis
+        p.x *= 1 - 0.025 * g(p.z, 0.90, 0.06) * _ramp(ax, 0.10, 0.16)
+        # faint abs: linea alba and two tendinous lines on the front of the stomach
+        if p.y < -0.06 and 0.94 < p.z < 1.13 and ax < 0.075:
+            k = (1 - _ramp(ax, 0.055, 0.075)) * _ramp(p.z, 0.94, 0.97) * (1 - _ramp(p.z, 1.10, 1.13))
+            groove = 0.0011 * g(p.x, 0.0, 0.007)
+            for zi in (1.035, 1.08):
+                groove += 0.0007 * g(p.z, zi, 0.006) * _ramp(ax, 0.008, 0.02)
+            p.y += groove * k
+        # glutes: lifted and rounder; quads: fuller at the front of the thigh
+        if p.y > 0.02:
+            gl = g(p.z, 0.83, 0.05) * _ramp(ax, 0.02, 0.06) * (1 - _ramp(ax, 0.16, 0.19))
+            p.z += 0.008 * gl
+            p.y += 0.006 * g(p.z, 0.86, 0.05) * _ramp(ax, 0.02, 0.06) * (1 - _ramp(ax, 0.16, 0.19))
+        if p.y < 0.0:
+            q = g(p.z, 0.66, 0.11) * _ramp(ax, 0.03, 0.07) * (1 - _ramp(ax, 0.19, 0.22))
+            p.y -= 0.005 * q
+            p.x += math.copysign(0.003 * q, p.x)
+
+
+def compress_chest(o):
+    """A compression sports bra holds the chest as one smooth, higher, flatter shape."""
+    for v in o.data.vertices:
+        p = v.co
+        ax = abs(p.x)
+        if p.y > -0.10 or ax > 0.16 or not (1.08 < p.z < 1.32):
+            continue
+        w = _ramp(p.z, 1.08, 1.12) * (1 - _ramp(p.z, 1.28, 1.32)) * (1 - _ramp(ax, 0.13, 0.16))
+        out = -0.11 - p.y                       # how far the chest stands out past the ribcage
+        if out > 0:
+            p.y = -0.11 - out * (1 - 0.38 * w)
+            p.z += 0.010 * w * min(1.0, out / 0.03)
+
+
 # ---- shorts: a shell lifted off the pelvis/thigh skin -------------------------------------
 def make_shorts(o):
     """Compression shorts as a region of the body itself (attribute `shorts`), so they fit like
@@ -566,21 +621,30 @@ def make_shorts(o):
 
 
 def make_top(o):
-    """Sports top for the female (same fabric/colour as the shorts, drawn through the `shorts`
-    attribute): under-bust band, scooped front, straight back, shoulder straps. Measured on the
-    female front/side views (renders/tests/plain_female_*.png)."""
+    """Sports bra for the female (same fabric/colour as the shorts, drawn through the `shorts`
+    attribute): wide elastic under-band with a seam, high round neckline, wide straps over the
+    shoulders into a racerback between the shoulder blades; the cups are smoothed into one
+    compression shape (compress_chest runs first)."""
     me = o.data
 
     def depth(p):
-        ax, y, z = abs(p.x), p.y, p.z
-        if ax > 0.17 or z < 1.05 or z > 1.50:
+        ax, z = abs(p.x), p.z
+        if ax > 0.17 or z < 1.05 or z > 1.44:
             return -1.0
-        front = y < 0.0
-        bottom = 1.112 if front else 1.128
-        top = (1.232 + 0.36 * min(ax, 0.09)) if front else 1.262   # shallow scoop / straight back
-        body = min(z - bottom, top - z, 0.163 - ax)
-        strap = min(ax - 0.074, 0.112 - ax, 1.47 - z, z - (bottom + 0.05))   # over the shoulder
-        return max(body, strap)
+        front = p.y < 0.0
+        bottom = 1.100 if front else 1.115
+        if front:
+            # round neckline between the straps, armholes dropping to the side under the arm
+            top = 1.300 + 0.35 * min(ax, 0.06) if ax < 0.122 else 1.321 - 1.6 * (ax - 0.122)
+            body = min(z - bottom, top - z, 0.163 - ax)
+            strap = min(ax - 0.058, 0.122 - ax, 1.425 - z, z - 1.25)
+            return max(body, strap)
+        band = min(z - bottom, 1.205 - z, 0.163 - ax)
+        # racerback: one strip up the spine that splits into two straps toward the shoulders
+        u = min(1.0, max(0.0, (z - 1.24) / 0.17))
+        xc = 0.095 * u ** 1.3
+        racer = min(z - 1.15, 1.425 - z, 0.024 + 0.006 * u - abs(ax - xc))
+        return max(band, racer)
 
     aw = arm_weights(o)
     dvals = [min(depth(v.co), (0.45 - w) * 0.05) for v, w in zip(me.vertices, aw)]   # soft edge at the arm
@@ -590,19 +654,28 @@ def make_top(o):
     attr.data.foreach_set("value", [max(a, min(1.0, max(0.0, 0.5 + d / 0.004))) for a, d in zip(old, dvals)])
     inner = o.vertex_groups.new(name="top_inner")
     lift = o.vertex_groups.new(name="top_lift")
-    for i, d in enumerate(dvals):
+    seam = o.vertex_groups.new(name="top_seam")
+    for i, (v, d) in enumerate(zip(me.vertices, dvals)):
         if d > 0.006:
-            inner.add([i], min(1.0, (d - 0.006) / 0.02), "REPLACE")
+            # the cups get a strong smooth so the compression shape is one piece (no cleavage)
+            cup = 1.0 if (v.co.y < -0.08 and 1.12 < v.co.z < 1.30 and abs(v.co.x) < 0.13) else 0.5
+            inner.add([i], cup * min(1.0, (d - 0.006) / 0.02), "REPLACE")
         if d > -0.0015:
             lift.add([i], min(1.0, (d + 0.0015) / 0.004), "REPLACE")
+        z0 = (1.100 if v.co.y < 0 else 1.115) + 0.036               # top edge of the elastic band
+        if d > 0 and abs(v.co.z - z0) < 0.003:
+            seam.add([i], 1 - abs(v.co.z - z0) / 0.003, "REPLACE")
     m = o.modifiers.new("TopFabric", "SMOOTH")
-    m.factor, m.iterations, m.vertex_group = 0.6, 8, "top_inner"
+    m.factor, m.iterations, m.vertex_group = 0.85, 30, "top_inner"
     apply_mod(o, "TopFabric")
     m = o.modifiers.new("TopLift", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = 0.0025, 0.0, "NORMAL", "top_lift"
+    m.strength, m.mid_level, m.direction, m.vertex_group = 0.003, 0.0, "NORMAL", "top_lift"
     apply_mod(o, "TopLift")
-    o.vertex_groups.remove(o.vertex_groups["top_inner"])
-    o.vertex_groups.remove(o.vertex_groups["top_lift"])
+    m = o.modifiers.new("TopSeam", "DISPLACE")
+    m.strength, m.mid_level, m.direction, m.vertex_group = -0.0008, 0.0, "NORMAL", "top_seam"
+    apply_mod(o, "TopSeam")
+    for n in ("top_inner", "top_lift", "top_seam"):
+        o.vertex_groups.remove(o.vertex_groups[n])
 
 
 # ---- target-muscle highlight attribute ------------------------------------------------------
@@ -675,7 +748,7 @@ def main():
         if w > 0.01:
             nb.add([v.index], min(1.0, w), "REPLACE")
     m = body.modifiers.new("NeckBulk", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = (0.003 if CHARACTER == "male" else 0.001), 0.0, "NORMAL", "neck_bulk"
+    m.strength, m.mid_level, m.direction, m.vertex_group = (0.003 if CHARACTER == "male" else 0.002), 0.0, "NORMAL", "neck_bulk"
     apply_mod(body, "NeckBulk")
     body.vertex_groups.remove(body.vertex_groups["neck_bulk"])
     bulk = body.vertex_groups.new(name="arm_bulk")
@@ -686,7 +759,7 @@ def main():
         if w > 0.01:
             bulk.add([v.index], min(1.0, w), "REPLACE")
     m = body.modifiers.new("ArmBulk", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = (0.0045 if CHARACTER == "male" else 0.0015), 0.0, "NORMAL", "arm_bulk"
+    m.strength, m.mid_level, m.direction, m.vertex_group = (0.0045 if CHARACTER == "male" else 0.003), 0.0, "NORMAL", "arm_bulk"
     apply_mod(body, "ArmBulk")
     step('apply_mod')
     body.vertex_groups.remove(body.vertex_groups["arm_bulk"])
@@ -700,6 +773,9 @@ def main():
     step('stylize_head')
     if CHARACTER == "male":
         athletic_shape(body)
+    else:
+        athletic_shape_female(body)
+        compress_chest(body)
     step('athletic_shape')
     make_shorts(body)
     if CHARACTER == "female":
