@@ -275,6 +275,125 @@ def add_upper_twist(o, rig):
         c.to_min_y_rot, c.to_max_y_rot = math.pi * UPPER_TWIST, -math.pi * UPPER_TWIST
 
 
+TORSO_BONES = ("pelvis", "spine", "chest", "neck", "clavicle.L", "clavicle.R")
+LIMB_PREFIX = {"arm": ("upperarm", "upperarm_twist", "forearm", "forearm_twist"), "leg": ("thigh",)}
+
+
+def rigid_torso(o, smooth_iter=16):
+    """The torso keeps its shape: low, spread-out arm / leg influence on torso skin (ribs, lats,
+    obliques, abs, lower back) is removed and handed to the torso bones, so raising an arm or a
+    leg can only move the skin in a narrow band around the shoulder / hip joint. A limb bone keeps
+    a vertex only where it clearly owns it (weight >= 0.7), fading out between 0.3 and 0.7; the
+    result is smoothed over the surface so the blend band has no seams."""
+    import numpy as np
+    me = o.data
+    n = len(me.vertices)
+    names = [g.name for g in o.vertex_groups]
+    W = np.zeros((n, len(names)), np.float32)
+    for v in me.vertices:
+        for g in v.groups:
+            W[v.index, g.group] = g.weight
+    limb = [i for i, nm in enumerate(names) if nm.split(".")[0] in LIMB_PREFIX["arm"] + LIMB_PREFIX["leg"]]
+    torso = [names.index(t) for t in TORSO_BONES if t in names]
+    co = np.array([v.co[:] for v in me.vertices], np.float32)
+
+    def seg_dist(a, b):
+        a, b = np.array(a, np.float32), np.array(b, np.float32)
+        d = b - a
+        t = np.clip(((co - a) @ d) / (d @ d), 0, 1)
+        return np.linalg.norm(co - (a + t[:, None] * d), axis=1), t
+
+    def ss(x, e0, e1):
+        t = np.clip((x - e0) / (e1 - e0), 0, 1)
+        return t * t * (3 - 2 * t)
+
+    # geometric membership: skin belongs to the upper arm / thigh only within the limb's own radius
+    # around its bone; above the shoulder joint (deltoid cap) the arm keeps its weights
+    keep_col = {}
+    for side, f in (("L", lambda v: v), ("R", mirror)):
+        sh, el = f(J["shoulder"]), f(J["elbow"])
+        hp, kn = f(J["hip"]), f(J["knee"])
+        da, ta = seg_dist(sh, el)
+        arm_keep = 1 - ss(da, 0.060, 0.095)
+        # the armpit fold (from ~12 cm below the shoulder joint up) keeps its natural, smooth blend:
+        # that skin really stretches; only the rib cage below it is rigid
+        same_side = np.sign(co[:, 0]) == (1 if side == "L" else -1)
+        arm_keep = np.where(same_side, np.maximum(arm_keep, ss(co[:, 2], sh.z - 0.20, sh.z - 0.12)), arm_keep)
+        dl, tl = seg_dist(hp, kn)
+        leg_geo = 1 - ss(dl, 0.085, 0.115)
+        front_side = co[:, 1] < 0.03
+        leg_geo = np.where(front_side, leg_geo * (1 - ss(co[:, 2], hp.z + 0.06, hp.z + 0.12)), leg_geo)
+        # the hip crease / groin fold keeps its natural blend; the waist above it is rigid
+        leg_keep = 1 + (leg_geo - 1) * ss(co[:, 2], hp.z + 0.03, hp.z + 0.11)
+        for i, nm in enumerate(names):
+            base, _, sfx = nm.partition(".")
+            if sfx != side:
+                continue
+            if base in ("upperarm", "upperarm_twist"):
+                keep_col[i] = arm_keep
+            elif base == "thigh":
+                keep_col[i] = leg_keep
+    lw = W[:, limb].sum(1)
+    before = W[:, limb].copy()
+    # skin the limb clearly owns stays on it whatever its distance (thick biceps / quads)
+    owner = {}
+    for i, nm in enumerate(names):
+        base, _, sfx = nm.partition(".")
+        key = ("arm" if base in ("upperarm", "upperarm_twist", "forearm", "forearm_twist") else
+               "leg" if base == "thigh" else None)
+        if key:
+            owner.setdefault((key, sfx), []).append(i)
+    for i, k in keep_col.items():
+        base, _, sfx = names[i].partition(".")
+        grp = owner[("arm" if base.startswith("upperarm") else "leg", sfx)]
+        strong = ss(W[:, grp].sum(1), 0.72, 0.90)
+        W[:, i] *= np.maximum(k, strong)
+    removed = before.sum(1) - W[:, limb].sum(1)
+    affected = removed > 1e-4
+    # hand the removed share to the torso bones already on the vertex, else by height
+    tw = W[:, torso]
+    tsum = tw.sum(1)
+    by_height = np.zeros_like(tw)
+    zc = [names.index(b) for b in ("pelvis", "spine", "chest") if b in names]
+    zi = np.where(co[:, 2] > 1.13, 2, np.where(co[:, 2] > 1.0, 1, 0))
+    for k, gi in enumerate(zc):
+        by_height[:, torso.index(gi)] = (zi == k)
+    share = np.where(tsum[:, None] > 1e-6, tw / np.maximum(tsum, 1e-6)[:, None], by_height)
+    W[:, torso] += share * removed[:, None]
+    # smooth the touched region (and a ring around it) over the mesh
+    e = np.empty(len(me.edges) * 2, np.int64)
+    me.edges.foreach_get("vertices", e)
+    e = e.reshape(-1, 2)
+    region = affected.copy()
+    for _ in range(6):
+        grow = np.zeros(n, bool)
+        grow[e[region[e[:, 0]], 1]] = True
+        grow[e[region[e[:, 1]], 0]] = True
+        region |= grow
+    cols = limb + torso
+    for _ in range(smooth_iter):
+        acc = np.zeros((n, len(cols)), np.float32)
+        cnt = np.zeros(n, np.float32)
+        np.add.at(acc, e[:, 0], W[e[:, 1]][:, cols])
+        np.add.at(acc, e[:, 1], W[e[:, 0]][:, cols])
+        np.add.at(cnt, e[:, 0], 1)
+        np.add.at(cnt, e[:, 1], 1)
+        avg = acc / np.maximum(cnt, 1)[:, None]
+        W[region][:, cols]                                  # (view)
+        W[np.ix_(region, cols)] = 0.5 * W[np.ix_(region, cols)] + 0.5 * avg[region]
+    W[region] /= np.maximum(W[region].sum(1, keepdims=True), 1e-6)
+    for gi in set(cols):
+        g = o.vertex_groups[gi]
+        idx = np.nonzero(region)[0]
+        vals = W[idx, gi]
+        for i, w in zip(idx.tolist(), vals.tolist()):
+            if w > 1e-4:
+                g.add([i], w, "REPLACE")
+            else:
+                g.remove([i])
+    print("RIGID TORSO vertices re-weighted:", int(affected.sum()), "smoothed region:", int(region.sum()), flush=True)
+
+
 def seal_face(o):
     """The closed mouth sits right on the neck/head boundary; bind the whole face front (mouth, chin)
     to the head so bending the neck can never open the lips."""
@@ -778,6 +897,13 @@ def main():
     apply_mod(body, "ArmBulk")
     step('apply_mod')
     body.vertex_groups.remove(body.vertex_groups["arm_bulk"])
+    # the bulk folds the skin over itself in the rear armpit fold (shows as a crack when the arm
+    # is raised): relax that small area
+    for sgn in (1, -1):
+        # measured: the folded faces sit in the front and rear armpit folds (the whole hollow)
+        ax = V((sgn * (J["shoulder"].x + 0.006), J["shoulder"].y + 0.010, J["shoulder"].z - 0.122))
+        _smooth_region(body, f"axilla_{'L' if sgn > 0 else 'R'}",
+                       lambda p, ax=ax: min(1.0, 1.6 * max(0.0, 1.0 - (p - ax).length / 0.10)), 45, 0.9)
     shift = V(landmarks.FEMALE_HEAD_SHIFT) if CHARACTER == "female" else V((0, 0, 0))
     for v in body.data.vertices:            # head operations are measured on the male head
         v.co += shift
@@ -802,6 +928,7 @@ def main():
     step('muscle_attr')
     add_twist(body, rig)
     add_upper_twist(body, rig)
+    rigid_torso(body)
     body.data.materials.clear()
     body.data.materials.append(style.skin_material())
     for p in body.data.polygons:

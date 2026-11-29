@@ -52,6 +52,8 @@ def render(spec):
             print(f"CLIP {spec['id']} a={a}: {X.load_penetration(rig, X.scene_loads()):.1f} mm", flush=True)
             jd, jw = X.joints.violations(rig)
             print(f"JOINT {spec['id']} a={a}: {jd:.1f} deg {jw}", flush=True)
+            td, tw = X.torso_deformation(rig)
+            print(f"TORSO {spec['id']} a={a}: {td:.1f} mm {tw}", flush=True)
             sc.render.filepath = f"{A}/renders/tests/{spec['id']}_{CHARACTER}_{a}.png"
             bpy.ops.render.render(write_still=True)
         return
@@ -67,7 +69,7 @@ def render(spec):
         phases = [mod.phase(i / n) if hasattr(mod, "phase") else X.ease(i / n) for i in range(n)]
     else:
         phases = [spec.get("params", {}).get("still_a", 1.0)]
-    reach, clip, loads, joint = 0.0, 0.0, X.scene_loads(), (0.0, "")
+    reach, clip, loads, joint, torso = 0.0, 0.0, X.scene_loads(), (0.0, ""), (0.0, "")
     for i, a in enumerate(phases, start=1):
         mod.pose(st, a)
         X.settle(rig)
@@ -76,10 +78,14 @@ def render(spec):
         jd, jw = X.joints.violations(rig)
         if jd > joint[0]:
             joint = (jd, jw)
+        td, tw = X.torso_deformation(rig)
+        if td > torso[0]:
+            torso = (td, tw)
         sc.render.filepath = f"{out}/{i:04d}.png"
         bpy.ops.render.render(write_still=True)
     meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases), "reach_mm": round(reach, 1), "clip_mm": round(clip, 1),
             "joint_deg": round(joint[0], 1), "joint_where": joint[1],
+            "torso_mm": round(torso[0], 1), "torso_where": torso[1],
             "seconds": round(time.time() - t0, 1)}
     with open(f"{os.path.dirname(out)}/render.json", "w") as f:
         json.dump(meta, f)

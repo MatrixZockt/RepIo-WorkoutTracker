@@ -265,6 +265,60 @@ def palm_normal(rig, side, hand_world):
     return (hand_world.to_3x3() @ (rest.inverted().to_3x3() @ _hand_frame(side)[4])).normalized()
 
 
+_TORSO_SAMPLE = {}
+
+
+def torso_deformation(rig, step=40):
+    """How far (mm) the torso skin (ribs, flanks, abs, lower back) is pushed off the shape the
+    spine alone gives it - i.e. how much an arm or leg is deforming the torso this frame. Sample:
+    rest-pose vertices inside the torso box (between the hip crease and the armpits, inside the
+    shoulder width). Expected position = skinning by the torso bones only."""
+    import numpy as np
+    b = body()
+    key = (b.name, len(b.data.vertices))
+    if key not in _TORSO_SAMPLE:
+        bones = rig.data.bones
+        sx = abs(bones["upperarm.L"].head_local.x)
+        hip_z = bones["thigh.L"].head_local.z
+        arm_z = bones["upperarm.L"].head_local.z - 0.20         # rib cage, below the armpit fold
+        tb = [n for n in ("pelvis", "spine", "chest") if n in b.vertex_groups]
+        tg = {b.vertex_groups[n].index: n for n in tb}
+        idx, wts, rest = [], [], []
+        for v in b.data.vertices:
+            if v.index % step:
+                continue
+            p = v.co
+            if not (hip_z + 0.13 < p.z < arm_z and abs(p.x) < sx * 0.80):
+                continue
+            w = {tg[g.group]: g.weight for g in v.groups if g.group in tg}
+            t = sum(w.values())
+            if t < 0.2:
+                continue
+            idx.append(v.index)
+            wts.append({k: x / t for k, x in w.items()})
+            rest.append(p.copy())
+        _TORSO_SAMPLE[key] = (idx, wts, rest, sx)
+    idx, wts, rest, sx = _TORSO_SAMPLE[key]
+    if not idx:
+        return 0.0, ""
+    dg = bpy.context.evaluated_depsgraph_get()
+    be = b.evaluated_get(dg)
+    mw = be.matrix_world
+    defm = {n: rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted()
+            for n in ("pelvis", "spine", "chest")}
+    vs = be.data.vertices
+    worst, where = 0.0, ""
+    for i, w, p in zip(idx, wts, rest):
+        exp = sum(((defm[n] @ p) * x for n, x in w.items()), V((0, 0, 0)))
+        got = mw @ vs[i].co
+        d = (got - exp).length
+        if d > worst:
+            region = ("flank" if abs(p.x) > sx * 0.55 else "abs" if p.y < 0 else "back")
+            side = "L" if p.x > 0 else "R"
+            worst, where = d, f"torso {region} {side} at z {p.z:.2f}"
+    return worst * 1000, where
+
+
 def scene_loads():
     """Objects that are hand-held loads in the current scene (barbell, dumbbells, ...)."""
     names = ("barbell", "ez_bar", "kettlebell", "Dumbbell", "pull_up_bar")

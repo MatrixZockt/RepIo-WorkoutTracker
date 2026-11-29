@@ -57,13 +57,15 @@ for s in todo:
     reach_ok = meta.get("reach_mm", 0) <= 5.0          # every hand really holds its bar
     clip_ok = meta.get("clip_mm", 0) <= 8.0            # no load passes through the body
     joint_ok = meta.get("joint_deg", 0) <= 2.0         # every joint inside its human range
+    torso_ok = meta.get("torso_mm", 0) <= 12.0         # limbs don't reshape the torso
     rows.append({"id": s["id"], "character": args.character, "archetype": s["archetype"], "loop": meta["loop"],
                  "frames_rendered": meta["frames"], "render_s": meta["seconds"],
                  "clip_kb": num(r"clip\.mp4 ([\d.]+) KB"), "webp_kb": num(r"clip\.webp ([\d.]+) KB"),
                  "seam_ok": seam_ok, "cropped": cropped, "reach_mm": meta.get("reach_mm", 0),
                  "clip_mm": meta.get("clip_mm", 0),
                  "joint_deg": meta.get("joint_deg", 0), "joint_where": meta.get("joint_where", ""),
-                 "qa": "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok else "CHECK"})
+                 "torso_mm": meta.get("torso_mm", 0), "torso_where": meta.get("torso_where", ""),
+                 "qa": "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok and torso_ok else "CHECK"})
     print(f"{rows[-1]['qa']:5} {s['id']:<40} {meta['seconds']:>6}s  {rows[-1]['clip_kb']:>6} KB")
 
 qa = A / "output/qa.csv"
