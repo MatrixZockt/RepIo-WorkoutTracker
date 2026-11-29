@@ -3,6 +3,7 @@
   .venv/bin/python tools_review.py show
   .venv/bin/python tools_review.py next "text of the next-steps box"
   .venv/bin/python tools_review.py add <key> "<title>" "<what to look at>" [--before PATH] [--after PATH] [--clip PATH]
+  .venv/bin/python tools_review.py gallery "<title>" id1 id2 ...   # clip grid (male | female previews)
   .venv/bin/python tools_review.py clear            # owner approved: empty the page (files move to renders/review/approved/)
 """
 import json
@@ -41,11 +42,15 @@ elif cmd == "add":
             it[flag[2:]] = rest[rest.index(flag) + 1]
     m["items"] = [x for x in m["items"] if x.get("key") != key] + [it]
     save(m)
+elif cmd == "gallery":                                    # gallery "<title>" id1 id2 ...
+    m["gallery_title"] = sys.argv[2]
+    m["gallery"] = [{"id": i, "title": i.replace("-", " ").capitalize()} for i in sys.argv[3:]]
+    save(m)
 elif cmd == "clear":
     dest = R / "approved" / time.strftime("%Y%m%d-%H%M%S")
     dest.mkdir(parents=True, exist_ok=True)
     for p in R.glob("*.png"):
         shutil.move(str(p), dest / p.name)
     (dest / "manifest.json").write_text(json.dumps(m, indent=2))
-    save({"next_steps": "", "items": []})
+    save({"next_steps": "", "items": [], "gallery": m.get("gallery", []), "gallery_title": m.get("gallery_title", "Clips")})
     print("cleared ->", dest)

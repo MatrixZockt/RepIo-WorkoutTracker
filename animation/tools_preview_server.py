@@ -38,8 +38,16 @@ def state():
             if it.get(k):
                 it[k] = {"url": "/" + it[k], "t": _stamp(it[k]), "ok": (A / it[k]).exists()}
         items.append(it)
+    gallery = []
+    for g in m.get("gallery", []):
+        row = {"id": g["id"], "title": g.get("title", g["id"])}
+        for ch in ("male", "female"):
+            rel = f"output/{ch}/{g['id']}/preview.mp4"
+            row[ch] = {"url": "/" + rel, "t": _stamp(rel), "ok": (A / rel).exists()}
+        gallery.append(row)
     status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
-    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "now": time.time()}
+    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery,
+            "gallery_title": m.get("gallery_title", "Clips"), "now": time.time()}
 
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -61,12 +69,19 @@ h1{font-size:20px;margin:0}
  text-transform:uppercase;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px}
 .after figcaption{color:var(--mint)}
 .empty{color:var(--muted);text-align:center;padding:40px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.clip .two{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.clip video{display:block;width:100%;background:var(--bg)}
+.clip .na{background:var(--bg);color:var(--muted);font-size:12px;display:grid;place-items:center;min-height:120px}
+.clip .cap{padding:6px 10px;font-size:13px}
 @media(max-width:700px){.pair{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>RepIo animation &middot; review</h1>
 <div class="box" id="status">waiting...</div>
 <div class="box" id="next"></div>
 <div id="items"></div>
+<h2 id="gtitle" style="font-size:16px;margin:8px 0 0;color:var(--muted)"></h2>
+<div id="gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px"></div>
 </main><script>
 let last='';
 function fig(cls,label,x){if(!x)return '';if(!x.ok)return `<figure class="${cls}"><figcaption>${label}</figcaption><div class="empty">rendering...</div></figure>`;
@@ -81,7 +96,16 @@ async function tick(){
   <div class="pair">${fig('before','before',it.before)}${fig('after','after',it.after||it.clip)}</div></div>`).join('<div style="height:14px"></div>')
   :'<div class="box empty">Nothing waiting for review.</div>';
 }
-tick();setInterval(tick,3000);
+let lastg='';
+async function gtick(){
+ const d=await (await fetch('/api/state')).json();
+ const key=JSON.stringify(d.gallery);if(key===lastg)return;lastg=key;
+ document.getElementById('gtitle').textContent=d.gallery.length?d.gallery_title:'';
+ document.getElementById('gallery').innerHTML=d.gallery.map(g=>`<div class="clip"><div class="two">${['male','female'].map(ch=>g[ch].ok?
+  `<video src="${g[ch].url}?t=${g[ch].t}" autoplay loop muted playsinline></video>`:`<div class="na">${ch}: rendering...</div>`).join('')}</div>
+  <div class="cap">${g.title}</div></div>`).join('');
+}
+tick();setInterval(tick,3000);gtick();setInterval(gtick,5000);
 </script></body></html>"""
 
 
