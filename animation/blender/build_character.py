@@ -539,6 +539,8 @@ def athletic_shape_female(o):
         p.x *= 1 - 0.05 * t
         if p.y < 0:
             p.y *= 1 - 0.09 * t * (1 - _ramp(ax, 0.10, 0.14))
+        if p.y < 0:                                       # lower belly flat, no bulge
+            p.y *= 1 - 0.12 * g(p.z, 0.97, 0.06) * (1 - _ramp(ax, 0.10, 0.14))
         # hips a touch narrower at the pelvis
         p.x *= 1 - 0.025 * g(p.z, 0.90, 0.06) * _ramp(ax, 0.10, 0.16)
         # faint abs: linea alba and two tendinous lines on the front of the stomach
@@ -551,8 +553,8 @@ def athletic_shape_female(o):
         # glutes: lifted and rounder; quads: fuller at the front of the thigh
         if p.y > 0.02:
             gl = g(p.z, 0.83, 0.05) * _ramp(ax, 0.02, 0.06) * (1 - _ramp(ax, 0.16, 0.19))
-            p.z += 0.008 * gl
-            p.y += 0.006 * g(p.z, 0.86, 0.05) * _ramp(ax, 0.02, 0.06) * (1 - _ramp(ax, 0.16, 0.19))
+            p.z += 0.005 * gl
+            p.y -= 0.008 * g(p.z, 0.86, 0.06) * _ramp(ax, 0.02, 0.06) * (1 - _ramp(ax, 0.16, 0.19))
         if p.y < 0.0:
             q = g(p.z, 0.66, 0.11) * _ramp(ax, 0.03, 0.07) * (1 - _ramp(ax, 0.19, 0.22))
             p.y -= 0.005 * q
@@ -569,7 +571,7 @@ def compress_chest(o):
         w = _ramp(p.z, 1.08, 1.12) * (1 - _ramp(p.z, 1.28, 1.32)) * (1 - _ramp(ax, 0.13, 0.16))
         out = -0.11 - p.y                       # how far the chest stands out past the ribcage
         if out > 0:
-            p.y = -0.11 - out * (1 - 0.38 * w)
+            p.y = -0.11 - out * (1 + 0.06 * w)                # slightly fuller; the bra smooths it
             p.z += 0.010 * w * min(1.0, out / 0.03)
 
 
@@ -578,6 +580,7 @@ def make_shorts(o):
     """Compression shorts as a region of the body itself (attribute `shorts`), so they fit like
     RepDB's: skin-tight, a clean hem, a faint 2-3 mm lip at the edges, fabric-smooth inside."""
     me = o.data
+    HEM = 0.56 if CHARACTER == "male" else 0.30          # female: short sports briefs, like the male's
     waist_front, waist_back = 0.985, 1.005
     if CHARACTER != "male":
         waist_front = landmarks.female_point((0.0, -0.11, waist_front))[2]
@@ -593,7 +596,7 @@ def make_shorts(o):
         knee = J["knee"] if p.x >= 0 else mirror(J["knee"])
         axis = knee - hip
         s = (p - hip).dot(axis) / axis.length_squared
-        hem = 0.56 + 0.03 * max(0.0, min(1.0, (abs(p.x) - 0.12) / 0.06))
+        hem = HEM + 0.03 * max(0.0, min(1.0, (abs(p.x) - 0.12) / 0.06))
         d_hem = (hem - s) * axis.length
         return min(d_waist, d_hem)
 
@@ -614,7 +617,7 @@ def make_shorts(o):
     m.factor, m.iterations, m.vertex_group = 0.8, 14, "shorts_inner"
     apply_mod(o, "Fabric")
     m = o.modifiers.new("Lift", "DISPLACE")
-    m.strength, m.mid_level, m.direction, m.vertex_group = 0.0035, 0.0, "NORMAL", "shorts_lift"
+    m.strength, m.mid_level, m.direction, m.vertex_group = (0.0035 if CHARACTER == "male" else 0.002), 0.0, "NORMAL", "shorts_lift"
     apply_mod(o, "Lift")
     o.vertex_groups.remove(o.vertex_groups["shorts_inner"])
     o.vertex_groups.remove(o.vertex_groups["shorts_lift"])
@@ -627,24 +630,28 @@ def make_top(o):
     compression shape (compress_chest runs first)."""
     me = o.data
 
-    def depth(p):
-        ax, z = abs(p.x), p.z
-        if ax > 0.17 or z < 1.05 or z > 1.44:
-            return -1.0
-        front = p.y < 0.0
-        bottom = 1.100 if front else 1.115
-        if front:
-            # round neckline between the straps, armholes dropping to the side under the arm
-            top = 1.300 + 0.35 * min(ax, 0.06) if ax < 0.122 else 1.321 - 1.6 * (ax - 0.122)
-            body = min(z - bottom, top - z, 0.163 - ax)
-            strap = min(ax - 0.058, 0.122 - ax, 1.425 - z, z - 1.25)
-            return max(body, strap)
-        band = min(z - bottom, 1.205 - z, 0.163 - ax)
+    def front_d(ax, z):
+        # round neckline between the straps, armholes dropping to the side under the arm
+        top = 1.300 + 0.35 * min(ax, 0.06) if ax < 0.122 else 1.321 - 1.6 * (ax - 0.122)
+        body = min(z - 1.105, top - z, 0.163 - ax)
+        strap = min(ax - 0.060, 0.124 - ax, 1.45 - z, z - 1.25)
+        return max(body, strap)
+
+    def back_d(ax, z):
+        band = min(z - 1.105, 1.215 - z + 0.6 * max(0.0, ax - 0.13), 0.163 - ax)
         # racerback: one strip up the spine that splits into two straps toward the shoulders
         u = min(1.0, max(0.0, (z - 1.24) / 0.17))
-        xc = 0.095 * u ** 1.3
-        racer = min(z - 1.15, 1.425 - z, 0.024 + 0.006 * u - abs(ax - xc))
+        xc = 0.092 * u ** 1.3
+        racer = min(z - 1.15, 1.45 - z, 0.024 + 0.008 * u - abs(ax - xc))
         return max(band, racer)
+
+    def depth(p):
+        ax, z = abs(p.x), p.z
+        if ax > 0.17 or z < 1.05 or z > 1.46:
+            return -1.0
+        # no hard front/back switch: blend the two across the sides and over the shoulders
+        k = _smoothstep(p.y, -0.035, 0.035)
+        return front_d(ax, z) * (1 - k) + back_d(ax, z) * k
 
     aw = arm_weights(o)
     dvals = [min(depth(v.co), (0.45 - w) * 0.05) for v, w in zip(me.vertices, aw)]   # soft edge at the arm
@@ -662,7 +669,7 @@ def make_top(o):
             inner.add([i], cup * min(1.0, (d - 0.006) / 0.02), "REPLACE")
         if d > -0.0015:
             lift.add([i], min(1.0, (d + 0.0015) / 0.004), "REPLACE")
-        z0 = (1.100 if v.co.y < 0 else 1.115) + 0.036               # top edge of the elastic band
+        z0 = 1.105 + 0.036                                          # top edge of the elastic band
         if d > 0 and abs(v.co.z - z0) < 0.003:
             seam.add([i], 1 - abs(v.co.z - z0) / 0.003, "REPLACE")
     m = o.modifiers.new("TopFabric", "SMOOTH")
