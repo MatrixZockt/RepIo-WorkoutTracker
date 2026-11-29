@@ -50,6 +50,8 @@ def render(spec):
             mod.pose(st, a)
             X.settle(rig)
             print(f"CLIP {spec['id']} a={a}: {X.load_penetration(rig, X.scene_loads()):.1f} mm", flush=True)
+            jd, jw = X.joints.violations(rig)
+            print(f"JOINT {spec['id']} a={a}: {jd:.1f} deg {jw}", flush=True)
             sc.render.filepath = f"{A}/renders/tests/{spec['id']}_{CHARACTER}_{a}.png"
             bpy.ops.render.render(write_still=True)
         return
@@ -65,15 +67,19 @@ def render(spec):
         phases = [mod.phase(i / n) if hasattr(mod, "phase") else X.ease(i / n) for i in range(n)]
     else:
         phases = [spec.get("params", {}).get("still_a", 1.0)]
-    reach, clip, loads = 0.0, 0.0, X.scene_loads()
+    reach, clip, loads, joint = 0.0, 0.0, X.scene_loads(), (0.0, "")
     for i, a in enumerate(phases, start=1):
         mod.pose(st, a)
         X.settle(rig)
         reach = max(reach, X.reach_error(rig))
         clip = max(clip, X.load_penetration(rig, loads))
+        jd, jw = X.joints.violations(rig)
+        if jd > joint[0]:
+            joint = (jd, jw)
         sc.render.filepath = f"{out}/{i:04d}.png"
         bpy.ops.render.render(write_still=True)
     meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases), "reach_mm": round(reach, 1), "clip_mm": round(clip, 1),
+            "joint_deg": round(joint[0], 1), "joint_where": joint[1],
             "seconds": round(time.time() - t0, 1)}
     with open(f"{os.path.dirname(out)}/render.json", "w") as f:
         json.dump(meta, f)

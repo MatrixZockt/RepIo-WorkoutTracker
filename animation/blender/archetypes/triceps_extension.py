@@ -94,7 +94,7 @@ def _arm_dirs(st, s, sx, a):
         u = (hip - sh).normalized()                      # along the torso, elbow back, beside the body
         u = (u + V((sx * 0.48, 0, 0.30))).normalized()
         b = V((0, 0, -1)) - u * u.z                      # forearm hangs down at 90 deg
-        th = math.radians(P["flex"] * (1 - X.ease(a)))   # kickback: a = 0 bent ... a = 1 straight
+        th = math.radians(P["flex"] * (1 - X.ease(a)) + 8.0 * X.ease(a))   # a = 1 nearly straight (no lockout past 0)
         th = math.radians(P["flex"]) - th if False else th
     b.normalize()
     f = (u * math.cos(th) + b * math.sin(th)).normalized()
@@ -128,8 +128,12 @@ def _body(st, a):
             axis, bar_axis = V((0, 0, 1)) if P["mode"] != "lying" else f, f
         elif st["kind"] in ("barbell", "ez_bar"):
             axis, bar_axis = V((1, 0, 0)), V((-sx, 0, 0))
+        elif P["mode"] == "kickback":                    # neutral grip, handle across the forearm
+            ref = V((0, -1, -0.6))                       # index forward when hanging, down when extended
+            bar_axis = (ref - f * ref.dot(f)).normalized()
+            axis = -bar_axis
         else:
-            axis, bar_axis = (V((0, 1, 0)), V((0, -1, 0))) if P["mode"] == "kickback" else (V((1, 0, 0)), V((-sx, 0, 0)))
+            axis, bar_axis = V((1, 0, 0)), V((-sx, 0, 0))
         c = wrist + f * 0.08
         if P["mode"] in ("overhead", "lying") and not st["shared"]:
             c.x = sx * max(abs(c.x), P["grip_half"]) if st["kind"] in ("barbell", "ez_bar") else c.x

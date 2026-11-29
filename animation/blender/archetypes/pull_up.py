@@ -76,8 +76,8 @@ def _body(st, a, solving=False):
     rig.pose.bones["pelvis"].matrix = m
     X.update()
     for s in "LR":                                     # knees bent, feet crossed behind: clear of the floor
-        X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(12.0 + 6 * e)), ("Z", 3.0 if s == "L" else -3.0))
-        X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", -(68.0 + 6 * e)))
+        X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(12.0 + 6 * e)))   # knees straight ahead
+        X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", 68.0 + 6 * e))      # +X flexes the knee
         X.pose.set_local(rig.pose.bones[f"foot.{s}"], ("X", -25.0))
     X.pose.set_local(rig.pose.bones["neck"], ("X", (12.0 if not P["behind"] else -25.0) * e))  # chin past the bar
     X.update()

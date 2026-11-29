@@ -77,7 +77,7 @@ def _body(st, a):
     low = (0.16 if not P["bench"] else 0.24)
     hz = low + (top + (0.0 if P["bench"] else 0.0) - low) * X.ease(a)
     if not P["bench"]:
-        hz = 0.12 + 0.30 * X.ease(a)
+        hz = 0.12 + 0.20 * X.ease(a)                    # top: knees - hips - shoulders in a line
     H = V((0.0, st["hip_y"], hz))
 
     def place(ang):
@@ -90,8 +90,9 @@ def _body(st, a):
         X.update()
         rig.location = H - (rig.matrix_world @ hip_rest)
         X.update()
-        X.pose.set_local(rig.pose.bones["chest"], ("X", -math.degrees(ang) * 0.85))
-        X.pose.set_local(rig.pose.bones["neck"], ("X", -math.degrees(ang) * 0.15 + 4.0))
+        # torso stays straight (the thoracic spine barely extends); the neck flexes (chin tucked)
+        # so the head rests on the floor / stays neutral on the bench
+        X.pose.set_local(rig.pose.bones["neck"], ("X", min(40.0, max(0.0, -math.degrees(ang))) + 4.0))
         X.update()
         sh = (X.joint(rig, "upperarm.L") + X.joint(rig, "upperarm.R")) / 2
         return sh.z
@@ -126,7 +127,8 @@ def _body(st, a):
         for s, sx in (("L", 1), ("R", -1)):
             g = c + V((sx * (0.30 if st["bar"] else 0.06), 0, 0))
             st["grip"][s] = (g, V((1, 0, 0)))
-            X.set_hand(T, s, X.hand_on_bar(rig, s, g, (-sx, 0, 0), (0, -0.2, 1), radius=r))
+            fd = (g - X.joint(rig, f"upperarm.{s}")).normalized()     # forearm roughly shoulder -> bar
+            X.set_hand(T, s, X.hand_on_bar(rig, s, g, (-sx, 0, 0), fd, radius=r))
         up = (0, 0, 1) if st["kind"] != "kettlebell" else (0, 0.3, 1)
         X.place_load(st["loads"][0], c, (1, 0, 0), up)
     X.update()

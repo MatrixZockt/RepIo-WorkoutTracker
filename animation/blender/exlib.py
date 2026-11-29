@@ -17,6 +17,7 @@ from mathutils import Matrix, Quaternion, Vector
 A = "/home/matrix/StudioProjects/RepIo/animation"
 sys.path.insert(0, f"{A}/blender")
 import build_character as bc  # noqa: E402  (landmarks only)
+import joints  # noqa: E402
 import muscles  # noqa: E402
 import pose  # noqa: E402
 import style  # noqa: E402
@@ -51,6 +52,7 @@ def scene(res=1080, samples=16, adaptive_threshold=0.05, fps=FPS, character="mal
     """adaptive_threshold=None leaves Cycles' own adaptive-sampling defaults (the curl's setting)."""
     style.reset()
     rig = pose.load_character(f"{A}/assets/character/mannequin_{character}.blend")
+    joints.apply(rig)                                  # anatomical range of motion on every joint
     style.render_settings(res=res, samples=samples)
     sc = bpy.context.scene
     if adaptive_threshold is not None:
@@ -108,17 +110,50 @@ def add_ik(rig, arms=True, legs=True):
         r = rig.pose.bones[f"{end}.{s}"].constraints.new("COPY_ROTATION")
         r.target = tgt
         T[f"{end}.{s}"], T[f"{pole}.{s}"] = tgt, pl
+    joints.move_rom_last(rig)                          # joint limits after IK / copied rotation
     return T
+
+
+def knee_poles(rig):
+    """Knees always track over the toes: each knee aim point sits in front of its foot, along the
+    foot's direction (and above the ankle). Called every frame (settle) and before calibration."""
+    for s in "LR":
+        t, p = bpy.data.objects.get(f"T_foot.{s}"), bpy.data.objects.get(f"P_knee.{s}")
+        if t is None or p is None:
+            continue
+        m = t.matrix_world
+        # the foot's heading from its lateral axis: unaffected by heel-up / toes-down pitch
+        rest = rig.data.bones[f"foot.{s}"].matrix_local.to_3x3()
+        up = V((0, 0, 1))
+        y0 = V((rest.col[1].x, rest.col[1].y, 0.0))
+        sgn = 1.0 if rest.col[0].cross(up).dot(y0) > 0 else -1.0
+        d = (m.to_3x3().col[0].cross(up)) * sgn
+        d.z = 0.0
+        if d.length < 1e-3:
+            continue
+        # "above the foot" turns with the foot: a laces-down rear foot (Bulgarian) aims the knee down
+        rel = m.to_3x3() @ rest.inverted()
+        lift = rel @ up
+        p.location = m.translation + d.normalized() * 0.7 + lift * 0.45
 
 
 def calibrate_poles(rig, T):
     """Find each IK constraint's pole angle so the elbow/knee really points at its pole target."""
+    knee_poles(rig)
     for lower, mid, pole in (("forearm", "upperarm", "elbow"), ("shin", "thigh", "knee")):
         for s in "LR":
             key = f"{pole}.{s}"
             if key not in T:
                 continue
             c = rig.pose.bones[f"{lower}.{s}"].constraints["IK"]
+            # bend the limb for the measurement (a straight limb has no bend direction): pull its
+            # target 40% toward the hip / shoulder, then restore it
+            tgt = c.target
+            saved = tgt.matrix_world.copy()
+            root0 = rig.matrix_world @ rig.pose.bones[f"{mid}.{s}"].head
+            m = saved.copy()
+            m.translation = root0.lerp(saved.translation, 0.6)
+            tgt.matrix_world = m
             best = (-2.0, 0.0)
             for deg in range(-180, 180, 15):
                 c.pole_angle = math.radians(deg)
@@ -133,6 +168,8 @@ def calibrate_poles(rig, T):
                 got = (got - axis * got.dot(axis)).normalized()
                 best = max(best, (got.dot(want), deg))
             c.pole_angle = math.radians(best[1])
+            tgt.matrix_world = saved
+    update()
 
 
 # ---- loads held in the hands -------------------------------------------------------------------
@@ -282,6 +319,7 @@ def settle(rig):
     """Scapulohumeral rhythm: the collarbone follows about a third of the upper arm's swing away from
     its rest direction (raise, reach forward, pull back), capped at RHYTHM_MAX degrees. Call after an
     archetype has posed the body; IK hands stay on their targets."""
+    knee_poles(rig)
     for s in "LR":
         rig.pose.bones[f"clavicle.{s}"].rotation_quaternion = (1, 0, 0, 0)
     update()

@@ -45,14 +45,14 @@ def pose(st, a):
     if "pu" in st:
         st["PU"].pose(st["pu"], 0.0)                     # dead hang
         if P["mode"] == "hang_knee":
-            th, kn = 100 * e, -110 * e
+            th, kn = 100 * e, 110 * e
         elif P["mode"] == "toes_bar":
-            th, kn = 140 * e, -10 * e
+            th, kn = 140 * e, 10 * e
         else:
-            th, kn = 92 * e, -4 * e
+            th, kn = 92 * e, 4 * e
         for s in "LR":                                   # override the hanging legs
             X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(8 + th)))      # -X = hip flexion
-            X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", min(-18 * (1 - e), kn) if kn else -18 * (1 - e)))
+            X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", max(18 * (1 - e), kn)))   # +X flexes the knee
             X.pose.set_local(rig.pose.bones[f"foot.{s}"], ("X", -25))
         X.pose.set_local(rig.pose.bones["spine"], ("X", 14 * e))   # pelvis curls up at the top
         X.update()
