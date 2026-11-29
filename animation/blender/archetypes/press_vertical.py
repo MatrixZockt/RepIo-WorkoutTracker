@@ -88,9 +88,13 @@ def _body(st, a):
     for s, sx in sides:
         g = P["grip_half"] + (P["grip_half_top"] - P["grip_half"]) * a
         y_rack = neck.y - (0.075 if not P["behind"] else -0.10)
+        z0 = sh[s].z + 0.045
         if not bar:
-            y_rack = sh[s].y - 0.02
-        z0 = sh[s].z + 0.045 if bar else sh[s].z + 0.06
+            if st["kind"] == "kettlebell":           # front rack: at the collarbone in front of the shoulder
+                y_rack, z0, g0 = sh[s].y - 0.16, sh[s].z + 0.03, 0.085   # hands near the chin
+            else:                                    # beside the head: elbows out, forearms vertical
+                y_rack, z0, g0 = sh[s].y - 0.05, sh[s].z + 0.20, abs(sh[s].x) + 0.24
+            g = g0 + (P["grip_half_top"] - g0) * a
         y1 = sh[s].y + 0.01                          # lockout over the shoulders / mid-foot
         lo, hi = z0, sh[s].z + st["arm"] + 0.2
         top = None
@@ -115,8 +119,24 @@ def _body(st, a):
         else:
             y = y_rack + (y1 - y_rack) * e
         c = V((sx * g, y, z))
-        st["grip"][s] = (c, V((1, 0, 0)))
-        X.set_hand(T, s, X.hand_on_bar(rig, s, c, (-sx, 0, 0), (0, 0, 1), ext=P["wrist_ext"], radius=r))
+        hand_axis = V((-sx, 0, 0))
+        if st["kind"] == "kettlebell":
+            # the bell hangs in front of / outside the forearm in the rack and behind it at lockout;
+            # the handle lies across that direction and turns with the hand
+            rack, mid, lock = V((sx * 0.72, -0.40, -0.55)), V((sx * 0.55, -0.55, -0.60)), V((0.0, 0.75, -0.65))
+            if a < 0.5:
+                bell = rack.lerp(mid, X.ease(a / 0.5))
+            else:
+                bell = mid.lerp(lock, X.ease(max(0.0, (a - 0.6) / 0.4)))
+            bell.normalize()
+            hand_axis = bell.cross(V((0, 0, 1))).normalized()
+            if hand_axis.dot(V((0, -1, 0)).lerp(V((-sx, 0, 0)), e)) < 0:
+                hand_axis = -hand_axis
+            st.setdefault("bell", {})[s] = bell
+        st["grip"][s] = (c, hand_axis if st["kind"] == "kettlebell" else V((1, 0, 0)))
+        hm = X.hand_on_bar(rig, s, c, hand_axis, (0, 0, 1), ext=P["wrist_ext"], radius=r)
+        X.set_hand(T, s, hm)
+        st.setdefault("hm", {})[s] = hm
     if P["single"]:                                  # free hand resting on the hip
         hip = X.joint(rig, "thigh.R")
         mm = Matrix.Rotation(math.radians(180), 4, "Y") @ rig.data.bones["hand.R"].matrix_local.to_3x3().to_4x4()
@@ -128,8 +148,11 @@ def _body(st, a):
             X.place_load(st["loads"][0], (cl + cr) / 2, (1, 0, 0))
         else:
             for o, s in zip(st["loads"], st["grip"]):
-                up = (0, -0.7, 0.7) if st["kind"] == "kettlebell" else (0, 0, 1)
-                X.place_load(o, st["grip"][s][0], (1, 0, 0), up)
+                up = V((0, 0, 1))
+                if st["kind"] == "kettlebell":       # rack: bell on the outside of the forearm; lockout: behind it
+                    sx = 1 if s == "L" else -1
+                    up = -st["bell"][s]
+                X.place_load(o, st["grip"][s][0], st["grip"][s][1], up)
     X.update()
 
 

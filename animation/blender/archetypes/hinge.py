@@ -78,7 +78,19 @@ def build(spec, rig):
           "pelvis_rest": rig.data.bones["pelvis"].matrix_local.copy(),
           "arm": (rig.data.bones["upperarm.L"].length + rig.data.bones["forearm.L"].length)}
     st["mid_y"] = P["foot"][1] - 0.06                # mid-foot (front is -Y)
-    if P["mode"] != "back" and P.get("lean_max") is None:
+    if P["mode"] == "deadlift" and n == 2:           # suitcase deadlift: sits down more, back more upright
+        P["drop"] = 0.36
+    if P["mode"] == "deadlift" and n == 2:           # suitcase: squat down with a fairly upright back
+        P["lean_max"] = 38.0
+        lo, hi = 0.1, 0.7
+        for _ in range(16):
+            P["drop"] = (lo + hi) / 2
+            _body(st, 1.0)
+            if _load_z(st) > _target_z(st):
+                lo = P["drop"]
+            else:
+                hi = P["drop"]
+    elif P["mode"] != "back" and P.get("lean_max") is None:
         P["lean_max"] = _solve_lean(st)
     _body(st, 0.5)
     X.calibrate_poles(rig, T)
@@ -153,11 +165,37 @@ def _body(st, a):
     sh = {s: X.joint(rig, f"upperarm.{s}") for s in "LR"}
     r = X.GRIP_R.get(st["kind"], 0.0145)
     reach = st["arm"] * 0.985
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromObject(X.body(), X.bpy.context.evaluated_depsgraph_get()) if st["kind"] else None
+    depth, below = X.LOAD_DEPTH.get(st["kind"], (0.0, 0.0))
+    single = len(st["loads"]) == 1 and st["kind"] in ("dumbbell", "kettlebell")
+    sides = P["mode"] == "deadlift" and len(st["loads"]) == 2       # suitcase: weights at the sides
     for s, sx in (("L", 1), ("R", -1)):
+        if sides:
+            lo, hi = sh[s].z - reach - 0.25, sh[s].z
+            for _ in range(16):
+                z = (lo + hi) / 2
+                c = V((sh[s].x + sx * 0.10, sh[s].y, z))
+                hm = X.hand_on_bar(rig, s, c, (0, -1, 0), (0, 0, -1), radius=r)
+                if (hm.translation - sh[s]).length > reach:
+                    lo = z
+                else:
+                    hi = z
+            st["grip"][s] = (c, V((0, 1, 0)))
+            X.set_hand(T, s, hm)
+            continue
         lo, hi = sh[s].z - reach - 0.25, sh[s].z
         for _ in range(16):                         # load z so the wrist is at arm's length
             z = (lo + hi) / 2
-            c = V((sx * P["grip_half"], st["mid_y"], z))
+            y = st["mid_y"]
+            if tree is not None:                    # the load slides down the front of the legs
+                if st["kind"] in ("barbell", "ez_bar") or single:
+                    xs = [i * 0.03 for i in range(-6, 7)]
+                else:
+                    xs = [sx * P["grip_half"] + i * 0.025 for i in range(-4, 5)]
+                for zz in (z, z - below) if below else (z,):
+                    y = min(y, X.body_front_y(xs, zz, tree) - depth - 0.006)
+            c = V((sx * P["grip_half"], y, z))
             hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), (0, 0, -1), ext=P["wrist_ext"], radius=r)
             if (hm.translation - sh[s]).length > reach:
                 lo = z
@@ -170,8 +208,8 @@ def _body(st, a):
         if len(st["loads"]) == 1:
             X.place_load(st["loads"][0], (cl + cr) / 2, (1, 0, 0))
         else:
-            X.place_load(st["loads"][0], cl, (1, 0, 0))
-            X.place_load(st["loads"][1], cr, (1, 0, 0))
+            X.place_load(st["loads"][0], cl, st["grip"]["L"][1])
+            X.place_load(st["loads"][1], cr, st["grip"]["R"][1])
     X.update()
 
 

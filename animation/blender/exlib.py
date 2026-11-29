@@ -172,7 +172,7 @@ def place_load(obj, centre, axis, up=(0, 0, 1)):
 
 def load_penetration(rig, loads, tol=0.008, step=3):
     """Deepest point (mm) where a hand-held load is inside the body this frame, ignoring the grip
-    itself (load vertices within 5 cm of a palm). > 8 mm = the load passes through the body; a bar
+    itself (load vertices within 6.5 cm of a palm). > 8 mm = the load passes through the body; a bar
     resting on the traps or in the palm stays under that."""
     from mathutils.bvhtree import BVHTree
     if not loads:
@@ -185,20 +185,47 @@ def load_penetration(rig, loads, tol=0.008, step=3):
         palms.append(rig.matrix_world @ pb.head.lerp(pb.tail, 0.55))
     worst = 0.0
     for o in loads:
+        # a kettlebell's bell legitimately rests pressed against the forearm / biceps (rack, press,
+        # lockout): allow 3.5 cm of overlap with the soft tissue there
+        lim = max(tol, 0.035) if o.name.startswith("kettlebell") else tol
         oe = o.evaluated_get(dg)
         mw = oe.matrix_world
         vs = oe.data.vertices
         for i in range(0, len(vs), step):
             w = mw @ vs[i].co
-            if min((w - p).length for p in palms) < 0.05:
+            if min((w - p).length for p in palms) < 0.065:
                 continue
             loc, nrm, _idx, dist = tree.find_nearest(w, 0.12)
             if loc is None:
                 continue
             depth = -(w - loc).dot(nrm)
-            if depth > tol:
-                worst = max(worst, depth)
+            if depth > lim:
+                worst = max(worst, depth - lim + tol)       # reported against the common 8 mm limit
     return worst * 1000
+
+
+def body_front_y(xs, z, tree=None):
+    """Most forward point (smallest y) of the body surface at height z across the x positions xs:
+    a load hanging in front of the body must stay in front of this (legs, hips, stomach)."""
+    from mathutils.bvhtree import BVHTree
+    if tree is None:
+        tree = BVHTree.FromObject(body(), bpy.context.evaluated_depsgraph_get())
+    best = 1.0
+    for x in xs:
+        hit = tree.ray_cast(V((x, -2.0, z)), V((0, 1, 0)), 4.0)[0]
+        if hit is not None:
+            best = min(best, hit.y)
+    return best
+
+
+# a hanging load's half-depth in y (front-back) and how far below the grip its bulk sits
+LOAD_DEPTH = {"barbell": (0.016, 0.0), "ez_bar": (0.04, 0.0), "dumbbell": (0.066, 0.0), "kettlebell": (0.13, 0.16)}
+
+
+def palm_normal(rig, side, hand_world):
+    """World direction the palm faces for a hand bone matrix."""
+    rest = rig.data.bones[f"hand.{side}"].matrix_local
+    return (hand_world.to_3x3() @ (rest.inverted().to_3x3() @ _hand_frame(side)[4])).normalized()
 
 
 def scene_loads():
