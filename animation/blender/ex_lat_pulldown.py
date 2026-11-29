@@ -89,7 +89,7 @@ def build():
     for s, sx in (("L", 1), ("R", -1)):
         p, axis = grip_on_bar(bar_point(0.5), sx)
         st["grips"].update(X.fit_fingers(rig, s, p, axis, 0.017))
-    X.camera(target=(0, -0.10, 1.25), azimuth=148, elevation=12, distance=4.3, lens=55)
+    X.camera(target=(0, -0.20, 1.12), azimuth=148, elevation=12, distance=5.2, lens=55)   # whole machine in frame
     return st
 
 

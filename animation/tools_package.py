@@ -83,5 +83,7 @@ rep = (f"frames delivered: {len(crops)} ({len(src)} rendered) @ {FPS} fps, {tw}x
        f"seam ok: {seam <= max(steps) * 1.05}\n"
        f"clip.mp4 {kb(f'{out}/clip.mp4'):.1f} KB  clip.webp {kb(f'{out}/clip.webp'):.1f} KB  "
        f"poster.webp {kb(f'{out}/poster.webp'):.1f} KB  preview.mp4 {kb(f'{out}/preview.mp4'):.1f} KB\n")
+edge = any(b[0] <= 1 or b[1] <= 1 or b[2] >= W - 1 or b[3] >= H - 1 for b in boxes)
+rep += f"cropped at frame edge: {edge}{'  <-- WARNING: move the camera back' if edge else ''}\n"
 open(f"{out}/loop-check.txt", "w").write(rep)
 print(rep)

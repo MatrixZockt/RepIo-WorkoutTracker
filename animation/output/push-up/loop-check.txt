@@ -1,3 +1,4 @@
 frames delivered: 40 (21 rendered) @ 20 fps, 750x512
-mean step: 6.187  max step: 8.692  seam: 1.615  seam ok: True
-clip.mp4 82.7 KB  clip.webp 535.8 KB  poster.webp 17.9 KB  preview.mp4 86.5 KB
+mean step: 6.181  max step: 8.686  seam: 1.603  seam ok: True
+clip.mp4 84.7 KB  clip.webp 534.5 KB  poster.webp 17.8 KB  preview.mp4 86.4 KB
+cropped at frame edge: False

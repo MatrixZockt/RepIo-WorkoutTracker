@@ -59,7 +59,7 @@ def build():
     state["grips"] = {}
     for s, sx in (("L", 1), ("R", -1)):
         state["grips"].update(X.fit_fingers(rig, s, pt + V((sx * GRIP_HALF, 0, 0)), (1, 0, 0), 0.01425))
-    X.camera(target=(0, -0.10, 0.72), azimuth=-35, elevation=30, distance=3.7, lens=55)   # from the feet, a touch to the side
+    X.camera(target=(0, -0.10, 0.72), azimuth=-35, elevation=30, distance=4.4, lens=55)   # from the feet, a touch to the side
     return state
 
 

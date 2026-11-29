@@ -116,8 +116,10 @@ def calibrate_poles(rig, T):
 
 
 # ---- grips ------------------------------------------------------------------------------------
-def _dumbbell_grip_matrix(side):
-    """The approved curl grip: handle placement in armature REST space for this hand."""
+def _dumbbell_grip_matrix(side, press=False):
+    """Handle placement in armature REST space for this hand. press=False is the approved curl
+    grip (dumbbell hanging in the fingers); press=True puts a bar in the palm, stacked over the
+    wrist, so the palm carries the weight (presses, squats, pulldowns)."""
     f = (lambda v: v) if side == "L" else bc.mirror
     ki, kp = f(bc.FINGERS["index"][0]), f(bc.FINGERS["pinky"][0])
     wrist = f(bc.J["wrist"])
@@ -127,17 +129,20 @@ def _dumbbell_grip_matrix(side):
     palm = axis.cross(down).normalized()
     if palm.x * (1 if side == "L" else -1) > 0:
         palm = -palm
-    centre = mid + palm * (0.0155 + 0.013) + down * 0.016
+    if press:   # bar rests in the palm, stacked over the wrist: the palm carries the weight
+        centre = wrist.lerp(mid, 0.55) + palm * (0.0145 + 0.007)
+    else:       # dumbbell hangs in the fingers (curl)
+        centre = mid + palm * (0.0155 + 0.013) + down * 0.016
     y = down.cross(axis).normalized()
     m = Matrix((axis, y, axis.cross(y))).transposed().to_4x4()
     m.translation = centre
     return m
 
 
-def grip_offset(rig, side):
+def grip_offset(rig, side, press=True):
     """G: handle frame expressed in the hand bone's REST frame (constant for every grip)."""
     hand_rest = rig.data.bones[f"hand.{side}"].matrix_local
-    return hand_rest.inverted() @ _dumbbell_grip_matrix(side)
+    return hand_rest.inverted() @ _dumbbell_grip_matrix(side, press)
 
 
 def hand_on_bar(rig, side, point, bar_axis, forearm_dir):
@@ -192,19 +197,23 @@ def fit_fingers(rig, side, centre, axis, radius):
             pb = rig.pose.bones[f"{f}{j}.{side}"]
             pre = [("Z", spread[f])] if j == 1 and f in spread else []
             target = radius + FINGER_HALF[j]
-            best, err_best = 0, 1e9
-            for a in range(0, (100 if f != "thumb" else 70) + 1, 2):
-                pose.set_local(pb, *pre, ("X", sign * a))
-                tip = rig.matrix_world @ pb.tail
-                d = tip - V(centre)
-                dist = (d - axis * d.dot(axis)).length
-                if abs(dist - target) < err_best:
-                    best, err_best = a, abs(dist - target)
-                if dist <= target:
-                    best = a
-                    break
-            pose.set_local(pb, *pre, ("X", sign * best))
-            out[pb.name] = pre + [("X", sign * best)]
+            # the thumb tries both directions: it wraps over the bar the way that reaches it
+            signs = (sign, -sign) if f == "thumb" else (sign,)
+            best, err_best, touched = (sign, 0), 1e9, False
+            for sg in signs:
+                for a in range(0, (100 if f != "thumb" else 70) + 1, 2):
+                    pose.set_local(pb, *pre, ("X", sg * a))
+                    tip = rig.matrix_world @ pb.tail
+                    d = tip - V(centre)
+                    dist = (d - axis * d.dot(axis)).length
+                    if not touched and abs(dist - target) < err_best:
+                        best, err_best = (sg, a), abs(dist - target)
+                    if dist <= target:
+                        if not touched or a < best[1]:
+                            best, touched = (sg, a), True
+                        break
+            pose.set_local(pb, *pre, ("X", best[0] * best[1]))
+            out[pb.name] = pre + [("X", best[0] * best[1])]
     return out
 
 

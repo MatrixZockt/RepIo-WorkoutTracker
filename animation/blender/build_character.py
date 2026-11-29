@@ -507,7 +507,7 @@ def main():
     make_shorts(body)
     step('make_shorts')
     bpy.data.objects.remove(cage)
-    muscles.write_masks(body.data)
+    muscles.write_masks(body)
     body.data.attributes.new("hl", "FLOAT", "POINT")
     step('muscle_attr')
     body.data.materials.clear()

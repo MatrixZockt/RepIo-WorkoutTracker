@@ -5,7 +5,7 @@ import style, pose, muscles
 style.reset()
 rig = pose.load_character()
 me = bpy.data.objects["Mannequin"].data
-t0 = time.time(); masks = muscles.write_masks(me); print("MASKS", round(time.time() - t0, 1), "s", {k: int((v > 0.5).sum()) for k, v in masks.items()})
+t0 = time.time(); masks = muscles.write_masks(bpy.data.objects["Mannequin"]); print("MASKS", round(time.time() - t0, 1), "s", {k: int((v > 0.5).sum()) for k, v in masks.items()})
 groups = os.environ.get("GROUPS", "all")
 muscles.set_highlight(me, list(masks) if groups == "all" else groups.split(","))
 style.render_settings(res=int(os.environ.get("RES", "800")), samples=24); style.world(); style.lights()

@@ -1,81 +1,91 @@
-"""Anatomical muscle highlights: each muscle is placed where it really lies, not painted on.
+"""Anatomical muscle atlas: every muscle drawn at its real position, size and outline.
 
-A muscle is a set of fibre strands. Each strand runs from the muscle's origin to its insertion
-(anatomical landmarks on this body, left side; the right side is mirrored). Its control points are
-dropped onto the skin facing the muscle's side, and the strand gets a belly profile: narrow at the
-tendons, full at the belly (or a fan, wide at the origin, for pecs/lats/glutes). Skin within the
-strand's width (and within a shallow depth, so the far side of a limb never lights up) belongs to
-the muscle. The result is written as a point attribute `m_<group>` (0..1 with a soft edge) for each
-of the 18 muscle groups the app uses; an exercise mixes its groups into `hl` for the shader.
+Muscles are drawn the way anatomy charts draw them, as outlines on the body, measured on this
+mannequin (orthographic front/back/side views with a 5 cm grid, renders/anatomy/):
+
+- Torso muscles are outlines in the front, back or side view (x/z or y/z, metres, left side;
+  the right side is mirrored). A vertex belongs to the muscle when its rest position falls inside
+  the outline AND its skin faces that view (so the front outline never lights the back).
+- Limb muscles are outlines on the limb's unrolled surface: t = position along the bone
+  (0 = proximal joint, 1 = distal joint; negative t reaches above the joint, e.g. the deltoid
+  over the shoulder) and theta = angle around the bone (0 = front, +90 = outer side,
+  180 = back, -90 = inner side). Only vertices bound to that limb's bones count.
+
+Masks are diffused over the surface and re-sharpened so every outline is one clean shape, then
+stored as point attributes m_<group>; an exercise picks its groups into `hl` for the shader.
 """
 import math
 
 import numpy as np
-from mathutils import Vector
-from mathutils.kdtree import KDTree
 
-V = Vector
+# rest-pose joints (left side), from build_character.J
+S, E, W = np.array((0.172, 0.006, 1.352)), np.array((0.2941, 0.0, 1.0905)), np.array((0.3758, -0.0635, 0.8816))
+H, K, A = np.array((0.093, -0.005, 0.885)), np.array((0.1389, 0.0173, 0.4478)), np.array((0.170, 0.038, 0.078))
 
-# ---- rest-pose landmarks (A-pose, left side) -------------------------------------------------
-S, E, W = V((0.172, 0.006, 1.352)), V((0.2941, 0.0, 1.0905)), V((0.3758, -0.0635, 0.8816))
-H, K, A = V((0.093, -0.005, 0.885)), V((0.1389, 0.0173, 0.4478)), V((0.170, 0.038, 0.078))
+ARM_BONES = ("clavicle", "upperarm", "forearm", "hand", "thumb", "index", "middle", "ring", "pinky")
+LEG_BONES = ("thigh", "shin", "foot", "toe")
 
-
-def on(a, b, t, dx=0.0, dy=0.0, dz=0.0):
-    return a.lerp(b, t) + V((dx, dy, dz))
-
-
-def fan(o0, o1, ins, facing, half_w, bulge=(0, 0, 0), n=8, kind="fan"):
-    """Fan-shaped muscle: n strands from points spread along the origin line o0->o1 to one
-    insertion, each bowed outward by `bulge` at its middle, overlapping into one smooth sheet."""
-    out = []
-    for i in range(n):
-        o = o0.lerp(o1, i / (n - 1))
-        mid = o.lerp(ins, 0.5) + V(bulge)
-        out.append(([o, mid, ins], facing, half_w, kind))
-    return out
-
-
-FUSI = "fusiform"   # tendon - belly - tendon
-FAN = "fan"         # wide at the origin, narrowing to the insertion
-STRIP = "strip"     # even width, rounded ends
-
-# group: [(points, facing, max half-width, profile)]   points run origin -> insertion
-MUSCLES = {
-    "biceps": [([on(S, E, 0.24, dy=-0.05), on(S, E, 0.58, dy=-0.06), on(S, E, 0.93, dy=-0.045)], (0, -1, 0), 0.032, FUSI)],
-    "triceps": [([on(S, E, 0.12, dy=0.05), on(S, E, 0.5, dy=0.06), on(S, E, 0.95, dy=0.04)], (0.2, 1, 0), 0.030, FUSI),
-                ([on(S, E, 0.15, dx=0.03, dy=0.035), on(S, E, 0.55, dx=0.045, dy=0.03), on(S, E, 0.9, dx=0.02, dy=0.03)], (1, 0.6, 0), 0.020, FUSI)],
-    "front_delts": [([V((0.125, -0.06, 1.405)), V((0.18, -0.06, 1.33)), on(S, E, 0.40, dx=0.02, dy=-0.025)], (0.4, -1, 0.3), 0.024, FUSI)],
-    "lateral_delts": [([V((0.185, 0.0, 1.43)), V((0.235, -0.005, 1.36)), on(S, E, 0.40, dx=0.04)], (1, 0, 0.35), 0.028, FUSI)],
-    "rear_delts": [([V((0.12, 0.075, 1.405)), V((0.19, 0.06, 1.35)), on(S, E, 0.40, dx=0.02, dy=0.03)], (0.4, 1, 0.3), 0.024, FUSI)],
-    "forearms": [([on(E, W, 0.05, dx=-0.02, dy=-0.03), on(E, W, 0.45, dx=-0.01, dy=-0.035), on(E, W, 0.95, dy=-0.02)], (-0.5, -1, 0), 0.022, FUSI),
-                 ([on(E, W, 0.05, dx=0.03, dy=0.02), on(E, W, 0.45, dx=0.03, dy=0.02), on(E, W, 0.95, dx=0.02, dy=0.01)], (1, 0.6, 0), 0.020, FUSI)],
-    "pectorals": fan(V((0.012, -0.12, 1.14)), V((0.012, -0.12, 1.36)), V((0.155, -0.06, 1.305)), (0, -1, 0.1), 0.040,
-                     bulge=(0.0, -0.025, 0.0), n=14) + fan(V((0.03, -0.11, 1.385)), V((0.11, -0.09, 1.395)), V((0.158, -0.06, 1.315)),
-                                                   (0, -1, 0.3), 0.020, n=4, kind="fusiform"),
-    "abs": [([V((0.035, -0.125, 0.94)), V((0.04, -0.135, 1.08)), V((0.05, -0.13, 1.22))], (0, -1, 0), 0.036, STRIP)],
-    "obliques": [([V((0.125, -0.07, 1.17)), V((0.13, -0.07, 1.08)), V((0.115, -0.08, 0.99))], (1, -0.7, 0), 0.034, FUSI),
-                 ([V((0.15, -0.02, 1.15)), V((0.15, -0.01, 1.07)), V((0.14, 0.0, 0.99))], (1, -0.1, 0), 0.030, FUSI)],
-    "lats": fan(V((0.025, 0.11, 0.99)), V((0.04, 0.105, 1.22)), V((0.15, 0.045, 1.27)), (0.5, 1, 0), 0.034,
-                bulge=(0.04, 0.0, 0.0)) + fan(V((0.06, 0.105, 0.98)), V((0.11, 0.08, 0.99)), V((0.15, 0.045, 1.27)),
-                                              (0.6, 1, 0), 0.030, n=4, bulge=(0.03, 0.0, 0.0)),
-    "upper_traps": fan(V((0.015, 0.06, 1.465)), V((0.015, 0.085, 1.36)), V((0.165, 0.03, 1.415)), (0.3, 0.7, 0.8), 0.024,
-                       bulge=(0, 0.01, 0.02), n=6),
-    "spinal_erectors": [([V((0.03, 0.11, 0.96)), V((0.035, 0.115, 1.12)), V((0.035, 0.10, 1.30))], (0, 1, 0), 0.022, STRIP)],
-    "glutes": fan(V((0.012, 0.12, 0.90)), V((0.13, 0.10, 1.0)), V((0.165, 0.06, 0.80)), (0.3, 1, 0), 0.058,
-                  bulge=(0, 0.04, 0), n=12, kind="fusiform"),
-    "hip_abductors": [([V((0.15, 0.02, 0.99)), V((0.17, 0.01, 0.92)), V((0.175, 0.0, 0.82))], (1, 0, 0), 0.035, FUSI)],
-    "quadriceps": [([on(H, K, 0.08, dy=-0.07), on(H, K, 0.5, dy=-0.075), on(H, K, 0.92, dy=-0.06)], (0, -1, 0), 0.040, FUSI),
-                   ([on(H, K, 0.15, dx=0.045, dy=-0.055), on(H, K, 0.55, dx=0.05, dy=-0.055), on(H, K, 0.88, dx=0.03, dy=-0.05)], (0.6, -1, 0), 0.042, FUSI),
-                   ([on(H, K, 0.50, dx=-0.025, dy=-0.06), on(H, K, 0.78, dx=-0.035, dy=-0.06), on(H, K, 0.95, dx=-0.025, dy=-0.055)], (-0.4, -1, 0), 0.036, FUSI)],
-    "hip_adductors": [([V((0.025, -0.04, 0.83)), on(H, K, 0.35, dx=-0.06, dy=-0.01), on(H, K, 0.72, dx=-0.05)], (-1, -0.3, 0), 0.032, FAN)],
-    "hamstrings": [([on(H, K, 0.12, dx=-0.02, dy=0.08), on(H, K, 0.5, dx=-0.02, dy=0.075), on(H, K, 0.93, dx=-0.025, dy=0.05)], (0, 1, 0), 0.026, FUSI),
-                   ([on(H, K, 0.12, dx=0.015, dy=0.08), on(H, K, 0.5, dx=0.03, dy=0.07), on(H, K, 0.93, dx=0.035, dy=0.045)], (0.3, 1, 0), 0.026, FUSI)],
-    "calves": [([on(K, A, 0.06, dx=-0.02, dy=0.05), on(K, A, 0.30, dx=-0.022, dy=0.065), on(K, A, 0.62, dx=-0.01, dy=0.045)], (-0.2, 1, 0), 0.026, FUSI),
-               ([on(K, A, 0.06, dx=0.02, dy=0.05), on(K, A, 0.28, dx=0.022, dy=0.06), on(K, A, 0.55, dx=0.01, dy=0.045)], (0.3, 1, 0), 0.022, FUSI)],
+# ---- torso outlines: (view, polygon[(u, z)], facing vector for the left side) -------------------
+# front and back view: u = x;  side view: u = y (front is negative)
+TORSO = {
+    "pectorals": [("front", [(0.0, 1.405), (0.06, 1.41), (0.12, 1.395), (0.155, 1.37), (0.172, 1.31),
+                             (0.185, 1.25), (0.175, 1.195), (0.13, 1.172), (0.08, 1.168), (0.03, 1.178),
+                             (0.0, 1.19)], (0.15, -1, 0.15))],
+    "abs": [("front", [(0.0, 1.205), (0.045, 1.21), (0.078, 1.19), (0.088, 1.12), (0.086, 1.04),
+                       (0.077, 0.97), (0.056, 0.928), (0.02, 0.905), (0.0, 0.9)], (0, -1, 0))],
+    "obliques": [("front", [(0.086, 1.185), (0.132, 1.195), (0.158, 1.13), (0.158, 1.05), (0.145, 0.99),
+                            (0.122, 0.952), (0.094, 0.968), (0.09, 1.06)], (0.75, -0.65, 0))],
+    "upper_traps": [("back", [(0.0, 1.52), (0.035, 1.50), (0.07, 1.455), (0.13, 1.425), (0.185, 1.405),
+                              (0.175, 1.38), (0.11, 1.365), (0.06, 1.32), (0.035, 1.26), (0.0, 1.22)],
+                     (0.1, 1, 0.7))],
+    # V-shaped wing: top edge rises from mid-back (T7) to the armpit, outer edge curves down to
+    # the iliac crest, medial edge follows the spine; it wraps round the flank (side outline)
+    "lats": [("back", [(0.035, 1.22), (0.08, 1.235), (0.13, 1.258), (0.175, 1.285), (0.195, 1.25),
+                       (0.19, 1.18), (0.175, 1.11), (0.158, 1.04), (0.14, 0.995), (0.10, 0.99), (0.06, 1.01),
+                       (0.04, 1.07), (0.035, 1.15)], (0.6, 1, 0)),
+             ("side", [(0.095, 1.27), (0.04, 1.265), (0.0, 1.18), (-0.01, 1.10), (0.01, 1.03), (0.05, 1.02),
+                       (0.09, 1.10), (0.10, 1.20)], (1, 0.4, 0))],
+    "spinal_erectors": [("back", [(0.008, 1.32), (0.044, 1.30), (0.062, 1.12), (0.062, 0.98), (0.045, 0.92),
+                                  (0.008, 0.915)], (0, 1, 0))],
+    "glutes": [("back", [(0.004, 0.975), (0.06, 0.995), (0.12, 0.985), (0.165, 0.915), (0.175, 0.82),
+                         (0.155, 0.72), (0.10, 0.678), (0.04, 0.685), (0.004, 0.74)], (0.2, 1, 0))],
+    "hip_abductors": [("side", [(0.085, 0.995), (0.0, 1.005), (-0.07, 0.975), (-0.065, 0.88), (-0.025, 0.82),
+                                (0.04, 0.835), (0.09, 0.915)], (1, 0, 0))],
 }
 
-# app primary-muscle names -> groups
+# ---- limb outlines: (segment, bones, polygon[(t, theta_deg)]) ------------------------------------
+LIMB = {
+    "front_delts": [("arm", ("upperarm", "clavicle"),
+                     [(-0.17, -22), (-0.17, 42), (0.10, 66), (0.46, 86), (0.40, 56), (0.16, 4), (-0.02, -28)])],
+    "lateral_delts": [("arm", ("upperarm", "clavicle"),
+                       [(-0.19, 40), (-0.19, 142), (0.10, 120), (0.47, 96), (0.47, 80), (0.10, 62)])],
+    "rear_delts": [("arm", ("upperarm", "clavicle"),
+                    [(-0.17, 140), (-0.17, 208), (0.02, 218), (0.40, 112), (0.46, 100), (0.10, 122)])],
+    # fusiform: two heads emerge under the deltoid, full belly mid-arm, tapers into the tendon
+    "biceps": [("arm", ("upperarm",),
+                [(0.20, -28), (0.32, -55), (0.50, -66), (0.68, -62), (0.84, -46), (0.95, -24), (0.97, -12),
+                 (0.95, -2), (0.84, 18), (0.68, 34), (0.50, 38), (0.32, 30), (0.20, 6)])],
+    "triceps": [("arm", ("upperarm",),
+                 [(0.14, 108), (0.35, 94), (0.70, 100), (0.93, 145), (0.93, 215), (0.70, 256), (0.35, 262),
+                  (0.14, 244)])],
+    "forearms": [("forearm", ("forearm",),
+                  [(0.03, -105), (0.03, 245), (0.40, 240), (0.72, 205), (0.74, -60), (0.40, -95)])],
+    "quadriceps": [("thigh", ("thigh",),
+                    # narrow at the hip, vastus lateralis wraps the outer thigh, vastus medialis'
+                    # teardrop sits low on the inside above the knee; the groin is left to the adductors
+                    [(0.06, -8), (0.30, -35), (0.55, -48), (0.75, -78), (0.90, -80), (0.965, -40), (0.97, -5),
+                     (0.92, 25), (0.80, 90), (0.55, 122), (0.25, 110), (0.06, 45)])],
+    "hamstrings": [("thigh", ("thigh",),
+                    [(0.14, 146), (0.50, 128), (0.85, 134), (0.97, 146), (0.97, 214), (0.85, 226),
+                     (0.50, 234), (0.14, 214)])],
+    "hip_adductors": [("thigh", ("thigh",),
+                       [(0.0, -40), (0.0, -156), (0.30, -156), (0.62, -116), (0.68, -92), (0.40, -58)])],
+    "calves": [("shin", ("shin",),
+                [(0.04, 125), (0.22, 110), (0.45, 112), (0.72, 140), (0.80, 180), (0.72, 220), (0.45, 248),
+                 (0.22, 250), (0.04, 235)])],
+}
+SEGMENTS = {"arm": (S, E), "forearm": (E, W), "thigh": (H, K), "shin": (K, A)}
+
 APP_MUSCLE = {
     "Quadriceps": "quadriceps", "Lats": "lats", "Pectorals": "pectorals", "Glutes": "glutes", "Abs": "abs",
     "Front Deltoids": "front_delts", "Hamstrings": "hamstrings", "Biceps": "biceps", "Triceps": "triceps",
@@ -83,93 +93,91 @@ APP_MUSCLE = {
     "Hip Adductors": "hip_adductors", "Rear Deltoids": "rear_delts", "Obliques": "obliques", "Upper Traps": "upper_traps",
     "Hip Abductors": "hip_abductors",
 }
+GROUPS = list(TORSO) + [g for g in LIMB if g not in TORSO]
 
 
-def _profile(kind, t):
-    if kind == FUSI:
-        return max(0.0, math.sin(math.pi * t)) ** 0.6
-    if kind == FAN:
-        return max(0.0, 1.0 - 0.75 * t) * min(1.0, t / 0.08 + 0.4) * min(1.0, (1 - t) / 0.06 + 0.2)
-    return min(1.0, t / 0.08, (1 - t) / 0.08) if 0 < t < 1 else 0.0
+def _inside(px, py, poly):
+    """Vectorised even-odd point-in-polygon."""
+    poly = np.asarray(poly, np.float64)
+    x0, y0 = poly[:, 0], poly[:, 1]
+    x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
+    inside = np.zeros(px.shape, bool)
+    for a, b, c, d in zip(x0, y0, x1, y1):
+        cond = ((b > py) != (d > py)) & (px < (c - a) * (py - b) / (d - b + 1e-12) + a)
+        inside ^= cond
+    return inside
 
 
-def _catmull(pts, n=40):
-    p = [pts[0] * 2 - pts[1]] + list(pts) + [pts[-1] * 2 - pts[-2]]
-    out = []
-    for i in range(1, len(p) - 2):
-        for k in range(n):
-            t = k / n
-            a, b, c, d = p[i - 1], p[i], p[i + 1], p[i + 2]
-            out.append(0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t
-                              + (-a + 3 * b - 3 * c + d) * t ** 3))
-    out.append(pts[-1].copy())
-    return out
+def _weights(obj, names, n):
+    """Summed vertex weight of all groups whose name starts with any of `names`."""
+    idx = {g.index for g in obj.vertex_groups if g.name.startswith(names)}
+    w = np.zeros(n, np.float32)
+    for v in obj.data.vertices:
+        s = 0.0
+        for e in v.groups:
+            if e.group in idx:
+                s += e.weight
+        if s:
+            w[v.index] = s
+    return w
 
 
-def build_masks(me, depth=0.022, soft=0.18):
-    """Return {group: float32 array} for the rest-pose mesh `me`."""
+def build_masks(obj):
+    me = obj.data
     n = len(me.vertices)
     co = np.empty(n * 3, np.float32)
     me.vertices.foreach_get("co", co)
-    co = co.reshape(n, 3)
+    co = co.reshape(n, 3).astype(np.float64)
     nor = np.empty(n * 3, np.float32)
     me.vertex_normals.foreach_get("vector", nor)
-    nor = nor.reshape(n, 3)
-    kd = KDTree(n)
-    for i, p in enumerate(co):
-        kd.insert(p, i)
-    kd.balance()
-
-    def drop(p, facing):
-        """Nearest skin point to p whose normal faces the muscle's side."""
-        f = V(facing).normalized()
-        for _, i, _ in kd.find_n(p, 600):
-            if V(nor[i]).dot(f) > 0.25:
-                return V(co[i]), V(nor[i])
-        _, i, _ = kd.find(p)
-        return V(co[i]), V(nor[i])
-
-    masks = {}
-    for group, strands in MUSCLES.items():
-        m = np.zeros(n, np.float32)
-        for side in (1, -1):
-            for pts, facing, half_w, kind in strands:
-                pts = [V((p.x * side, p.y, p.z)) for p in pts]
-                fac = (facing[0] * side, facing[1], facing[2])
-                dropped = [drop(p, fac) for p in pts]
-                spine = _catmull([d[0] for d in dropped])
-                sp = np.array(spine, np.float32)
-                ns = len(sp)
-                # skin normal along the spine (from the nearest skin vertex of each sample)
-                snor = np.array([nor[kd.find(V(q))[1]] for q in sp], np.float32)
-                tang = np.gradient(sp, axis=0)
-                tang /= np.linalg.norm(tang, axis=1, keepdims=True) + 1e-9
-                lo, hi = sp.min(0) - half_w - depth, sp.max(0) + half_w + depth
-                cand = np.where(np.all((co > lo) & (co < hi), axis=1))[0]
-                if not len(cand):
-                    continue
-                c = co[cand]
-                d2 = ((c[:, None, :] - sp[None, :, :]) ** 2).sum(-1)
-                j = d2.argmin(1)
-                off = c - sp[j]
-                along = (off * tang[j]).sum(1)
-                dep = (off * snor[j]).sum(1)
-                wid = off - tang[j] * along[:, None] - snor[j] * dep[:, None]
-                wn = np.linalg.norm(wid, axis=1)
-                t = j / (ns - 1)
-                prof = np.array([_profile(kind, x) for x in t], np.float32)
-                end = ((j == 0) & (along < -0.002)) | ((j == ns - 1) & (along > 0.002))
-                e = (wn / np.maximum(half_w * prof, 1e-4)) ** 2 + (dep / depth) ** 2
-                val = np.clip((1.0 - e) / soft, 0, 1)
-                val[end | (prof < 0.05)] = 0
-                m[cand] = np.maximum(m[cand], val)
-        masks[group] = m
+    nor = nor.reshape(n, 3).astype(np.float64)
+    limb_w = _weights(obj, ARM_BONES + LEG_BONES, n)
+    bone_w = {}
+    masks = {g: np.zeros(n, np.float32) for g in GROUPS}
+    for side in (1, -1):
+        c = co.copy()
+        c[:, 0] *= side                              # mirror the right side onto the left
+        nm = nor.copy()
+        nm[:, 0] *= side
+        on_side = c[:, 0] >= -0.004
+        for g, outlines in TORSO.items():
+            for view, poly, facing in outlines:
+                f = np.array(facing, np.float64)
+                f /= np.linalg.norm(f)
+                u = c[:, 1] if view == "side" else c[:, 0]
+                half = (c[:, 1] < 0.03) if view == "front" else (c[:, 1] > -0.03) if view == "back" else True
+                # the lats' relief and their armpit end need looser facing/limb limits
+                face_min, limb_max = (-0.05, 0.85) if g == "lats" else (0.15, 0.6)
+                hit = _inside(u, c[:, 2], poly) & ((nm @ f) > face_min) & on_side & (limb_w < limb_max) & half
+                masks[g][hit] = 1.0
+        for g, outlines in LIMB.items():
+            for seg, bones, poly in outlines:
+                a, b = SEGMENTS[seg]
+                key = (bones, side)
+                if key not in bone_w:
+                    suffix = ".L" if side == 1 else ".R"
+                    bone_w[key] = _weights(obj, tuple(bn + suffix for bn in bones), n)
+                sel = (bone_w[key] > 0.35) & on_side
+                d = b - a
+                L2 = d @ d
+                t = ((c - a) @ d) / L2
+                radial = (c - a) - np.outer(t, d)
+                dn = d / math.sqrt(L2)
+                front = np.array((0.0, -1.0, 0.0)) - dn * (-dn[1])
+                front /= np.linalg.norm(front)
+                lat = np.cross(dn, front)
+                if lat[0] < 0:
+                    lat = -lat
+                theta = np.degrees(np.arctan2(radial @ lat, radial @ front))
+                hit = np.zeros(n, bool)
+                for shift in (0, 360, -360):              # outlines may cross the +-180 seam
+                    hit |= _inside(t, theta + shift, poly)
+                masks[g][hit & sel] = 1.0
     return masks
 
 
-def smooth_masks(me, masks, iterations=18, lo=0.30, hi=0.60):
-    """Diffuse each mask over the surface, then re-sharpen: the strands of a fan muscle merge
-    into one sheet with a single clean outline instead of a row of leaf shapes."""
+def smooth_masks(me, masks, iterations=12, lo=0.42, hi=0.58):
+    """Diffuse each mask over the surface, then re-sharpen: clean, slightly rounded outlines."""
     ed = np.empty(len(me.edges) * 2, np.int32)
     me.edges.foreach_get("vertices", ed)
     ed = ed.reshape(-1, 2)
@@ -189,8 +197,9 @@ def smooth_masks(me, masks, iterations=18, lo=0.30, hi=0.60):
     return masks
 
 
-def write_masks(me):
-    masks = smooth_masks(me, build_masks(me))
+def write_masks(obj):
+    me = obj.data
+    masks = smooth_masks(me, build_masks(obj))
     for g, m in masks.items():
         a = me.attributes.get(f"m_{g}") or me.attributes.new(f"m_{g}", "FLOAT", "POINT")
         a.data.foreach_set("value", m)
