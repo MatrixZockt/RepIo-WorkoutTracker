@@ -259,10 +259,13 @@ def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
            bones[1].matrix_local.inverted() @ bones[2].matrix_local]
     lens = [b.length for b in bones]
     # flexion sign: thumb flexion curls the tip across the palm toward the little finger
+    last = {}
+
     def chain(r1, r2, r3):
         m1 = hand_m @ rel[0] @ _rot(r1)
         m2 = m1 @ rel[1] @ _rot(r2)
         m3 = m2 @ rel[2] @ _rot(r3)
+        last["m2"], last["m3"] = m2, m3
         return [(m @ V((0, l * k, 0))) for m, l in ((m1, lens[0]), (m2, lens[1]), (m3, lens[2])) for k in (0.5, 1.0)]
     to_pinky = (mw @ rig.pose.bones[f"pinky1.{side}"].head) - (mw @ rig.pose.bones[f"index1.{side}"].head)
     tip0 = chain([], [], [])[-1]
@@ -331,6 +334,10 @@ def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
                         e += 30 * (short * 1000) ** 2
         e += (miss(pts[-1]) * 1000) ** 2 + 0.15 * ((pts[-1] - B).length * 1000) ** 2
         d3 = (pts[5] - pts[3]).normalized()
+        # the thumb's pad (the side it flexes toward) faces the bar / fingers, never its nail
+        for key, p in (("m2", pts[2]), ("m3", pts[4])):
+            pad = (last[key].to_3x3() @ V((0, 0, sg))).normalized()
+            e += 500 * (1 - pad.dot(-radial(p)))
         e += 600 * (1 - d3.dot(want_dir))                # the thumb's last segment points the right way
         e += 0.002 * sum(a * a for a in v)          # prefer relaxed joints
         return e
