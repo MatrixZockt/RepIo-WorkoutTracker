@@ -234,6 +234,33 @@ def scene_loads():
     return [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in names]
 
 
+def plant_feet(rig, T, foot=(0.13, 0.03, 0.078), toe_out=8.0, knee_pole=(0.30, -0.80, 0.50)):
+    """Standing: both feet on the floor at +-foot.x (toes out), knees pointing over the toes."""
+    for s, sx in (("L", 1), ("R", -1)):
+        rest = rig.data.bones[f"foot.{s}"].matrix_local.to_3x3()
+        m = (Matrix.Rotation(math.radians(toe_out * sx), 3, "Z") @ rest).to_4x4()
+        m.translation = V((sx * foot[0], foot[1], foot[2]))
+        T[f"foot.{s}"].matrix_world = m
+        T[f"knee.{s}"].location = V((sx * knee_pole[0], knee_pole[1], knee_pole[2]))
+
+
+def hang_at_side(rig, s, sx, arm, radius, out=0.10, rise=0.0, y=None, axis=(0, -1, 0)):
+    """Grip point and hand matrix for a load (or empty hand) hanging at arm's length beside the
+    thigh, neutral grip (index finger forward). rise lifts it (shrugs)."""
+    sh = joint(rig, f"upperarm.{s}")
+    lo, hi = sh.z - arm - 0.25, sh.z
+    for _ in range(16):
+        z = (lo + hi) / 2
+        c = V((sh.x + sx * out, sh.y if y is None else y, z))
+        hm = hand_on_bar(rig, s, c, axis, (0, 0, -1), radius=radius)
+        if (hm.translation - sh).length > arm * 0.985:
+            lo = z
+        else:
+            hi = z
+    c = c + V((0, 0, rise))
+    return c, hand_on_bar(rig, s, c, axis, (0, 0, -1), radius=radius)
+
+
 # ---- shoulder rhythm --------------------------------------------------------------------------
 RHYTHM, RHYTHM_MAX = 0.33, 30.0
 
@@ -255,6 +282,9 @@ def settle(rig):
         q = d0.rotation_difference(d)
         k = min(RHYTHM, math.radians(RHYTHM_MAX) / max(q.angle, 1e-6))
         q = Quaternion().slerp(q, k)
+        raise_deg = float(rig.get("clav_raise", 0.0))
+        if raise_deg:                                  # shrug: elevate the shoulder girdle
+            q = Quaternion((0, 0, 1), math.radians(raise_deg * (1 if s == "L" else -1))) @ q
         cl = rig.pose.bones[f"clavicle.{s}"]
         rc = c_rest.inverted() @ cl.bone.matrix_local.to_3x3()        # clavicle rest in chest frame
         cl.rotation_quaternion = (rc.inverted() @ q.to_matrix() @ rc).to_quaternion()
