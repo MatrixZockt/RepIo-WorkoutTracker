@@ -1,0 +1,7 @@
+id = "sphinx-pose"
+name = "Sphinx Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

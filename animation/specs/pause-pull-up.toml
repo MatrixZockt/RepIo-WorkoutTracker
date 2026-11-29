@@ -1,0 +1,7 @@
+id = "pause-pull-up"
+name = "Pause Pull-Up"
+archetype = "pull_up"
+equipment = ["pull_up_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

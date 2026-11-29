@@ -1,0 +1,7 @@
+id = "double-kettlebell-clean"
+name = "Double Kettlebell Clean"
+archetype = "olympic_lift"
+equipment = ["kettlebell"]
+muscles = ["glutes"]
+loop = "full"
+status = "draft"

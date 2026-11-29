@@ -1,0 +1,7 @@
+id = "side-plank"
+name = "Side Plank"
+archetype = "hold_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

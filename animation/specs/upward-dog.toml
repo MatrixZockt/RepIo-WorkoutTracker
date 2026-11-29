@@ -1,0 +1,7 @@
+id = "upward-dog"
+name = "Upward-Facing Dog"
+archetype = "stretch_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

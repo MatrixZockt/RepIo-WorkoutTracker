@@ -1,0 +1,7 @@
+id = "bench-leg-pull-in"
+name = "Bench Leg Pull-In"
+archetype = "leg_raise"
+equipment = ["flat_bench"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

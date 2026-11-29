@@ -1,0 +1,7 @@
+id = "sumo-deadlift"
+name = "Sumo Deadlift"
+archetype = "hinge"
+equipment = ["barbell"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

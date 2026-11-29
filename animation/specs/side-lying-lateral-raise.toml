@@ -1,0 +1,7 @@
+id = "side-lying-lateral-raise"
+name = "Side-Lying Lateral Raise"
+archetype = "raise_lateral_front"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

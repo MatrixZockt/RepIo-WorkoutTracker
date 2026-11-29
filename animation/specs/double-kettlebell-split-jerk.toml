@@ -1,0 +1,7 @@
+id = "double-kettlebell-split-jerk"
+name = "Double Kettlebell Split Jerk"
+archetype = "olympic_lift"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

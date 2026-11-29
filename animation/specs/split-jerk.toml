@@ -1,0 +1,7 @@
+id = "split-jerk"
+name = "Split Jerk"
+archetype = "olympic_lift"
+equipment = ["barbell", "power_rack"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

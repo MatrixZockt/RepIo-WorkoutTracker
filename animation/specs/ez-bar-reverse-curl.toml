@@ -1,0 +1,7 @@
+id = "ez-bar-reverse-curl"
+name = "EZ-Bar Reverse Curl"
+archetype = "curl"
+equipment = ["ez_bar"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

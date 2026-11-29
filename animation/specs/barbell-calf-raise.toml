@@ -1,0 +1,7 @@
+id = "barbell-calf-raise"
+name = "Barbell Calf Raise"
+archetype = "calf_raise"
+equipment = ["barbell", "power_rack"]
+muscles = ["calves"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "isometric-neck-side"
+name = "Isometric Neck Lateral Flexion"
+archetype = "hold_static"
+equipment = []
+muscles = ["upper_traps"]
+loop = "still"
+status = "draft"

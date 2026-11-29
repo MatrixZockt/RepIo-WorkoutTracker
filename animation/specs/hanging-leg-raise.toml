@@ -1,0 +1,7 @@
+id = "hanging-leg-raise"
+name = "Hanging Leg Raise"
+archetype = "leg_raise"
+equipment = ["pull_up_bar"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

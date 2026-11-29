@@ -1,0 +1,7 @@
+id = "trx-squat"
+name = "TRX Squat"
+archetype = "squat"
+equipment = ["suspension_trainer"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

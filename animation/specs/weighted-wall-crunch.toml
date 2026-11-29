@@ -1,0 +1,7 @@
+id = "weighted-wall-crunch"
+name = "Weighted Wall Crunch"
+archetype = "crunch_situp"
+equipment = ["wall"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

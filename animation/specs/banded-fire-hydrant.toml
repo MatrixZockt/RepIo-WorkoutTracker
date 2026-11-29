@@ -1,0 +1,7 @@
+id = "banded-fire-hydrant"
+name = "Banded Fire Hydrant"
+archetype = "hip_abduction_adduction"
+equipment = ["resistance_band", "mini_band"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

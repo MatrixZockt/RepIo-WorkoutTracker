@@ -1,0 +1,7 @@
+id = "single-leg-glute-bridge-hold"
+name = "Single-Leg Glute Bridge Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "hack-squat-calf-raise"
+name = "Hack Squat Calf Raise"
+archetype = "calf_raise"
+equipment = ["calf_raise_standing", "hack_squat"]
+muscles = ["calves"]
+loop = "pingpong"
+status = "draft"

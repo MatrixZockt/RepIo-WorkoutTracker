@@ -1,0 +1,7 @@
+id = "barbell-pullover"
+name = "Barbell Pullover"
+archetype = "pullover"
+equipment = ["barbell", "flat_bench"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

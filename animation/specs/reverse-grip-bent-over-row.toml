@@ -1,0 +1,7 @@
+id = "reverse-grip-bent-over-row"
+name = "Reverse Grip Bent Over Row"
+archetype = "row_bent_over"
+equipment = ["barbell"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

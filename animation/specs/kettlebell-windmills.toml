@@ -1,0 +1,7 @@
+id = "kettlebell-windmills"
+name = "Kettlebell Windmills"
+archetype = "rotation_antirotation"
+equipment = ["kettlebell"]
+muscles = ["hip_adductors"]
+loop = "pingpong"
+status = "draft"

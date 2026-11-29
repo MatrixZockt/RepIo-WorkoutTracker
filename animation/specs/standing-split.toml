@@ -1,0 +1,7 @@
+id = "standing-split"
+name = "Standing Split"
+archetype = "stretch_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

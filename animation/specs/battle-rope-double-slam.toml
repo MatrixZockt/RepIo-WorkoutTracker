@@ -1,0 +1,7 @@
+id = "battle-rope-double-slam"
+name = "Battle Rope Double Slam"
+archetype = "cardio_locomotion"
+equipment = ["battle_ropes"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

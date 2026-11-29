@@ -1,0 +1,7 @@
+id = "archer-push-ups"
+name = "Archer Push Ups"
+archetype = "push_up"
+equipment = []
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

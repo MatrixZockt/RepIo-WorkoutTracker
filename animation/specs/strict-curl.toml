@@ -1,0 +1,7 @@
+id = "strict-curl"
+name = "Strict Curl"
+archetype = "curl"
+equipment = ["dumbbell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

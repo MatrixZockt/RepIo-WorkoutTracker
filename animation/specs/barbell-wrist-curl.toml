@@ -1,0 +1,7 @@
+id = "barbell-wrist-curl"
+name = "Barbell Wrist Curl"
+archetype = "wrist_curl"
+equipment = ["barbell"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "plate-loaded-glute-drive"
+name = "Plate-Loaded Glute Drive"
+archetype = "hip_thrust_bridge"
+equipment = ["glute_drive"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

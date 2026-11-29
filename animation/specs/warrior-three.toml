@@ -1,0 +1,7 @@
+id = "warrior-three"
+name = "Warrior III"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

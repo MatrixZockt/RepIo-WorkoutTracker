@@ -1,0 +1,7 @@
+id = "lying-leg-raise"
+name = "Lying Leg Raise"
+archetype = "leg_raise"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

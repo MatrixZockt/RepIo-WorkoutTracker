@@ -1,0 +1,7 @@
+id = "kettlebell-deadlift"
+name = "Kettlebell Deadlift"
+archetype = "hinge"
+equipment = ["kettlebell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

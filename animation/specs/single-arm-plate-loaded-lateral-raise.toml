@@ -1,0 +1,7 @@
+id = "single-arm-plate-loaded-lateral-raise"
+name = "Single-Arm Plate-Loaded Lateral Raise"
+archetype = "raise_lateral_front"
+equipment = ["lateral_raise_machine"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

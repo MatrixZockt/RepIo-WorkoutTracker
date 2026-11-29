@@ -1,0 +1,7 @@
+id = "cable-tricep-kickback"
+name = "Cable Tricep Kickback"
+archetype = "triceps_extension"
+equipment = ["att_ankle_strap", "cable_station"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

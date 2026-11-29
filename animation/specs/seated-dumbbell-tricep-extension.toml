@@ -1,0 +1,7 @@
+id = "seated-dumbbell-tricep-extension"
+name = "Seated Dumbbell Tricep Extension"
+archetype = "triceps_extension"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

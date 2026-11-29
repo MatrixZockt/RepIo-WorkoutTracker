@@ -1,0 +1,7 @@
+id = "trx-chest-press"
+name = "TRX Chest Press"
+archetype = "press_horizontal"
+equipment = ["suspension_trainer"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

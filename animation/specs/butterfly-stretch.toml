@@ -1,0 +1,7 @@
+id = "butterfly-stretch"
+name = "Butterfly Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

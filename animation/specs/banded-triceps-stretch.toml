@@ -1,0 +1,7 @@
+id = "banded-triceps-stretch"
+name = "Banded Triceps Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["triceps"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "dumbbell-hip-thrust"
+name = "Dumbbell Hip Thrust"
+archetype = "hip_thrust_bridge"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

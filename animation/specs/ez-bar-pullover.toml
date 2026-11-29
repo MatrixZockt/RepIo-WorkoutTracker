@@ -1,0 +1,7 @@
+id = "ez-bar-pullover"
+name = "EZ Bar Pullover"
+archetype = "pullover"
+equipment = ["flat_bench", "ez_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

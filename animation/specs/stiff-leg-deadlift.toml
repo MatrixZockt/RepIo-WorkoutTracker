@@ -1,0 +1,7 @@
+id = "stiff-leg-deadlift"
+name = "Stiff Leg Deadlift"
+archetype = "hinge"
+equipment = ["barbell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

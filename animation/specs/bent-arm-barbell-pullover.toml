@@ -1,0 +1,7 @@
+id = "bent-arm-barbell-pullover"
+name = "Bent Arm Barbell Pullover"
+archetype = "pullover"
+equipment = ["barbell", "flat_bench"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

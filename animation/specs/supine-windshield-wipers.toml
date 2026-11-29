@@ -1,0 +1,7 @@
+id = "supine-windshield-wipers"
+name = "Supine Windshield Wipers"
+archetype = "leg_raise"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

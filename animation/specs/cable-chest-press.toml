@@ -1,0 +1,7 @@
+id = "cable-chest-press"
+name = "Cable Chest Press"
+archetype = "press_horizontal"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

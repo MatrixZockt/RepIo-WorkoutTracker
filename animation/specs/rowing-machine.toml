@@ -1,0 +1,7 @@
+id = "rowing-machine"
+name = "Rowing Machine"
+archetype = "row_seated"
+equipment = ["rowing_machine"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

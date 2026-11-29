@@ -1,0 +1,7 @@
+id = "kneeling-wrist-stretch"
+name = "Kneeling Wrist Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["forearms"]
+loop = "still"
+status = "draft"

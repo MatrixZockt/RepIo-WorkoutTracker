@@ -1,0 +1,7 @@
+id = "hack-squat"
+name = "Hack Squat"
+archetype = "leg_press"
+equipment = ["hack_squat"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

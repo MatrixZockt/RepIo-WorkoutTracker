@@ -1,0 +1,7 @@
+id = "spoto-press"
+name = "Spoto Press"
+archetype = "press_horizontal"
+equipment = ["barbell", "flat_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

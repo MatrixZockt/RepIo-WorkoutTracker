@@ -1,0 +1,7 @@
+id = "double-kettlebell-rear-delt-row"
+name = "Double Kettlebell Rear Delt Row"
+archetype = "row_bent_over"
+equipment = ["kettlebell", "adjustable_bench"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

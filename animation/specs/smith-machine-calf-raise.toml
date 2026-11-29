@@ -1,0 +1,7 @@
+id = "smith-machine-calf-raise"
+name = "Calf Raise (Smith Machine)"
+archetype = "calf_raise"
+equipment = ["smith_machine"]
+muscles = ["calves"]
+loop = "pingpong"
+status = "draft"

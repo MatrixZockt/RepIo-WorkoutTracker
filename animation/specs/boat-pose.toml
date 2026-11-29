@@ -1,0 +1,7 @@
+id = "boat-pose"
+name = "Boat Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

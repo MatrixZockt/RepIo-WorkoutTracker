@@ -1,0 +1,7 @@
+id = "incline-db-curl"
+name = "Incline Dumbbell Curl"
+archetype = "curl"
+equipment = ["dumbbell", "adjustable_bench"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

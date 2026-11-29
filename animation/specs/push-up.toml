@@ -1,0 +1,8 @@
+id = "push-up"
+name = "Push-Up"
+archetype = "push_up"
+equipment = []
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "approved"
+camera = { target = [0, 0.05, 0.28], azimuth = -40, elevation = 6, distance = 3.4, lens = 55 }

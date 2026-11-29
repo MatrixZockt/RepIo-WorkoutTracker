@@ -1,0 +1,7 @@
+id = "v-sit"
+name = "V-Sit"
+archetype = "crunch_situp"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

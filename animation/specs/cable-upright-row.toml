@@ -1,0 +1,7 @@
+id = "cable-upright-row"
+name = "Cable Upright Row"
+archetype = "upright_row"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

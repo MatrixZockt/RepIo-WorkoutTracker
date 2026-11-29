@@ -1,0 +1,7 @@
+id = "banded-romanian-deadlift"
+name = "Banded Romanian Deadlift"
+archetype = "hinge"
+equipment = ["resistance_band"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

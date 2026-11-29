@@ -1,0 +1,7 @@
+id = "sled-row"
+name = "Sled Row"
+archetype = "row_seated"
+equipment = ["sled"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

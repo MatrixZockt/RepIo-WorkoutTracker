@@ -1,0 +1,7 @@
+id = "kettlebell-swing-clean"
+name = "Kettlebell Swing Clean"
+archetype = "olympic_lift"
+equipment = ["kettlebell"]
+muscles = ["hamstrings"]
+loop = "full"
+status = "draft"

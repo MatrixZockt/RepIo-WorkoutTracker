@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-bottoms-up-press"
+name = "One-Arm Kettlebell Bottoms-Up Press"
+archetype = "press_vertical"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

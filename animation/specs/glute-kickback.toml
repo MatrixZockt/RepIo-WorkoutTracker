@@ -1,0 +1,7 @@
+id = "glute-kickback"
+name = "Glute Kickback"
+archetype = "glute_kickback"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

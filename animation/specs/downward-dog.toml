@@ -1,0 +1,7 @@
+id = "downward-dog"
+name = "Downward-Facing Dog"
+archetype = "stretch_static"
+equipment = []
+muscles = ["calves"]
+loop = "still"
+status = "draft"

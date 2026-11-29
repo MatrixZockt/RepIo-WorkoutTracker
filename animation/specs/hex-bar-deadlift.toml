@@ -1,0 +1,7 @@
+id = "hex-bar-deadlift"
+name = "Hex Bar Deadlift"
+archetype = "hinge"
+equipment = ["hex_bar"]
+muscles = ["spinal_erectors"]
+loop = "pingpong"
+status = "draft"

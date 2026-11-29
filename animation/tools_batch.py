@@ -1,0 +1,70 @@
+"""Render, package and check a batch of exercises in one Blender start (GPU).
+
+  .venv/bin/python tools_batch.py bench-press squat          # by id
+  .venv/bin/python tools_batch.py --archetype curl           # a whole movement family
+  .venv/bin/python tools_batch.py --approved                 # every approved spec
+  options: --character female, --dry (list what would render)
+
+Specs whose archetype has no motion module yet are skipped and listed. Results go to
+output/<character>/<id>/ and one row per clip to output/qa.csv (frames, sizes, render time,
+loop seam, cropped at the frame edge -> PASS/CHECK).
+"""
+import argparse
+import csv
+import json
+import os
+import re
+import subprocess
+import time
+import tomllib
+from pathlib import Path
+
+A = Path("/home/matrix/StudioProjects/RepIo/animation")
+ap = argparse.ArgumentParser()
+ap.add_argument("ids", nargs="*")
+ap.add_argument("--archetype")
+ap.add_argument("--approved", action="store_true")
+ap.add_argument("--character", default="male")
+ap.add_argument("--dry", action="store_true")
+args = ap.parse_args()
+
+specs = {p.stem: tomllib.loads(p.read_text()) for p in sorted((A / "specs").glob("*.toml"))}
+pick = [s for i, s in specs.items()
+        if (i in args.ids) or (args.archetype and s["archetype"] == args.archetype)
+        or (args.approved and s.get("status") == "approved")]
+have = {p.stem for p in (A / "blender/archetypes").glob("*.py") if p.stem != "__init__"}
+todo = [s for s in pick if s["archetype"] in have]
+skipped = [s["id"] for s in pick if s["archetype"] not in have]
+print(f"{len(todo)} to render, {len(skipped)} without a motion yet" + (f": {', '.join(skipped[:12])}" if skipped else ""))
+if args.dry or not todo:
+    raise SystemExit
+
+env = {**os.environ, "BLENDER_USER_RESOURCES": str(A / "blender-user"), "CHARACTER": args.character, "MODE": "anim"}
+t0 = time.time()
+subprocess.run(["blender", "-b", "--python", str(A / "blender/render_exercise.py"), "--",
+                *[str(A / "specs" / f"{s['id']}.toml") for s in todo]], env=env, check=True,
+               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+rows = []
+for s in todo:
+    slug = f"{args.character}/{s['id']}"
+    meta = json.loads((A / "output" / slug / "render.json").read_text())
+    rep = subprocess.run([str(A / ".venv/bin/python"), str(A / "tools_package.py"), slug],
+                         env={**os.environ, "FPS": str(meta["fps"])}, capture_output=True, text=True, check=True).stdout
+    num = lambda pat: float(re.search(pat, rep).group(1))
+    seam_ok = "seam ok: True" in rep or meta["loop"] == "still"
+    cropped = "cropped at frame edge: True" in rep
+    rows.append({"id": s["id"], "character": args.character, "archetype": s["archetype"], "loop": meta["loop"],
+                 "frames_rendered": meta["frames"], "render_s": meta["seconds"],
+                 "clip_kb": num(r"clip\.mp4 ([\d.]+) KB"), "webp_kb": num(r"clip\.webp ([\d.]+) KB"),
+                 "seam_ok": seam_ok, "cropped": cropped, "qa": "PASS" if seam_ok and not cropped else "CHECK"})
+    print(f"{rows[-1]['qa']:5} {s['id']:<40} {meta['seconds']:>6}s  {rows[-1]['clip_kb']:>6} KB")
+
+qa = A / "output/qa.csv"
+old = [r for r in csv.DictReader(qa.open())] if qa.exists() else []
+keep = [r for r in old if (r["id"], r["character"]) not in {(r2["id"], r2["character"]) for r2 in rows}]
+with qa.open("w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0]))
+    w.writeheader()
+    w.writerows(keep + rows)
+print(f"done in {time.time() - t0:.0f}s - {sum(r['qa'] == 'PASS' for r in rows)}/{len(rows)} PASS -> output/qa.csv")

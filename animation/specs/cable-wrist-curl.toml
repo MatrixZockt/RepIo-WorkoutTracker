@@ -1,0 +1,7 @@
+id = "cable-wrist-curl"
+name = "Cable Wrist Curl"
+archetype = "wrist_curl"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

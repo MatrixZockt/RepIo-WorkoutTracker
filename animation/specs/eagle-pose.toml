@@ -1,0 +1,7 @@
+id = "eagle-pose"
+name = "Eagle Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

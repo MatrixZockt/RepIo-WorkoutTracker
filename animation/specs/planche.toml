@@ -1,0 +1,7 @@
+id = "planche"
+name = "Planche"
+archetype = "hold_static"
+equipment = ["dip_bars"]
+muscles = ["pectorals"]
+loop = "still"
+status = "draft"

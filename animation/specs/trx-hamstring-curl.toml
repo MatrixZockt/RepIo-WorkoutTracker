@@ -1,0 +1,7 @@
+id = "trx-hamstring-curl"
+name = "TRX Hamstring Curl"
+archetype = "leg_curl"
+equipment = ["suspension_trainer"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "double-db-overhead-carry"
+name = "Double Dumbbell Overhead Carry"
+archetype = "carry_walk"
+equipment = ["dumbbell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

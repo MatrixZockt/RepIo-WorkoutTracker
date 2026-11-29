@@ -1,0 +1,7 @@
+id = "kettlebell-skull-crusher"
+name = "Kettlebell Skull Crusher"
+archetype = "triceps_extension"
+equipment = ["flat_bench", "kettlebell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

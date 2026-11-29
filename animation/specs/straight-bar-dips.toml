@@ -1,0 +1,7 @@
+id = "straight-bar-dips"
+name = "Straight Bar Dips"
+archetype = "dip"
+equipment = ["pull_up_bar", "dip_bars"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

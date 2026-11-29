@@ -1,0 +1,7 @@
+id = "banded-it-band-stretch"
+name = "Banded IT-Band Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["hip_abductors"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "pilates-kneeling-side-kick"
+name = "Pilates Kneeling Side Kick"
+archetype = "glute_kickback"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

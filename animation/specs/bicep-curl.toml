@@ -1,0 +1,9 @@
+id = "bicep-curl"
+name = "Dumbbell Bicep Curl"
+archetype = "curl"
+equipment = ["dumbbell"]
+muscles = ["biceps"]
+loop = "full"
+status = "approved"
+camera = { target = [0, -0.02, 0.98], azimuth = -28, elevation = 9, distance = 3.75, lens = 60 }
+render = { samples = 32, adaptive_threshold = false, fps = 30, frames = 60 }

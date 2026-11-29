@@ -1,0 +1,7 @@
+id = "stationary-bike"
+name = "Stationary Bike"
+archetype = "cardio_locomotion"
+equipment = ["stationary_bike"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

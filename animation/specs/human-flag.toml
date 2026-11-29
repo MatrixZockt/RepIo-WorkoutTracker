@@ -1,0 +1,7 @@
+id = "human-flag"
+name = "Human Flag"
+archetype = "hold_static"
+equipment = ["human_flag_pole"]
+muscles = ["lats"]
+loop = "still"
+status = "draft"

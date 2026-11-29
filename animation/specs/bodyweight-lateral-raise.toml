@@ -1,0 +1,7 @@
+id = "bodyweight-lateral-raise"
+name = "Bodyweight Lateral Raise"
+archetype = "raise_lateral_front"
+equipment = []
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

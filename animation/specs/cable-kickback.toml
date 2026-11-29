@@ -1,0 +1,7 @@
+id = "cable-kickback"
+name = "Cable Glute Kickback"
+archetype = "glute_kickback"
+equipment = ["att_ankle_strap", "cable_station"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

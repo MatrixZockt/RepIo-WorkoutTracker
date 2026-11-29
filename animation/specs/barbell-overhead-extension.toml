@@ -1,0 +1,7 @@
+id = "barbell-overhead-extension"
+name = "Barbell Overhead Extension"
+archetype = "triceps_extension"
+equipment = ["barbell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

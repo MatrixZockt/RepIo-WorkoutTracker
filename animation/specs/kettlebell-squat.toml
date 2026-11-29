@@ -1,0 +1,7 @@
+id = "kettlebell-squat"
+name = "Kettlebell Squat"
+archetype = "squat"
+equipment = ["kettlebell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

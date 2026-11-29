@@ -1,0 +1,7 @@
+id = "smith-machine-decline-bench-press"
+name = "Decline Bench Press (Smith Machine)"
+archetype = "press_horizontal"
+equipment = ["smith_machine", "adjustable_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

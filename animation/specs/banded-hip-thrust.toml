@@ -1,0 +1,7 @@
+id = "banded-hip-thrust"
+name = "Banded Hip Thrust"
+archetype = "hip_thrust_bridge"
+equipment = ["resistance_band"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

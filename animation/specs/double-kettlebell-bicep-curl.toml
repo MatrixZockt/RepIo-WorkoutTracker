@@ -1,0 +1,7 @@
+id = "double-kettlebell-bicep-curl"
+name = "Double Kettlebell Bicep Curl"
+archetype = "curl"
+equipment = ["kettlebell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "barbell-rear-delt-row"
+name = "Rear Delt Row (Barbell)"
+archetype = "row_bent_over"
+equipment = ["barbell", "adjustable_bench"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

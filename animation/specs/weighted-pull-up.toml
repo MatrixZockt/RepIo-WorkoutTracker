@@ -1,0 +1,7 @@
+id = "weighted-pull-up"
+name = "Weighted Pull-Up"
+archetype = "pull_up"
+equipment = ["pull_up_bar", "weight_plate", "dip_belt"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "cable-lateral-raise"
+name = "Cable Lateral Raise"
+archetype = "raise_lateral_front"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

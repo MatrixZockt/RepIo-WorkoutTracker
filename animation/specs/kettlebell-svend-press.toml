@@ -1,0 +1,7 @@
+id = "kettlebell-svend-press"
+name = "Kettlebell Svend Press"
+archetype = "press_horizontal"
+equipment = ["kettlebell"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

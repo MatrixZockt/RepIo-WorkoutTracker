@@ -1,0 +1,7 @@
+id = "reverse-lunge"
+name = "Reverse Lunge"
+archetype = "lunge_split_squat"
+equipment = ["dumbbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

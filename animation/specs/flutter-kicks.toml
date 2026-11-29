@@ -1,0 +1,7 @@
+id = "flutter-kicks"
+name = "Flutter Kicks"
+archetype = "leg_raise"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

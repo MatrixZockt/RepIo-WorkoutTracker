@@ -1,0 +1,7 @@
+id = "cobra-stretch"
+name = "Cobra Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

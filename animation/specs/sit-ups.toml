@@ -1,0 +1,7 @@
+id = "sit-ups"
+name = "Sit-Ups"
+archetype = "crunch_situp"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

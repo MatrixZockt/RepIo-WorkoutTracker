@@ -1,0 +1,7 @@
+id = "pilates-saw"
+name = "Pilates Saw"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "full"
+status = "draft"

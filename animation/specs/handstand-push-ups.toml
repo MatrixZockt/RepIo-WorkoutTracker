@@ -1,0 +1,7 @@
+id = "handstand-push-ups"
+name = "Handstand Push Ups"
+archetype = "push_up"
+equipment = []
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

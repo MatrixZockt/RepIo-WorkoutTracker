@@ -1,0 +1,7 @@
+id = "ez-bar-front-raise"
+name = "EZ-Bar Front Raise"
+archetype = "raise_lateral_front"
+equipment = ["ez_bar"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

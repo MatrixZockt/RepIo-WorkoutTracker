@@ -1,0 +1,7 @@
+id = "band-pull-apart"
+name = "Band Pull Apart"
+archetype = "fly"
+equipment = ["resistance_band"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

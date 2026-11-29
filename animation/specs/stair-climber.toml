@@ -1,0 +1,7 @@
+id = "stair-climber"
+name = "Stair Climber"
+archetype = "cardio_locomotion"
+equipment = ["stair_climber"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

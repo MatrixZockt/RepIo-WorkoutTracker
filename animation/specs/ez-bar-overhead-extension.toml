@@ -1,0 +1,7 @@
+id = "ez-bar-overhead-extension"
+name = "Overhead Tricep Extension (EZ-Bar)"
+archetype = "triceps_extension"
+equipment = ["ez_bar"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

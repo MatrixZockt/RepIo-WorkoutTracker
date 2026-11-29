@@ -1,0 +1,7 @@
+id = "dumbbell-upright-row"
+name = "Dumbbell Upright Row"
+archetype = "upright_row"
+equipment = ["dumbbell"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

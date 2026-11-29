@@ -1,0 +1,7 @@
+id = "kettlebell-single-leg-deadlift"
+name = "Single Leg Deadlift (Kettlebell)"
+archetype = "hinge"
+equipment = ["kettlebell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

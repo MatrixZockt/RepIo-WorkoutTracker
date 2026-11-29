@@ -1,0 +1,7 @@
+id = "russian-twist"
+name = "Russian Twist"
+archetype = "rotation_antirotation"
+equipment = []
+muscles = ["obliques"]
+loop = "pingpong"
+status = "draft"

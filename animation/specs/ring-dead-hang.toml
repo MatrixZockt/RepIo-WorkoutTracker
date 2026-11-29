@@ -1,0 +1,7 @@
+id = "ring-dead-hang"
+name = "Ring Dead Hang"
+archetype = "hold_static"
+equipment = ["pull_up_bar", "gymnastic_rings"]
+muscles = ["forearms"]
+loop = "still"
+status = "draft"

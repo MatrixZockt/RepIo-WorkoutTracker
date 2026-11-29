@@ -1,0 +1,7 @@
+id = "machine-back-extension"
+name = "Machine Back Extension"
+archetype = "back_extension"
+equipment = ["back_extension_machine"]
+muscles = ["spinal_erectors"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "standing-calf-stretch"
+name = "Standing Calf Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["calves"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "half-kneeling-hip-flexor-rock"
+name = "Half-Kneeling Hip Flexor Rock"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

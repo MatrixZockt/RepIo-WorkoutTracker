@@ -1,0 +1,7 @@
+id = "kettlebell-turkish-get-ups"
+name = "Turkish Get Ups (Kettlebell)"
+archetype = "olympic_lift"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

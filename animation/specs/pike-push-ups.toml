@@ -1,0 +1,7 @@
+id = "pike-push-ups"
+name = "Pike Push Ups"
+archetype = "push_up"
+equipment = []
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

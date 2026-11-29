@@ -1,0 +1,7 @@
+id = "plyo-lunge"
+name = "Plyo Lunge"
+archetype = "lunge_split_squat"
+equipment = []
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

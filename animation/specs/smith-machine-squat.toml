@@ -1,0 +1,7 @@
+id = "smith-machine-squat"
+name = "Smith Machine Squat"
+archetype = "squat"
+equipment = ["smith_machine"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

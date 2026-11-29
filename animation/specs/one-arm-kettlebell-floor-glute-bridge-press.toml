@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-floor-glute-bridge-press"
+name = "One Arm Kettlebell Floor Glute Bridge Press"
+archetype = "thruster_combo"
+equipment = ["kettlebell"]
+muscles = ["glutes"]
+loop = "full"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "kettlebell-sumo-high-pull"
+name = "Sumo High Pull (Kettlebell)"
+archetype = "upright_row"
+equipment = ["kettlebell"]
+muscles = ["hip_adductors"]
+loop = "pingpong"
+status = "draft"

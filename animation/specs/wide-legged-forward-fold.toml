@@ -1,0 +1,7 @@
+id = "wide-legged-forward-fold"
+name = "Wide-Legged Forward Fold"
+archetype = "stretch_static"
+equipment = []
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

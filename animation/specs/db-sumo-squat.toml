@@ -1,0 +1,7 @@
+id = "db-sumo-squat"
+name = "Dumbbell Sumo Squat"
+archetype = "squat"
+equipment = ["dumbbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

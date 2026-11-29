@@ -1,0 +1,7 @@
+id = "seated-forward-fold"
+name = "Seated Forward Fold"
+archetype = "stretch_static"
+equipment = []
+muscles = ["hamstrings"]
+loop = "still"
+status = "draft"

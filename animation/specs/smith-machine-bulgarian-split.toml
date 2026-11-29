@@ -1,0 +1,7 @@
+id = "smith-machine-bulgarian-split"
+name = "Bulgarian Split Squat (Smith Machine)"
+archetype = "lunge_split_squat"
+equipment = ["flat_bench", "smith_machine"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

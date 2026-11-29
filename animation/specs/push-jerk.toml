@@ -1,0 +1,7 @@
+id = "push-jerk"
+name = "Push Jerk"
+archetype = "olympic_lift"
+equipment = ["barbell", "power_rack"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

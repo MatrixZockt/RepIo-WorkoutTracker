@@ -1,0 +1,7 @@
+id = "pilates-leg-pull-front"
+name = "Pilates Leg Pull Front"
+archetype = "leg_raise"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

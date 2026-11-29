@@ -1,0 +1,7 @@
+id = "good-morning"
+name = "Good Morning"
+archetype = "hinge"
+equipment = ["barbell", "power_rack"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

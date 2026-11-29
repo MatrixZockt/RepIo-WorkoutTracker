@@ -1,0 +1,7 @@
+id = "pilates-roll-down"
+name = "Pilates Roll Down"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "full"
+status = "draft"

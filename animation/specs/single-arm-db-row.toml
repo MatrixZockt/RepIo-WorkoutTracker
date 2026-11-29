@@ -1,0 +1,7 @@
+id = "single-arm-db-row"
+name = "Single-Arm Dumbbell Row"
+archetype = "row_bent_over"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "v-bar-lat-pulldown"
+name = "V-Bar Lat Pulldown"
+archetype = "pulldown"
+equipment = ["att_lat_bar", "att_v_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

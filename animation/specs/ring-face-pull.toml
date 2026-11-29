@@ -1,0 +1,7 @@
+id = "ring-face-pull"
+name = "Ring Face Pull"
+archetype = "face_pull"
+equipment = ["att_straight_bar", "cable_station", "gymnastic_rings"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

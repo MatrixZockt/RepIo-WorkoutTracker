@@ -1,0 +1,7 @@
+id = "floor-ez-bar-press"
+name = "Floor EZ-Bar Press"
+archetype = "press_horizontal"
+equipment = ["ez_bar"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

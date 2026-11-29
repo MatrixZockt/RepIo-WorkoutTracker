@@ -1,0 +1,7 @@
+id = "kettlebell-reverse-lunge"
+name = "Kettlebell Reverse Lunge"
+archetype = "lunge_split_squat"
+equipment = ["kettlebell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

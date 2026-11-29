@@ -1,0 +1,7 @@
+id = "plate-loaded-shrug"
+name = "Plate-Loaded Shrug"
+archetype = "shrug"
+equipment = ["shrug_machine"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

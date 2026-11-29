@@ -1,0 +1,7 @@
+id = "db-reverse-wrist-curl"
+name = "Reverse Wrist Curl (Dumbbell)"
+archetype = "wrist_curl"
+equipment = ["dumbbell"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

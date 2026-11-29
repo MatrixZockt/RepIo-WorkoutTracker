@@ -1,0 +1,7 @@
+id = "nordic-hamstring-curl"
+name = "Nordic Hamstring Curl"
+archetype = "leg_curl"
+equipment = ["flat_bench"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

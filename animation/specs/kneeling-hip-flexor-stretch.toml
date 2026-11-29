@@ -1,0 +1,7 @@
+id = "kneeling-hip-flexor-stretch"
+name = "Kneeling Hip Flexor Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

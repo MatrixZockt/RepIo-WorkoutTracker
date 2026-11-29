@@ -1,0 +1,7 @@
+id = "chin-tuck-hold"
+name = "Chin Tuck Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["upper_traps"]
+loop = "still"
+status = "draft"

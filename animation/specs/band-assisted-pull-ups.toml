@@ -1,0 +1,7 @@
+id = "band-assisted-pull-ups"
+name = "Assisted Pull Ups (Band)"
+archetype = "pull_up"
+equipment = ["pull_up_bar", "resistance_band"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

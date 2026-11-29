@@ -1,0 +1,7 @@
+id = "trx-bicep-curl"
+name = "TRX Bicep Curl"
+archetype = "curl"
+equipment = ["suspension_trainer"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

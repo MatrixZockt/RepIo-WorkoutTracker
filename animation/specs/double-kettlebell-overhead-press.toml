@@ -1,0 +1,7 @@
+id = "double-kettlebell-overhead-press"
+name = "Double Kettlebell Overhead Press"
+archetype = "press_vertical"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

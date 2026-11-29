@@ -1,0 +1,7 @@
+id = "floor-press"
+name = "Floor Press"
+archetype = "press_horizontal"
+equipment = ["barbell"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

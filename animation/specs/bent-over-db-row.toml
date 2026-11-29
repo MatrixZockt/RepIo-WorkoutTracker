@@ -1,0 +1,7 @@
+id = "bent-over-db-row"
+name = "Bent-Over Dumbbell Row"
+archetype = "row_bent_over"
+equipment = ["dumbbell"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

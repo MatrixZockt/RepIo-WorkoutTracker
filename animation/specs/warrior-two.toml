@@ -1,0 +1,7 @@
+id = "warrior-two"
+name = "Warrior II"
+archetype = "hold_static"
+equipment = []
+muscles = ["quadriceps"]
+loop = "still"
+status = "draft"

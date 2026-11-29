@@ -1,0 +1,7 @@
+id = "one-arm-single-leg-kettlebell-romanian-deadlift"
+name = "One-Arm Single-Leg Kettlebell Romanian Deadlift"
+archetype = "hinge"
+equipment = ["kettlebell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

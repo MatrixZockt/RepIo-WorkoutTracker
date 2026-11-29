@@ -1,0 +1,7 @@
+id = "banded-glute-bridge"
+name = "Banded Glute Bridge"
+archetype = "hip_thrust_bridge"
+equipment = ["resistance_band", "mini_band"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

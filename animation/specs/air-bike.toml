@@ -1,0 +1,7 @@
+id = "air-bike"
+name = "Air Bike"
+archetype = "cardio_locomotion"
+equipment = ["air_bike"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

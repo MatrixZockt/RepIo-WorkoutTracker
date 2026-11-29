@@ -1,0 +1,7 @@
+id = "kettlebell-overhead-tricep-extension"
+name = "Overhead Tricep Extension (Kettlebell)"
+archetype = "triceps_extension"
+equipment = ["kettlebell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

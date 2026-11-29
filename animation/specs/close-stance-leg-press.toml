@@ -1,0 +1,7 @@
+id = "close-stance-leg-press"
+name = "Close-Stance Leg Press"
+archetype = "leg_press"
+equipment = ["leg_press_45"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

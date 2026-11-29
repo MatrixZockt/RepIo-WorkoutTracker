@@ -1,0 +1,7 @@
+id = "stability-ball-wall-squat"
+name = "Wall Squat (Ball)"
+archetype = "squat"
+equipment = ["stability_ball", "wall"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

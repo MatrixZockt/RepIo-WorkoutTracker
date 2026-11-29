@@ -1,0 +1,7 @@
+id = "tricep-pushdown"
+name = "Cable Tricep Pushdown"
+archetype = "triceps_extension"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

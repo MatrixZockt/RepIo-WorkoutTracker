@@ -1,0 +1,7 @@
+id = "thread-the-needle"
+name = "Thread the Needle"
+archetype = "stretch_static"
+equipment = []
+muscles = ["rear_delts"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "superman"
+name = "Superman"
+archetype = "back_extension"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "pingpong"
+status = "draft"

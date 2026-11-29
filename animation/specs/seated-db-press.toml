@@ -1,0 +1,7 @@
+id = "seated-db-press"
+name = "Seated Dumbbell Shoulder Press"
+archetype = "press_vertical"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

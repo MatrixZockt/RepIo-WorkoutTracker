@@ -1,0 +1,7 @@
+id = "trx-y-fly"
+name = "TRX Y-Fly"
+archetype = "fly"
+equipment = ["suspension_trainer"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

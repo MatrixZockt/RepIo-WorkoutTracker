@@ -1,0 +1,7 @@
+id = "low-lunge-to-half-split"
+name = "Low Lunge to Half Split"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["hamstrings"]
+loop = "full"
+status = "draft"

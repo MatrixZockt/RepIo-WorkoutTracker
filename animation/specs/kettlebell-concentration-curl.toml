@@ -1,0 +1,7 @@
+id = "kettlebell-concentration-curl"
+name = "Kettlebell Concentration Curl"
+archetype = "curl"
+equipment = ["dumbbell", "kettlebell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "smith-machine-good-morning"
+name = "Good Morning (Smith Machine)"
+archetype = "hinge"
+equipment = ["smith_machine"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "dumbbell-split-squat"
+name = "Dumbbell Split Squat"
+archetype = "lunge_split_squat"
+equipment = ["dumbbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "toes-to-bar"
+name = "Toes to Bar"
+archetype = "leg_raise"
+equipment = ["pull_up_bar"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

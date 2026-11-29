@@ -1,0 +1,7 @@
+id = "happy-baby"
+name = "Happy Baby Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

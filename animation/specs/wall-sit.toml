@@ -1,0 +1,7 @@
+id = "wall-sit"
+name = "Wall Sit"
+archetype = "hold_static"
+equipment = ["wall"]
+muscles = ["quadriceps"]
+loop = "still"
+status = "draft"

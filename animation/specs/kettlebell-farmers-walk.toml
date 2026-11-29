@@ -1,0 +1,7 @@
+id = "kettlebell-farmers-walk"
+name = "Kettlebell Farmer's Walk"
+archetype = "carry_walk"
+equipment = ["kettlebell"]
+muscles = ["forearms"]
+loop = "full"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "reverse-nordic-curl"
+name = "Reverse Nordic Curl"
+archetype = "leg_curl"
+equipment = []
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

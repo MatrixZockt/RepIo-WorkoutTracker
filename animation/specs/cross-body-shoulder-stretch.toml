@@ -1,0 +1,7 @@
+id = "cross-body-shoulder-stretch"
+name = "Cross-Body Shoulder Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["rear_delts"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "bench-lat-stretch"
+name = "Bench Lat Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["lats"]
+loop = "still"
+status = "draft"

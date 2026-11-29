@@ -1,0 +1,7 @@
+id = "banded-lateral-walk"
+name = "Banded Lateral Walk"
+archetype = "hip_abduction_adduction"
+equipment = ["resistance_band", "mini_band"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

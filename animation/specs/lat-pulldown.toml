@@ -1,0 +1,8 @@
+id = "lat-pulldown"
+name = "Lat Pulldown"
+archetype = "pulldown"
+equipment = ["lat_pulldown", "att_lat_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "approved"
+camera = { target = [0, -0.20, 1.12], azimuth = 148, elevation = 12, distance = 5.2, lens = 55 }

@@ -1,0 +1,78 @@
+"""Generic renderer: any exercise spec, either character, one Blender start for many specs.
+
+  blender -b --python blender/render_exercise.py -- specs/bench-press.toml [more.toml ...]
+  env: CHARACTER=male|female (default male), OUT=<dir under output/> (default <character>/<id>),
+       MODE=anim|test (test = 3 stills into renders/tests/<id>_<a>.png)
+
+A spec names its archetype (blender/archetypes/<name>.py), equipment, target muscles, loop kind
+and optional camera/params/render overrides. Loop kinds:
+  pingpong  21 unique frames 0 -> 1 (eased); the packager plays them forward then back (40 @ 20 fps)
+  full      `frames` frames over one cycle through the archetype's phase(t) (asymmetric motions)
+  still     one frame at params.still_a (holds, stretches)
+"""
+import importlib
+import json
+import os
+import sys
+import time
+import tomllib
+
+import bpy
+
+A = "/home/matrix/StudioProjects/RepIo/animation"
+sys.path.insert(0, f"{A}/blender")
+import exlib as X  # noqa: E402
+
+CHARACTER = os.environ.get("CHARACTER", "male")
+MODE = os.environ.get("MODE", "anim")
+
+
+def load(path):
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+def render(spec):
+    t0 = time.time()
+    r = {"samples": 16, "adaptive_threshold": 0.05, "fps": X.FPS, "frames": 60, "res": 1080, **spec.get("render", {})}
+    at = None if r["adaptive_threshold"] is False else r["adaptive_threshold"]   # TOML has no null
+    rig = X.scene(res=r["res"], samples=r["samples"], adaptive_threshold=at, fps=r["fps"], character=CHARACTER)
+    mod = importlib.import_module(f"archetypes.{spec['archetype']}")
+    st = mod.build(spec, rig)
+    X.highlight(spec["muscles"])
+    cam = {**mod.CAMERA, **spec.get("camera", {})}
+    X.camera(target=tuple(cam["target"]), azimuth=cam["azimuth"], elevation=cam["elevation"],
+             distance=cam["distance"], lens=cam.get("lens", 55))
+    sc = bpy.context.scene
+    if MODE == "test":
+        for a in (0.0, 0.5, 1.0):
+            mod.pose(st, a)
+            sc.render.filepath = f"{A}/renders/tests/{spec['id']}_{CHARACTER}_{a}.png"
+            bpy.ops.render.render(write_still=True)
+        return
+    out = f"{A}/output/{os.environ.get('OUT', f'{CHARACTER}/{spec['id']}')}/frames"
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        os.remove(os.path.join(out, f))
+    loop = spec.get("loop", "pingpong")
+    if loop == "pingpong":
+        phases = X.unique_phases()
+    elif loop == "full":
+        n = r["frames"]
+        phases = [mod.phase(i / n) if hasattr(mod, "phase") else X.ease(i / n) for i in range(n)]
+    else:
+        phases = [spec.get("params", {}).get("still_a", 1.0)]
+    for i, a in enumerate(phases, start=1):
+        mod.pose(st, a)
+        sc.render.filepath = f"{out}/{i:04d}.png"
+        bpy.ops.render.render(write_still=True)
+    meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases),
+            "seconds": round(time.time() - t0, 1)}
+    with open(f"{os.path.dirname(out)}/render.json", "w") as f:
+        json.dump(meta, f)
+    print("RENDERED", json.dumps(meta), flush=True)
+
+
+paths = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+for p in paths:
+    render(load(p))

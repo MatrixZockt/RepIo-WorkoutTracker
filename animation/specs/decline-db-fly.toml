@@ -1,0 +1,7 @@
+id = "decline-db-fly"
+name = "Decline Dumbbell Fly"
+archetype = "fly"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

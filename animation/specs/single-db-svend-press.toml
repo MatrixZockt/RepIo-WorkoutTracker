@@ -1,0 +1,7 @@
+id = "single-db-svend-press"
+name = "Single Dumbbell Svend Press"
+archetype = "press_horizontal"
+equipment = ["dumbbell"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

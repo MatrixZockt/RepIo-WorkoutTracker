@@ -1,0 +1,7 @@
+id = "kettlebell-swing"
+name = "Kettlebell Swing"
+archetype = "swing"
+equipment = ["kettlebell"]
+muscles = ["hamstrings"]
+loop = "full"
+status = "draft"

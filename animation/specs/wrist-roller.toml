@@ -1,0 +1,7 @@
+id = "wrist-roller"
+name = "Wrist Roller"
+archetype = "wrist_curl"
+equipment = ["wrist_roller"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

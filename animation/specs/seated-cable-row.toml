@@ -1,0 +1,7 @@
+id = "seated-cable-row"
+name = "Seated Cable Row"
+archetype = "row_seated"
+equipment = ["att_straight_bar", "cable_station", "seated_row"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

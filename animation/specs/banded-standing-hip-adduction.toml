@@ -1,0 +1,7 @@
+id = "banded-standing-hip-adduction"
+name = "Standing Hip Adduction (Band)"
+archetype = "hip_abduction_adduction"
+equipment = ["resistance_band"]
+muscles = ["hip_adductors"]
+loop = "pingpong"
+status = "draft"

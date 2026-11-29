@@ -1,0 +1,7 @@
+id = "close-grip-incline-bench"
+name = "Close-Grip Incline Bench Press"
+archetype = "press_horizontal"
+equipment = ["barbell", "power_rack", "flat_bench", "adjustable_bench"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

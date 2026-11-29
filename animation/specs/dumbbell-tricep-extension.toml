@@ -1,0 +1,7 @@
+id = "dumbbell-tricep-extension"
+name = "Dumbbell Tricep Extension"
+archetype = "triceps_extension"
+equipment = ["dumbbell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "knee-to-chest-stretch"
+name = "Knee-to-Chest Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

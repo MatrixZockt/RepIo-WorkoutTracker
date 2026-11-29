@@ -1,0 +1,7 @@
+id = "high-knees"
+name = "High Knees"
+archetype = "cardio_locomotion"
+equipment = []
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

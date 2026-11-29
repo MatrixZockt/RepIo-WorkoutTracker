@@ -1,0 +1,7 @@
+id = "heel-elevated-squat"
+name = "Heel-Elevated Squat"
+archetype = "squat"
+equipment = ["barbell", "power_rack", "weight_plate"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

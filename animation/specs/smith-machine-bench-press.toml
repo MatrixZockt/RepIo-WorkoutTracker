@@ -1,0 +1,7 @@
+id = "smith-machine-bench-press"
+name = "Bench Press (Smith Machine)"
+archetype = "press_horizontal"
+equipment = ["flat_bench", "smith_machine"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

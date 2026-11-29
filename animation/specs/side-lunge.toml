@@ -1,0 +1,7 @@
+id = "side-lunge"
+name = "Side Lunge"
+archetype = "lunge_split_squat"
+equipment = []
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "incline-db-press"
+name = "Incline Dumbbell Press"
+archetype = "press_horizontal"
+equipment = ["dumbbell", "adjustable_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

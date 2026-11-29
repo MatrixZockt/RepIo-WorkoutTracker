@@ -1,0 +1,7 @@
+id = "ez-bar-lying-tricep-extension"
+name = "Lying Triceps Extension (EZ-Bar)"
+archetype = "triceps_extension"
+equipment = ["flat_bench", "ez_bar"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

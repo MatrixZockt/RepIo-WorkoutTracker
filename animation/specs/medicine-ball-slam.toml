@@ -1,0 +1,7 @@
+id = "medicine-ball-slam"
+name = "Medicine Ball Slam"
+archetype = "cardio_locomotion"
+equipment = ["medicine_ball"]
+muscles = ["abs"]
+loop = "full"
+status = "draft"

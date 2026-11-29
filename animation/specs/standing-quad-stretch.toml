@@ -1,0 +1,7 @@
+id = "standing-quad-stretch"
+name = "Standing Quad Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["quadriceps"]
+loop = "still"
+status = "draft"

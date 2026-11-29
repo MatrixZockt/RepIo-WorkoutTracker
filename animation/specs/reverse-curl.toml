@@ -1,0 +1,7 @@
+id = "reverse-curl"
+name = "Reverse Curl"
+archetype = "curl"
+equipment = ["barbell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

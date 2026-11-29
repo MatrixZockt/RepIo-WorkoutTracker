@@ -1,0 +1,7 @@
+id = "pec-deck"
+name = "Pec Deck"
+archetype = "fly"
+equipment = ["pec_deck"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "ball-leg-curl"
+name = "Leg Curl (Ball)"
+archetype = "leg_curl"
+equipment = ["stability_ball"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

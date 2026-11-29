@@ -1,0 +1,7 @@
+id = "banded-kneeling-hip-thrust"
+name = "Kneeling Hip Thrust (Band)"
+archetype = "hip_thrust_bridge"
+equipment = ["resistance_band"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

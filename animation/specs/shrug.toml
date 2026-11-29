@@ -1,0 +1,7 @@
+id = "shrug"
+name = "Barbell Shrug"
+archetype = "shrug"
+equipment = ["barbell", "power_rack"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

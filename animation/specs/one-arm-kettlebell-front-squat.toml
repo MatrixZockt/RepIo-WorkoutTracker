@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-front-squat"
+name = "One Arm Kettlebell Front Squat"
+archetype = "squat"
+equipment = ["kettlebell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "dragon-flag"
+name = "Dragon Flag"
+archetype = "leg_raise"
+equipment = ["flat_bench"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

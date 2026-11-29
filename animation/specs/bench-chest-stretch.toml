@@ -1,0 +1,7 @@
+id = "bench-chest-stretch"
+name = "Bench Chest Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["pectorals"]
+loop = "still"
+status = "draft"

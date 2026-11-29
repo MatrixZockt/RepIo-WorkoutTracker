@@ -1,0 +1,7 @@
+id = "dumbbell-snatch"
+name = "Dumbbell Snatch"
+archetype = "olympic_lift"
+equipment = ["dumbbell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

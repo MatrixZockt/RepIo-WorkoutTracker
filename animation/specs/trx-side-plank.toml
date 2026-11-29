@@ -1,0 +1,7 @@
+id = "trx-side-plank"
+name = "TRX Side Plank"
+archetype = "hold_static"
+equipment = ["suspension_trainer"]
+muscles = ["abs"]
+loop = "still"
+status = "draft"

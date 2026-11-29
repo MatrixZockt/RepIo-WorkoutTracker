@@ -1,0 +1,7 @@
+id = "triangle-pose"
+name = "Triangle Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["hamstrings"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "banded-shoulder-stretch"
+name = "Banded Shoulder Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["front_delts"]
+loop = "still"
+status = "draft"

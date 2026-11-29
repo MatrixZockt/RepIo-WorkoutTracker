@@ -1,0 +1,7 @@
+id = "floor-kettlebell-pullover"
+name = "Floor Kettlebell Pullover"
+archetype = "pullover"
+equipment = ["flat_bench", "kettlebell"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

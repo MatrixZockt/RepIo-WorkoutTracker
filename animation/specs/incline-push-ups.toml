@@ -1,0 +1,7 @@
+id = "incline-push-ups"
+name = "Incline Push-Up"
+archetype = "push_up"
+equipment = ["flat_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

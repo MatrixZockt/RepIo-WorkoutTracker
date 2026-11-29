@@ -1,0 +1,7 @@
+id = "hang-power-clean"
+name = "Hang Power Clean"
+archetype = "olympic_lift"
+equipment = ["barbell"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

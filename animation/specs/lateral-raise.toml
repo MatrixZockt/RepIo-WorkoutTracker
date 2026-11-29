@@ -1,0 +1,7 @@
+id = "lateral-raise"
+name = "Dumbbell Lateral Raise"
+archetype = "raise_lateral_front"
+equipment = ["dumbbell"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

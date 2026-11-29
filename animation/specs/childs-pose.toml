@@ -1,0 +1,7 @@
+id = "childs-pose"
+name = "Child's Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

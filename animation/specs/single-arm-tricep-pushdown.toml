@@ -1,0 +1,7 @@
+id = "single-arm-tricep-pushdown"
+name = "Single Arm Tricep Pushdown"
+archetype = "triceps_extension"
+equipment = ["att_d_handle", "cable_station"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

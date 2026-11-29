@@ -1,0 +1,7 @@
+id = "smith-machine-hip-thrust"
+name = "Hip Thrust (Smith Machine)"
+archetype = "hip_thrust_bridge"
+equipment = ["smith_machine"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

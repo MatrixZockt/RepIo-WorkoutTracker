@@ -1,0 +1,7 @@
+id = "smith-machine-shoulder-press"
+name = "Shoulder Press (Smith Machine)"
+archetype = "press_vertical"
+equipment = ["smith_machine"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

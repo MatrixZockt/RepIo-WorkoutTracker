@@ -1,0 +1,7 @@
+id = "standing-side-bend-flow"
+name = "Standing Side Bend Flow"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["obliques"]
+loop = "full"
+status = "draft"

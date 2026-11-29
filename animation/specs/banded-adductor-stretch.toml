@@ -1,0 +1,7 @@
+id = "banded-adductor-stretch"
+name = "Banded Adductor Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

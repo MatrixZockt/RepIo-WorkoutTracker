@@ -1,0 +1,7 @@
+id = "dumbbell-bench-pull"
+name = "Dumbbell Bench Pull"
+archetype = "row_chest_supported"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

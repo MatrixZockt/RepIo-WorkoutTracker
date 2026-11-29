@@ -1,0 +1,7 @@
+id = "jump-rope"
+name = "Jump Rope"
+archetype = "cardio_locomotion"
+equipment = ["jump_rope"]
+muscles = ["calves"]
+loop = "full"
+status = "draft"

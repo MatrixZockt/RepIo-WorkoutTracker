@@ -1,0 +1,7 @@
+id = "captains-chair-knee-raise"
+name = "Captain's Chair Knee Raise"
+archetype = "leg_raise"
+equipment = ["captain_chair"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

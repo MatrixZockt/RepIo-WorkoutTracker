@@ -1,0 +1,7 @@
+id = "seated-barbell-overhead-press"
+name = "Seated Barbell Overhead Press"
+archetype = "press_vertical"
+equipment = ["barbell", "power_rack", "flat_bench"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

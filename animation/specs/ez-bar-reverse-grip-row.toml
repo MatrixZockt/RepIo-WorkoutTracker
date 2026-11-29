@@ -1,0 +1,7 @@
+id = "ez-bar-reverse-grip-row"
+name = "Reverse Grip Row (EZ-Bar)"
+archetype = "row_bent_over"
+equipment = ["ez_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

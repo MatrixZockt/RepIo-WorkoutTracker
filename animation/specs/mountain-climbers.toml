@@ -1,0 +1,7 @@
+id = "mountain-climbers"
+name = "Mountain Climbers"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

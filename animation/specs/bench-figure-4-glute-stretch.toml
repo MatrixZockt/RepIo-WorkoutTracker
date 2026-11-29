@@ -1,0 +1,7 @@
+id = "bench-figure-4-glute-stretch"
+name = "Bench Figure-4 Glute Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

@@ -29,14 +29,16 @@ CLOSE_SPREAD = 0.75
 
 
 # ---- scene ------------------------------------------------------------------------------------
-def scene(res=1080, samples=16):
+def scene(res=1080, samples=16, adaptive_threshold=0.05, fps=FPS, character="male"):
+    """adaptive_threshold=None leaves Cycles' own adaptive-sampling defaults (the curl's setting)."""
     style.reset()
-    rig = pose.load_character()
+    rig = pose.load_character(f"{A}/assets/character/mannequin_{character}.blend")
     style.render_settings(res=res, samples=samples)
     sc = bpy.context.scene
-    sc.cycles.use_adaptive_sampling = True
-    sc.cycles.adaptive_threshold = 0.05
-    sc.render.fps = FPS
+    if adaptive_threshold is not None:
+        sc.cycles.use_adaptive_sampling = True
+        sc.cycles.adaptive_threshold = adaptive_threshold
+    sc.render.fps = fps
     style.world()
     style.lights()
     return rig

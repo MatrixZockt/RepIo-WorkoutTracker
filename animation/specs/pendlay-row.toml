@@ -1,0 +1,7 @@
+id = "pendlay-row"
+name = "Pendlay Row"
+archetype = "row_bent_over"
+equipment = ["barbell"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

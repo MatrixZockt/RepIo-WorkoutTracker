@@ -1,0 +1,7 @@
+id = "hip-adduction"
+name = "Hip Adduction"
+archetype = "hip_abduction_adduction"
+equipment = ["hip_abduction_adduction"]
+muscles = ["hip_adductors"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "bench-couch-stretch"
+name = "Bench Couch Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["abs"]
+loop = "still"
+status = "draft"

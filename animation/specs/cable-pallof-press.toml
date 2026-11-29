@@ -1,0 +1,7 @@
+id = "cable-pallof-press"
+name = "Cable Pallof Press"
+archetype = "rotation_antirotation"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["obliques"]
+loop = "pingpong"
+status = "draft"

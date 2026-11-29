@@ -1,0 +1,7 @@
+id = "machine-chest-fly"
+name = "Machine Chest Fly"
+archetype = "fly"
+equipment = ["pec_deck"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

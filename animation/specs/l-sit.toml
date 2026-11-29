@@ -1,0 +1,7 @@
+id = "l-sit"
+name = "L Sit"
+archetype = "hold_static"
+equipment = ["dip_bars"]
+muscles = ["abs"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "clean-and-jerk"
+name = "Clean and Jerk"
+archetype = "olympic_lift"
+equipment = ["barbell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

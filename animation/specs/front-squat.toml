@@ -1,0 +1,7 @@
+id = "front-squat"
+name = "Front Squat"
+archetype = "squat"
+equipment = ["barbell", "power_rack"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

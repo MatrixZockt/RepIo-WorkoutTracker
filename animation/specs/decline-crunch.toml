@@ -1,0 +1,7 @@
+id = "decline-crunch"
+name = "Decline Crunch"
+archetype = "crunch_situp"
+equipment = ["decline_situp_bench"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

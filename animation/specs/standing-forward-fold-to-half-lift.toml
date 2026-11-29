@@ -1,0 +1,7 @@
+id = "standing-forward-fold-to-half-lift"
+name = "Standing Forward Fold to Half Lift"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "full"
+status = "draft"

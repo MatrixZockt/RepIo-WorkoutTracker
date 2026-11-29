@@ -1,0 +1,7 @@
+id = "hanging-pike"
+name = "Hanging Pike"
+archetype = "leg_raise"
+equipment = ["pull_up_bar"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

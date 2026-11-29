@@ -1,0 +1,7 @@
+id = "jefferson-curl"
+name = "Jefferson Curl"
+archetype = "hinge"
+equipment = ["dumbbell"]
+muscles = ["spinal_erectors"]
+loop = "pingpong"
+status = "draft"

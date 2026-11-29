@@ -1,0 +1,7 @@
+id = "single-arm-chest-supported-dumbbell-row"
+name = "Single-Arm Chest-Supported Dumbbell Row"
+archetype = "row_chest_supported"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

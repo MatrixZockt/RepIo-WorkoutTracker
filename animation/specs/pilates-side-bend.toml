@@ -1,0 +1,7 @@
+id = "pilates-side-bend"
+name = "Pilates Side Bend"
+archetype = "rotation_antirotation"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

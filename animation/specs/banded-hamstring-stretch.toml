@@ -1,0 +1,7 @@
+id = "banded-hamstring-stretch"
+name = "Banded Hamstring Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["hamstrings"]
+loop = "still"
+status = "draft"

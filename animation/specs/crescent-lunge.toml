@@ -1,0 +1,7 @@
+id = "crescent-lunge"
+name = "Crescent Lunge"
+archetype = "hold_static"
+equipment = []
+muscles = ["quadriceps"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "battle-ropes"
+name = "Battle Ropes"
+archetype = "cardio_locomotion"
+equipment = ["battle_ropes"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

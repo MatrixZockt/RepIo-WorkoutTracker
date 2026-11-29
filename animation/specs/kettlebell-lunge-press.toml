@@ -1,0 +1,7 @@
+id = "kettlebell-lunge-press"
+name = "Kettlebell Lunge Press"
+archetype = "thruster_combo"
+equipment = ["kettlebell"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

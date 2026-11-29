@@ -1,0 +1,7 @@
+id = "assisted-pull-ups"
+name = "Assisted Pull Ups"
+archetype = "pull_up"
+equipment = ["assisted_pullup_dip"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

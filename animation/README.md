@@ -23,10 +23,22 @@ export BLENDER_USER_RESOURCES=$PWD/blender-user      # keeps add-ons/config insi
 # 2. character (~25 s) and equipment library (~4 min)
 blender -b --python blender/build_character.py
 blender -b --python blender/build_equipment.py
-# 3. an exercise: frames + packaged clips
-MODE=anim blender -b --python blender/ex_standing_dumbbell_curl.py
-.venv/bin/python tools_package.py standing-dumbbell-curl
+# 3. exercises: render + package + check (one Blender start per batch)
+.venv/bin/python tools_batch.py --approved                 # every approved spec
+.venv/bin/python tools_batch.py --archetype curl           # one movement family
+.venv/bin/python tools_batch.py bench-press --character female
 ```
+
+## How an exercise is made
+Every app exercise has a spec, `specs/<catalog-id>.toml`: name, archetype (base movement),
+equipment, target muscles, loop kind (`pingpong` 21 rendered frames played forward and back,
+`full` for asymmetric moves, `still` for holds and stretches), plus optional `camera`, `params`
+and `render` overrides. `tools_make_specs.py` writes a `draft` for every catalog entry; a spec
+becomes `approved` once its clip has been reviewed. The motion itself lives in
+`blender/archetypes/<archetype>.py` (`build(spec, rig)` and `pose(state, a)`), shared by every
+exercise of that family; `blender/render_exercise.py` renders any spec for either character.
+Clips land in `output/<character>/<id>/` and every batch adds a row per clip to `output/qa.csv`
+(loop seam, cropped at the frame edge, size, render time).
 
 Renders run on the graphics card (OptiX) by default; `RENDER_DEVICE=CPU` only as a fallback.
 
@@ -37,7 +49,11 @@ Renders run on the graphics card (OptiX) by default; `RENDER_DEVICE=CPU` only as
 | `blender/muscles.py` | anatomical highlights for the app's 18 muscle groups (`m_<group>` attributes) |
 | `blender/pose.py` | posing helpers (local rotations, aim, finger grip) |
 | `blender/equipment.py`, `build_equipment.py` | 70 equipment assets from one parts kit |
-| `blender/ex_*.py` | one script per exercise (procedural motion, contact-fitted grip) |
+| `specs/` | one spec per app exercise (601) |
+| `blender/archetypes/` | base movements: curl, press_horizontal, squat, pulldown, push_up so far |
+| `blender/exlib.py` | shared machinery: IK limbs, palm-supported bar grips, finger contact fit, timing |
+| `blender/render_exercise.py`, `tools_batch.py` | generic renderer and batch runner with QA |
+| `tools_make_specs.py` | draft specs from the app catalog |
 | `blender/style.py` | palette, lights, camera, render settings |
 | `tools_package.py` | frames -> webm (alpha) / mp4 / webp, contact sheet, loop-seam check |
 | `output/` | deliverables and review sheets |

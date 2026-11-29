@@ -1,0 +1,7 @@
+id = "kettlebell-hip-thrust"
+name = "Kettlebell Hip Thrust"
+archetype = "hip_thrust_bridge"
+equipment = ["flat_bench", "kettlebell"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

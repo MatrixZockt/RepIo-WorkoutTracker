@@ -1,0 +1,7 @@
+id = "dumbbell-face-pull"
+name = "Dumbbell Face Pull"
+archetype = "face_pull"
+equipment = ["dumbbell", "att_straight_bar", "cable_station"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

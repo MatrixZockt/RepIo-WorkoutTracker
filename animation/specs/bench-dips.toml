@@ -1,0 +1,7 @@
+id = "bench-dips"
+name = "Bench Dips"
+archetype = "dip"
+equipment = ["flat_bench"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

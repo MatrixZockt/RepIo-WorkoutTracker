@@ -1,0 +1,7 @@
+id = "walking-lunge"
+name = "Walking Lunge"
+archetype = "lunge_split_squat"
+equipment = []
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

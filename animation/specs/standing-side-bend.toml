@@ -1,0 +1,7 @@
+id = "standing-side-bend"
+name = "Standing Side Bend"
+archetype = "stretch_static"
+equipment = []
+muscles = ["obliques"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "clamshells"
+name = "Clamshells"
+archetype = "hip_abduction_adduction"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "bird-dog"
+name = "Bird-Dog"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

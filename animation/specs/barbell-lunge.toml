@@ -1,0 +1,7 @@
+id = "barbell-lunge"
+name = "Barbell Lunge"
+archetype = "lunge_split_squat"
+equipment = ["barbell", "power_rack"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

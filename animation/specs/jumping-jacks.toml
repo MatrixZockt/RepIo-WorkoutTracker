@@ -1,0 +1,7 @@
+id = "jumping-jacks"
+name = "Jumping Jacks"
+archetype = "cardio_locomotion"
+equipment = []
+muscles = ["calves"]
+loop = "full"
+status = "draft"

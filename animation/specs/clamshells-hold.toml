@@ -1,0 +1,7 @@
+id = "clamshells-hold"
+name = "Clamshell Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

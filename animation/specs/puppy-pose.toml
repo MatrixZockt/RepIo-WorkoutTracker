@@ -1,0 +1,7 @@
+id = "puppy-pose"
+name = "Puppy Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["lats"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "incline-hammer-curl"
+name = "Incline Hammer Curl"
+archetype = "curl"
+equipment = ["dumbbell", "adjustable_bench"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "goblet-squat"
+name = "Goblet Squat"
+archetype = "squat"
+equipment = ["dumbbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

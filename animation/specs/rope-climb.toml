@@ -1,0 +1,7 @@
+id = "rope-climb"
+name = "Rope Climb"
+archetype = "pull_up"
+equipment = ["climbing_rope"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

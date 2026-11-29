@@ -1,0 +1,7 @@
+id = "plow-pose"
+name = "Plow Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

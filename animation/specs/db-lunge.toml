@@ -1,0 +1,7 @@
+id = "db-lunge"
+name = "Dumbbell Lunge"
+archetype = "lunge_split_squat"
+equipment = ["dumbbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

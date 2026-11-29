@@ -1,0 +1,7 @@
+id = "machine-seated-crunch"
+name = "Machine Seated Crunch"
+archetype = "crunch_situp"
+equipment = ["ab_crunch_machine"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "wide-grip-bench-press"
+name = "Wide-Grip Bench Press"
+archetype = "press_horizontal"
+equipment = ["barbell", "power_rack", "flat_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

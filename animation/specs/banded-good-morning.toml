@@ -1,0 +1,7 @@
+id = "banded-good-morning"
+name = "Banded Good Morning"
+archetype = "hinge"
+equipment = ["resistance_band"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

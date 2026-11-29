@@ -1,0 +1,7 @@
+id = "ez-bar-upright-row"
+name = "EZ-Bar Upright Row"
+archetype = "upright_row"
+equipment = ["ez_bar"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

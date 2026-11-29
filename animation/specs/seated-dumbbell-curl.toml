@@ -1,0 +1,7 @@
+id = "seated-dumbbell-curl"
+name = "Seated Dumbbell Curl"
+archetype = "curl"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

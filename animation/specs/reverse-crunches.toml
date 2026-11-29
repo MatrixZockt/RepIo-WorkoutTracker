@@ -1,0 +1,7 @@
+id = "reverse-crunches"
+name = "Reverse Crunches"
+archetype = "crunch_situp"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "smith-machine-reverse-grip-bent-over-row"
+name = "Reverse Grip Bent Over Row (Smith Machine)"
+archetype = "row_bent_over"
+equipment = ["smith_machine"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

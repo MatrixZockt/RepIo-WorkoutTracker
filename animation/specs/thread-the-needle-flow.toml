@@ -1,0 +1,7 @@
+id = "thread-the-needle-flow"
+name = "Thread the Needle Flow"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["obliques"]
+loop = "full"
+status = "draft"

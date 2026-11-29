@@ -1,0 +1,7 @@
+id = "banded-standing-curl"
+name = "Standing Leg Curl (Band)"
+archetype = "leg_curl"
+equipment = ["resistance_band"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

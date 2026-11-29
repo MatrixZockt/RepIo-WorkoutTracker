@@ -1,0 +1,7 @@
+id = "overhead-squat"
+name = "Overhead Squat"
+archetype = "squat"
+equipment = ["barbell", "power_rack"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

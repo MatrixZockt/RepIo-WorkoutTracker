@@ -1,0 +1,7 @@
+id = "banded-lat-stretch"
+name = "Banded Lat Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["lats"]
+loop = "still"
+status = "draft"

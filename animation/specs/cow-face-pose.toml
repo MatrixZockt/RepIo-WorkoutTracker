@@ -1,0 +1,7 @@
+id = "cow-face-pose"
+name = "Cow Face Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

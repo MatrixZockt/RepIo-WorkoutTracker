@@ -1,0 +1,7 @@
+id = "close-grip-ez-bar-curl"
+name = "Close-Grip EZ-Bar Curl"
+archetype = "curl"
+equipment = ["ez_bar"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "pilates-spine-twist"
+name = "Pilates Spine Twist"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["obliques"]
+loop = "full"
+status = "draft"

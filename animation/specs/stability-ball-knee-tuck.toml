@@ -1,0 +1,7 @@
+id = "stability-ball-knee-tuck"
+name = "Knee Tuck (Ball)"
+archetype = "leg_raise"
+equipment = ["stability_ball"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

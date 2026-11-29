@@ -1,0 +1,7 @@
+id = "dumbbell-windmill"
+name = "Dumbbell Windmill"
+archetype = "rotation_antirotation"
+equipment = ["dumbbell"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

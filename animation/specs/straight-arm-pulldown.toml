@@ -1,0 +1,7 @@
+id = "straight-arm-pulldown"
+name = "Straight-Arm Pulldown"
+archetype = "pulldown"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

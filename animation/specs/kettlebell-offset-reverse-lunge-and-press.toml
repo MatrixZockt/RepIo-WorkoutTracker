@@ -1,0 +1,7 @@
+id = "kettlebell-offset-reverse-lunge-and-press"
+name = "Offset Reverse Lunge and Press (Kettlebell)"
+archetype = "thruster_combo"
+equipment = ["kettlebell"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

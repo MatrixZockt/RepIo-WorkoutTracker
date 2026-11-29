@@ -1,0 +1,7 @@
+id = "machine-triceps-extension"
+name = "Machine Triceps Extension"
+archetype = "triceps_extension"
+equipment = ["triceps_extension_machine"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

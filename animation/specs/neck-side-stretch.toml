@@ -1,0 +1,7 @@
+id = "neck-side-stretch"
+name = "Neck Side Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["upper_traps"]
+loop = "still"
+status = "draft"

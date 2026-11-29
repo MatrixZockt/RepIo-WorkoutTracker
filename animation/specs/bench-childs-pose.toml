@@ -1,0 +1,7 @@
+id = "bench-childs-pose"
+name = "Bench Child's Pose"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

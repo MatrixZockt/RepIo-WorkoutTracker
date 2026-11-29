@@ -1,0 +1,7 @@
+id = "reverse-grip-lat-pulldown"
+name = "Reverse Grip Lat Pulldown"
+archetype = "pulldown"
+equipment = ["att_lat_bar", "att_straight_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "high-foot-leg-press"
+name = "High-Foot Leg Press"
+archetype = "leg_press"
+equipment = ["leg_press_45"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

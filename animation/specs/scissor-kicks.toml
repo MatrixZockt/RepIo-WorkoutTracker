@@ -1,0 +1,7 @@
+id = "scissor-kicks"
+name = "Scissor Kicks"
+archetype = "leg_raise"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

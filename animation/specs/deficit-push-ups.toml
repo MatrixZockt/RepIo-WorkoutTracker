@@ -1,0 +1,7 @@
+id = "deficit-push-ups"
+name = "Deficit Push Ups"
+archetype = "push_up"
+equipment = ["weight_plate"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

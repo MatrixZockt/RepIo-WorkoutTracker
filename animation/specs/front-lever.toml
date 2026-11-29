@@ -1,0 +1,7 @@
+id = "front-lever"
+name = "Front Lever"
+archetype = "hold_static"
+equipment = ["pull_up_bar"]
+muscles = ["lats"]
+loop = "still"
+status = "draft"

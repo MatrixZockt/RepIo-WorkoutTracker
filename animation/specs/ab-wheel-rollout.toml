@@ -1,0 +1,7 @@
+id = "ab-wheel-rollout"
+name = "Ab Wheel Rollout"
+archetype = "rollout"
+equipment = ["ab_wheel"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

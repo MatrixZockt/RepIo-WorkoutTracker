@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-tricep-kickback"
+name = "One-Arm Kettlebell Tricep Kickback"
+archetype = "triceps_extension"
+equipment = ["kettlebell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

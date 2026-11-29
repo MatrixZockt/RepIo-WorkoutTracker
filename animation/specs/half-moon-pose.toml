@@ -1,0 +1,7 @@
+id = "half-moon-pose"
+name = "Half Moon Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

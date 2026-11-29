@@ -1,0 +1,7 @@
+id = "single-arm-dumbbell-overhead-tricep-extension"
+name = "Single-Arm Dumbbell Overhead Tricep Extension"
+archetype = "triceps_extension"
+equipment = ["dumbbell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

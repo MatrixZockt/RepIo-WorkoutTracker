@@ -1,0 +1,7 @@
+id = "single-leg-calf-raise"
+name = "Single Leg Calf Raise"
+archetype = "calf_raise"
+equipment = ["plyo_box"]
+muscles = ["calves"]
+loop = "pingpong"
+status = "draft"

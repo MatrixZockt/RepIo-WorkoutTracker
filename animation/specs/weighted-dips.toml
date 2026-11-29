@@ -1,0 +1,7 @@
+id = "weighted-dips"
+name = "Weighted Dips"
+archetype = "dip"
+equipment = ["dip_bars", "weight_plate", "dip_belt"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

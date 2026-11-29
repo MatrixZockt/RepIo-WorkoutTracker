@@ -1,0 +1,7 @@
+id = "one-arm-dumbbell-swing"
+name = "One-Arm Dumbbell Swing"
+archetype = "swing"
+equipment = ["dumbbell"]
+muscles = ["hamstrings"]
+loop = "full"
+status = "draft"

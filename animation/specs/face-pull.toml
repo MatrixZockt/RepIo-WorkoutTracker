@@ -1,0 +1,7 @@
+id = "face-pull"
+name = "Cable Face Pull"
+archetype = "face_pull"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

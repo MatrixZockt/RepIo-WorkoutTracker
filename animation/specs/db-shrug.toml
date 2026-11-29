@@ -1,0 +1,7 @@
+id = "db-shrug"
+name = "Dumbbell Shrug"
+archetype = "shrug"
+equipment = ["dumbbell"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

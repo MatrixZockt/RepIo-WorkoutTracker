@@ -1,0 +1,7 @@
+id = "double-db-kickstand-deadlift"
+name = "Double Dumbbell Kickstand Deadlift"
+archetype = "hinge"
+equipment = ["dumbbell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

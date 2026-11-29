@@ -1,0 +1,7 @@
+id = "double-kettlebell-dead-split-snatch"
+name = "Double Kettlebell Dead Split Snatch"
+archetype = "olympic_lift"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

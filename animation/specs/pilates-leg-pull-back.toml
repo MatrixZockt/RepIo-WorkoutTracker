@@ -1,0 +1,7 @@
+id = "pilates-leg-pull-back"
+name = "Pilates Leg Pull Back"
+archetype = "leg_raise"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "pingpong"
+status = "draft"

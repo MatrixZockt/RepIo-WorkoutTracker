@@ -1,0 +1,7 @@
+id = "dumbbell-reverse-fly"
+name = "Dumbbell Reverse Fly"
+archetype = "fly"
+equipment = ["dumbbell"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

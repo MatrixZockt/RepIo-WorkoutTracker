@@ -1,0 +1,7 @@
+id = "crow-pose"
+name = "Crow Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["front_delts"]
+loop = "still"
+status = "draft"

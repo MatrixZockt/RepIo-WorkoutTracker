@@ -1,0 +1,7 @@
+id = "high-plank"
+name = "High Plank"
+archetype = "hold_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

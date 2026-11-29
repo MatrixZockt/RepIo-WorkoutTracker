@@ -1,0 +1,7 @@
+id = "smith-machine-rdl"
+name = "Romanian Deadlift (Smith Machine)"
+archetype = "hinge"
+equipment = ["smith_machine"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

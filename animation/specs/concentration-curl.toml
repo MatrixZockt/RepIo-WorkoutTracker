@@ -1,0 +1,7 @@
+id = "concentration-curl"
+name = "Concentration Curl"
+archetype = "curl"
+equipment = ["dumbbell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

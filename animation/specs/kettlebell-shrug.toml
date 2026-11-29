@@ -1,0 +1,7 @@
+id = "kettlebell-shrug"
+name = "Kettlebell Shrug"
+archetype = "shrug"
+equipment = ["kettlebell"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

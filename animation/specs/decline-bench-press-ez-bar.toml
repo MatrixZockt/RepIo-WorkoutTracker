@@ -1,0 +1,7 @@
+id = "decline-bench-press-ez-bar"
+name = "Decline EZ-Bar Bench Press"
+archetype = "press_horizontal"
+equipment = ["flat_bench", "ez_bar", "adjustable_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "snatch"
+name = "Snatch"
+archetype = "olympic_lift"
+equipment = ["barbell"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

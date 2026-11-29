@@ -1,0 +1,7 @@
+id = "wide-grip-pull-ups"
+name = "Wide Grip Pull Ups"
+archetype = "pull_up"
+equipment = ["pull_up_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

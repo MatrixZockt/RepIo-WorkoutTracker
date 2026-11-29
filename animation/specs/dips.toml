@@ -1,0 +1,7 @@
+id = "dips"
+name = "Chest Dips"
+archetype = "dip"
+equipment = ["dip_bars"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "rack-pull"
+name = "Rack Pull"
+archetype = "hinge"
+equipment = ["barbell", "power_rack"]
+muscles = ["spinal_erectors"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "cable-fly"
+name = "Cable Fly"
+archetype = "fly"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

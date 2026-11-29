@@ -1,0 +1,7 @@
+id = "machine-shoulder-press"
+name = "Machine Shoulder Press"
+archetype = "press_vertical"
+equipment = ["shoulder_press_machine"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

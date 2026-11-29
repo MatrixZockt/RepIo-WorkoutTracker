@@ -1,0 +1,7 @@
+id = "wrist-curl"
+name = "Bilateral Dumbbell Wrist Curl"
+archetype = "wrist_curl"
+equipment = ["dumbbell"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "trx-lunge"
+name = "TRX Lunge"
+archetype = "lunge_split_squat"
+equipment = ["suspension_trainer"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

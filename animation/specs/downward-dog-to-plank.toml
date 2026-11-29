@@ -1,0 +1,7 @@
+id = "downward-dog-to-plank"
+name = "Downward Dog to Plank"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

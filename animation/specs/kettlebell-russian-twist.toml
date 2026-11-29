@@ -1,0 +1,7 @@
+id = "kettlebell-russian-twist"
+name = "Kettlebell Russian Twist"
+archetype = "rotation_antirotation"
+equipment = ["kettlebell"]
+muscles = ["obliques"]
+loop = "pingpong"
+status = "draft"

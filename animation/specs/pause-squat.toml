@@ -1,0 +1,7 @@
+id = "pause-squat"
+name = "Pause Squat"
+archetype = "squat"
+equipment = ["barbell", "power_rack"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

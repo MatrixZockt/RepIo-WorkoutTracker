@@ -1,0 +1,7 @@
+id = "walking"
+name = "Walking"
+archetype = "carry_walk"
+equipment = []
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

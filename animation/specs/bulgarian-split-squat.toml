@@ -1,0 +1,7 @@
+id = "bulgarian-split-squat"
+name = "Bulgarian Split Squat"
+archetype = "lunge_split_squat"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

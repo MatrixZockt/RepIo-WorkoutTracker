@@ -1,0 +1,7 @@
+id = "seated-spinal-twist"
+name = "Seated Spinal Twist"
+archetype = "stretch_static"
+equipment = []
+muscles = ["obliques"]
+loop = "still"
+status = "draft"

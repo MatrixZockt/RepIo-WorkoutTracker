@@ -1,0 +1,7 @@
+id = "reverse-tabletop-hip-pulses"
+name = "Reverse Tabletop Hip Pulses"
+archetype = "hip_thrust_bridge"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

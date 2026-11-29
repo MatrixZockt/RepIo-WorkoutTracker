@@ -1,0 +1,7 @@
+id = "reverse-tabletop-hold"
+name = "Reverse Tabletop Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "single-leg-lying-leg-curl"
+name = "Single Leg Lying Leg Curl"
+archetype = "leg_curl"
+equipment = ["lying_leg_curl"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

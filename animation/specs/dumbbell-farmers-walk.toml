@@ -1,0 +1,7 @@
+id = "dumbbell-farmers-walk"
+name = "Dumbbell Farmer's Walk"
+archetype = "carry_walk"
+equipment = ["dumbbell"]
+muscles = ["forearms"]
+loop = "full"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "barbell-reverse-lunge"
+name = "Barbell Reverse Lunge"
+archetype = "lunge_split_squat"
+equipment = ["barbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

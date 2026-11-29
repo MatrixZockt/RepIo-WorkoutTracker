@@ -1,0 +1,7 @@
+id = "trx-tricep-extension"
+name = "TRX Triceps Extension"
+archetype = "triceps_extension"
+equipment = ["suspension_trainer"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

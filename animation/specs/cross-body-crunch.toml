@@ -1,0 +1,7 @@
+id = "cross-body-crunch"
+name = "Cross-Body Crunch"
+archetype = "crunch_situp"
+equipment = []
+muscles = ["obliques"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "assisted-dips"
+name = "Machine Assisted Dips"
+archetype = "dip"
+equipment = ["assisted_pullup_dip"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

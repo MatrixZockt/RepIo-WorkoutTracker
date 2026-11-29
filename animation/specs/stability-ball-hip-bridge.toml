@@ -1,0 +1,7 @@
+id = "stability-ball-hip-bridge"
+name = "Hip Bridge (Ball)"
+archetype = "hip_thrust_bridge"
+equipment = ["stability_ball"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "revolved-chair-pose"
+name = "Revolved Chair Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["obliques"]
+loop = "still"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "downward-dog-to-low-lunge"
+name = "Downward Dog to Low Lunge"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

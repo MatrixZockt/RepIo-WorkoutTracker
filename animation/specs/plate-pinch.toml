@@ -1,0 +1,7 @@
+id = "plate-pinch"
+name = "Plate Pinch"
+archetype = "hold_static"
+equipment = ["weight_plate"]
+muscles = ["forearms"]
+loop = "still"
+status = "draft"

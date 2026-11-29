@@ -1,0 +1,7 @@
+id = "barbell-glute-bridge"
+name = "Barbell Glute Bridge"
+archetype = "hip_thrust_bridge"
+equipment = ["barbell"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

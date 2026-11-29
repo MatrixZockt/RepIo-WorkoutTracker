@@ -1,0 +1,7 @@
+id = "double-kettlebell-overhead-carry"
+name = "Double Kettlebell Overhead Carry"
+archetype = "carry_walk"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

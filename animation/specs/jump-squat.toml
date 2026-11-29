@@ -1,0 +1,7 @@
+id = "jump-squat"
+name = "Jump Squat"
+archetype = "squat"
+equipment = []
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

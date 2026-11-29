@@ -1,0 +1,7 @@
+id = "pilates-roll-over"
+name = "Pilates Roll Over"
+archetype = "leg_raise"
+equipment = []
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

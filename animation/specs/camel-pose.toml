@@ -1,0 +1,7 @@
+id = "camel-pose"
+name = "Camel Pose"
+archetype = "stretch_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

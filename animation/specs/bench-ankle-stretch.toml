@@ -1,0 +1,7 @@
+id = "bench-ankle-stretch"
+name = "Bench Ankle Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["calves"]
+loop = "still"
+status = "draft"

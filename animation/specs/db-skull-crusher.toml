@@ -1,0 +1,7 @@
+id = "db-skull-crusher"
+name = "Dumbbell Skull Crusher"
+archetype = "triceps_extension"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

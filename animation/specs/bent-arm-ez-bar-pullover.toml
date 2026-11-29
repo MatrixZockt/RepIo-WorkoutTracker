@@ -1,0 +1,7 @@
+id = "bent-arm-ez-bar-pullover"
+name = "Bent-Arm EZ-Bar Pullover"
+archetype = "pullover"
+equipment = ["flat_bench", "ez_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

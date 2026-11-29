@@ -1,0 +1,7 @@
+id = "bench-adductor-stretch"
+name = "Bench Adductor Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

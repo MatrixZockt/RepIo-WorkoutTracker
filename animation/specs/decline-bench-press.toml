@@ -1,0 +1,7 @@
+id = "decline-bench-press"
+name = "Decline Bench Press"
+archetype = "press_horizontal"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

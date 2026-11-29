@@ -1,0 +1,7 @@
+id = "landmine-press"
+name = "Landmine Press"
+archetype = "press_vertical"
+equipment = ["landmine"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "chest-press-machine"
+name = "Machine Chest Press"
+archetype = "press_horizontal"
+equipment = ["chest_press"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

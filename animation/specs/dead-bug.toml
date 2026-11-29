@@ -1,0 +1,7 @@
+id = "dead-bug"
+name = "Dead Bug"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

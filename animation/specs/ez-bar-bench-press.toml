@@ -1,0 +1,7 @@
+id = "ez-bar-bench-press"
+name = "EZ-Bar Bench Press"
+archetype = "press_horizontal"
+equipment = ["flat_bench", "ez_bar"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

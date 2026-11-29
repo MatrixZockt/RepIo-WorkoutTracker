@@ -1,0 +1,7 @@
+id = "thruster"
+name = "Thruster"
+archetype = "thruster_combo"
+equipment = ["barbell"]
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "stability-ball-push-up-hands-on-ball"
+name = "Push-Up (Hands on Ball) (Ball)"
+archetype = "push_up"
+equipment = ["stability_ball"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "incline-dumbbell-fly"
+name = "Incline Dumbbell Fly"
+archetype = "fly"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

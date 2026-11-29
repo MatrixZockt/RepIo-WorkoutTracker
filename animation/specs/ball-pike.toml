@@ -1,0 +1,7 @@
+id = "ball-pike"
+name = "Ball Pike"
+archetype = "leg_raise"
+equipment = ["stability_ball"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

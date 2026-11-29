@@ -1,0 +1,7 @@
+id = "kettlebell-wrist-curl"
+name = "Kettlebell Wrist Curl"
+archetype = "wrist_curl"
+equipment = ["kettlebell"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

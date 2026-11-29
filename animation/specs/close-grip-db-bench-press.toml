@@ -1,0 +1,7 @@
+id = "close-grip-db-bench-press"
+name = "Close-Grip Dumbbell Bench Press"
+archetype = "press_horizontal"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

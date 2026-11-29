@@ -1,0 +1,7 @@
+id = "tricep-kickback"
+name = "Dumbbell Tricep Kickback"
+archetype = "triceps_extension"
+equipment = ["dumbbell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

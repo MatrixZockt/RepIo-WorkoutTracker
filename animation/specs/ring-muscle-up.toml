@@ -1,0 +1,7 @@
+id = "ring-muscle-up"
+name = "Ring Muscle-Up"
+archetype = "pull_up"
+equipment = ["gymnastic_rings"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

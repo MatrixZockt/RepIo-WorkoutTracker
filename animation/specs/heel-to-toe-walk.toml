@@ -1,0 +1,7 @@
+id = "heel-to-toe-walk"
+name = "Heel-to-Toe Walk"
+archetype = "carry_walk"
+equipment = []
+muscles = ["glutes"]
+loop = "full"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "overhead-triceps-stretch"
+name = "Overhead Triceps Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["triceps"]
+loop = "still"
+status = "draft"

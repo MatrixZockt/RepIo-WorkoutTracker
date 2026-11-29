@@ -1,0 +1,7 @@
+id = "dumbbell-floor-press"
+name = "Dumbbell Floor Press"
+archetype = "press_horizontal"
+equipment = ["dumbbell"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

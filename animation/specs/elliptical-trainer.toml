@@ -1,0 +1,7 @@
+id = "elliptical-trainer"
+name = "Elliptical Trainer"
+archetype = "cardio_locomotion"
+equipment = ["elliptical"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

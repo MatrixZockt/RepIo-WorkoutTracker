@@ -1,0 +1,7 @@
+id = "machine-bicep-curl"
+name = "Machine Bicep Curl"
+archetype = "curl"
+equipment = ["biceps_curl_machine"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

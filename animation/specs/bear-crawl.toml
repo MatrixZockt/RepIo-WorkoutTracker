@@ -1,0 +1,7 @@
+id = "bear-crawl"
+name = "Bear Crawl"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

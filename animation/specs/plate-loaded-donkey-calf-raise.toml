@@ -1,0 +1,7 @@
+id = "plate-loaded-donkey-calf-raise"
+name = "Plate-Loaded Donkey Calf Raise"
+archetype = "calf_raise"
+equipment = ["calf_raise_donkey"]
+muscles = ["calves"]
+loop = "pingpong"
+status = "draft"

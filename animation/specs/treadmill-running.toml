@@ -1,0 +1,7 @@
+id = "treadmill-running"
+name = "Treadmill Running"
+archetype = "cardio_locomotion"
+equipment = ["treadmill"]
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

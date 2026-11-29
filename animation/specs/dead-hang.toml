@@ -1,0 +1,7 @@
+id = "dead-hang"
+name = "Dead Hang"
+archetype = "hold_static"
+equipment = ["pull_up_bar"]
+muscles = ["forearms"]
+loop = "still"
+status = "draft"

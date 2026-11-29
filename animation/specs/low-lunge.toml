@@ -1,0 +1,7 @@
+id = "low-lunge"
+name = "Low Lunge"
+archetype = "stretch_static"
+equipment = []
+muscles = ["quadriceps"]
+loop = "still"
+status = "draft"

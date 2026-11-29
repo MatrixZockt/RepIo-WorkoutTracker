@@ -1,0 +1,7 @@
+id = "lizard-stretch"
+name = "Lizard Stretch"
+archetype = "stretch_static"
+equipment = []
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

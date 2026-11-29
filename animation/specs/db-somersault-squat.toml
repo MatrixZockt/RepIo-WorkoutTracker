@@ -1,0 +1,7 @@
+id = "db-somersault-squat"
+name = "Dumbbell Somersault Squat"
+archetype = "squat"
+equipment = ["dumbbell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

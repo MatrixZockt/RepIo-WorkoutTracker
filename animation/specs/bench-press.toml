@@ -1,0 +1,8 @@
+id = "bench-press"
+name = "Barbell Bench Press"
+archetype = "press_horizontal"
+equipment = ["flat_bench", "barbell"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "approved"
+camera = { target = [0, -0.10, 0.72], azimuth = -35, elevation = 30, distance = 4.4, lens = 55 }

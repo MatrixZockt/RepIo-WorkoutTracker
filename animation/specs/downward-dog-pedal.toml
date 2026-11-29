@@ -1,0 +1,7 @@
+id = "downward-dog-pedal"
+name = "Downward Dog Pedal"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["calves"]
+loop = "full"
+status = "draft"

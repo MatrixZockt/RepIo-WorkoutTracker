@@ -1,0 +1,6 @@
+id,character,archetype,loop,frames_rendered,render_s,clip_kb,webp_kb,seam_ok,cropped,qa
+bench-press,male,press_horizontal,pingpong,21,22.6,49.6,356.4,True,False,PASS
+bicep-curl,male,curl,full,60,58.6,49.9,288.7,True,False,PASS
+lat-pulldown,male,pulldown,pingpong,21,23.5,44.2,390.3,True,False,PASS
+push-up,male,push_up,pingpong,21,14.4,85.1,533.3,True,False,PASS
+squat,male,squat,pingpong,21,23.6,73.1,480.9,True,False,PASS

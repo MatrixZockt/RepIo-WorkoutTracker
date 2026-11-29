@@ -1,0 +1,7 @@
+id = "chest-supported-dumbbell-shrug"
+name = "Chest Supported Dumbbell Shrug"
+archetype = "shrug"
+equipment = ["dumbbell"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

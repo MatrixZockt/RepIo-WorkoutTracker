@@ -1,0 +1,7 @@
+id = "seated-leg-curl"
+name = "Seated Leg Curl"
+archetype = "leg_curl"
+equipment = ["seated_leg_curl"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

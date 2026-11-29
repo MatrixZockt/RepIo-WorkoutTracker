@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-bicep-curl"
+name = "One Arm Kettlebell Bicep Curl"
+archetype = "curl"
+equipment = ["kettlebell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

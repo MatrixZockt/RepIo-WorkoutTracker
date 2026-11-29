@@ -1,0 +1,7 @@
+id = "banded-figure-4-stretch"
+name = "Banded Figure-4 Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

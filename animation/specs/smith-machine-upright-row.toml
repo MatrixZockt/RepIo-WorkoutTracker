@@ -1,0 +1,7 @@
+id = "smith-machine-upright-row"
+name = "Upright Row (Smith Machine)"
+archetype = "upright_row"
+equipment = ["smith_machine"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

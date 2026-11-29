@@ -1,0 +1,7 @@
+id = "bench-hamstring-stretch"
+name = "Bench Hamstring Stretch"
+archetype = "stretch_static"
+equipment = ["flat_bench"]
+muscles = ["hamstrings"]
+loop = "still"
+status = "draft"

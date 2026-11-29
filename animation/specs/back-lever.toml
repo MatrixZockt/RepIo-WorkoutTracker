@@ -1,0 +1,7 @@
+id = "back-lever"
+name = "Back Lever"
+archetype = "hold_static"
+equipment = ["pull_up_bar"]
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

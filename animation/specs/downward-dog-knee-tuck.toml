@@ -1,0 +1,7 @@
+id = "downward-dog-knee-tuck"
+name = "Downward Dog Knee Tuck"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

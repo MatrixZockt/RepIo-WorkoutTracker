@@ -1,0 +1,7 @@
+id = "lying-tricep-extension"
+name = "Lying Tricep Extension"
+archetype = "triceps_extension"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

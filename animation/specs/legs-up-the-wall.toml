@@ -1,0 +1,7 @@
+id = "legs-up-the-wall"
+name = "Legs-Up-the-Wall Pose"
+archetype = "stretch_static"
+equipment = ["wall"]
+muscles = ["hamstrings"]
+loop = "still"
+status = "draft"

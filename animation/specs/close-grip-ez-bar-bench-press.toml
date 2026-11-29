@@ -1,0 +1,7 @@
+id = "close-grip-ez-bar-bench-press"
+name = "Close-Grip EZ-Bar Bench Press"
+archetype = "press_horizontal"
+equipment = ["flat_bench", "ez_bar"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

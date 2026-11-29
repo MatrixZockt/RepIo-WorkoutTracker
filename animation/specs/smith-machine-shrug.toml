@@ -1,0 +1,7 @@
+id = "smith-machine-shrug"
+name = "Smith Machine Shrug"
+archetype = "shrug"
+equipment = ["smith_machine"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

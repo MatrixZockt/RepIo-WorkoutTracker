@@ -1,0 +1,7 @@
+id = "rear-delt-fly"
+name = "Rear Delt Fly"
+archetype = "fly"
+equipment = ["dumbbell"]
+muscles = ["rear_delts"]
+loop = "pingpong"
+status = "draft"

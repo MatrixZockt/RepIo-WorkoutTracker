@@ -1,0 +1,7 @@
+id = "thoracic-bridge"
+name = "Thoracic Bridge"
+archetype = "hold_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

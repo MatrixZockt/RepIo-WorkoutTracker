@@ -1,0 +1,7 @@
+id = "plate-pullover"
+name = "Plate Pullover"
+archetype = "pullover"
+equipment = ["flat_bench", "weight_plate"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

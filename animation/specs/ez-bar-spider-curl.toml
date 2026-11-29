@@ -1,0 +1,7 @@
+id = "ez-bar-spider-curl"
+name = "Spider Curl (EZ-Bar)"
+archetype = "curl"
+equipment = ["preacher_bench", "ez_bar", "adjustable_bench"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

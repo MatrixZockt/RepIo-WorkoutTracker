@@ -1,0 +1,7 @@
+id = "dumbbell-push-press"
+name = "Dumbbell Push Press"
+archetype = "press_vertical"
+equipment = ["dumbbell"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

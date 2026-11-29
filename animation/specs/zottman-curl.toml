@@ -1,0 +1,7 @@
+id = "zottman-curl"
+name = "Zottman Curl"
+archetype = "curl"
+equipment = ["dumbbell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

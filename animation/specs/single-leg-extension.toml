@@ -1,0 +1,7 @@
+id = "single-leg-extension"
+name = "Single Leg Extension"
+archetype = "leg_extension"
+equipment = ["leg_extension"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

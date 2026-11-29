@@ -1,0 +1,7 @@
+id = "pause-deadlift"
+name = "Pause Deadlift"
+archetype = "hinge"
+equipment = ["barbell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

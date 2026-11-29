@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-row"
+name = "One Arm Kettlebell Row"
+archetype = "row_bent_over"
+equipment = ["kettlebell"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

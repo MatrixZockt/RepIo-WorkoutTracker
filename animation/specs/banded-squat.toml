@@ -1,0 +1,7 @@
+id = "banded-squat"
+name = "Banded Squat"
+archetype = "squat"
+equipment = ["resistance_band", "mini_band"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

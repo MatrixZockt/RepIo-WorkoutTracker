@@ -1,0 +1,7 @@
+id = "ring-dips"
+name = "Ring Dips"
+archetype = "dip"
+equipment = ["gymnastic_rings"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

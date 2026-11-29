@@ -1,0 +1,7 @@
+id = "crab-dips"
+name = "Crab Dips"
+archetype = "dip"
+equipment = []
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "wide-stance-leg-press"
+name = "Wide-Stance Leg Press"
+archetype = "leg_press"
+equipment = ["leg_press_45"]
+muscles = ["hip_adductors"]
+loop = "pingpong"
+status = "draft"

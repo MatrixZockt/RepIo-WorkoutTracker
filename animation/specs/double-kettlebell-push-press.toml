@@ -1,0 +1,7 @@
+id = "double-kettlebell-push-press"
+name = "Double Kettlebell Push Press"
+archetype = "press_vertical"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

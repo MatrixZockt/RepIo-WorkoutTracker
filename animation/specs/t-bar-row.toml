@@ -1,0 +1,7 @@
+id = "t-bar-row"
+name = "T-Bar Row"
+archetype = "row_bent_over"
+equipment = ["landmine"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

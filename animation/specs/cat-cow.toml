@@ -1,0 +1,7 @@
+id = "cat-cow"
+name = "Cat-Cow"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "full"
+status = "draft"

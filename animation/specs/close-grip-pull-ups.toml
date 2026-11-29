@@ -1,0 +1,7 @@
+id = "close-grip-pull-ups"
+name = "Close-Grip Pull-Ups"
+archetype = "pull_up"
+equipment = ["pull_up_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

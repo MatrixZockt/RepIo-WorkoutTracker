@@ -1,0 +1,7 @@
+id = "chair-pose"
+name = "Chair Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

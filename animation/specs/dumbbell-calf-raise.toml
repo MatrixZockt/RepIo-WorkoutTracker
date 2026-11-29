@@ -1,0 +1,7 @@
+id = "dumbbell-calf-raise"
+name = "Dumbbell Calf Raise"
+archetype = "calf_raise"
+equipment = ["dumbbell"]
+muscles = ["calves"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "seated-dumbbell-lateral-raise"
+name = "Seated Dumbbell Lateral Raise"
+archetype = "raise_lateral_front"
+equipment = ["dumbbell", "flat_bench", "adjustable_bench"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

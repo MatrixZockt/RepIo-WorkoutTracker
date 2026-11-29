@@ -1,0 +1,7 @@
+id = "bodyweight-overhead-press"
+name = "Bodyweight Overhead Press"
+archetype = "press_vertical"
+equipment = []
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

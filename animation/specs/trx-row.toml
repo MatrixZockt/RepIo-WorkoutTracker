@@ -1,0 +1,7 @@
+id = "trx-row"
+name = "TRX Row"
+archetype = "row_inverted"
+equipment = ["suspension_trainer"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

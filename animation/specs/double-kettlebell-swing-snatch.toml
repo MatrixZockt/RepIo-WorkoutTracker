@@ -1,0 +1,7 @@
+id = "double-kettlebell-swing-snatch"
+name = "Double Kettlebell Swing Snatch"
+archetype = "olympic_lift"
+equipment = ["kettlebell"]
+muscles = ["hamstrings"]
+loop = "full"
+status = "draft"

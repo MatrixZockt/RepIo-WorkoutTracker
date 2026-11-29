@@ -1,0 +1,7 @@
+id = "barbell-ab-rollout"
+name = "Barbell Ab Rollout"
+archetype = "rollout"
+equipment = ["barbell"]
+muscles = ["abs"]
+loop = "pingpong"
+status = "draft"

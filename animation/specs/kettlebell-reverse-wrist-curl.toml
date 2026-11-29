@@ -1,0 +1,7 @@
+id = "kettlebell-reverse-wrist-curl"
+name = "Reverse Wrist Curl (Kettlebell)"
+archetype = "wrist_curl"
+equipment = ["kettlebell"]
+muscles = ["forearms"]
+loop = "pingpong"
+status = "draft"

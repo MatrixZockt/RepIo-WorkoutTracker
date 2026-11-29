@@ -1,0 +1,7 @@
+id = "barbell-curl"
+name = "Barbell Curl"
+archetype = "curl"
+equipment = ["barbell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

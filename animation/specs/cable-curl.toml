@@ -1,0 +1,7 @@
+id = "cable-curl"
+name = "Cable Curl"
+archetype = "curl"
+equipment = ["att_straight_bar", "cable_station"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

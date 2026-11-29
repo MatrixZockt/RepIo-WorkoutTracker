@@ -1,0 +1,7 @@
+id = "banded-terminal-knee-extension"
+name = "Terminal Knee Extension (Band)"
+archetype = "leg_extension"
+equipment = ["resistance_band"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

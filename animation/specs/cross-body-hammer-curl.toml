@@ -1,0 +1,7 @@
+id = "cross-body-hammer-curl"
+name = "Cross Body Hammer Curl"
+archetype = "curl"
+equipment = ["dumbbell"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

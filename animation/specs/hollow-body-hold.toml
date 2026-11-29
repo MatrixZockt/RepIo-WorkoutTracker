@@ -1,0 +1,7 @@
+id = "hollow-body-hold"
+name = "Hollow Body Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

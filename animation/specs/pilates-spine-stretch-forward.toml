@@ -1,0 +1,7 @@
+id = "pilates-spine-stretch-forward"
+name = "Pilates Spine Stretch Forward"
+archetype = "yoga_flow"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "full"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "burpees"
+name = "Burpees"
+archetype = "cardio_locomotion"
+equipment = []
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"

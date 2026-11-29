@@ -1,0 +1,7 @@
+id = "side-lying-hip-adduction-hold"
+name = "Side-Lying Hip Adduction Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["hip_adductors"]
+loop = "still"
+status = "draft"

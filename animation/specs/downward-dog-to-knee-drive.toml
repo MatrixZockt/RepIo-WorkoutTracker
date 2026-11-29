@@ -1,0 +1,7 @@
+id = "downward-dog-to-knee-drive"
+name = "Downward Dog to Knee Drive"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["abs"]
+loop = "full"
+status = "draft"

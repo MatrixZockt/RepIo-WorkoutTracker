@@ -1,0 +1,7 @@
+id = "three-legged-dog"
+name = "Three-Legged Downward Dog"
+archetype = "hold_static"
+equipment = []
+muscles = ["front_delts"]
+loop = "still"
+status = "draft"

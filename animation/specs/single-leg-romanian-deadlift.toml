@@ -1,0 +1,7 @@
+id = "single-leg-romanian-deadlift"
+name = "Single Leg Romanian Deadlift"
+archetype = "hinge"
+equipment = ["dumbbell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

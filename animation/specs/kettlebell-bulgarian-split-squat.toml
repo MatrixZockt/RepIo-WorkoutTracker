@@ -1,0 +1,7 @@
+id = "kettlebell-bulgarian-split-squat"
+name = "Bulgarian Split Squat (Kettlebell)"
+archetype = "lunge_split_squat"
+equipment = ["flat_bench", "kettlebell"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

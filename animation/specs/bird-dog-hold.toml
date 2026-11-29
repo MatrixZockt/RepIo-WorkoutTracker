@@ -1,0 +1,7 @@
+id = "bird-dog-hold"
+name = "Bird Dog Hold"
+archetype = "hold_static"
+equipment = []
+muscles = ["abs"]
+loop = "still"
+status = "draft"

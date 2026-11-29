@@ -1,0 +1,7 @@
+id = "chin-ups"
+name = "Chin-Ups"
+archetype = "pull_up"
+equipment = ["pull_up_bar"]
+muscles = ["lats"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "suitcase-carry"
+name = "Suitcase Carry"
+archetype = "carry_walk"
+equipment = ["kettlebell"]
+muscles = ["forearms"]
+loop = "full"
+status = "draft"

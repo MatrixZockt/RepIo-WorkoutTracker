@@ -1,0 +1,7 @@
+id = "bodyweight-good-morning"
+name = "Bodyweight Good Morning"
+archetype = "hinge"
+equipment = []
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

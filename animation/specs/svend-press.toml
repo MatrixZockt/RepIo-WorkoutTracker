@@ -1,0 +1,7 @@
+id = "svend-press"
+name = "Svend Press"
+archetype = "press_horizontal"
+equipment = ["weight_plate"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "reverse-plank"
+name = "Reverse Plank"
+archetype = "hold_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

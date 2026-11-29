@@ -1,0 +1,7 @@
+id = "dumbbell-deadlift"
+name = "Dumbbell Deadlift"
+archetype = "hinge"
+equipment = ["dumbbell"]
+muscles = ["hamstrings"]
+loop = "pingpong"
+status = "draft"

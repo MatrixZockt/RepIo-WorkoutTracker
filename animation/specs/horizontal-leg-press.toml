@@ -1,0 +1,7 @@
+id = "horizontal-leg-press"
+name = "Horizontal Leg Press"
+archetype = "leg_press"
+equipment = ["horizontal_leg_press"]
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

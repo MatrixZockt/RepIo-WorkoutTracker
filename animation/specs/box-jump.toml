@@ -1,0 +1,7 @@
+id = "box-jump"
+name = "Box Jump"
+archetype = "squat"
+equipment = ["plyo_box"]
+muscles = ["quadriceps"]
+loop = "pingpong"
+status = "draft"

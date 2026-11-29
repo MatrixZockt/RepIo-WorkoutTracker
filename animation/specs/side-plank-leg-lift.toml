@@ -1,0 +1,7 @@
+id = "side-plank-leg-lift"
+name = "Side Plank with Leg Lift"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["glutes"]
+loop = "full"
+status = "draft"

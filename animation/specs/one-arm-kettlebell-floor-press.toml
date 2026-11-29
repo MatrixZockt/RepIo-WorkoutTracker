@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-floor-press"
+name = "One Arm Kettlebell Floor Press"
+archetype = "press_horizontal"
+equipment = ["kettlebell"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

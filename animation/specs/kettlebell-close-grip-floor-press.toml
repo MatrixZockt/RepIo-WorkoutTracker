@@ -1,0 +1,7 @@
+id = "kettlebell-close-grip-floor-press"
+name = "Close-Grip Floor Press (Kettlebell)"
+archetype = "press_horizontal"
+equipment = ["kettlebell"]
+muscles = ["triceps"]
+loop = "pingpong"
+status = "draft"

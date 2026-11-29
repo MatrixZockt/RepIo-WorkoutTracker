@@ -1,0 +1,7 @@
+id = "doorway-chest-stretch"
+name = "Doorway Chest Stretch"
+archetype = "stretch_static"
+equipment = ["wall"]
+muscles = ["pectorals"]
+loop = "still"
+status = "draft"

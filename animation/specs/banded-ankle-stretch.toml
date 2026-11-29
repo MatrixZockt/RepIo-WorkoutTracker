@@ -1,0 +1,7 @@
+id = "banded-ankle-stretch"
+name = "Banded Ankle Stretch"
+archetype = "stretch_static"
+equipment = ["resistance_band"]
+muscles = ["calves"]
+loop = "still"
+status = "draft"

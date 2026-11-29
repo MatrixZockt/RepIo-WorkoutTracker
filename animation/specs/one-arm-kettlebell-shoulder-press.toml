@@ -1,0 +1,7 @@
+id = "one-arm-kettlebell-shoulder-press"
+name = "One Arm Kettlebell Shoulder Press"
+archetype = "press_vertical"
+equipment = ["kettlebell"]
+muscles = ["front_delts"]
+loop = "pingpong"
+status = "draft"

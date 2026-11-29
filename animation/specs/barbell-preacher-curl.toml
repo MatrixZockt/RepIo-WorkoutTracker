@@ -1,0 +1,7 @@
+id = "barbell-preacher-curl"
+name = "Barbell Preacher Curl"
+archetype = "curl"
+equipment = ["barbell", "preacher_bench"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

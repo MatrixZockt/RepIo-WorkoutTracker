@@ -1,0 +1,7 @@
+id = "dancer-pose"
+name = "Dancer Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["glutes"]
+loop = "still"
+status = "draft"

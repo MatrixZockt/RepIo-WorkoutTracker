@@ -1,0 +1,7 @@
+id = "downward-dog-to-upward-dog"
+name = "Downward Dog to Upward Dog"
+archetype = "floor_core_dynamic"
+equipment = []
+muscles = ["front_delts"]
+loop = "full"
+status = "draft"

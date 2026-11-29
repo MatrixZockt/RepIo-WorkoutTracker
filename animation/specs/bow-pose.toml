@@ -1,0 +1,7 @@
+id = "bow-pose"
+name = "Bow Pose"
+archetype = "hold_static"
+equipment = []
+muscles = ["spinal_erectors"]
+loop = "still"
+status = "draft"

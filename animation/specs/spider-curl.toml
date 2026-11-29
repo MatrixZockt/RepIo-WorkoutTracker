@@ -1,0 +1,7 @@
+id = "spider-curl"
+name = "Spider Curl"
+archetype = "curl"
+equipment = ["dumbbell", "preacher_bench", "adjustable_bench"]
+muscles = ["biceps"]
+loop = "pingpong"
+status = "draft"

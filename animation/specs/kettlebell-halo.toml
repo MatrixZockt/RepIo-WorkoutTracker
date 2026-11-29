@@ -1,0 +1,7 @@
+id = "kettlebell-halo"
+name = "Kettlebell Halo"
+archetype = "rotation_antirotation"
+equipment = ["kettlebell"]
+muscles = ["lateral_delts"]
+loop = "pingpong"
+status = "draft"

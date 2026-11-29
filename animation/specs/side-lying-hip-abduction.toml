@@ -1,0 +1,7 @@
+id = "side-lying-hip-abduction"
+name = "Side-Lying Hip Abduction"
+archetype = "hip_abduction_adduction"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

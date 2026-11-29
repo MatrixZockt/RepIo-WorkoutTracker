@@ -1,0 +1,7 @@
+id = "ez-bar-shrug"
+name = "EZ-Bar Shrug"
+archetype = "shrug"
+equipment = ["ez_bar"]
+muscles = ["upper_traps"]
+loop = "pingpong"
+status = "draft"

@@ -1,0 +1,7 @@
+id = "glute-bridge"
+name = "Glute Bridge"
+archetype = "hip_thrust_bridge"
+equipment = []
+muscles = ["glutes"]
+loop = "pingpong"
+status = "draft"

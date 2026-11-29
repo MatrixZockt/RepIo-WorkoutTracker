@@ -1,0 +1,7 @@
+id = "db-fly"
+name = "Dumbbell Fly"
+archetype = "fly"
+equipment = ["dumbbell", "flat_bench"]
+muscles = ["pectorals"]
+loop = "pingpong"
+status = "draft"

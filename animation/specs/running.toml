@@ -1,0 +1,7 @@
+id = "running"
+name = "Running"
+archetype = "cardio_locomotion"
+equipment = []
+muscles = ["quadriceps"]
+loop = "full"
+status = "draft"
