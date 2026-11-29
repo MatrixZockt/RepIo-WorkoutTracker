@@ -49,6 +49,7 @@ def render(spec):
         for a in (0.0, 0.5, 1.0):
             mod.pose(st, a)
             X.settle(rig)
+            print(f"CLIP {spec['id']} a={a}: {X.load_penetration(rig, X.scene_loads()):.1f} mm", flush=True)
             sc.render.filepath = f"{A}/renders/tests/{spec['id']}_{CHARACTER}_{a}.png"
             bpy.ops.render.render(write_still=True)
         return
@@ -64,14 +65,15 @@ def render(spec):
         phases = [mod.phase(i / n) if hasattr(mod, "phase") else X.ease(i / n) for i in range(n)]
     else:
         phases = [spec.get("params", {}).get("still_a", 1.0)]
-    reach = 0.0
+    reach, clip, loads = 0.0, 0.0, X.scene_loads()
     for i, a in enumerate(phases, start=1):
         mod.pose(st, a)
         X.settle(rig)
         reach = max(reach, X.reach_error(rig))
+        clip = max(clip, X.load_penetration(rig, loads))
         sc.render.filepath = f"{out}/{i:04d}.png"
         bpy.ops.render.render(write_still=True)
-    meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases), "reach_mm": round(reach, 1),
+    meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases), "reach_mm": round(reach, 1), "clip_mm": round(clip, 1),
             "seconds": round(time.time() - t0, 1)}
     with open(f"{os.path.dirname(out)}/render.json", "w") as f:
         json.dump(meta, f)

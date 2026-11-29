@@ -16,7 +16,7 @@ import equipment
 import exlib as X
 import pose as P_
 
-DEFAULTS = dict(thumb="wrapped", twist=-80.0, close_spread=0.75, handle_radius=0.0155)
+DEFAULTS = dict(arm_out=0.27, thumb="wrapped", twist=-80.0, close_spread=0.75, handle_radius=0.0155)
 CAMERA = dict(target=[0, -0.02, 0.98], azimuth=-28, elevation=9, distance=3.75, lens=60)
 FINGER_HALF = X.FINGER_HALF
 
@@ -129,7 +129,8 @@ def pose(st, a):
     P_.set_local(rig.pose.bones["neck"], ("X", -1.5 * a))
     for side, s in (("L", 1), ("R", -1)):
         fwd = 0.02 + 0.17 * a                                       # elbows drift ~10 deg forward at the top
-        P_.aim(rig, f"upperarm.{side}", (s * (0.15 - 0.08 * a), -fwd, -1))
+        # arms a little out at the bottom so the plates clear the thighs (they can't pass through)
+        P_.aim(rig, f"upperarm.{side}", (s * (P["arm_out"] - (P["arm_out"] - 0.07) * a), -fwd, -1))
         P_.set_local(rig.pose.bones[f"forearm.{side}"], ("X", -(10 + 120 * a)), ("Y", P["twist"] * s))
         P_.set_local(rig.pose.bones[f"hand.{side}"], ("X", -8 * a), ("Z", 4 * s))
         for name, ang in st["grips"].items():

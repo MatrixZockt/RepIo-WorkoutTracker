@@ -170,6 +170,43 @@ def place_load(obj, centre, axis, up=(0, 0, 1)):
     obj.matrix_world = m
 
 
+def load_penetration(rig, loads, tol=0.008, step=3):
+    """Deepest point (mm) where a hand-held load is inside the body this frame, ignoring the grip
+    itself (load vertices within 5 cm of a palm). > 8 mm = the load passes through the body; a bar
+    resting on the traps or in the palm stays under that."""
+    from mathutils.bvhtree import BVHTree
+    if not loads:
+        return 0.0
+    dg = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromObject(body(), dg)
+    palms = []
+    for s in "LR":
+        pb = rig.pose.bones[f"hand.{s}"]
+        palms.append(rig.matrix_world @ pb.head.lerp(pb.tail, 0.55))
+    worst = 0.0
+    for o in loads:
+        oe = o.evaluated_get(dg)
+        mw = oe.matrix_world
+        vs = oe.data.vertices
+        for i in range(0, len(vs), step):
+            w = mw @ vs[i].co
+            if min((w - p).length for p in palms) < 0.05:
+                continue
+            loc, nrm, _idx, dist = tree.find_nearest(w, 0.12)
+            if loc is None:
+                continue
+            depth = -(w - loc).dot(nrm)
+            if depth > tol:
+                worst = max(worst, depth)
+    return worst * 1000
+
+
+def scene_loads():
+    """Objects that are hand-held loads in the current scene (barbell, dumbbells, ...)."""
+    names = ("barbell", "ez_bar", "kettlebell", "Dumbbell")
+    return [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in names]
+
+
 # ---- shoulder rhythm --------------------------------------------------------------------------
 RHYTHM, RHYTHM_MAX = 0.33, 30.0
 

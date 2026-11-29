@@ -55,11 +55,13 @@ for s in todo:
     seam_ok = "seam ok: True" in rep or meta["loop"] == "still"
     cropped = "cropped at frame edge: True" in rep
     reach_ok = meta.get("reach_mm", 0) <= 5.0          # every hand really holds its bar
+    clip_ok = meta.get("clip_mm", 0) <= 8.0            # no load passes through the body
     rows.append({"id": s["id"], "character": args.character, "archetype": s["archetype"], "loop": meta["loop"],
                  "frames_rendered": meta["frames"], "render_s": meta["seconds"],
                  "clip_kb": num(r"clip\.mp4 ([\d.]+) KB"), "webp_kb": num(r"clip\.webp ([\d.]+) KB"),
                  "seam_ok": seam_ok, "cropped": cropped, "reach_mm": meta.get("reach_mm", 0),
-                 "qa": "PASS" if seam_ok and not cropped and reach_ok else "CHECK"})
+                 "clip_mm": meta.get("clip_mm", 0),
+                 "qa": "PASS" if seam_ok and not cropped and reach_ok and clip_ok else "CHECK"})
     print(f"{rows[-1]['qa']:5} {s['id']:<40} {meta['seconds']:>6}s  {rows[-1]['clip_kb']:>6} KB")
 
 qa = A / "output/qa.csv"
