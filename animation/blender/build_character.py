@@ -51,6 +51,9 @@ J["hand_end"] = J["wrist"] + (J["hand_end"] - J["wrist"]) * HAND_SCALE
 FINGERS = {k: [J["wrist"] + (p - J["wrist"]) * HAND_SCALE for p in pts] for k, pts in FINGERS.items()}
 # forearm twist joints: (name, start along elbow->wrist, share of the hand's roll they carry)
 TWIST = (("forearm_twist1", 0.5, 0.5), ("forearm_twist2", 0.82, 0.9))
+# upper arm: a counter-twist bone at the shoulder takes back this share of the arm's roll, so the
+# skin round the shoulder joint stays put while the roll builds up toward the elbow
+UPPER_TWIST = 0.75
 
 
 def mirror(v):
@@ -137,6 +140,9 @@ def build_armature():
              roll_z=hinge_z(f(J["elbow"]), f(J["wrist"]), lat), connect=True)
         bone(f"hand.{side}", f(J["wrist"]), f(J["hand_end"]), f"forearm.{side}",
              roll_z=hinge_z(f(J["wrist"]), f(J["hand_end"]), lat), connect=True)
+        ub = bone(f"upperarm_twist.{side}", f(J["shoulder"]), f(J["shoulder"]).lerp(f(J["elbow"]), 0.5),
+                  f"upperarm.{side}", roll_z=hinge_z(f(J["shoulder"]), f(J["elbow"]), lat))
+        ub.use_deform = False
         for tname, t0, _share in TWIST:
             b = bone(f"{tname}.{side}", f(J["elbow"]).lerp(f(J["wrist"]), t0), f(J["wrist"]), f"forearm.{side}",
                      roll_z=hinge_z(f(J["elbow"]), f(J["wrist"]), lat))
@@ -225,6 +231,55 @@ def add_twist(o, rig):
             c.from_min_y_rot, c.from_max_y_rot = -math.pi, math.pi
             c.map_to_x_from, c.map_to_y_from, c.map_to_z_from = "X", "Y", "Z"
             c.to_min_y_rot, c.to_max_y_rot = -math.pi * f, math.pi * f
+
+
+def add_upper_twist(o, rig):
+    """Shoulder-end upper-arm weights move to upperarm_twist (1 at the shoulder -> 0 at 60% of the
+    way to the elbow); that bone counter-rotates UPPER_TWIST of the upper arm's own roll."""
+    for side in "LR":
+        s0 = J["shoulder"] if side == "L" else mirror(J["shoulder"])
+        e = J["elbow"] if side == "L" else mirror(J["elbow"])
+        axis, length = (e - s0).normalized(), (e - s0).length
+        ua = o.vertex_groups[f"upperarm.{side}"]
+        tw = o.vertex_groups.new(name=f"upperarm_twist.{side}")
+        for v in o.data.vertices:
+            wt = next((g.weight for g in v.groups if g.group == ua.index), 0.0)
+            if wt <= 0:
+                continue
+            share = 1.0 - _smoothstep((v.co - s0).dot(axis) / length, 0.0, 0.6)
+            if share > 1e-4:
+                tw.add([v.index], wt * share, "REPLACE")
+                if share < 0.9999:
+                    ua.add([v.index], wt * (1 - share), "REPLACE")
+                else:
+                    ua.remove([v.index])
+        rig.data.bones[f"upperarm_twist.{side}"].use_deform = True
+        c = rig.pose.bones[f"upperarm_twist.{side}"].constraints.new("TRANSFORM")
+        c.target, c.subtarget = rig, f"upperarm.{side}"
+        c.target_space = c.owner_space = "LOCAL"
+        c.map_from = c.map_to = "ROTATION"
+        c.from_rotation_mode = "SWING_TWIST_Y"
+        c.from_min_y_rot, c.from_max_y_rot = -math.pi, math.pi
+        c.map_to_x_from, c.map_to_y_from, c.map_to_z_from = "X", "Y", "Z"
+        c.to_min_y_rot, c.to_max_y_rot = math.pi * UPPER_TWIST, -math.pi * UPPER_TWIST
+
+
+def seal_face(o):
+    """The closed mouth sits right on the neck/head boundary; bind the whole face front (mouth, chin)
+    to the head so bending the neck can never open the lips."""
+    hg = o.vertex_groups["head"].index
+    for v in o.data.vertices:
+        p = v.co
+        if abs(p.x) > 0.075 or p.y > -0.05 or p.z < 1.42:
+            continue
+        t = _smoothstep(p.z, 1.42, 1.46) * _smoothstep(-p.y, 0.05, 0.08)
+        if t <= 0:
+            continue
+        others = [(g.group, g.weight) for g in v.groups if g.group != hg]
+        wh = next((g.weight for g in v.groups if g.group == hg), 0.0)
+        o.vertex_groups["head"].add([v.index], wh + (1 - wh) * t, "REPLACE")
+        for gi, w in others:
+            o.vertex_groups[gi].add([v.index], w * (1 - t), "REPLACE")
 
 
 # ---- mannequin head: the sculpt's own natural head, stylised like a designer mannequin ----------
@@ -574,6 +629,7 @@ def main():
     step('apply_mod')
     body.vertex_groups.remove(body.vertex_groups["arm_bulk"])
     stylize_head(body)
+    seal_face(body)
     step('stylize_head')
     athletic_shape(body)
     step('athletic_shape')
@@ -584,6 +640,7 @@ def main():
     body.data.attributes.new("hl", "FLOAT", "POINT")
     step('muscle_attr')
     add_twist(body, rig)
+    add_upper_twist(body, rig)
     body.data.materials.clear()
     body.data.materials.append(style.skin_material())
     for p in body.data.polygons:

@@ -120,6 +120,45 @@ def calibrate_poles(rig, T):
             c.pole_angle = math.radians(best[1])
 
 
+# ---- shoulder rhythm --------------------------------------------------------------------------
+RHYTHM, RHYTHM_MAX = 0.33, 30.0
+
+
+def settle(rig):
+    """Scapulohumeral rhythm: the collarbone follows about a third of the upper arm's swing away from
+    its rest direction (raise, reach forward, pull back), capped at RHYTHM_MAX degrees. Call after an
+    archetype has posed the body; IK hands stay on their targets."""
+    for s in "LR":
+        rig.pose.bones[f"clavicle.{s}"].rotation_quaternion = (1, 0, 0, 0)
+    update()
+    chest = rig.pose.bones["chest"]
+    c_rest = chest.bone.matrix_local.to_3x3()
+    c_pose = chest.matrix.to_3x3()
+    for s in "LR":
+        ua = rig.pose.bones[f"upperarm.{s}"]
+        d0 = (c_rest.inverted() @ (ua.bone.tail_local - ua.bone.head_local)).normalized()
+        d = (c_pose.inverted() @ (ua.tail - ua.head)).normalized()
+        q = d0.rotation_difference(d)
+        k = min(RHYTHM, math.radians(RHYTHM_MAX) / max(q.angle, 1e-6))
+        q = Quaternion().slerp(q, k)
+        cl = rig.pose.bones[f"clavicle.{s}"]
+        rc = c_rest.inverted() @ cl.bone.matrix_local.to_3x3()        # clavicle rest in chest frame
+        cl.rotation_quaternion = (rc.inverted() @ q.to_matrix() @ rc).to_quaternion()
+    update()
+
+
+def reach_error(rig):
+    """Largest distance (mm) between an IK hand and its target: > 5 mm means the hand does not
+    actually hold its bar in this frame."""
+    err = 0.0
+    for s in "LR":
+        t = bpy.data.objects.get(f"T_hand.{s}")
+        if t is not None:
+            got = rig.matrix_world @ rig.pose.bones[f"hand.{s}"].head
+            err = max(err, (got - t.matrix_world.translation).length * 1000)
+    return err
+
+
 # ---- grips ------------------------------------------------------------------------------------
 def _hand_frame(side):
     """Rest-space (armature) knuckle axis, wrist, knuckle midpoint, finger direction, palm normal."""

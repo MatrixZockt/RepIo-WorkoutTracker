@@ -20,7 +20,7 @@ TOWER = V((0.0, -0.72, 0.0))                 # stack in front of the user (user 
 SEAT = V((0.0, 0.15, 0.47))
 FRONT_PULLEY = V((0.0, 0.02, 2.30))
 ROLLER = V((0.0, -0.03, 0.655))
-DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=0.0, grip_x=0.50, bar_top=[0.0, 0.10, 1.66], bar_bottom=[0.0, 0.03, 1.13], lean_start=6.0,
+DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=0.0, grip_x=0.50, bar_top=[0.0, 0.10, 1.635], bar_bottom=[0.0, 0.03, 1.13], lean_start=6.0,
                 lean_add=10.0, pin_plate=5, foot=[0.17, -0.27, 0.078], toe_out=10.0,
                 knee_pole=[0.22, -0.80, 0.60], elbow_pole=[0.65, 0.35, 0.80], handle_radius=0.017,
                 forearm_dir=[0, 0.05, 1])
@@ -77,6 +77,28 @@ def grip_on_bar(P, centre, sx):
     return centre + p0.lerp(p1, t), (p1 - p0).normalized()
 
 
+def snap_to_bar(st, P):
+    """Offset from the formula grip point to the real handle axis of the bar mesh, found by fitting
+    a circle to the bar's vertices around the hand (the bar only translates, so one offset per
+    hand holds for every frame). Also stores the measured handle radius."""
+    X.update()
+    bar = st["bar"]
+    be = bar.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mw = be.matrix_world
+    verts = [mw @ v.co for v in be.data.vertices]
+    fix = {}
+    for s, sx in (("L", 1), ("R", -1)):
+        p, axis = grip_on_bar(P, bar_point(P, 0.5), sx)
+        ring = [v for v in verts if abs((v - p).dot(axis)) < 0.02 and ((v - p) - axis * (v - p).dot(axis)).length < 0.05]
+        ring = [v - axis * (v - p).dot(axis) for v in ring]              # into the plane through p
+        centre = sum(ring, V((0, 0, 0))) / len(ring)
+        radius = max((v - centre).length for v in ring)                 # outer skin (the foam grip)
+        fix[s] = centre - p
+        P["handle_radius"] = radius
+        print(f"GRIP SNAP {s}: {fix[s].length * 1000:.1f} mm, handle radius {radius * 1000:.1f} mm ({len(ring)} verts)", flush=True)
+    return fix
+
+
 def build(spec, rig):
     P = _p(spec)
     stack, bar, tpz = build_machine(P)
@@ -91,12 +113,16 @@ def build(spec, rig):
         T[f"elbow.{s}"].location = V((sx * e[0], e[1], e[2]))   # elbows out, down and back
     st = {"rig": rig, "T": T, "bar": bar, "stack": stack, "tpz": tpz, "cables": [], "P": P,
           "pelvis_rest": rig.data.bones["pelvis"].matrix_local.copy()}
+    st["fix"] = {}
+    _body(st, 0.5)
+    st["fix"] = snap_to_bar(st, P)
     _body(st, 0.5)
     X.calibrate_poles(rig, T)
     _body(st, 0.5)
     st["grips"] = {}
     for s, sx in (("L", 1), ("R", -1)):
         p, axis = grip_on_bar(P, bar_point(P, 0.5), sx)
+        p = p + st["fix"][s]
         st["grips"].update(X.fit_fingers(rig, s, p, axis, P["handle_radius"], P["thumb"]))
     return st
 
@@ -119,6 +145,7 @@ def _body(st, a):
     st["bar"].location = c
     for s, sx in (("L", 1), ("R", -1)):
         p, axis = grip_on_bar(P, c, sx)
+        p = p + st["fix"].get(s, V((0, 0, 0)))
         hm = X.hand_on_bar(rig, s, p, -axis, P["forearm_dir"], seat=P["seat"], ext=P["wrist_ext"],
                            radius=P["handle_radius"])        # index finger toward the centre
         X.set_hand(T, s, hm)

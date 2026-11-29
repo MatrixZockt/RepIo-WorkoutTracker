@@ -12,8 +12,8 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=12.0, grip_half=0.36, drop=0.40, back=0.24, lean=42.0, foot=[0.19, 0.035, 0.078], toe_out=18.0,
-                knee_pole=[0.40, -0.70, 0.50], elbow_pole=[0.45, 0.45, 0.95], bar_back=0.085, bar_down=0.035,
+DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=12.0, grip_half=0.40, drop=0.40, back=0.24, lean=42.0, foot=[0.19, 0.035, 0.078], toe_out=18.0,
+                knee_pole=[0.40, -0.70, 0.50], elbow_pole=[0.45, 0.22, 0.45], bar_back=0.085, bar_down=0.035,
                 bar_radius=0.01425, forearm_dir=[0, -0.25, 1])
 CAMERA = dict(target=[0, 0.0, 0.92], azimuth=-38, elevation=8, distance=3.9, lens=55)
 
@@ -69,7 +69,8 @@ def _body(st, a):
     # neutral spine, a little extra chest-up, gaze stays forward
     for name, k in (("spine", -0.10), ("chest", -0.06)):
         X.pose.set_local(rig.pose.bones[name], ("X", -P["lean"] * k * a))
-    X.pose.set_local(rig.pose.bones["neck"], ("X", -P["lean"] * 0.55 * a))
+    # neutral neck: the head follows the torso, eyes on the floor a couple of metres ahead
+    X.pose.set_local(rig.pose.bones["neck"], ("X", -P["lean"] * 0.22 * a))
     X.update()
     pt = bar_point(st)
     st["bar"].location = pt

@@ -7,7 +7,7 @@
 
 Specs whose archetype has no motion module yet are skipped and listed. Results go to
 output/<character>/<id>/ and one row per clip to output/qa.csv (frames, sizes, render time,
-loop seam, cropped at the frame edge -> PASS/CHECK).
+loop seam, cropped at the frame edge, hand off its bar > 5 mm -> PASS/CHECK).
 """
 import argparse
 import csv
@@ -54,10 +54,12 @@ for s in todo:
     num = lambda pat: float(re.search(pat, rep).group(1))
     seam_ok = "seam ok: True" in rep or meta["loop"] == "still"
     cropped = "cropped at frame edge: True" in rep
+    reach_ok = meta.get("reach_mm", 0) <= 5.0          # every hand really holds its bar
     rows.append({"id": s["id"], "character": args.character, "archetype": s["archetype"], "loop": meta["loop"],
                  "frames_rendered": meta["frames"], "render_s": meta["seconds"],
                  "clip_kb": num(r"clip\.mp4 ([\d.]+) KB"), "webp_kb": num(r"clip\.webp ([\d.]+) KB"),
-                 "seam_ok": seam_ok, "cropped": cropped, "qa": "PASS" if seam_ok and not cropped else "CHECK"})
+                 "seam_ok": seam_ok, "cropped": cropped, "reach_mm": meta.get("reach_mm", 0),
+                 "qa": "PASS" if seam_ok and not cropped and reach_ok else "CHECK"})
     print(f"{rows[-1]['qa']:5} {s['id']:<40} {meta['seconds']:>6}s  {rows[-1]['clip_kb']:>6} KB")
 
 qa = A / "output/qa.csv"

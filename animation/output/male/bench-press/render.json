@@ -1,1 +1,1 @@
-{"id": "bench-press", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "seconds": 24.9}
+{"id": "bench-press", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "seconds": 23.2}

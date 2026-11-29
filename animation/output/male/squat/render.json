@@ -1,1 +1,1 @@
-{"id": "squat", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "seconds": 26.4}
+{"id": "squat", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "seconds": 25.2}

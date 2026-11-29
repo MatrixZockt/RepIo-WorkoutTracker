@@ -24,6 +24,8 @@ for path in sys.argv[sys.argv.index("--") + 1:]:
     X.highlight(spec["muscles"])
     for a in (0.0, 1.0):
         mod.pose(st, a)
+        X.settle(rig)
+        print(f"REACH {spec['id']} a={a}: {X.reach_error(rig):.1f} mm", flush=True)
         hp = X.joint(rig, "hand.L", "tail")
         for az, view in ((-30, "a"), (150, "b")):
             X.camera(target=tuple(hp), azimuth=az, elevation=20, distance=0.55, lens=60)
