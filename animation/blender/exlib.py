@@ -261,6 +261,19 @@ def hang_at_side(rig, s, sx, arm, radius, out=0.10, rise=0.0, y=None, axis=(0, -
     return c, hand_on_bar(rig, s, c, axis, (0, 0, -1), radius=radius)
 
 
+def lie_supine(rig, hip_y=0.0, back=0.118):
+    """Lying on the back on the floor: head toward +Y, front up, the hips at y = hip_y."""
+    rig.rotation_euler = (math.radians(-90), 0, 0)
+    hip_z = rig.data.bones["thigh.L"].head_local.z
+    rig.location = V((0.0, hip_y - hip_z, back))
+    update()
+
+
+def world_aim(rig, bone, world_dir):
+    """Aim a bone along a WORLD direction (pose.aim works in armature space)."""
+    pose.aim(rig, bone, rig.matrix_world.inverted().to_3x3() @ V(world_dir))
+
+
 # ---- shoulder rhythm --------------------------------------------------------------------------
 RHYTHM, RHYTHM_MAX = 0.33, 30.0
 
