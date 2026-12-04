@@ -5,11 +5,13 @@ import android.os.Looper
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.grafizum.repio.data.AppDatabase
+import com.grafizum.repio.data.ProgressionEngine
 import com.grafizum.repio.data.RoutineExerciseEntity
 import com.grafizum.repio.data.WorkoutRepository
 import com.grafizum.repio.ui.viewmodel.WorkoutViewModel
 import java.io.File
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -115,6 +117,63 @@ class LockStartupAndKnownLevelTest {
         )
     }
 
+    /**
+     * THE LOCK, MEASURED RATHER THAN READ. Owner, 2026-12-02 (board
+     * task_6c311s5h6x1u1u5g4h2p6b73): *"Check if locking an exercise, actually locks it."*
+     *
+     * The pin has three gates in the view model - the set-log advance, the manual stepper and
+     * the end-of-day apply - and the AUDIT ANSWER IS: yes, all three honour it. This case proves
+     * the one the user never sees coming: a level-up already EARNED and held is dropped for a
+     * locked row, exactly as [WorkoutViewModel.applyPendingLevelUps] promises. The control case
+     * below is the same write on an unlocked row, so the assertion cannot pass by the marker
+     * simply never being read.
+     */
+    @Test
+    fun aLockedExerciseDoesNotTakeAEarnedLevelUp() {
+        seedRow()
+        val before = viewModel.currentProgressionState(exercise)?.level
+            ?: error("the row must carry a level")
+        viewModel.setExerciseLocked(exercise, true)
+        settle("the pin must be written") { viewModel.isExerciseLockedNow(exercise) }
+        viewModel.holdLevelUpForTest(
+            exercise,
+            ProgressionEngine.ProgressionState(level = before + 1, stage = 1)
+        )
+
+        viewModel.applyPendingLevelUps()
+
+        assertEquals(
+            "a locked exercise must stay exactly where it is",
+            before,
+            viewModel.currentProgressionState(exercise)?.level,
+        )
+        // Drain the overall-level refresh this kicks off, so the class leaves no coroutine
+        // holding a write against a database @After is about to close.
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** The control: the same held level-up IS applied once the pin is off. */
+    @Test
+    fun anUnlockedExerciseTakesTheSameLevelUp() {
+        seedRow()
+        val before = viewModel.currentProgressionState(exercise)?.level
+            ?: error("the row must carry a level")
+        viewModel.setExerciseLocked(exercise, false)
+        viewModel.holdLevelUpForTest(
+            exercise,
+            ProgressionEngine.ProgressionState(level = before + 1, stage = 1)
+        )
+
+        viewModel.applyPendingLevelUps()
+
+        assertEquals(
+            "non-vacuous: without the pin the held level-up lands",
+            before + 1,
+            viewModel.currentProgressionState(exercise)?.level,
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     @Test
     fun startupReadyFlipsOnceThePlanIsOnScreen() {
         settle("the app must report itself ready", 10_000) { viewModel.startupReady.value }
@@ -163,6 +222,20 @@ class LockStartupAndKnownLevelTest {
         assertTrue(
             "the host must feed it the view model's readiness",
             codeOf("MainActivity.kt").contains("AppSplashScreen(ready = startupReady"),
+        )
+        // Owner, 2026-12-04: the 0.2 s floor was there and the splash still read as an instant jump into the app,
+        // because the fade-in was 200 ms - the whole floor - so the mark was still climbing when the exit began.
+        val enter = Regex("SPLASH_ENTER_MS\\s*=\\s*(\\d+)").find(code)?.groupValues?.get(1)?.toIntOrNull()
+        val floor = Regex("SPLASH_MIN_VISIBLE_MS\\s*=\\s*(\\d+)").find(code)?.groupValues?.get(1)?.toIntOrNull()
+        assertNotNull("the wordmark's fade-in must be a named constant so its length can be checked", enter)
+        assertTrue(
+            "the fade-in (${enter}ms) must stay well inside the ${floor}ms floor, or the one frame the user is " +
+                "meant to see never arrives and the splash is a jump cut again",
+            enter!! <= floor!! / 2,
+        )
+        assertTrue(
+            "the wordmark must fade in over SPLASH_ENTER_MS, not over the whole floor",
+            code.contains("fadeIn(tween(SPLASH_ENTER_MS))"),
         )
     }
 

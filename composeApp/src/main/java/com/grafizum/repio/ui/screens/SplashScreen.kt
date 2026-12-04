@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.grafizum.repio.util.getString
 import kotlinx.coroutines.delay
 
 /**
@@ -31,6 +32,23 @@ import kotlinx.coroutines.delay
  * and never sooner than this.
  */
 private const val SPLASH_MIN_VISIBLE_MS = 200L
+
+/**
+ * How long the wordmark takes to fade in - and it has to stay UNDER the floor above.
+ *
+ * Owner, 2026-12-04: *"have the loading screen show up with a minimum time so the
+ * user can barely see it (instead of instantly loading into the app) but without
+ * annoying the user that he has to wait so something like 0.1s or 0.2s"*.
+ *
+ * The floor was already 0.2 s and the splash still read as a jump cut, because the
+ * fade-in was 200 ms - exactly the floor. The mark was therefore still climbing
+ * towards full opacity when the exit started, i.e. the one frame the user was meant
+ * to see never arrived; what they got was a ghost for a fifth of a second. The fade
+ * is now a short lead-in (0.1 s) so the wordmark sits at full strength for the rest
+ * of the hold and the exit is the only thing that moves. The floor itself is
+ * unchanged: this makes the existing 0.2 s perceptible instead of adding wait.
+ */
+private const val SPLASH_ENTER_MS = 100
 
 /** The outro, which is decoration over a screen that is already leaving. */
 private const val SPLASH_EXIT_MS = 150L
@@ -94,55 +112,58 @@ fun AppSplashScreen(ready: Boolean, onComplete: () -> Unit) {
             .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        // THE LOAD IS THE WORDMARK. Owner, 2026-11-19: *"every time the app opens for a split second the old loading
+        // screen is still showing with the un-text, un-fonted text of RepIo ... the RepIo with the new font is the
+        // actual loading screen"*. The old screen drew a displayMedium "RepIo" with 6 sp of tracking - not the face at
+        // all, and not the app's wordmark. This is now the same lockup the onboarding load draws: the wordmark face,
+        // the dumbbell standing in for the I, and the tagline under it.
+        AnimatedVisibility(
+            visible = visible,
+            // Short lead-in, so the mark is at full strength inside the 0.2 s floor - see SPLASH_ENTER_MS.
+            enter = fadeIn(tween(SPLASH_ENTER_MS)),
+            exit = fadeOut(tween(SPLASH_EXIT_MS.toInt()))
         ) {
-            // Animated Branding
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn(tween(200)) + slideInVertically(initialOffsetY = { 12 }, animationSpec = tween(200)),
-                exit = fadeOut(tween(SPLASH_EXIT_MS.toInt()))
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "RepIo",
-                        style = MaterialTheme.typography.displayMedium.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 6.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-
-                    Text(
-                        text = "YOUR WORKOUT ASSISTANT",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Medium,
-                            letterSpacing = 2.sp
-                        ),
-                        color = primaryColor.copy(alpha = 0.8f),
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(64.dp))
-
-            // A load that outlived the floor is the only case that shows this.
-            AnimatedVisibility(
-                visible = visible && showIndicator,
-                enter = fadeIn(tween(200, delayMillis = 100)),
-                exit = fadeOut(tween(100))
-            ) {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .width(48.dp)
-                        .height(2.dp)
-                        .clip(CircleShape),
-                    color = primaryColor.copy(alpha = 0.4f),
-                    trackColor = primaryColor.copy(alpha = 0.05f)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                BrandGreeting(
+                    text = getString("app_name"),
+                    fontSize = 36.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = getString("onboarding_tagline").uppercase(),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 2.sp
+                    ),
+                    color = primaryColor.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
             }
+        }
+
+        // A load that outlived the floor is the only case that shows this. It FLOATS below the label instead of
+        // taking layout space: the old screen put a 64 dp spacer between the label and the indicator, so the block
+        // the box centred was 64 dp taller than the text and the label sat 32 dp above the screen's centre line.
+        // Owner, 2026-11-19: *"make sure that the labels are all centered vertically like the old label loading screen
+        // was"*. With the indicator out of the layout, the label is centred on the centre.
+        AnimatedVisibility(
+            visible = visible && showIndicator,
+            enter = fadeIn(tween(200, delayMillis = 100)),
+            exit = fadeOut(tween(100)),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = 64.dp)
+        ) {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .width(48.dp)
+                    .height(2.dp)
+                    .clip(CircleShape),
+                color = primaryColor.copy(alpha = 0.4f),
+                trackColor = primaryColor.copy(alpha = 0.05f)
+            )
         }
     }
 }
