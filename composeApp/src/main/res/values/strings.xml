@@ -121,9 +121,11 @@
          instead of the reps range. Owner, 2026-10-16: "In the exervises edit tab i want to see
          levels of the exercise instead of the reps range". A level the user has not chosen yet is
          not a number - see [level_new] - so the two cannot be confused. -->
-    <plurals name="sets_x_level_pl" tools:ignore="UnusedResources">
-        <item quantity="one">%1$d set × %2$s</item>
-        <item quantity="other">%1$d sets × %2$s</item>
+    <!-- The exercise row's plan, LEVEL FIRST (owner, 2026-11-21: "shows level and then 'x' and then
+         sets"). %2$s is the formatted level, so the order of the two arguments is unchanged. -->
+    <plurals name="level_x_sets_pl">
+        <item quantity="one">%2$s × %1$d set</item>
+        <item quantity="other">%2$s × %1$d sets</item>
     </plurals>
     <!-- No level selected yet for this exercise. The row says this instead of printing the level
          the setup difficulty WOULD start it at, which the owner read as "it shows the setup
@@ -134,6 +136,59 @@
     <string name="app_settings">App Settings</string>
     <string name="keep_screen_on">Keep Screen On</string>
     <string name="force_screen_stay_active">Force screen to stay active while app is open</string>
+    <string name="progression_screen_toggle_title">Full-screen progression</string>
+    <string name="progression_screen_toggle_desc_on">On: after a workout, the full screen shows where this exercise goes next.</string>
+    <string name="progression_screen_toggle_desc_off">Off: nothing opens after a workout. The arrow beside the level still does.</string>
+
+    <!--
+      Release notes (first publisher). ONE ORIGINAL PER LANGUAGE, NOT ONE KEY TRANSLATED:
+      release_notes_en lives here, release_notes_de and release_notes_it live in their own locale
+      files, and each is written by the owner in that language. `translatable="false"` is what
+      says so - without it Android expects every locale to carry every one of the three, which is
+      what made lint report three MissingTranslation errors and
+      StringResourceIntegrityTest.everyLocaleTranslatesEveryKey fail. Nothing in the app reads
+      them; they are the copy that gets pasted into the Play Console.
+    -->
+    <string name="release_notes_en" translatable="false">
+        Now published.
+
+        - Full-screen progression in Settings: the icon next to it is now a staircase (a ramp-up) instead of the old full-screen symbol. The on/off descriptions are shorter in every language.
+
+        - Why we ask in the lifter profile: tapping it now unfolds with a small fade in and slide down, not a snap.
+
+        - Settings guide cards — how levels and stages work, your overall level, the ranks, and RPE &amp; RIR — all open with the same light reveal.
+
+        - Everything else is unchanged: the level stepper, the line under it, the close arrow pair, and all your workouts.
+    </string>
+
+    <!-- The German and Italian originals sit here too, next to the English one, because Android
+         has no place for a key that belongs to ONE locale: a string only in values-de is an
+         ExtraTranslation error, and one only in values/ is a MissingTranslation error. All
+         three are marked translatable="false", which is Android's own way of saying "never
+         localised" - they are per-language originals for the Play Console, not translations
+         of each other. Nothing in the app reads them. -->
+    <string name="release_notes_de" translatable="false">
+        Jetzt veröffentlicht.
+
+        - Fortschritt im Vollbild in den Einstellungen: das Icon daneben ist jetzt eine Treppe (eine Aufstiegsrampe) statt des alten Vollbildsymbols. Die Ein/Aus-Beschreibungen sind in jeder Sprache kürzer.
+
+        - Warum wir fragen im Profil: ein Tipp öffnet es jetzt mit einem leichten Einblenden und Abwärtsschieben, nicht mehr mit einem Schnipp.
+
+        - Die Einstellungs-Karten — wie Level und Stufen funktionieren, dein Gesamtniveau, die Ränge und RPE &amp; RIR — werden alle gleich nur leicht gezeigt aber versteckt.
+
+        - Alles andere bleibt gleich: die Level-Schlitten, die Zeile darunter, das enge Pfearpair und alle deine Einheiten.
+    </string>
+    <string name="release_notes_it" translatable="false">
+        Ora pubblicato.
+
+        - Progressione a schermo intero nelle impostazioni: l’icona accanto è ora una scala (una rampa ascendente) invece del vecchio simbolo a schermo intero. Le descrizioni attivo/disattivo sono più brevi in ogni lingua.
+
+                - Perché lo chiediamo nel profilo: un tocco ora lo apre con una leggera dissolvenza in entrata e uno scorrimento verso il basso, non più a scatto.
+
+        - Le schede delle impostazioni: come funzionano livelli e stadi, il tuo livello complessivo, le classifiche e RPE e le stime rimaste si aprono sempre con la stessa leggera comparsa.
+
+        - Tutto il resto resta uguale: la barra del livello, la riga qua sotto, la coppia di frecce vicine e tutti i tuoi allenamenti.
+    </string>
     <string name="motivational_nudges">Motivational Nudges</string>
     <string name="motivational_nudges_desc">When you skip a workout day, RepIo sends an encouraging line from a real athlete to get you back. Turn off to stop these phrases.</string>
     <string name="notification_motivation_channel_name">Motivational nudges</string>
@@ -313,6 +368,7 @@
     </plurals>
     <string name="start_workout_again">START WORKOUT AGAIN</string>
     <string name="exercise_x_of_y">Exercise %1$d of %2$d • Set %3$d/%4$d</string>
+    <string name="exercise_progress_short">%1$d/%2$d</string>
     <string name="rest_timer">SET REST</string>
     <string name="intensity_label">Difficulty</string>
     <string name="rest_timer_label">Rest Time</string>
@@ -427,6 +483,10 @@
     <string name="exercise_name">Exercise Name</string>
     <string name="muscle_group">Muscle Group</string>
     <string name="sets">Sets</string>
+    <string name="sets_recommended">recommended</string>
+    <string name="progression_hint_next">Next time you do %1$s, tap the arrow beside the level to see the next step.</string>
+    <string name="sets_decrease">One set fewer</string>
+    <string name="sets_increase">One set more</string>
     <string name="reps">Reps</string>
     <!-- The counter for exercises whose work IS a count of steps (Heel-to-Toe Walk, Bear Crawl).
          See ProgressionEngine.countsInSteps and the STEP_LADDERS table. -->
@@ -465,6 +525,7 @@
     <string name="select">Select</string>
     <string name="select_time">Select Time</string>
     <string name="timer_durations">Timer Durations</string>
+    <string name="timers_custom_only_hint">Rest and exercise timers follow the level system. Switch to Custom to set them yourself.</string>
     <string name="timer_settings_desc">Set rest between sets and exercises</string>
 
     <string name="faq_change_program_q">How to change my workout program?</string>
@@ -486,6 +547,10 @@
     <string name="back">Back</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
+    <!-- The occupied-machine escape hatch: keep this exercise in the day and do the next one
+         first. Board task_671n676r6p2n5m3u5j392l5o. -->
+    <string name="do_it_after">Do it after</string>
+    <string name="do_it_after_hint">Machine busy? Do the next one first.</string>
     <string name="biceps">Biceps</string>
     <string name="shoulders">Shoulders</string>
     <string name="chest">Chest</string>
@@ -744,6 +809,7 @@
     <string name="evolution_new_branch">New</string>
     <string name="evolution_accept">Evolve</string>
     <string name="evolution_not_now">Not now</string>
+    <string name="progression_keep">Keep</string>
     <string name="evolution_decline">Keep this exercise, lock it here</string>
     <string name="evolution_decline_warns">Locking keeps this exercise at your top level. You can still upgrade it later from this exercise in the editor.</string>
     <string name="evolution_locked_badge">Locked at max – Upgrade</string>
@@ -757,8 +823,8 @@
     <string name="intensity_medium">Medium</string>
     <string name="intensity_hard">Hard</string>
     <string name="intensity_easy_desc">Starts every exercise at the bottom of its own level ladder (level 1 for most). Lightest loads, with room to add weight every session.</string>
-    <string name="intensity_medium_desc">The balanced start: most exercises begin at level 4 of their ladder, with room to move up or down.</string>
-    <string name="intensity_hard_desc">An advanced start: most exercises begin around level 7 of their ladder, so the very first session is already a real test.</string>
+    <string name="intensity_medium_desc">The balanced start: every weighted exercise begins a quarter of the way up its own ladder, the weight someone with about a month of training lifts, with room to move up or down.</string>
+    <string name="intensity_hard_desc">An advanced start: every weighted exercise begins almost halfway up its own ladder, the weight of someone with about six months of training, so the very first session is already a real test.</string>
     <string name="intensity_level_value">Level %1$d</string>
 
     <string name="tempo_label">Tempo</string>
@@ -929,9 +995,9 @@
     <string name="large_jump_example_arrow">big jump</string>
     <string name="large_jump_example_caption">If the next load is a big jump, the app resets your reps to make it manageable.</string>
     <string name="level_max">max</string>
-    <string name="level_max_example_title">The max level</string>
-    <string name="level_max_example_arrow">keep going anyway</string>
-    <string name="level_max_example_caption">Each exercise has an evidence-backed max, marked &quot;max&quot;. It is a marker, not an end: levels above it keep adding load at the same pace.</string>
+    <string name="level_max_example_title">Progression and max</string>
+    <string name="level_max_example_arrow">take the harder movement, or keep climbing</string>
+    <string name="level_max_example_caption">Two levels are marked. &quot;progression&quot; is where a harder version of the exercise is offered - the working load of an advanced lifter. Say no and you keep climbing through the elite levels to &quot;max&quot;, the most a person can realistically do, where the list ends.</string>
     <string name="lock_example_title">Locking an exercise</string>
     <string name="lock_example_caption">Tap the lock on the level card to hold THIS exercise on its current level \u2014 it stays where it is even after a finished workout, and the level box stops offering a change. Tap it again to unlock.</string>
     <string name="difficulty_change_example_title">Changing your starting difficulty</string>
@@ -958,15 +1024,17 @@
     <string name="exercise_unlock_desc">Unlock this exercise to move it again</string>
     <string name="level_details_locked_hint">This exercise is locked — unlock it on the card to jump levels.</string>
     <string name="stage_current_format">Stage %1$s</string>
-    <string name="stage_down_desc">Previous Roman stage</string>
-    <string name="stage_up_desc">Next Roman stage</string>
+    <string name="level_step_three_down_desc">Back three levels</string>
+    <string name="level_step_three_up_desc">Forward three levels</string>
     <string name="set_progress_format">Set %1$d of %2$d</string>
     <string name="level_details_tap_hint">Tap to switch</string>
-    <string name="level_details_extend">Show %1$d more levels</string>
     <string name="loading">Loading…</string>
     <string name="level_details_beyond_plan">beyond plan</string>
     <string name="level_details_beyond_plan_desc">Not part of this exercise\'s program</string>
     <string name="level_details_beyond_plan_note">This exercise\'s program ends at level %1$d. The levels below are listed for reference only and cannot be selected.</string>
+    <string name="level_details_expand">Show steps</string>
+    <string name="levels_help_desc">How levels work</string>
+    <string name="level_details_collapse">Hide steps</string>
 
     <!-- Level system master switch (Settings) -->
     <string name="level_system_toggle_title">Level system</string>
@@ -1012,4 +1080,114 @@
     <string name="session_arms_core">Arms &amp; core</string>
     <string name="session_weak_point">Weak points</string>
     <string name="form_demo_description">Movement demo</string>
+
+    <!-- THE SWIPE WALKTHROUGH. One idea per page: what the app does, where a level sits, what a level is made of,
+         how you move up, how to stay put, how to write your own numbers, what it all adds up to. -->
+    <string name="onboarding_step_of">%1$d of %2$d</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Start training</string>
+    <string name="onboarding_tagline">Your workout assistant</string>
+    <string name="onboarding_welcome_title">Every exercise has a level</string>
+    <string name="onboarding_welcome_body">Each exercise keeps its own level, and that level decides the weight and the reps. No guessing at the rack.</string>
+    <string name="onboarding_tiers_title">Five strength bands</string>
+    <string name="onboarding_tiers_heading">Strength ranks</string>
+    <string name="onboarding_tiers_body">Levels climb from Beginner up to Elite. The colour of a level shows how strong that weight already is, so you can see at a glance where you stand.</string>
+    <string name="onboarding_steps_title">Each step adds a rep</string>
+    <string name="onboarding_steps_body">Finish all your sets to reach the next step.</string>
+    <string name="onboarding_progression_title">Then the weight goes up</string>
+    <string name="onboarding_progression_body">Every exercise is a ladder of steps. Finish all your sets at the top step and the weight goes up a level the next time you train it.</string>
+    <string name="onboarding_stages_title">Every stage adds a rep</string>
+    <string name="onboarding_stages_body">Each stage lifts one set by one rep, not all three at once: 8 / 8 / 8 → 9 / 8 / 8 → 9 / 9 / 8 → 9 / 9 / 9. The numeral on your card tells you which stage you are on.</string>
+    <string name="onboarding_lock_title">Lock a level in place</string>
+    <string name="onboarding_lock_body">Lock an exercise and its level stays exactly where it is, even after you finish the session. Ideal when the weight already feels right and you want to stay there.</string>
+    <string name="onboarding_optional_title">The level system is optional</string>
+    <string name="onboarding_optional_body">Leave it on and RepIo prescribes every set for you. Switch it off and the same numbers become yours to type - and you can switch it back on whenever you like.</string>
+    <string name="onboarding_optional_prescribed">Prescribed</string>
+    <string name="onboarding_optional_custom">Your numbers</string>
+    <string name="onboarding_custom_title">Or set it yourself</string>
+    <string name="onboarding_custom_body">Prefer your own numbers? Switch the level system off for an exercise and type the sets, reps and weight yourself. You can turn it back on whenever you like.</string>
+    <string name="onboarding_edit_exercise_custom">Edit Exercise (custom)</string>
+    <string name="onboarding_progress_title">Your overall level</string>
+    <string name="onboarding_progress_body">Your overall level rolls every exercise you train into a single number, so one look tells you whether you are moving up across the whole app.</string>
+    <!-- About you (sex, bodyweight) and strength-tier colours, 2026-11-11 -->
+    <string name="lifter_profile_title">About you</string>
+    <string name="lifter_profile_settings_desc">Sets the weights of every level for your body</string>
+    <string name="lifter_sex_female">Female</string>
+    <string name="lifter_sex_male">Male</string>
+    <string name="lifter_sex_not_given">Not given</string>
+    <string name="lifter_bodyweight_label">Body weight (optional)</string>
+    <string name="lifter_bodyweight_placeholder">e.g. 75</string>
+    <string name="lifter_bodyweight_invalid">Enter a weight between %1$d and %2$d %3$s</string>
+    <string name="lifter_profile_why_title">Why we ask</string>
+    <string name="lifter_profile_why_body">So we can personalise your exercises. Published strength standards differ by sex and body weight, so your starting weights, the top of every level ladder and the strength categories are set from the standards for someone like you. The exercises themselves stay the same. Sex stays fixed for the week you are training; your body weight can be changed here, and a new weekly plan applies both.</string>
+    <string name="strength_tier_beginner">Beginner</string>
+    <string name="strength_tier_novice">Novice</string>
+    <string name="strength_tier_intermediate">Intermediate</string>
+    <string name="strength_tier_advanced">Advanced</string>
+    <string name="strength_tier_elite">Elite</string>
+    <string name="strength_tier_legend">Colours show the strength category each level reaches, from strengthlevel.com</string>
+    <string name="lifter_bodyweight_unit_toggle">Switch between kilograms and pounds</string>
+    <!-- Welcome screen: beginner by default, advanced by invitation (2026-11-11). -->
+    <string name="choose_days_beginner">How many days a week do you want to train?</string>
+    <string name="setup_mode_beginner_badge">Quick setup · 3 questions</string>
+    <string name="setup_mode_beginner_hint">Answer these and we build a balanced plan for you. You can change everything later.</string>
+    <string name="advanced_invite_title">Want a plan that fits you even better?</string>
+    <string name="advanced_invite_body">A little more information goes a long way: tell us what you train with, what you are after and how long a session can be, and the plan is built around you.</string>
+    <string name="advanced_invite_action">Personalise my plan</string>
+    <string name="advanced_item_days">Exact days</string>
+    <string name="advanced_item_equipment">Your equipment</string>
+    <string name="advanced_item_goal">Your goal</string>
+    <string name="advanced_item_duration">Session length</string>
+    <string name="advanced_item_difficulty">Starting level</string>
+    <string name="advanced_mode_title">Advanced setup</string>
+    <string name="advanced_mode_hint">Everything here is optional. Anything you leave alone keeps its default.</string>
+    <string name="advanced_mode_simpler">Simpler view</string>
+    <string name="advanced_week_title">Your week</string>
+    <string name="level_tier_range">Levels %1$d–%2$d</string>
+    <string name="level_block_stages">Stages</string>
+    <string name="level_block_weight">Weight</string>
+    <string name="level_block_reps">Reps</string>
+    <string name="level_block_time">Time</string>
+    <string name="level_rep_max_tag">(%1$dRM)</string>
+    <string name="level_block_sets">Sets</string>
+    <string name="level_progression">progression</string>
+    <string name="progression_reopen">Progress to a harder exercise</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_made_with">Shipped with Grafizum.com</string>
+    <string name="onboarding_welcome_headline">Welcome to RepIo</string>
+    <string name="level_stepper_rank_label">Rank</string>
+    <string name="level_stepper_weight_label">Weight</string>
+    <string name="level_stepper_time_label">Time</string>
+    <string name="level_stepper_variant_label">Variant</string>
+    <string name="level_stepper_steps_in_level">Steps in this level</string>
+    <string name="level_stepper_stages_label">Stages</string>
+    <string name="level_stepper_output_level">Level</string>
+    <string name="tap_a_step_to_switch">Tap a step to switch</string>
+    <!-- The exercise picker's label on a movement the day being edited already trains: the row
+         stays in the list, dimmed and unpickable, and this is why. -->
+    <string name="exercise_already_in_use">Already in use</string>
+    <!-- Plan profile: the sex is fixed for the current week, the bodyweight is display-only -->
+    <string name="lifter_sex_locked_hint">Sex is fixed for the plan you are training. Build a new weekly plan to change it.</string>
+    <string name="lifter_bodyweight_display_only">Saved for you and for your next plan. This week keeps the weights it was built with — build a new week to apply it.</string>
+    <string name="progression_title">Progression</string>
+    <string name="progression_next">Next</string>
+    <string name="progression_next_recommended">Next · recommended</string>
+    <string name="progression_n_of_n">%1$d of %2$d</string>
+    <string name="progression_level_short">Lv %1$d</string>
+    <string name="progression_start_cta">↑ Start %1$s</string>
+    <string name="progression_subtitle">You finished %1$s — choose what it becomes.</string>
+    <string name="progression_finished">Finished</string>
+    <string name="progression_choose_exercise">Choose your exercise</string>
+    <string name="progression_expand">Show the full description</string>
+    <string name="progression_collapse">Hide the description</string>
+    <string name="progression_stat_per_session">Per session</string>
+    <string name="progression_stat_difficulty">Difficulty</string>
+    <string name="progression_same_muscle">same muscle</string>
+    <string name="progression_was_value">was %1$s</string>
+    <string name="progression_reps_value">%1$d reps</string>
+    <string name="progression_difficulty_harder">Harder</string>
+    <string name="progression_difficulty_easier">Easier</string>
+    <string name="progression_difficulty_different">Different</string>
 </resources>

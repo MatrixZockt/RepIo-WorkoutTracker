@@ -61,6 +61,49 @@ from progression_branches_ext import BRANCHES_EXT  # noqa: E402
 import progression_ladders  # noqa: E402
 from progression_ladders import MAX_NODES  # noqa: E402
 
+# ----------------------------------------------------------------------------
+# A FEMALE CEILING FOR EVERY LOAD ROW (groundwork for a sex setting, 2026-11-11).
+#
+# The same arithmetic as the male top (strength_standards.py): Strength Level's
+# ADVANCED one-rep max for a 65 kg woman on the lift the row is, times the 12-rep
+# working share, rounded down onto the row's own grid. Rows no standard covers
+# take the absolute-strength ratio Strength Level's own tables show between its
+# 65 kg woman and 80 kg man at the Advanced tier - lower body ~0.62 (squat 104 /
+# 168, deadlift 121 / 196, front squat 82 / 133), upper body ~0.55 (bench 70 /
+# 124, press 45 / 81, row 62 / 114) - which is also the 52 % upper / 66 % lower
+# gap Miller et al. 1993 measured.
+#
+# NOTHING IN THE APP READS femaleLoad YET: it rides in HumanCeiling so a sex
+# setting can switch the ladder's top - and with it the start levels and the
+# hard cap, which are shares of the top - without another data pass.
+# ----------------------------------------------------------------------------
+import strength_standards  # noqa: E402
+
+FEMALE_RATIO_LOWER = 0.62
+FEMALE_RATIO_UPPER = 0.55
+_LOWER_BODY_WORDS = (
+    "squat", "deadlift", "lunge", "hip_thrust", "glute", "leg_", "calf", "step_up",
+    "swing", "rdl", "good_morning", "hack", "split", "thruster", "clean", "snatch",
+    "pistol", "bridge", "sled", "jerk",
+)
+
+
+def female_ceiling(source_name: str, slug: str, unit: str, top: float, prog: dict) -> float | None:
+    if not unit or "kg" not in unit:
+        # A pin stack and a band ladder are the machine's, not the lifter's.
+        return None
+    try:
+        step = float(prog.get("increment") or 0) or 1.0
+        floor = float(prog.get("level1") or 0)
+    except (TypeError, ValueError):
+        step, floor = 1.0, 0.0
+    sourced = strength_standards.working_top(source_name, unit, floor, step, "female")
+    if sourced is not None:
+        return sourced[0]
+    ratio = FEMALE_RATIO_LOWER if any(w in slug for w in _LOWER_BODY_WORDS) else FEMALE_RATIO_UPPER
+    return strength_standards.on_grid(float(top) * ratio, floor, step, min_rungs=2)
+
+
 def merge_branches(catalog: list[dict], progression_ready: set[str]) -> dict[str, list[dict]]:
     """Every source of branches, merged into one table keyed by pool slug.
 
@@ -874,38 +917,50 @@ def main() -> int:
                     "own nodes; nodes are the path BEYOND the entry")
 
         # --- human ceiling ---
-        ov = CEILING_OVERRIDES.get(slug)
-        if prog.get("minmaxSource"):
-            # Tier A authored BOTH ends of this ladder, with a citation each.
-            # The curated elite mark below is a second cap on the same lift, and
-            # two caps is the contradiction that made these numbers unreadable
-            # once already, so the sourced top wins for the rows it covers.
+        #
+        # ONE TIER, EVERYWHERE: the ceiling is the ADVANCED standard - the row's
+        # own `maxValue` (apply_strength_standards.py: Strength Level's Advanced
+        # 1RM x the 12-rep share, or Tier A's identical sourced top). The elite
+        # marks in CEILING_OVERRIDES used to replace it on 17 rows, which put a
+        # 45 kg/hand "max" on a dumbbell curl beside a 24 kg/hand one on the
+        # hammer curl next to it, and - because every start level is now a share
+        # of the ladder - would have opened a "medium" curl on 13 kg/hand. Since
+        # 2026-11-11 the elite tier is DERIVED in the app (ProgressionEngine
+        # .HARD_CAP_OVER_MAX: the climb past the max ends at 1.25x it, Strength
+        # Level's Elite / Advanced ratio), so the override's load is retired.
+        # Its female figure is retired with it: female_ceiling() reads the same
+        # Strength Level table the male top does.
+        unit = prog.get("unit")
+        top = prog.get("maxValue") if unit != "variation_step" else None
+        if top is not None:
+            standard = None
+            if unit and "kg" in unit:
+                try:
+                    standard = strength_standards.working_top(
+                        e.get("sourceName") or e["name"], unit,
+                        float(prog.get("level1") or 0), float(prog.get("increment") or 1.0))
+                except (TypeError, ValueError):
+                    standard = None
+            if prog.get("minmaxSource"):
+                basis = prog["minmaxSource"]
+            elif standard is not None and abs(standard[0] - float(top)) < 1e-6:
+                # The top came from apply_strength_standards.py: name the lift,
+                # the tier and the URL rather than the CSV column it lives in.
+                basis = standard[1]
+            elif prog.get("valueSource") == "curated_ladder":
+                # A backfilled row's maxValue comes from the curated ladder, not
+                # the v5 CSV, so it must not claim the CSV as its source.
+                basis = "curated ladder top (ladder_backfill.py)"
+            else:
+                basis = "v5 progression database maximum progression value"
             prog["ceiling"] = {
-                "load": prog.get("maxValue"),
-                "femaleLoad": None,
-                "basis": prog["minmaxSource"],
-            }
-        elif ov is not None:
-            prog["ceiling"] = {
-                "load": ov.get("load"),
-                "femaleLoad": ov.get("female_load"),
-                "basis": ov.get("basis", ""),
-            }
-        elif prog.get("maxValue") is not None and prog.get("unit") != "variation_step":
-            # variation_step rows carry no load ceiling: their maxValue is the
-            # hardest variation's rep count, not a level the ladder climbs to.
-            # A backfilled row's maxValue comes from the curated ladder, not the
-            # v5 CSV, so it must not claim the CSV as its source.
-            prog["ceiling"] = {
-                "load": prog["maxValue"],
-                "femaleLoad": None,
-                "basis": prog.get("minmaxSource") or (
-                    "curated ladder top (ladder_backfill.py)"
-                    if prog.get("valueSource") == "curated_ladder"
-                    else "v5 progression database maximum progression value"
-                ),
+                "load": top,
+                "femaleLoad": female_ceiling(e.get("sourceName") or e["name"], slug, unit, top, prog),
+                "basis": basis,
             }
         else:
+            # variation_step rows carry no load ceiling: their maxValue is the
+            # hardest variation's rep count, not a level the ladder climbs to.
             prog["ceiling"] = None
 
     # Sidecar integrity: every branch key and ceiling key must be a catalog slug.

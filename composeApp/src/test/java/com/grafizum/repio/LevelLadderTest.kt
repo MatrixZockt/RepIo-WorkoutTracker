@@ -41,14 +41,20 @@ class LevelLadderTest {
     /** The picker's program length is the ceiling-aware effective max. */
     private fun benchProgramLength() = ProgressionEngine.effectiveMaxLevel(bench())
 
+    /**
+     * The list runs past the max to the HARD CAP and stops there (2026-11-11:
+     * "300 kg is basically impossible"); 500 is only the sanity limit behind it.
+     */
     @Test
-    fun theListRunsToTheRequested500Rows() {
+    fun theListRunsPastTheMaxToTheHardCap() {
         assertEquals(500, ProgressionEngine.PICKER_LEVEL_LIMIT)
 
-        val rungs = ProgressionEngine.ladderRungs(bench())
-        assertEquals(ProgressionEngine.PICKER_LEVEL_LIMIT, rungs.size)
+        val be = bench()
+        val rungs = ProgressionEngine.ladderRungs(be)
+        assertEquals(ProgressionEngine.hardCapLevel(be), rungs.size)
+        assertTrue(rungs.size > benchProgramLength())
+        assertTrue(rungs.size < ProgressionEngine.PICKER_LEVEL_LIMIT)
         assertEquals(1, rungs.first().level)
-        assertEquals(500, rungs.last().level)
         // Level numbers are the 1-based row position, with no gaps to skip.
         rungs.forEachIndexed { index, rung -> assertEquals(index + 1, rung.level) }
     }
@@ -64,10 +70,11 @@ class LevelLadderTest {
         val program = ProgressionEngine.ladderRungs(be).take(max)
 
         assertEquals(max, program.size)
-        assertTrue(
-            "only the program's own last rung is the max",
-            program.last().isMax && program.dropLast(1).none { it.isMax }
-        )
+        // Since 2026-11-12 the program's last rung is where the PROGRESSION is offered; the
+        // "max" mark moved to the absolute top past it, so no program rung carries it.
+        assertTrue("the program's last rung offers the progression", program.last().isProgression)
+        assertTrue("no other program rung offers it", program.dropLast(1).none { it.isProgression })
+        assertTrue("the max is above the program, at the Elite end", program.none { it.isMax })
         assertEquals(ProgressionEngine.romanStageReps(be, 1).orEmpty(), program.first().stageReps)
         program.forEach { rung ->
             assertNotNull("level ${rung.level} must keep its prescription", rung.prescribed)
@@ -79,9 +86,10 @@ class LevelLadderTest {
     }
 
     /**
-     * The max is a MARKER: exactly one rung carries it, and the ladder does not
-     * stop there (owner 2026-10-13: "labels the max ... but continues climbing,
-     * the max is just a mark").
+     * TWO MARKS (owner 2026-11-12: "the progression level ... is realistic and the Max would
+     * be the absolute Max"): "progression" on the program's last rung, where the harder
+     * movement is offered, and "max" on the hard cap - the Elite end where the list stops.
+     * The ladder still climbs past the progression rung (2026-10-13: the mark is not a wall).
      */
     @Test
     fun theMaxIsMarkedOnOneRungAndTheLadderClimbsPastIt() {
@@ -91,7 +99,13 @@ class LevelLadderTest {
 
         val marked = rungs.filter { it.isMax }
         assertEquals("exactly one rung is the max", 1, marked.size)
-        assertEquals(max, marked.single().level)
+        assertEquals("the max is the absolute top", ProgressionEngine.hardCapLevel(be), marked.single().level)
+        assertEquals("and the last rung listed", rungs.last().level, marked.single().level)
+        assertEquals(
+            "the progression is offered on the program's own last rung",
+            listOf(max),
+            rungs.filter { it.isProgression }.map { it.level }
+        )
 
         // Past the max every rung is still a real prescription that keeps rising:
         // this is what the picker shows the user, so a repeat or a null here is the
@@ -117,7 +131,8 @@ class LevelLadderTest {
         val max = benchProgramLength()
 
         assertEquals(max + 1, ProgressionEngine.clampLevel(be, max + 1))
-        assertEquals(ProgressionEngine.PICKER_LEVEL_LIMIT, ProgressionEngine.clampLevel(be, 500))
+        // ...as far as the hard cap, and a jump past that lands ON the cap.
+        assertEquals(ProgressionEngine.hardCapLevel(be), ProgressionEngine.clampLevel(be, 500))
         assertEquals(1, ProgressionEngine.clampLevel(be, 0))
     }
 
@@ -229,9 +244,15 @@ class LevelLadderTest {
         assertTrue(ProgressionEngine.isProgressionReady(pushup))
 
         val rungs = ProgressionEngine.ladderRungs(pushup)
-        assertEquals(ProgressionEngine.PICKER_LEVEL_LIMIT, rungs.size)
+        assertEquals(ProgressionEngine.hardCapLevel(pushup), rungs.size)
         val program = rungs.take(ProgressionEngine.effectiveMaxLevel(pushup))
-        assertTrue(program.last().isMax && program.dropLast(1).none { it.isMax })
+        // "max" is the absolute top - the last rung listed - and nothing else (2026-11-12);
+        // the progression marks are the engine's own offer levels.
+        assertTrue(rungs.last().isMax && rungs.dropLast(1).none { it.isMax })
+        assertEquals(
+            ProgressionEngine.progressionOfferLevels(pushup),
+            rungs.filter { it.isProgression }.map { it.level }.toSet()
+        )
         // A coach-reviewed bodyweight row is a REP LADDER, so every rung of its
         // program prescribes REPS and none of them names a movement. It used to
         // open on "Incline Push-Up" - the level was a rung of the variation
@@ -241,5 +262,28 @@ class LevelLadderTest {
             program.first().stageReps.max()
         )
         assertTrue(program.none { it.prescribed?.variation != null })
+    }
+
+    /**
+     * SWEPT OVER THE POOL (2026-11-12): every ladder carries exactly one "max", on its last
+     * rung (the absolute top), and its "progression" marks are exactly the levels the engine
+     * offers a harder movement at - none at all for an exercise with nothing to progress into,
+     * so the label never promises a movement that does not exist.
+     */
+    @Test
+    fun everyLadderMarksItsAbsoluteMaxAndOnlyRealProgressionOffers() {
+        val offenders = mutableListOf<String>()
+        for (e in com.grafizum.repio.data.ExerciseProgression.ENTRIES.filter { ProgressionEngine.isProgressionReady(it) }) {
+            val rungs = ProgressionEngine.ladderRungs(e)
+            if (rungs.isEmpty()) continue
+            val max = rungs.filter { it.isMax }
+            if (max.size != 1 || max.single().level != rungs.last().level) offenders += "${e.slug}: max ${max.map { it.level }} of ${rungs.size}"
+            val marked = rungs.filter { it.isProgression }.map { it.level }.toSet()
+            val offers = ProgressionEngine.progressionOfferLevels(e)
+            if (marked != offers) offenders += "${e.slug}: progression $marked vs offers $offers"
+            if (!ProgressionEngine.hasProgressionTarget(e) && marked.isNotEmpty()) offenders += "${e.slug}: marks a progression it cannot offer"
+            if (ProgressionEngine.hasProgressionTarget(e) && marked.isEmpty()) offenders += "${e.slug}: has a progression but marks none"
+        }
+        assertTrue(offenders.take(10).toString(), offenders.isEmpty())
     }
 }

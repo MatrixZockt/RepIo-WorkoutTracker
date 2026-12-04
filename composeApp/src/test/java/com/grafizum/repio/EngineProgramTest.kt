@@ -145,6 +145,41 @@ class EngineProgramTest {
         }
     }
 
+    /**
+     * THE OWNER'S REPORT, 2026-11-11: "When making a 5 exercises a week exercise
+     * plan the only core exercise I have is one on Saturday ... I think we need to
+     * change that", answered with "3 days a week". Every week trains the trunk on
+     * three days - or every day of a shorter week - on every goal and window
+     * (unless the week already holds the balance card's ceiling of 10), and
+     * on the 5-day week those days are not all bunched at the end.
+     */
+    @Test
+    fun theTrunkIsTrainedOnThreeDaysOfEveryWeek() {
+        val misses = mutableListOf<String>()
+        for (days in 1..7) for (goal in WorkoutTemplates.allWorkoutGoals) {
+            for (duration in WorkoutTemplates.DURATION_OPTIONS) {
+                val core = build(days, goal, duration).exercises
+                    .filter { WorkoutTemplates.getTopicForMuscle(it.muscleGroup) == "Core" }
+                val trunkDays = core.map { it.dayOfWeek }.toSet()
+                // The 7-day week's own core day can fill the balance card's ceiling
+                // of 10 by itself; past that a third day would turn the card red.
+                if (core.size >= 10) continue
+                val want = minOf(WorkoutTemplates.ENGINE_TRUNK_DAYS_PER_WEEK, days)
+                // A single short full-body day is all majors and has exactly the
+                // three leg slots the legs floor needs, so it has nothing to give.
+                if (days == 1 && duration == WorkoutTemplates.DURATION_QUICK) continue
+                if (trunkDays.size < want) misses += "$days-day $goal/\"$duration\": trunk on ${trunkDays.size} days"
+            }
+        }
+        assertEquals(emptyList<String>(), misses)
+
+        val fiveDay = build(5).exercises
+            .filter { WorkoutTemplates.getTopicForMuscle(it.muscleGroup) == "Core" }
+            .map { week.indexOf(it.dayOfWeek) }.toSet().sorted()
+        assertEquals("5-day trunk days $fiveDay", 3, fiveDay.size)
+        assertTrue("5-day trunk days $fiveDay start on the first day", fiveDay.first() == 0)
+    }
+
     @Test
     fun everyDayHonoursTheGuardAndStaysReal() {
         for (days in 1..7) for (goal in WorkoutTemplates.allWorkoutGoals) {

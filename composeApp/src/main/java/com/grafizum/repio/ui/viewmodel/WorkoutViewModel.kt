@@ -1,6 +1,7 @@
 package com.grafizum.repio.ui.viewmodel
 
 import com.grafizum.repio.util.NotificationHelper
+import com.grafizum.repio.util.InAppReview
 import com.grafizum.repio.util.getPlatformSettings
 import com.grafizum.repio.util.AppEventBus
 import com.grafizum.repio.util.getTimerManager
@@ -328,6 +329,18 @@ class WorkoutViewModel(
     private val _motivationalNudges = MutableStateFlow(prefs.getBoolean("motivational_nudges", true))
     val motivationalNudges: StateFlow<Boolean> = _motivationalNudges.asStateFlow()
 
+    /**
+     * Whether the end-of-workout progression opens by itself as a full screen.
+     *
+     * ON by default, because the offer is the reward for finishing a ladder. OFF, the
+     * offer is never pushed into the session: the small arrow beside the level stays
+     * and opens the very same screen on demand (owner, 2026-11-20: "it could be
+     * annoying for some users, instead only show the small arrow next to the level").
+     */
+    private val _progressionScreenEnabled =
+        MutableStateFlow(prefs.getBoolean("progression_screen_enabled", true))
+    val progressionScreenEnabled: StateFlow<Boolean> = _progressionScreenEnabled.asStateFlow()
+
     private val _defaultRestTimerSeconds = MutableStateFlow(prefs.getInt("default_rest_timer_seconds", 60))
     val defaultRestTimerSeconds: StateFlow<Int> = _defaultRestTimerSeconds.asStateFlow()
 
@@ -418,6 +431,44 @@ class WorkoutViewModel(
     )
     val weightUnit: StateFlow<WeightUnit> = _weightUnit.asStateFlow()
 
+    /**
+     * WHO IS LIFTING (owner, 2026-11-11): sex - female, male or not given - and an
+     * optional bodyweight, asked on the welcome screen and editable in Settings.
+     * The level system reads it through [ProgressionEngine.profile]: a woman's
+     * ladders climb to the female Advanced top and start on the 15 kg bar, and a
+     * bodyweight scales every load top (see [ProgressionEngine.ceilingLoad]).
+     * "Not given" with no bodyweight is exactly the app as it was.
+     */
+    private val _lifterProfile = MutableStateFlow(
+        ProgressionEngine.LifterProfile(
+            sex = ProgressionEngine.Sex.fromId(prefs.getString(LIFTER_SEX_KEY, null)),
+            bodyweightKg = prefs.getFloat(LIFTER_BODYWEIGHT_KEY, -1f).takeIf { it > 0f }?.toDouble()
+        ).also {
+            // THE WEEK ALREADY IN THE DATABASE WAS PRICED WITH THE FROZEN PROFILE, not with
+            // whatever the Settings field says today - see [freezePlanProfile] and card 4c1m.
+            ProgressionEngine.profile = frozenPlanProfile(it)
+        }
+    )
+    val lifterProfile: StateFlow<ProgressionEngine.LifterProfile> = _lifterProfile.asStateFlow()
+
+    /**
+     * The unit the BODYWEIGHT field is typed in (owner, 2026-11-11: "in the kg ...
+     * allow me to tap on it to change it to pounds"). Its own setting, seeded from
+     * the app's weight unit: someone who loads plates in kilograms may still know
+     * their own weight in pounds, and switching the field must not re-label every
+     * bar in the app. Storage is kilograms either way.
+     */
+    private val _bodyweightUnit = MutableStateFlow(
+        WeightUnit.fromId(prefs.getString(LIFTER_BODYWEIGHT_UNIT_KEY, null)) ?: _weightUnit.value
+    )
+    val bodyweightUnit: StateFlow<WeightUnit> = _bodyweightUnit.asStateFlow()
+
+    fun toggleBodyweightUnit() {
+        val next = if (_bodyweightUnit.value == WeightUnit.KG) WeightUnit.LBS else WeightUnit.KG
+        _bodyweightUnit.value = next
+        prefs.putString(LIFTER_BODYWEIGHT_UNIT_KEY, next.id)
+    }
+
     private val _workoutNowState = MutableStateFlow(WorkoutNowState())
     val workoutNowState: StateFlow<WorkoutNowState> = _workoutNowState.asStateFlow()
 
@@ -428,16 +479,39 @@ class WorkoutViewModel(
     val allAvailableExercises: StateFlow<List<String>> = _allAvailableExercises.asStateFlow()
 
     /**
-     * Onboarding gate for the v5 level system: shown once per install (fresh
-     * or after updating to this version) until the user completes the guide.
-     * Cleared when a new routine replaces the old one, so a rebuilt plan
-     * re-offers the walkthrough.
+     * A COUNTER THAT MOVES WHENEVER A LEVEL OR A ROMAN STAGE IS WRITTEN.
+     *
+     * The level and the stage are read SYNCHRONOUSLY out of [prefs]
+     * ([currentProgressionState], [storedProgressionLevel], [progressionMaxLevel]) because they
+     * are written on a tap and read back immediately - but a plain read is invisible to Compose,
+     * so a screen that only shows that state never recomposed. Owner, 2026-11-20, on the routine
+     * editor: *"actually allow me to press the things when editing the exercise because currently
+     * editing is not working in the edit screen"* - the tap DID write the new stage, and the card
+     * went on drawing the old one, which is indistinguishable from a dead control.
+     *
+     * Collecting this in the screen and keying those reads on it is the whole contract: every
+     * writer below bumps it, nothing else has to know the state exists.
      */
-    // Bumped from _v5 to _v6 when the Overall Level explainer joined the level
-    // guide: the walkthrough now teaches both systems, so an install that already
-    // dismissed the levels-only version is owed the combined one exactly once.
-    private val _shouldShowLevelGuide = MutableStateFlow(!prefs.getBoolean("has_seen_level_guide_v6", false))
-    val shouldShowLevelGuide: StateFlow<Boolean> = _shouldShowLevelGuide.asStateFlow()
+    private val _progressionRevision = MutableStateFlow(0)
+    val progressionRevision: StateFlow<Int> = _progressionRevision.asStateFlow()
+
+    /**
+     * The swipe walkthrough, armed on every install that has not seen it yet.
+     *
+     * Owner, 2026-11-19: *"I want a complete fully onboarding that the user is going to go through so before the app
+     * is opening up and starting ... swipe one after another for each message being one thing explained"*. It is the
+     * first thing a new install sees, and it is the ONLY level explainer now: the separate scrollable level-guide
+     * onboarding it used to hand over to was removed on 2026-11-19 (owner: "since there now is an onboarding also
+     * explaining the levels, remove the new level system").
+     */
+    private val _shouldShowOnboarding = MutableStateFlow(!prefs.getBoolean("has_seen_onboarding_v1", false))
+    val shouldShowOnboarding: StateFlow<Boolean> = _shouldShowOnboarding.asStateFlow()
+
+    /** Called when the walkthrough is finished or skipped - one-way, like the level guide. */
+    fun markOnboardingSeen() {
+        prefs.putBoolean("has_seen_onboarding_v1", true)
+        _shouldShowOnboarding.value = false
+    }
 
     // The app-wide "stay on this level" pin (pref `level_lock_enabled`) used to live here with
     // its own switch in Settings. REMOVED by owner ruling 2026-10-09: "remove 'stay on this
@@ -579,11 +653,6 @@ class WorkoutViewModel(
         }
     }
 
-    fun markLevelGuideSeen() {
-        prefs.putBoolean("has_seen_level_guide_v6", true)
-        _shouldShowLevelGuide.value = false
-    }
-
     // Hoisted UI states to prevent "rescrolling" on recomposition
     val workoutNowScrollState = ScrollState(0)
     val dayChipsListState = LazyListState()
@@ -591,12 +660,6 @@ class WorkoutViewModel(
     init {
         val savedState = loadSavedWorkoutNowState()
         _workoutNowState.value = savedState
-
-        val today = getTodayDayOfWeek()
-        if (savedState.selectedDayOfWeek != today) {
-            // Only force-select today if it's a new day, which will reset progress correctly
-            selectDayForWorkoutNow(today)
-        }
 
         // Pick a timer that was still running back up, countdown and all
         ensureRestTimerRunning()
@@ -638,6 +701,31 @@ class WorkoutViewModel(
             SharingStarted.WhileSubscribed(5000),
             null
         )
+
+        // FORCE TODAY ONLY ONCE THE FLOWS EXIST, NOT BEFORE. This ran at the top of `init`
+        // until 2026-11-19, and on the first launch of a new day it crashed the app on start:
+        //
+        //   java.lang.NullPointerException: Attempt to invoke interface method
+        //   'java.lang.Object kotlinx.coroutines.flow.StateFlow.getValue()' on a null object
+        //   reference
+        //     at WorkoutViewModel.applyPendingLevelUps(WorkoutViewModel.kt)
+        //     at WorkoutViewModel.selectDayForWorkoutNow(WorkoutViewModel.kt)
+        //     at WorkoutViewModel.<init>(WorkoutViewModel.kt)
+        //
+        // `selectDayForWorkoutNow` applies any level-up a day was still holding
+        // ([applyPendingLevelUps]), and that function's first read is `allRoutineExercises.value`.
+        // [allRoutineExercises] is a `val` with no initialiser at the top of the class - it is
+        // null until the `stateIn` wiring above runs - so the call that ran BEFORE the wiring
+        // read null and died. It only bit on a new day, because that is the only time the
+        // branch is taken; a normal resume kept the saved day and never called it.
+        //
+        // Nothing in the call needs anything that came before it in `init`, and the wiring does
+        // not depend on the day, so the block simply moves below it.
+        val today = getTodayDayOfWeek()
+        if (savedState.selectedDayOfWeek != today) {
+            // Only force-select today if it's a new day, which will reset progress correctly
+            selectDayForWorkoutNow(today)
+        }
 
         // The overall level is derived, so it is recomputed from its sources
         // rather than updated by each write path. Collecting the raw DAO flow (no
@@ -935,6 +1023,11 @@ class WorkoutViewModel(
         prefs.putBoolean("motivational_nudges", enabled)
     }
 
+    fun setProgressionScreenEnabled(enabled: Boolean) {
+        _progressionScreenEnabled.value = enabled
+        prefs.putBoolean("progression_screen_enabled", enabled)
+    }
+
     fun setDefaultRestTimerSeconds(seconds: Int) {
         val validSecs = seconds.coerceAtLeast(10)
         _defaultRestTimerSeconds.value = validSecs
@@ -1021,6 +1114,86 @@ class WorkoutViewModel(
         prefs.putString("weight_unit", unit.id)
     }
 
+    /**
+     * Female, male or not given. Recorded, NOT re-priced: the plan in front of the user keeps
+     * the values it was generated with until a new week is built ([freezePlanProfile]).
+     */
+    fun setLifterSex(sex: ProgressionEngine.Sex) {
+        prefs.putString(LIFTER_SEX_KEY, sex.id)
+        applyLifterProfile(_lifterProfile.value.copy(sex = sex))
+    }
+
+    /**
+     * The lifter's bodyweight in kilograms, or null to clear it. A value outside
+     * [ProgressionEngine.BODYWEIGHT_RANGE_KG] is refused rather than clamped: a typo of 8 or 800
+     * must not quietly re-price every ladder.
+     */
+    fun setLifterBodyweightKg(kg: Double?): Boolean {
+        if (kg != null && kg !in ProgressionEngine.BODYWEIGHT_RANGE_KG) return false
+        if (kg == null) prefs.remove(LIFTER_BODYWEIGHT_KEY) else prefs.putFloat(LIFTER_BODYWEIGHT_KEY, kg.toFloat())
+        applyLifterProfile(_lifterProfile.value.copy(bodyweightKg = kg))
+        return true
+    }
+
+    /**
+     * Records WHO THE USER SAYS THEY ARE. It deliberately does NOT re-price anything.
+     *
+     * Owner, 2026-11-20: *"Actually allow the user to change weight but say that this is only for
+     * show it will not change the exercises configuration of the week ... he needs to remake a new
+     * weekly exercise plan with the right weight"*. So the plan keeps the profile it was built
+     * with ([freezePlanProfile]) and the ladders only move when a NEW week is generated - which is
+     * what lets Settings describe both fields honestly instead of pretending.
+     */
+    private fun applyLifterProfile(profile: ProgressionEngine.LifterProfile) {
+        _lifterProfile.value = profile
+    }
+
+    /**
+     * The profile the CURRENT week was priced with, read from the keys [freezePlanProfile]
+     * writes. A build that has never frozen one seeds them from [current]: the week already in
+     * the database was priced with exactly those numbers, so that is its profile.
+     */
+    private fun frozenPlanProfile(current: ProgressionEngine.LifterProfile): ProgressionEngine.LifterProfile {
+        val storedSex = prefs.getString(LIFTER_PLAN_SEX_KEY, null)
+        if (storedSex == null) {
+            storePlanProfile(current)
+            return current
+        }
+        return ProgressionEngine.LifterProfile(
+            sex = ProgressionEngine.Sex.fromId(storedSex),
+            bodyweightKg = prefs.getFloat(LIFTER_PLAN_BODYWEIGHT_KEY, -1f).takeIf { it > 0f }?.toDouble()
+        )
+    }
+
+    /** Writes [profile] as the one the plan is priced with, in kilograms like every weight. */
+    private fun storePlanProfile(profile: ProgressionEngine.LifterProfile) {
+        prefs.putString(LIFTER_PLAN_SEX_KEY, profile.sex.id)
+        if (profile.bodyweightKg == null) prefs.remove(LIFTER_PLAN_BODYWEIGHT_KEY)
+        else prefs.putFloat(LIFTER_PLAN_BODYWEIGHT_KEY, profile.bodyweightKg.toFloat())
+    }
+
+    /**
+     * FREEZES what Settings says now as the profile the plan about to be built is priced with,
+     * then re-prices every ladder from it. Called only where a WEEK IS GENERATED - setup and the
+     * default program - never from a field edit, which is the whole point of the freeze.
+     */
+    fun freezePlanProfile() {
+        val current = _lifterProfile.value
+        storePlanProfile(current)
+        ProgressionEngine.profile = current
+        currentExerciseName()?.let { refreshProgressionDisplayNow(it) }
+        refreshOverallLevel()
+    }
+
+    /**
+     * The Strength Level tier [level] of [exerciseName] reaches for the active
+     * lifter, or null outside the level system. See [ProgressionEngine.strengthTierAt].
+     */
+    fun strengthTierAt(exerciseName: String, level: Int): ProgressionEngine.StrengthTier? {
+        val entry = ProgressionEngine.entryFor(exerciseName) ?: return null
+        return ProgressionEngine.strengthTierAt(entry, level, _weightUnit.value)
+    }
+
     fun setWorkoutGoal(goal: String) {
         val canonical = WorkoutTemplates.canonicalGoal(goal)
         _workoutGoal.value = canonical
@@ -1045,6 +1218,9 @@ class WorkoutViewModel(
         splitStyle: String = WorkoutTemplates.SplitStyle.DEFAULT.id
     ) {
         viewModelScope.launch {
+            // THE NEW WEEK IS PRICED WITH WHAT SETTINGS SAYS NOW: freeze it before anything is
+            // generated, so the routine rows below come out with these numbers (card 4c1m).
+            freezePlanProfile()
             // Completing a brand-new build from the Welcome screen replaces the routine,
             // so its memory (last-used weights/reps/seconds and the in-progress session) resets.
             val previousExerciseNames = repository.allRoutineExercises.first().map { it.name }
@@ -1370,16 +1546,34 @@ class WorkoutViewModel(
         // by the row's own increment and `repsAtLevel` by its own rep step, which is
         // why the writer can accept a rung up there at all - it is a load the user
         // chose, drawn from the same arithmetic as the rest of the ladder.
-        return maxOf(
-            ProgressionEngine.effectiveMaxLevel(entry, _weightUnit.value),
-            extensionLevelFor(exerciseName)
-        )
+        // ...AND NO FURTHER THAN THE HARD CAP (owner 2026-11-11: "300 kg is
+        // basically impossible"). The extension grid reaches the rungs past the
+        // max; [ProgressionEngine.hardCapLevel] is where those rungs end - the
+        // elite end of the same standards the max came from.
+        //
+        // SINCE 2026-11-12 THE LIST IS ALWAYS THE WHOLE CLIMB, to the absolute max. The day-end
+        // level-up out of the progression rung's last stage used to be clamped back by this
+        // bound - the list stopped at the progression rung until "extend" was tapped - so the
+        // level fell back to its own stage I, the stage the user had just finished was lost, and
+        // the progression offer never fired (found by ProgressionDaySimulationTest). The owner's
+        // "max" mark is the absolute top (the Elite end), so that is where the list ends.
+        return ProgressionEngine.hardCapLevel(entry, _weightUnit.value)
     }
 
-    /** The number of Roman stages in the exercise's rep pattern (its width). */
+    /**
+     * The sets the routine asks of [exerciseName], or 0 when the exercise is not in it.
+     *
+     * The Roman ladder is counted in set-steps (see [ProgressionEngine.stageLadder]), so
+     * every level surface needs this number: a row that trains two sets climbs 9 numerals,
+     * three sets 13, four sets 17. 0 means "unknown" and keeps the published pattern.
+     */
+    fun targetSetsForExercise(exerciseName: String): Int =
+        allRoutineExercises.value.firstOrNull { it.name == exerciseName }?.targetSets ?: 0
+
+    /** The number of Roman stages the exercise climbs at the sets its routine row trains. */
     fun patternStageCount(exerciseName: String): Int {
         val entry = ProgressionEngine.entryFor(exerciseName) ?: return 1
-        return ProgressionEngine.patternLength(entry).coerceAtLeast(1)
+        return ProgressionEngine.patternLength(entry, targetSetsForExercise(exerciseName)).coerceAtLeast(1)
     }
 
     /**
@@ -1471,6 +1665,7 @@ class WorkoutViewModel(
         // sourced HumanCeiling, or at the rep ceiling for a ladder with no load.
         val clamped = level.coerceIn(1, progressionMaxLevel(exerciseName))
         prefs.putString(progressionKey(exerciseName), ProgressionEngine.serialize(ProgressionEngine.ProgressionState(clamped, 1)))
+        bumpProgressionRevision()
         refreshProgressionDisplayNow(exerciseName)
         // A manual jump changes an input of the overall level without touching
         // the logged history, so the cached value has to be refreshed by hand.
@@ -1505,6 +1700,10 @@ class WorkoutViewModel(
      * Level 1 is a real level, so no clamping of the user's choice - only
      * [progressionMaxLevel]'s humane ceiling applies, inside [applyExerciseLevel].
      */
+    private fun bumpProgressionRevision() {
+        _progressionRevision.value += 1
+    }
+
     fun setExerciseLevelFromEditor(exerciseName: String, level: Int) {
         rememberEditPassOrigin(exerciseName)
         applyExerciseLevel(exerciseName, level)
@@ -1529,7 +1728,7 @@ class WorkoutViewModel(
      * and the stage to that level's pattern length, so neither can be written out of
      * range.
      */
-    fun setExerciseStateFromEditor(exerciseName: String, level: Int, stage: Int) {
+    fun setExerciseStateFromEditor(exerciseName: String, level: Int, stage: Int, setCount: Int = 0) {
         val entry = ProgressionEngine.entryFor(exerciseName) ?: return
         if (!ProgressionEngine.isProgressionReady(entry)) return
         // The first editor write of this pass owns the snapshot Cancel restores.
@@ -1538,13 +1737,25 @@ class WorkoutViewModel(
         // [applyExerciseLevel] for why the earned marker goes with it.
         clearProgressionEarned(exerciseName)
         val levelRung = level.coerceIn(1, progressionMaxLevel(exerciseName))
-        val stageRung = stage.coerceIn(1, ProgressionEngine.patternLength(entry).coerceAtLeast(1))
+        // CLAMPED AGAINST THE LADDER THE CARD WAS DRAWING, not the saved row's. The editor
+        // changes the set count before it changes the stage, and a numeral only exists at a
+        // set count: clamping a numeral picked on a three-set card against a stored two-set
+        // row wrote it back down to IX, so every numeral above IX on the card did nothing -
+        // the owner's *"the roman reps number is not selectable anymore … it bugs between 2
+        // sets and 3 or 4"*. [setCount] is 0 when the caller has no card (the row's own sets
+        // are then the honest bound).
+        val ladderSets = setCount.takeIf { it > 0 } ?: targetSetsForExercise(exerciseName)
+        val stages = ProgressionEngine
+            .patternLength(entry, ladderSets)
+            .coerceAtLeast(1)
+        val stageRung = stage.coerceIn(1, stages)
         prefs.putString(
             progressionKey(exerciseName),
             ProgressionEngine.serialize(
                 ProgressionEngine.ProgressionState(levelRung, stageRung)
             )
         )
+        bumpProgressionRevision()
         refreshProgressionDisplayNow(exerciseName)
         // A manual jump changes an input of the overall level without touching the
         // logged history, so the cached value has to be refreshed by hand - the same
@@ -1612,7 +1823,9 @@ class WorkoutViewModel(
         val entry = ProgressionEngine.entryFor(exerciseName) ?: return
         if (!ProgressionEngine.isProgressionReady(entry)) return
         val state = currentProgressionState(exerciseName) ?: return
-        val lastStage = ProgressionEngine.patternLength(entry).coerceAtLeast(1)
+        val lastStage = ProgressionEngine
+            .patternLength(entry, targetSetsForExercise(exerciseName))
+            .coerceAtLeast(1)
         val next = (state.stage + delta).coerceIn(1, lastStage)
         if (next == state.stage) return
         clearProgressionEarned(exerciseName)
@@ -1631,7 +1844,9 @@ class WorkoutViewModel(
         val entry = ProgressionEngine.entryFor(exerciseName) ?: return
         if (!ProgressionEngine.isProgressionReady(entry)) return
         val state = currentProgressionState(exerciseName) ?: return
-        val lastStage = ProgressionEngine.patternLength(entry).coerceAtLeast(1)
+        val lastStage = ProgressionEngine
+            .patternLength(entry, targetSetsForExercise(exerciseName))
+            .coerceAtLeast(1)
         if (state.stage < lastStage) {
             adjustExerciseStage(exerciseName, +1)
         } else {
@@ -1650,7 +1865,9 @@ class WorkoutViewModel(
         val entry = ProgressionEngine.entryFor(exerciseName) ?: return
         if (!ProgressionEngine.isProgressionReady(entry)) return
         val state = currentProgressionState(exerciseName) ?: return
-        val lastStage = ProgressionEngine.patternLength(entry).coerceAtLeast(1)
+        val lastStage = ProgressionEngine
+            .patternLength(entry, targetSetsForExercise(exerciseName))
+            .coerceAtLeast(1)
         when {
             state.stage > 1 -> adjustExerciseStage(exerciseName, -1)
             state.level > 1 -> {
@@ -1676,8 +1893,10 @@ class WorkoutViewModel(
         val stageReps: List<Int>,
         val isCurrent: Boolean,
         val isBeyondPlan: Boolean,
-        /** True on the exercise's max rung, which the row labels "max". */
+        /** True on the exercise's ABSOLUTE top (the Elite end, [ProgressionEngine.hardCapLevel]), labelled "max". */
         val isMax: Boolean = false,
+        /** True where a progression is offered ([ProgressionEngine.progressionOfferLevels]), labelled "progression". */
+        val isProgression: Boolean = false,
         /**
          * True when this row's prescription is reps rather than a load, so the
          * picker shows the reps instead of the variation name. A bodyweight
@@ -1690,12 +1909,46 @@ class WorkoutViewModel(
          * picker's word comes from the exercise rather than from every row assuming
          * reps. See [ProgressionEngine.countsInSteps].
          */
-        val repUnitKey: String = "reps"
+        val repUnitKey: String = "reps",
+        /**
+         * The Roman steps INSIDE this level, lowest first, each with the reps it asks
+         * for. Empty for a timed exercise, whose work is seconds rather than a rep
+         * pattern.
+         *
+         * This is the level sheet's expansion: the row already says what the rung
+         * trains at, but "what do I actually do to finish this level" was only ever
+         * answerable by switching to it. Owner, 2026-11-19: *"it displays all the levels
+         * but it doesnt extend the levels when clicking on it so that your user could
+         * technically [see] what the steps are inside that level to go to the next level"*.
+         */
+        val stages: List<LevelStageDetail> = emptyList(),
+        /**
+         * The Strength Level tier this level reaches (owner, 2026-11-11), which the
+         * level list draws as a coloured border. Null outside the level system.
+         */
+        val tier: ProgressionEngine.StrengthTier? = null,
+        /**
+         * True above the exercise's max WORKING rung - the past-max stretch where the rep target
+         * tapers to a single rep ([ProgressionEngine.isMaxEffortRung]). Only those rungs wear the
+         * "(nRM)" tag: a clean's normal sets are already 2-3 reps, so a rep count alone cannot
+         * tell a max-effort rung from level 1.
+         */
+        val isAboveWorkingMax: Boolean = false
+    )
+
+    /**
+     * One Roman stage of one level, as the level sheet lists it when a row is
+     * expanded: the numeral and the reps each set asks for.
+     */
+    data class LevelStageDetail(
+        val stage: Int,
+        val roman: String,
+        val reps: List<Int> = emptyList()
     )
 
     /**
      * The ladder for an exercise as the picker should show it: every level up
-     * to the extension grid (see [progressionMaxLevel]) with its real —
+     * to the ladder's absolute max (see [progressionMaxLevel]) with its real —
      * explicit or extrapolated — prescription and the stage-I reps. This is
      * the data behind the level-details dialog: the user sees what weight and
      * reps each level carries before jumping there, and every row is
@@ -1707,6 +1960,16 @@ class WorkoutViewModel(
         val current = progressionDisplayLevel(exerciseName) ?: return emptyList()
         val shown = progressionMaxLevel(exerciseName)
         val max = ProgressionEngine.effectiveMaxLevel(entry)
+        // The stages a level is climbed through - the exercise's own pattern length,
+        // the same number the workout card's stage dots come from, so a row's
+        // expansion cannot claim a different number of steps than the card does.
+        val sets = targetSetsForExercise(exerciseName)
+        val stageCount = ProgressionEngine.patternLength(entry, sets).coerceAtLeast(1)
+        val cap = ProgressionEngine.hardCapLevel(entry, _weightUnit.value)
+        // ONE MARKED RUNG, NOT ONE PER CHECKPOINT (owner, 2026-11-21): a rep ladder used to show
+        // "progression" on every checkpoint it reaches (12 / 25 / 50 reps), so one exercise read
+        // as two or three decisions. See ProgressionEngine.nextProgressionOfferLevel.
+        val nextOffer = ProgressionEngine.nextProgressionOfferLevel(entry, current, _weightUnit.value)
         return (1..shown).map { level ->
             LevelDetailRow(
                 level = level,
@@ -1716,12 +1979,31 @@ class WorkoutViewModel(
                 // (`stageReps.size`), and a timed exercise's pattern is where that count
                 // comes from. What the picker PRINTS is decided by the dialog, which
                 // shows the level's seconds for a DURATION row.
-                stageReps = ProgressionEngine.prescribedReps(entry, level, 1).orEmpty(),
+                stageReps = ProgressionEngine
+                    .stageRepsForSets(entry, level, 1, targetSetsForExercise(exerciseName)),
                 isCurrent = level == current,
                 isBeyondPlan = false,
-                isMax = level == max,
+                isMax = level == cap,
+                isProgression = level == nextOffer,
                 repProgressed = ProgressionEngine.isRepProgressed(entry),
-                repUnitKey = ProgressionEngine.repUnitKey(entry)
+                repUnitKey = ProgressionEngine.repUnitKey(entry),
+                // The same helper the editor's level list reads, so a stage printed
+                // here and in the editor is the same stage, not two readings of one
+                // pattern. Empty for a timed exercise (its work is its seconds).
+                //
+                // AND FOLDED AT THE TAIL - see [trimTrailingRepeatSteps]. A rung whose
+                // reps stop moving at step VIII lists eight numerals, not thirteen.
+                stages = (1..stageCount)
+                    .map { stage ->
+                        LevelStageDetail(
+                            stage = stage,
+                            roman = ProgressionEngine.stageName(stage),
+                            reps = ProgressionEngine.stageRepsForSets(entry, level, stage, sets)
+                        )
+                    }
+                    .trimTrailingRepeatSteps(),
+                tier = ProgressionEngine.strengthTierAt(entry, level, _weightUnit.value),
+                isAboveWorkingMax = ProgressionEngine.isMaxEffortRung(entry, level)
             )
         }
     }
@@ -1989,9 +2271,107 @@ class WorkoutViewModel(
                 ProgressionEngine.serialize(next)
             )
             prefs.remove(pendingLevelUpKey(exercise.name))
+            // A session that levelled up is the opposite of a failed one.
+            prefs.remove(sessionMissedKey(exercise.name))
+            prefs.remove(failStreakKey(exercise.name))
             refreshProgressionDisplayNow(exercise.name)
         }
+        settleLevelDowns(names)
         refreshOverallLevel()
+    }
+
+    // ------------------------------------------------------------------
+    // THE LEVEL CAN COME DOWN (owner, 2026-11-11: "a leveling system that actually
+    // makes sense and decreases correctly").
+    //
+    // Two rules, both pure numbers in [ProgressionEngine] so they are tested
+    // there and only APPLIED here, at the same moment the level-ups land (the
+    // day's end, or the fallback when a day is opened):
+    //
+    //  1. DELOAD: a session in which a set missed its target is a missed session
+    //     ([sessionMissedKey], written by [advanceProgressionIfNeeded]). Two in a
+    //     row on the same exercise take ONE level off - one implement step - and
+    //     restart the stage at I. A session that levelled up clears the streak.
+    //  2. DETRAINING: an exercise not logged for three weeks loses one level, and
+    //     one more per further four weeks, at most three. Applied once per
+    //     absence ([detrainAppliedKey] remembers the last set it was applied
+    //     against), so reopening the day does not keep taking levels.
+    //
+    // Both respect the exercise's own lock, exactly like the level-up does, and
+    // neither touches a level the user never trained (no stored state).
+    // ------------------------------------------------------------------
+
+    private fun sessionMissedKey(name: String) = "progression_session_missed_$name"
+    private fun failStreakKey(name: String) = "progression_fail_streak_$name"
+    private fun detrainAppliedKey(name: String) = "progression_detrain_applied_$name"
+
+    /** Test handle: mark [exerciseName]'s current session as missed, as a short set does. */
+    internal fun markSessionMissedForTest(exerciseName: String) {
+        prefs.putBoolean(sessionMissedKey(exerciseName), true)
+    }
+
+    /** Test handle: how many logged sets the always-on history collector has seen. */
+    internal fun loggedSetsSeenForTest(): Int = latestLoggedSets.size
+
+    /** Test handle: the consecutive missed sessions recorded for [exerciseName]. */
+    internal fun failStreakForTest(exerciseName: String): Int = prefs.getInt(failStreakKey(exerciseName), 0)
+
+    private fun settleLevelDowns(exercises: List<RoutineExerciseEntity>) {
+        val now = currentTimeMillis()
+        // [latestLoggedSets], not [allLoggedSets]: the latter is shared only while a
+        // screen subscribes to it, so its value can be empty at the day's end.
+        val lastSetByName = latestLoggedSets
+            .groupBy { it.exerciseName }
+            .mapValues { (_, sets) -> sets.maxOf { it.timestamp } }
+        exercises.forEach { exercise ->
+            val name = exercise.name
+            val entry = ProgressionEngine.entryFor(name) ?: return@forEach
+            if (!ProgressionEngine.isProgressionReady(entry)) return@forEach
+
+            // --- 1. deload after repeated failure ---
+            if (prefs.getBoolean(sessionMissedKey(name), false)) {
+                prefs.remove(sessionMissedKey(name))
+                val streak = prefs.getInt(failStreakKey(name), 0) + 1
+                if (ProgressionEngine.deloadIsDue(streak)) {
+                    prefs.remove(failStreakKey(name))
+                    val state = currentProgressionState(name)
+                    val down = state?.let { ProgressionEngine.levelDown(entry, it) }
+                    if (down != null) writeLevelDown(name, down)
+                } else {
+                    prefs.putInt(failStreakKey(name), streak)
+                }
+            }
+
+            // --- 2. detraining after absence ---
+            val lastSet = lastSetByName[name] ?: return@forEach
+            val stored = ProgressionEngine.deserialize(prefs.getString(progressionKey(name), null))
+                ?: return@forEach
+            val days = (now - lastSet) / DAY_MILLIS
+            val drop = ProgressionEngine.detrainingLevelDrop(days)
+            if (drop <= 0) return@forEach
+            if (prefs.getLong(detrainAppliedKey(name), -1L) == lastSet) return@forEach
+            prefs.putLong(detrainAppliedKey(name), lastSet)
+            val down = ProgressionEngine.levelDown(entry, stored, drop) ?: return@forEach
+            writeLevelDown(name, down)
+        }
+    }
+
+    private fun writeLevelDown(name: String, state: ProgressionEngine.ProgressionState) {
+        prefs.putString(progressionKey(name), ProgressionEngine.serialize(state))
+        // The rung that was earned is gone with the level; a held level-up onto
+        // the old rung would undo the drop.
+        clearProgressionEarned(name)
+        refreshProgressionDisplayNow(name)
+    }
+
+    private companion object {
+        const val DAY_MILLIS = 24L * 60L * 60L * 1000L
+        const val LIFTER_SEX_KEY = "lifter_sex"
+        const val LIFTER_BODYWEIGHT_KEY = "lifter_bodyweight_kg"
+        const val LIFTER_BODYWEIGHT_UNIT_KEY = "lifter_bodyweight_unit"
+        // The profile the CURRENT plan was priced with, frozen when that plan was generated.
+        const val LIFTER_PLAN_SEX_KEY = "lifter_plan_sex"
+        const val LIFTER_PLAN_BODYWEIGHT_KEY = "lifter_plan_bodyweight_kg"
     }
 
     // ------------------------------------------------------------------
@@ -2061,52 +2441,6 @@ class WorkoutViewModel(
         refreshOverallLevel()
     }
 
-    /** Prefs key for the extension grid an exercise's level list has grown to. */
-    private fun extensionKey(exerciseName: String) = "level_extension_$exerciseName"
-
-    /**
-     * The extension grid (50/100/150/… up to [ProgressionEngine.PICKER_LEVEL_LIMIT])
-     * unlocked for [exerciseName]; 0 means the list still shows the default.
-     * Persisted per exercise, so a grown ladder stays grown next session.
-     */
-    private fun extensionLevelFor(exerciseName: String): Int {
-        val stored = prefs.getInt(extensionKey(exerciseName), 0)
-        return stored.coerceIn(0, ProgressionEngine.PICKER_LEVEL_LIMIT)
-    }
-
-    /**
-     * Grows the level list for [exerciseName] by one chunk of
-     * [ProgressionEngine.EXTENSION_CHUNK] levels, which is how the rungs PAST the
-     * exercise's max are reached (owner 2026-10-13: "add more levels after it").
-     *
-     * It was a NO-OP between 2026-10-04 and this ruling, when the humane ceiling
-     * was the list's end. The grid it writes is persisted per exercise, so a grown
-     * ladder stays grown next session, and it stops at
-     * [ProgressionEngine.PICKER_LEVEL_LIMIT] - the bound `clampLevel` writes to, so
-     * the list can never offer a rung the writer would refuse.
-     */
-    fun extendLevelList(exerciseName: String) {
-        val entry = ProgressionEngine.entryFor(exerciseName) ?: return
-        if (!ProgressionEngine.isProgressionReady(entry)) return
-        val next = (progressionMaxLevel(exerciseName) + ProgressionEngine.EXTENSION_CHUNK)
-            .coerceAtMost(ProgressionEngine.PICKER_LEVEL_LIMIT)
-        prefs.putInt(extensionKey(exerciseName), next)
-    }
-
-    /**
-     * True while there is another chunk of levels to unlock, i.e. while the list is
-     * still short of [ProgressionEngine.PICKER_LEVEL_LIMIT].
-     *
-     * Always-false between 2026-10-04 and 2026-10-13, when the ladder ended at the
-     * row's own humane ceiling and the button would only have offered rows the app
-     * refuses to select.
-     */
-    fun canExtendLevelList(exerciseName: String): Boolean {
-        val entry = ProgressionEngine.entryFor(exerciseName) ?: return false
-        if (!ProgressionEngine.isProgressionReady(entry)) return false
-        return progressionMaxLevel(exerciseName) < ProgressionEngine.PICKER_LEVEL_LIMIT
-    }
-
     /**
      * True when an exercise is prescribed by the level system AND the user has
      * not switched the system off in Settings. This is the one gate every
@@ -2132,12 +2466,21 @@ class WorkoutViewModel(
             // back unclamped it showed "Level 7" over a picker that offered four
             // rungs, so the read clamps to the same bound the writer uses.
             //
-            // That bound is the LIST's, not the researching exercise's max: a rung
-            // past the max is a level the user may legitimately be on now (owner
-            // 2026-10-13), and clamping back to the max would silently walk their
-            // stored level down every time the screen loaded.
+            // That bound is the exercise's own researched max, which is where the
+            // list ends again now that the "show 50 more levels" grid is gone. A
+            // level stored above it - a device that still carries one of those grown
+            // ladders - reads back on the rung that actually exists.
             val max = progressionMaxLevel(exerciseName)
-            return stored.copy(level = stored.level.coerceIn(1, max))
+            // The stage is clamped for the same reason as the level, and by the set count
+            // the routine row trains: a two-set row has 9 Roman stages, so a stage saved
+            // back when every row read the pattern's 13 would otherwise point past the end.
+            val stages = ProgressionEngine
+                .patternLength(entry, targetSetsForExercise(exerciseName))
+                .coerceAtLeast(1)
+            return stored.copy(
+                level = stored.level.coerceIn(1, max),
+                stage = stored.stage.coerceIn(1, stages)
+            )
         }
         // First session: derive the state from the difficulty chosen in setup.
         val difficulty = when (com.grafizum.repio.data.WorkoutTemplates.classifyIntensity(
@@ -2157,12 +2500,40 @@ class WorkoutViewModel(
      * CURRENT set of [exerciseName], or null when the exercise is outside the
      * level system (the caller keeps the routine's generic target).
      */
+    /**
+     * True when Play's review sheet is due: the third workout is finished and the ask has
+     * never happened. One-shot - the host launches the flow and calls
+     * [markReviewPromptShown], which is also what writes the flag, so a launch that never
+     * reached the screen (activity gone, Play busy) leaves the ask for the next day.
+     */
+    private val _reviewPromptDue = MutableStateFlow(false)
+    val reviewPromptDue: StateFlow<Boolean> = _reviewPromptDue.asStateFlow()
+
+    fun markReviewPromptShown() {
+        prefs.putBoolean(InAppReview.ASKED_PREF_KEY, true)
+        _reviewPromptDue.value = false
+    }
+
+    /**
+     * Decides whether the finished workout is the one that earns the review ask, and
+     * raises [reviewPromptDue] if it is. See [InAppReview] for the why.
+     */
+    private fun maybeRaiseReviewPrompt() {
+        if (prefs.getBoolean(InAppReview.ASKED_PREF_KEY, false)) return
+        val completed = prefs.getInt("completed_workout_count", 0)
+        if (completed < InAppReview.PROMPT_AFTER_WORKOUTS) return
+        _reviewPromptDue.value = true
+    }
+
     private fun targetRepsForCurrentSet(exerciseName: String, setNumber: Int): Int? {
         val state = currentProgressionState(exerciseName) ?: return null
         val entry = ProgressionEngine.entryFor(exerciseName) ?: return null
-        val stageReps = ProgressionEngine.prescribedReps(entry, state.level, state.stage) ?: return null
-        // The stage's reps list is per set: set 1 takes reps[0], set 2 reps[1]…
-        // beyond the pattern's set count the last set's target repeats.
+        // The stage's reps list is per set, and it is shaped to the row's OWN set count
+        // (a two-set row is asked for two targets, not the pattern's three): set 1 takes
+        // reps[0], set 2 reps[1]…
+        val stageReps = ProgressionEngine.stageRepsForSets(
+            entry, state.level, state.stage, targetSetsForExercise(exerciseName)
+        )
         return if (stageReps.isEmpty()) null
         else stageReps[(setNumber - 1).coerceAtMost(stageReps.size - 1)]
     }
@@ -2188,14 +2559,20 @@ class WorkoutViewModel(
         val name = exercise.name
         val state = currentProgressionState(name) ?: return
         val entry = ProgressionEngine.entryFor(name) ?: return
-        val stageReps = ProgressionEngine.prescribedReps(entry, state.level, state.stage) ?: return
+        val stageReps = ProgressionEngine.stageRepsForSets(
+            entry, state.level, state.stage, exercise.targetSets
+        )
         if (stageReps.isEmpty()) return
 
         val setNumber = _workoutNowState.value.currentSetNumber
         val requiredReps = stageReps[(setNumber - 1).coerceAtMost(stageReps.size - 1)]
         if (loggedReps < requiredReps) {
-            // A missed set resets the stage's completion count.
+            // A missed set resets the stage's completion count - and marks the
+            // SESSION as missed, which is what the deload rule counts (see
+            // [settleLevelDowns]). The flag outlives the process so a session
+            // interrupted by a restart is still the failed session it was.
             stageSetProgress[name] = 0
+            prefs.putBoolean(sessionMissedKey(name), true)
             return
         }
 
@@ -2210,7 +2587,7 @@ class WorkoutViewModel(
             // the user was ON, because that is what they just finished; a level-up
             // moves the state on top of it and the next rung is not earned yet.
             markProgressionEarned(name, state)
-            val next = ProgressionEngine.levelUp(entry, state) ?: return
+            val next = ProgressionEngine.levelUp(entry, state, exercise.targetSets) ?: return
             // HELD, NOT WRITTEN — the level the card shows stays put until the day
             // ends. See [applyPendingLevelUps] for the ruling and the fallback.
             prefs.putString(pendingLevelUpKey(name), ProgressionEngine.serialize(next.newState))
@@ -2245,6 +2622,9 @@ class WorkoutViewModel(
             prefs.remove("cache_seconds_$name")
             // A replaced routine starts the level system over for its exercises.
             prefs.remove(progressionKey(name))
+            prefs.remove(sessionMissedKey(name))
+            prefs.remove(failStreakKey(name))
+            prefs.remove(detrainAppliedKey(name))
         }
         stageSetProgress.clear()
     }
@@ -2306,8 +2686,18 @@ class WorkoutViewModel(
             if (reviewedAt >= 0 && workoutCount - reviewedAt < MASTERY_REVIEW_COOLDOWN) {
                 return@mapNotNull null
             }
-            val reason = ProgressionEngine.masteryReason(entry, state, _weightUnit.value) ?: return@mapNotNull null
-            MasteryCardData(
+            buildMasteryCard(ex, entry, state)
+        }
+    }
+
+    /** The mastery card for [ex] at [state], or null when the engine names no mastery reason. */
+    private fun buildMasteryCard(
+        ex: RoutineExerciseEntity,
+        entry: com.grafizum.repio.data.ProgressionEntry,
+        state: ProgressionEngine.ProgressionState
+    ): MasteryCardData? {
+            val reason = ProgressionEngine.masteryReason(entry, state, _weightUnit.value) ?: return null
+            return MasteryCardData(
                 exerciseName = ex.name,
                 muscleGroup = ex.muscleGroup,
                 equipment = ExerciseCatalog.entryForId(entry.id)?.equipment ?: "",
@@ -2326,7 +2716,42 @@ class WorkoutViewModel(
                     ProgressionEngine.suggestedAlternatives(ex.name)
                 } else emptyList()
             )
-        }
+    }
+
+    /**
+     * THE DECLINED OFFER STAYS ONE TAP AWAY (owner, 2026-11-12: after declining, the live card
+     * "should display a small arrow next to the level ... so that the user knows technically he
+     * could progress if he so wants to. So he can click on the simple arrow button and then he
+     * would be able to progress if he accepts it").
+     *
+     * True when [name] sits on a progression level (the engine's mastery rule), has a harder
+     * movement to go to, the offer HAS been shown, and it is no longer pending - i.e. the user
+     * said no. The pending case keeps its own caption and arrow ([isProgressionAvailable]).
+     */
+    fun canReopenProgression(name: String): Boolean {
+        if (isProgressionAvailable(name)) return false
+        val entry = ProgressionEngine.entryFor(name) ?: return false
+        if (currentProgressionState(name) == null) return false
+        if (!ProgressionEngine.hasProgressionTarget(entry)) return false
+        // NO MASTERY GATE ANY MORE (owner, 2026-11-21): *"the arrow should get visible even after
+        // the progression level has been surpassed"*. Demanding the stored level still sit ON the
+        // offer rung hid the arrow the moment the day-end level-up carried the exercise past it -
+        // exactly the user who had earned the offer. The arrow only opens on a tap and pushes
+        // nothing into the session, so keeping it costs the user no interruption.
+        return hasSeenProgressionOffer(name)
+    }
+
+    /**
+     * The offer card for [name] built ON REQUEST - the arrow's explicit tap - so neither a decline
+     * nor the five-workout review cooldown can stand between the user and an offer they asked
+     * for. Null when [name] is not on a progression level.
+     */
+    fun progressionCardOnRequest(name: String): MasteryCardData? {
+        val ex = allRoutineExercises.value.firstOrNull { it.name == name } ?: return null
+        val entry = ProgressionEngine.entryFor(name) ?: return null
+        val state = currentProgressionState(name) ?: return null
+        if (!ProgressionEngine.isMastered(entry, state, _weightUnit.value)) return null
+        return buildMasteryCard(ex, entry, state)
     }
 
     /**
@@ -2342,7 +2767,6 @@ class WorkoutViewModel(
         if (!ProgressionEngine.isProgressionReady(targetEntry)) return
         val startLevel = ProgressionEngine.branchStartLevel(sourceEntry, sourceState, targetEntry)
         prefs.putString(progressionKey(targetName), ProgressionEngine.serialize(ProgressionEngine.ProgressionState(startLevel, 1)))
-        prefs.remove(extensionKey(targetName))
         markMasteryReviewed(sourceName)
         refreshMasteredCards()
     }
@@ -2428,7 +2852,15 @@ class WorkoutViewModel(
         // state — so "progression available" used to appear over a rung the user
         // had never trained. See [progressionEarnedKey] for the ruling; a rung
         // with no marker is one this build has not seen finished.
-        if (earnedProgressionState(name) != state) return false
+        // ...OR a progression rung the user DID finish and has since climbed past. The day-end
+        // level-up moves the state off the rung it finished, so demanding the two be equal hid
+        // the offer from exactly the user who had earned it (2026-11-12, found by
+        // ProgressionDaySimulationTest). A manual pick still clears the marker, and a level-down
+        // below the earned rung withdraws it.
+        val earned = earnedProgressionState(name) ?: return false
+        val earnedHere = earned == state ||
+            (ProgressionEngine.isMastered(entry, earned, _weightUnit.value) && state.level >= earned.level)
+        if (!earnedHere) return false
         val declinedAt = declinedRepCheckpoint(name)
         // A rep ladder's decline re-arms at the next checkpoint, so it is
         // remembered as a REP COUNT and handed to the engine, which owns the
@@ -2580,6 +3012,23 @@ class WorkoutViewModel(
         prefs.putInt(masteryReviewedKey(name), prefs.getInt("completed_workout_count", 0))
     }
 
+    /**
+     * Publishes [name]'s progression offer the moment that exercise's last set is logged.
+     *
+     * One card, one exercise: the summary at the end of the workout would otherwise publish
+     * every mastered row of the day at once, which is what stacked two or three progression
+     * cards in front of the user. Nothing is pushed while the Settings switch is off - the
+     * caller checks it - and nothing is pushed for an exercise that is not actually owed an
+     * offer (already accepted, declined and locked, or still cooling down), because the same
+     * [computeMasteredExercises] gate answers here as in the summary.
+     */
+    private fun offerProgressionForFinishedExercise(name: String) {
+        if (!isProgressionAvailable(name)) return
+        val card = masteryCardFor(name) ?: return
+        if (evolutionOffersFor(card).isEmpty()) return
+        applyMasteryCards(listOf(card))
+    }
+
     private fun refreshMasteredCards() {
         val exercises = allRoutineExercises.value
         if (exercises.isEmpty()) return
@@ -2622,12 +3071,6 @@ class WorkoutViewModel(
                 evolutionToken = it.evolutionToken + 1,
             )
         }
-    }
-
-    /** Re-offers the level-guide onboarding when a new program replaces the old one. */
-    fun rearmLevelGuide() {
-        prefs.putBoolean("has_seen_level_guide_v6", false)
-        _shouldShowLevelGuide.value = true
     }
 
     /** Resets an in-progress session so a new program starts at exercise 1 of today. */
@@ -2769,6 +3212,19 @@ class WorkoutViewModel(
                 val cards = computeMasteredExercises(exercises)
                 applyMasteryCards(cards)
                 _workoutNowState.update { it.copy(masteredExercises = cards) }
+                // The day is over and its summary is on screen: the moment the review ask
+                // is worth making (the third one - see InAppReview).
+                maybeRaiseReviewPrompt()
+            }
+            // ONE ASK, AT THE END OF THE EXERCISE (owner, 2026-11-21): *"it will ask the user once
+            // at the end of the exercise if the switch in the settings is turned on"*. The offer
+            // used to be built only at the END OF THE WORKOUT, where every mastered row of the day
+            // queued up at once - the "multiple progressions in an exercise" report. It is now
+            // published for the exercise whose last set was just logged, and the switch in
+            // Settings decides whether it is pushed at all: off, nothing interrupts, and the small
+            // arrow beside the level carries the same offer (see canReopenProgression).
+            if (isTransition && _progressionScreenEnabled.value) {
+                offerProgressionForFinishedExercise(currentExercise.name)
             }
             val updatedState = _workoutNowState.value
             if (!updatedState.isWorkoutCompleted) {
@@ -3065,6 +3521,9 @@ class WorkoutViewModel(
             // The default program assumes a full gym; the user's saved kit
             // (empty = unrestricted) gates its barbell rows down the same
             // substitution chains every other path uses.
+            // A rebuilt default week is a NEW week: the profile frozen for the old one must
+            // not keep pricing it, or a bodyweight the user typed would never reach any weight.
+            freezePlanProfile()
             repository.resetRoutineToDefault(loadSetupEquipment())
         }
     }
@@ -3088,4 +3547,39 @@ class WorkoutViewModel(
         val today = getTodayDayOfWeek()
         selectDayForWorkoutNow(today)
     }
+}
+
+/**
+ * THE STEPS A RUNG IS WORTH LISTING: a numeral that asks the same reps as the one before it is
+ * not a step of its own, so it does not get its own Roman numeral.
+ *
+ * OWNER REPORT, 2026-11-19, on Elite - an exercise's maximum rung: *"it shows 13 different
+ * roman numbers which are all the same reps for level 8. So since there is no other amount of
+ * reps you need to minimize it. I don't want to have 13 roman numbers for a level that only
+ * has different reps until Eight roman numbers"*.
+ *
+ * The cause is the ladder's own arithmetic, not a drawing bug. A rep ladder's per-set reps are
+ * clamped inside the level ([ProgressionEngine.prescribedReps] caps them at the rung above), so
+ * once the published pattern climbs past what this rung can hold, every later stage clamps to
+ * the same numbers - thirteen rows of the same work, thirteen numerals. The pattern is right
+ * and the stage count is right; the LIST is what was wrong, because it printed a step for each
+ * row instead of a step for each change.
+ *
+ * Only the TAIL is folded. Identical rows in the middle of a climb are left alone: they are
+ * still followed by a different row, so each one is a position the user can be in. A run at the
+ * end is followed by nothing, which is exactly the case the owner described. The first numeral
+ * of the run is KEPT - it is the stage the reps change TO, and the one the level is finished on.
+ *
+ * Timed rows carry no reps at all ([ProgressionEngine.stageRowReps] answers empty for them) and
+ * every empty list equals every other, so they are never folded: their numerals are not numbers
+ * of reps and are not this rule's business.
+ */
+internal fun List<WorkoutViewModel.LevelStageDetail>.trimTrailingRepeatSteps():
+    List<WorkoutViewModel.LevelStageDetail> {
+    if (size < 2) return this
+    var last = size - 1
+    while (last > 0 && this[last].reps.isNotEmpty() && this[last].reps == this[last - 1].reps) {
+        last--
+    }
+    return if (last == size - 1) this else subList(0, last + 1).toList()
 }

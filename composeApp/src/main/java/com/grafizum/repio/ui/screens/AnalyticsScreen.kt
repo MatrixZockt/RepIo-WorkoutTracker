@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.grafizum.repio.ui.components.LocalWindowSize
 import com.grafizum.repio.ui.components.MuscleGroupDonutChart
 import com.grafizum.repio.ui.components.ScreenHeader
+import com.grafizum.repio.ui.components.brandTabTitleStyle
 import com.grafizum.repio.ui.components.StatCard
 import com.grafizum.repio.ui.components.WorkoutCalendar
 import com.grafizum.repio.ui.viewmodel.WorkoutViewModel
@@ -192,7 +193,8 @@ fun AnalyticsScreen(
         ScreenHeader(
             title = getString("analytics_reports"),
             icon = Icons.Default.Assessment,
-            titleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+            // The tab titles wear the wordmark's face (see brandTabTitleStyle).
+            titleStyle = brandTabTitleStyle(),
             leading = {
                 if (onBack != null) {
                     IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {

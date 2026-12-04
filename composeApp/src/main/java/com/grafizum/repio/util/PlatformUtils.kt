@@ -89,7 +89,7 @@ fun openUrl(url: String) {
 }
 
 /** Where the support button addresses its message. */
-private const val SUPPORT_EMAIL = "repio@grafizum.com"
+private const val SUPPORT_EMAIL = "repio-support@grafizum.com"
 
 /**
  * Opens the user's own mail app, addressed to [SUPPORT_EMAIL], with the app version
@@ -110,13 +110,25 @@ private const val SUPPORT_EMAIL = "repio@grafizum.com"
 fun openSupportEmail() {
     val context = appInstance ?: return
     val subject = context.getString(R.string.support_email_subject, BuildConfig.VERSION_NAME)
-    val uri: Uri = Uri.parse("mailto:$SUPPORT_EMAIL")
-        .buildUpon()
-        .appendQueryParameter("subject", subject)
-        .build()
+    // THE ADDRESS IS WRITTEN INTO THE URI AS ITSELF, NOT THROUGH Uri.Builder. Owner, 2026-11-19: *"it shows a
+    // subject but it doesn't fill out the email so make sure that the button fills out repio@grafizum.com"* (the
+    // address itself has since moved to repio-support@grafizum.com - see [SUPPORT_EMAIL] above). The
+    // old code was `Uri.parse("mailto:$SUPPORT_EMAIL").buildUpon().appendQueryParameter("subject", subject)
+    // .build()`, and building that opaque URI re-encodes its scheme-specific part: the `@` came out as `%40`, so
+    // the mail app read `mailto:repio%40grafizum.com?subject=...`, took the subject (a query parameter, unambiguous)
+    // and left the To field empty because the address in front of it was no longer an address. Only the subject is
+    // percent-encoded here, because only the subject can contain spaces and punctuation.
+    val uri: Uri = Uri.parse("mailto:$SUPPORT_EMAIL?subject=" + Uri.encode(subject))
     try {
         context.startActivity(
-            Intent(Intent.ACTION_SENDTO, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // The extras as well as the URI: mailto is the one every client honours, and the extras are what the
+            // clients that ignore the `subject` parameter read. Neither replaces the other, and a client that uses
+            // both simply shows the same To and Subject.
+            Intent(Intent.ACTION_SENDTO, uri).apply {
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         )
     } catch (_: ActivityNotFoundException) {
         // No mail app installed. Nothing to open, and the button must not crash.

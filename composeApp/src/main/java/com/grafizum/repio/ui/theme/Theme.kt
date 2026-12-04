@@ -72,6 +72,15 @@ internal const val APP_TEXT_SCALE = 1f
  */
 val LocalLightTheme = staticCompositionLocalOf { false }
 
+/**
+ * The theme id the app is actually painting, migrated and resolved by [WorkoutTrackerTheme].
+ *
+ * Read by UI that has a theme-specific piece of brand art rather than a themed colour - the
+ * Warm Beige mark is drawn in the site's own palette, so it belongs on BEIGE and nowhere else.
+ * [LocalLightTheme] cannot answer this: BEIGE, EMERALD, CRIMSON and ROYAL_BLUE are all light.
+ */
+val LocalThemeKey = staticCompositionLocalOf { IconSwitchHelper.MANIFEST_DEFAULT_THEME }
+
 private val PurpleColorScheme = darkColorScheme(
     primary = ElegantPurple,
     onPrimary = DarkOnPrimary,
@@ -892,6 +901,7 @@ fun WorkoutTrackerTheme(
     CompositionLocalProvider(
         LocalDeveloperSkin provides isDeveloper,
         LocalLightTheme provides isLightTheme,
+        LocalThemeKey provides themeKey,
         LocalWindowSize provides windowSize,
         LocalSafeArea provides safeArea,
         LocalDensity provides frameDensity

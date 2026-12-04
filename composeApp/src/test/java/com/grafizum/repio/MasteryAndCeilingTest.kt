@@ -26,12 +26,12 @@ class MasteryAndCeilingTest {
     fun benchLadderEndsOnItsSourcedTop() {
         val e = entry("Barbell Bench Press")
         val effMax = ProgressionEngine.effectiveMaxLevel(e)
-        // The last rung is the SOURCED top now - advanced bench at 1.25x an 80 kg
-        // lifter is 100 kg - not the curated elite mark of 180 kg it used to stretch
-        // to. So the ladder is 33 rungs of 2.5 kg from the bare bar, where it used to
-        // be 65. Every displaced elite mark is listed in
-        // docs/level-system-phase2-level-rebuild.md so one can be restored in a line.
-        assertEquals("bench rungs at a constant 2.5 kg from 20 to 100", 33, effMax)
+        // The last rung is the SOURCED top: Strength Level's Advanced bench for an
+        // 80 kg man (124 kg 1RM) taken as a 12-rep working load (x 0.70) and put on
+        // the bar's grid - 85 kg (2026-11-11; it was 100 kg, a 1RM multiple used as
+        // a working load). So the ladder is 27 rungs of 2.5 kg from the bare bar.
+        // See docs/level-system-standards-2026-11-11.md.
+        assertEquals("bench rungs at a constant 2.5 kg from 20 to 85", 27, effMax)
         // The ceiling load lands exactly on the effective max.
         assertEquals(e.ceiling!!.load!!, ProgressionEngine.valueAtLevelWithCeiling(e, effMax)!!, 0.001)
         // ... and never anywhere else.
@@ -266,10 +266,11 @@ class MasteryAndCeilingTest {
 
     @Test
     fun noDumbbellCurlLadderExceedsTheResearchCeiling() {
-        // The spec's guardrail: no 100 kg dumbbell curls, ever.
+        // The spec's guardrail: no 100 kg dumbbell curls, ever. The top is Strength
+        // Level's Advanced dumbbell curl (32 kg per dumbbell, 1RM) as a 12-rep load.
         val curl = entry("Dumbbell Bicep Curl")
         val ceiling = curl.ceiling!!.load!!
-        assertEquals(45.0, ceiling, 0.001)
+        assertEquals(22.0, ceiling, 0.001)
         val effMax = ProgressionEngine.effectiveMaxLevel(curl)
         for (lvl in 1..effMax) {
             val v = ProgressionEngine.valueAtLevelWithCeiling(curl, lvl)

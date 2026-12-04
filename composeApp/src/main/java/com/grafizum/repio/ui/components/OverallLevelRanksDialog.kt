@@ -52,7 +52,7 @@ fun OverallLevelRanksDialog(
         title = {
             Text(
                 text = getString("rank_system_guide_title"),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
             )
         },
         text = {

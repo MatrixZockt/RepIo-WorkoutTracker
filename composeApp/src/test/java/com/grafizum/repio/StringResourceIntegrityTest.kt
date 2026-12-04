@@ -32,14 +32,27 @@ class StringResourceIntegrityTest {
 
     private val resDir = locateResDir()
 
-    /** Every `<string>`/`<plurals>` name in a values dir, with XML comments removed. */
+    /**
+     * Every `<string>`/`<plurals>` name in a values dir, with XML comments removed.
+     *
+     * `translatable="false"` keys are LEFT OUT, and that is Android's own rule rather than an
+     * exception made for convenience: the attribute declares a string that is never localised, so
+     * its presence in one file and absence in another is not a missing translation. The case that
+     * forced this is the release notes, which are one ORIGINAL per language rather than one key
+     * translated three ways: `release_notes_en` in the base file, `release_notes_de` and
+     * `release_notes_it` in their own. Compared as key sets that reads as three keys each missing
+     * from two locales, which is exactly what this test used to report (and lint with it).
+     */
     private fun keysIn(dir: String): Map<String, Set<String>> {
         val file = File(resDir, "$dir/strings.xml")
         assertTrue("missing $file", file.isFile)
         val body = stripXmlComments(file.readText())
-        val strings = Regex("""<string\s+name="([^"]+)"""").findAll(body).map { it.groupValues[1] }.toSet()
-        val plurals = Regex("""<plurals\s+name="([^"]+)"""").findAll(body).map { it.groupValues[1] }.toSet()
-        return mapOf("string" to strings, "plurals" to plurals)
+        fun names(tag: String): Set<String> = Regex("""<$tag\b([^>]*)>""").findAll(body)
+            .map { it.groupValues[1] }
+            .filterNot { it.contains("translatable=\"false\"") }
+            .mapNotNull { Regex("""name="([^"]+)""").find(it)?.groupValues?.get(1) }
+            .toSet()
+        return mapOf("string" to names("string"), "plurals" to names("plurals"))
     }
 
     /** Values inside an XML comment are not compiled, so they must not count as present. */
@@ -237,10 +250,17 @@ class StringResourceIntegrityTest {
             // in both Italian and English gym talk, so these are unchanged.
             "load_unit_band", "load_unit_pin", "progression_load_pin",
 
+            // The top strength category. "Elite" is the word German and Italian both use
+            // (a loanword, not an English label left untranslated), and it is the name the
+            // site's own tier strip prints for that band - the four below it are translated.
+            "strength_tier_elite",
+
             // Pure formats: no word in them at all.
             "day_title_format", "overall_level_format", "overall_level_none",
             "overall_level_weight_multiplier", "rank_range", "rank_range_open",
             "duration_minutes",
+            // The workout header's exercise count, "2/6": two numbers and a slash.
+            "exercise_progress_short",
 
             // Units, where the symbol is the unit in every language.
             "weight_kg_intl", "progression_load_kg", "progression_load_lb",

@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
@@ -75,6 +76,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import com.grafizum.repio.data.DayOfWeekEnum
 import androidx.compose.ui.graphics.SolidColor
@@ -102,6 +104,8 @@ import com.grafizum.repio.ui.theme.BrightLime
 import com.grafizum.repio.ui.theme.FlameOrange
 import com.grafizum.repio.ui.theme.NeonCyan
 
+import com.grafizum.repio.ui.screens.prescriptionDisplayText
+import com.grafizum.repio.ui.screens.roundedStages
 import com.grafizum.repio.ui.screens.workoutActionButtonColors
 import com.grafizum.repio.ui.theme.LocalDeveloperSkin
 import com.grafizum.repio.ui.theme.LocalLightTheme
@@ -338,7 +342,14 @@ fun effectiveMuscleGroup(exerciseName: String, storedGroup: String): String =
 fun MuscleGroupBadge(
     muscleGroup: String,
     exerciseName: String = "",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /**
+     * Show the precise muscle beside the group chip. False on the editor card, where the
+     * expanded body already names it: owner, 2026-11-21: *"for the exercise cards in the
+     * edit screen remove the specific muscle for example hamstrings since when extending
+     * it it will be shown under it"*.
+     */
+    showPrecise: Boolean = true
 ) {
     val effective = resolvePreciseMuscleGroup(exerciseName, muscleGroup)
     val topic = WorkoutTemplates.getTopicForMuscle(effective)
@@ -367,7 +378,7 @@ fun MuscleGroupBadge(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
-        if (!preciseLabel.equals(topicLabel, ignoreCase = true)) {
+        if (showPrecise && !preciseLabel.equals(topicLabel, ignoreCase = true)) {
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = preciseLabel,
@@ -555,7 +566,11 @@ fun exerciseLevelSummaryLabel(
     level: Int?,
 ): String {
     val levelLabel = level?.let { getString("level_word_n", it) } ?: getString("level_new")
-    return getQuantityString("sets_x_level_pl", targetSets, targetSets, levelLabel)
+    // THE LEVEL LEADS, THE SETS FOLLOW (owner, 2026-11-21: *"keep showing the level and sets but
+    // inverse it so it shows level and then X and then sets"*): "Level 3 x 4 sets", not "4 sets x
+    // Level 3". The row is read as "where am I" first and "how much work" second, which is also
+    // the order the level stepper under it lays out.
+    return getQuantityString("level_x_sets_pl", targetSets, targetSets, levelLabel)
 }
 
 /**
@@ -722,7 +737,7 @@ fun StatCard(
                             )
                             Text(
                                 text = value,
-                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                style = brandTitleStyle(MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -731,14 +746,29 @@ fun StatCard(
 
                         if (badgeText != null) {
                             Spacer(modifier = Modifier.width(12.dp))
+                            // THE BADGE YIELDS FIRST, NOT THE LABEL. Owner, 2026-11-19: *"do a check for different screen
+                            // sizes so everything fits well no spacing issues and not content overlay"*. Measured at
+                            // 360 dp: this card's badge ("Train 5+ Übungen zum Freischalten") took whatever width it
+                            // wanted and the title beside it - "Gesamtniveau" - was cut to "Gesa...". So on a narrow
+                            // window the badge is capped and allowed a second line, which gives the title the room the
+                            // word needs; on every wider phone the badge stays a single chip on one line.
                             Surface(
                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = if (window.isNarrow) {
+                                    // A share of the window, not a fixed number: 0.34 of 360 dp is 122 dp, of 320 dp
+                                    // 109 dp - always enough of the card left for the title beside it.
+                                    Modifier.widthIn(max = (window.widthDp * 0.34f).dp)
+                                } else {
+                                    Modifier
+                                }
                             ) {
                                 Text(
                                     text = badgeText,
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.primary,
+                                    maxLines = if (window.isNarrow) 3 else 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -808,11 +838,11 @@ fun StatCard(
                         val isCompact = window.isNarrow
                         Text(
                             text = value,
-                            style = MaterialTheme.typography.displayLarge.copy(
+                            style = brandTitleStyle(MaterialTheme.typography.displayLarge.copy(
                                 fontWeight = FontWeight.Black,
                                 fontSize = if (isCompact) 32.sp else 44.sp,
                                 lineHeight = if (isCompact) 32.sp else 44.sp
-                            ),
+                            )),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = MaterialTheme.colorScheme.onSurface
@@ -860,7 +890,7 @@ fun StatCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    style = brandTitleStyle(MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1210,7 +1240,36 @@ fun ExpandableExerciseCard(
      * "New" rather than as the level the setup difficulty would start at. Read it from
      * [com.grafizum.repio.ui.viewmodel.WorkoutViewModel.storedProgressionLevel].
      */
-    level: Int? = null
+    level: Int? = null,
+    /** The Roman stage the exercise sits on, marked inside the level stepper. */
+    stage: Int? = null,
+    /** The exercise's ceiling rung, so the stepper's arrows stop honestly. */
+    maxLevel: Int = 0,
+    /**
+     * THE STARTER RUNG — what the level system WOULD prescribe this exercise at, for a row nobody
+     * has levelled yet. [WorkoutViewModel.currentProgressionState][com.grafizum.repio.ui.viewmodel.WorkoutViewModel.currentProgressionState]
+     * already answers that, stage included, for every exercise in the pool.
+     *
+     * Owner, 2026-12-03: *"the new exercises dont show ... the starter weights / values"*. The row's
+     * own [level] deliberately stays null in that case, so the label still says "New" instead of
+     * printing the setup default as the user's own choice (that ruling is [level]'s). This is only
+     * what the EXPANDED card draws, so a brand-new movement still has a rung, a load and reps to
+     * read before it is saved - not an empty panel above its buttons.
+     */
+    starterState: ProgressionEngine.ProgressionState? = null,
+    /**
+     * Opens the full level sheet - the one the live card's level entry opens, same design.
+     *
+     * It stands where the Edit button used to, for a level-managed row: owner, 2026-11-19,
+     * *"instead of having a separate edit button, make that into a levels button which displays
+     * all the levels which will be the same design as when clicking on the level in the my
+     * workout tab live"*.
+     */
+    onOpenLevels: (() -> Unit)? = null,
+    /** A rung was picked inside the expanded card - written immediately, like the stepper. */
+    onLevelChange: ((Int) -> Unit)? = null,
+    /** A Roman stage was picked inside the expanded card: level AND stage in one write. */
+    onStageChange: ((Int, Int) -> Unit)? = null
 ) {
     var internalExpanded by remember { mutableStateOf(false) }
     val expanded = isExpanded ?: internalExpanded
@@ -1241,25 +1300,41 @@ fun ExpandableExerciseCard(
         // against the background instead of dissolving into it. Selection keeps
         // its stronger primary border.
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        // ONLY THE HEADER FOLDS THE CARD. Owner, 2026-11-20: *"the extended exercise in the edit
+        // screen only minimizes when he clicks on the name or inside the top section that is
+        // separate from the content under it. So in case he doesn't click on a button he doesn't
+        // minimize it but still it does nothing"*. The whole card used to be one big toggle, so a
+        // tap that missed its target folded the exercise away mid-edit. The toggle lives on the
+        // header row now (see below); SELECTION stays on the card, because it is a mode of the
+        // whole row rather than of its title.
         modifier = modifier
             .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { 
+            .then(
                 if (isSelectionMode) {
-                    onSelectedChange?.invoke(!isSelected)
-                } else {
-                    toggleExpand()
-                }
-            }
+                    Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onSelectedChange?.invoke(!isSelected) }
+                } else Modifier
+            )
             .animateContentSize()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
+                // THE TOP SECTION IS THE HANDLE: the name, the level line and the chevron. The
+                // expanded content under the divider is NOT, so nothing folds while the user is
+                // aiming at a step row or a button.
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (isSelectionMode) Modifier else Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { toggleExpand() }
+                    )
+                    .semantics { testTag = "exercise_card_header" }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     // Drag handle is always visible: drag it in selection mode, or
@@ -1301,7 +1376,11 @@ fun ExpandableExerciseCard(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(modifier = Modifier.height(if (expanded) 6.dp else 2.dp))
-                            MuscleGroupBadge(muscleGroup = exercise.muscleGroup, exerciseName = exercise.name)
+                            MuscleGroupBadge(
+                                muscleGroup = exercise.muscleGroup,
+                                exerciseName = exercise.name,
+                                showPrecise = false
+                            )
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -1312,7 +1391,11 @@ fun ExpandableExerciseCard(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Spacer(modifier = Modifier.width(inlineGap))
-                                MuscleGroupBadge(muscleGroup = exercise.muscleGroup, exerciseName = exercise.name)
+                                MuscleGroupBadge(
+                                    muscleGroup = exercise.muscleGroup,
+                                    exerciseName = exercise.name,
+                                    showPrecise = false
+                                )
                             }
                         }
                         if (showActions) {
@@ -1378,6 +1461,11 @@ fun ExpandableExerciseCard(
                 }
 
                 if (!isSelectionMode) {
+                    // NO SECOND EDIT BUTTON IN THE HEADER. Owner, 2026-12-02: *"don't add an edit
+                    // button for an exercise. The edit is still fine showing under it."* The way
+                    // into the edit form is the EDIT button inside the expanded card, where it has
+                    // always been; a pencil beside the chevron sat on the header's own fold target
+                    // and turned a mis-aimed tap into a dialog.
                     Icon(
                         imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                         contentDescription = null,
@@ -1417,6 +1505,31 @@ fun ExpandableExerciseCard(
                         }
                     }
 
+                    // THE LEVEL, WITH ITS ARROWS. With the Edit button gone from a
+                    // level-managed row, this is where the level is actually CHANGED, and it
+                    // is deliberately the same card the live workout's pencil opens: owner,
+                    // 2026-11-19, *"the user can switch the level with left and right arrows"*.
+                    //
+                    // Only drawn where there IS a rung to step through. A row with no stored
+                    // level is drawn at its STARTER rung instead ([starterState]) so a new
+                    // exercise shows its weights and reps; the label above still reads "New",
+                    // because the level itself is still unchosen.
+                    val stepperLevel = level ?: starterState?.level
+                    val stepperStage = if (level != null) stage else starterState?.stage
+                    if (stepperLevel != null && onLevelChange != null) {
+                        LevelStepperCard(
+                            levelName = exercise.name,
+                            level = stepperLevel,
+                            maxLevel = maxLevel,
+                            selectedStage = stepperStage,
+                            repUnitKey = ProgressionEngine.repUnitKeyFor(exercise.name),
+                            onSelectLevel = onLevelChange,
+                            onSelectStage = onStageChange,
+                            onOpenLadder = onOpenLevels,
+                            setCount = exercise.targetSets
+                        )
+                    }
+
                     // ACTION BUTTONS GRID (2x2 for symmetry)
                     if (showActions) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1441,7 +1554,30 @@ fun ExpandableExerciseCard(
                                     }
                                 }
 
-                                if (onEdit != null) {
+                                // LEVELS, NOT EDIT, on a row that carries a rung. Owner,
+                                // 2026-11-19: *"instead of having a separate edit button, make that
+                                // into a levels button which displays all the levels"*. The editor
+                                // itself is reached from the exercise card in My Workout, whose
+                                // pencil opens that exercise here with this row expanded - so EDIT
+                                // is what is left for a row with an editor but no ladder.
+                                // `ReplaceDoesNotOpenTheEditScreenTest` pins this: it expands a
+                                // replacement and presses Levels.
+                                if (level != null && onOpenLevels != null) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            focusManager.clearFocus()
+                                            onOpenLevels()
+                                        },
+                                        modifier = Modifier.weight(1f).height(40.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                                    ) {
+                                        Icon(imageVector = Icons.Default.List, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(getString("levels_menu_title"), style = MaterialTheme.typography.labelSmall)
+                                    }
+                                } else if (onEdit != null) {
                                     OutlinedButton(
                                         onClick = {
                                             focusManager.clearFocus()
@@ -1980,7 +2116,7 @@ fun MuscleGroupDonutChart(
                     )
                     Text(
                         text = getString("muscle_distribution"),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -2082,7 +2218,7 @@ fun MuscleGroupDonutChart(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = "$total",
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)
+                                    style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
                                 )
                                 Text(
                                     text = getString("sets_label"),
@@ -2162,7 +2298,7 @@ private fun MuscleGroupDetailDialog(
             ) {
                 Text(
                     text = getString("muscle_group_focus"),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)),
                     modifier = Modifier.weight(1f)
                 )
                 Text(
@@ -2542,10 +2678,26 @@ fun SearchableExerciseField(
             // for suggestions saw an empty box and concluded there were none.
             // Losing focus closes it again, so a tap elsewhere in the dialog
             // does not leave the list hanging over the form.
+            //
+            // A FIELD THAT ALREADY NAMES AN EXERCISE DOES NOT OPEN ON FOCUS. Owner, 2026-11-23
+            // (board task_1e1q3p0e4m124k1p6d5i3l2y): *"When an exercise is new, the user cant
+            // change its level in the edit screen. Fix that too"*. The edit form fills this field
+            // with the row's own name and takes focus as the dialog opens, so the suggestion list
+            // was drawn over the level card every single time - MEASURED on the rendered editor
+            // (w411dp-h891dp): the menu's 280 dp panel ended at y=860 px and the level card's
+            // header - the level number, the four arrows and the sets chip - began at y=804 px,
+            // i.e. the only controls that CAN change a level were the ones underneath it. Nothing
+            // was missing and nothing was disabled, which is exactly why it read as "the user
+            // cannot change its level".
+            //
+            // All three ways in still work: a BLANK field (the add form) opens on focus, typing
+            // opens it through onValueChange, and tapping the field opens it through the box's own
+            // onExpandedChange. What goes away is a list nobody asked for, over a control that was
+            // about to be used.
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { state ->
-                    expanded = if (state.isFocused) filteredExercises.isNotEmpty() else false
+                    expanded = state.isFocused && value.isBlank() && filteredExercises.isNotEmpty()
                 }
                 .menuAnchor(MenuAnchorType.PrimaryEditable),
             colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(
@@ -3570,7 +3722,15 @@ data class EditorLevelData(
      * form uses this to skip the level QUESTION while still printing the answer it is
      * going to use - a picker nobody needs to answer is a step, not a choice.
      */
-    val levelKnown: Boolean = false
+    val levelKnown: Boolean = false,
+    /**
+     * The sets the edited row trains, or 0 when unknown.
+     *
+     * The Roman ladder is counted in set-steps (ProgressionEngine.stageLadder), so the
+     * stepper card beside the list has to count the same way or the two would disagree
+     * about how many Roman stages a level has.
+     */
+    val setCount: Int = 0
 ) {
     /** The rungs [options] covers, e.g. 1..15. */
     val pageRange: IntRange?
@@ -3621,14 +3781,18 @@ data class EditorLevelOption(
     val level: Int,
     val isCurrent: Boolean,
     val loadText: String,
-    /** True on the rung the exercise's researched max lands on, which is marked. */
+    /** True on the exercise's absolute top (the Elite end), marked "max". */
     val isMax: Boolean = false,
+    /** True where a progression is offered, marked "progression". */
+    val isProgression: Boolean = false,
     /**
      * The level's stages in Roman numerals, lowest first, each with the reps it asks
      * for and the stages rounded away beneath it. This is the level's "expansion":
      * see [LevelPickerCard].
      */
-    val stageGroups: List<EditorStageGroup> = emptyList()
+    val stageGroups: List<EditorStageGroup> = emptyList(),
+    /** The Strength Level tier this level reaches, drawn as the row's border colour. */
+    val tier: com.grafizum.repio.data.ProgressionEngine.StrengthTier? = null
 )
 
 /**
@@ -3646,6 +3810,797 @@ data class EditorLevelStage(
     val reps: List<Int> = emptyList(),
     val isCurrent: Boolean = false
 )
+
+/**
+ * The five strength categories the site advertises, with the colours it uses for them.
+ *
+ * Owner, 2026-11-19: *"I want to have the edit level show that it kind of has which
+ * strength, which ultra and heavy and whatever ... The difficulty levels are just not shown
+ * as the colors that were supposed to be shown that are also being advertised on
+ * repio.grafizum.com"*. Both halves are read from that page's own tier strip so the app and
+ * the advert cannot disagree: Beginner #8A97A6, Novice #3FA36B, Intermediate #3B82D6,
+ * Advanced #8E5BD0, Elite #D4A21A.
+ */
+internal data class StrengthTier(
+    /** The resource key the chip reads its word from. */
+    val labelKey: String,
+    val color: Color,
+    /** 0..4, lowest first - the order the site's strip draws them in. */
+    val index: Int
+)
+
+internal val STRENGTH_TIERS: List<StrengthTier> = listOf(
+    StrengthTier("strength_tier_beginner", Color(0xFF8A97A6), 0),
+    StrengthTier("strength_tier_novice", Color(0xFF3FA36B), 1),
+    StrengthTier("strength_tier_intermediate", Color(0xFF3B82D6), 2),
+    StrengthTier("strength_tier_advanced", Color(0xFF8E5BD0), 3),
+    StrengthTier("strength_tier_elite", Color(0xFFD4A21A), 4)
+)
+
+/**
+ * Which strength category a rung sits in.
+ *
+ * The ladder is cut into five equal bands, which is exactly what the site's strip draws -
+ * five spans, each 20% of the bar - so "the colour shows which strength category each level
+ * reaches" means the same thing in the app as on the page. A one-rung ladder is Beginner
+ * rather than a division by zero.
+ */
+internal fun strengthTierFor(level: Int, maxLevel: Int): StrengthTier {
+    if (maxLevel <= 1) return STRENGTH_TIERS.first()
+    val fraction = ((level - 1).toFloat() / (maxLevel - 1)).coerceIn(0f, 1f)
+    val index = (fraction * STRENGTH_TIERS.size).toInt().coerceIn(0, STRENGTH_TIERS.lastIndex)
+    return STRENGTH_TIERS[index]
+}
+
+/**
+ * The rung a LEVEL press lands on: [step] levels away from [current], held inside the ladder.
+ *
+ * Pure and total so the edges are testable without a composition: the bottom of the ladder
+ * stays the bottom and the top stays the top, which is what lets an arrow be disabled honestly
+ * instead of silently doing nothing.
+ *
+ * BOTH PAIRS OF CHEVRONS GO THROUGH HERE NOW. Owner, 2026-11-21: *"the outside arrows need to
+ * skip three levels ... and the inside arrow should only skip one level, not stage, so that I
+ * can have the buttons at the top switch to level and then select stages underneath it"*. So this
+ * is the one arithmetic every arrow uses - `step` is the only difference between the outer pair
+ * ([LEVEL_JUMP]) and the inner pair (1) - and the last rung of a level never spills into the
+ * next: at the top the arrow is disabled, not silently clamped.
+ */
+internal fun stepperTargetLevel(current: Int, maxLevel: Int, step: Int): Int {
+    if (maxLevel <= 0) return current
+    return (current + step).coerceIn(1, maxLevel)
+}
+
+/** HOW FAR THE OUTER PAIR JUMPS. Owner, 2026-11-21: *"the outside arrows need to skip three
+ * levels"*. The inner pair moves one level. */
+internal const val LEVEL_JUMP = 3
+
+/**
+ * ONE LEVEL AT A TIME, WITH ITS OWN NUMBERS AND ITS OWN COLOUR.
+ *
+ * Owner, 2026-11-19: *"inside the pencil on the right side of the card ... show one level with
+ * all its information of sets, weight, reps"*, and then, having seen it:
+ *
+ *  - *"what I actually want to be displayed is the level nicely centered above and then the
+ *    [Roman] number under it explaining which roman number it is currently so which step from
+ *    that level it is"* - so the header reads Level N, its strength category, then Stage III;
+ *  - *"the in between steps of the [Roman] numbers are not visible so actually what the arrows
+ *    should do is not skip from one level to the next but go from one roman number to the next
+ *    ... the double buttons are going to skip each level and the smaller buttons are going to
+ *    skip each roman number"* - so the SMALL arrows step the Roman stages and the DOUBLE
+ *    arrows step whole levels, one each;
+ *  - *"distinguish slightly the [Roman] numbers between each other so the user understand that
+ *    each is a step"* - so every stage is drawn as its own boxed row, none of them rounded away;
+ *  - and the strength category is the site's own five-colour strip (see [STRENGTH_TIERS]).
+ *
+ * A stage row is selectable when the host can write one, the full ladder stays one tap away
+ * through [onOpenLadder], and every number comes from the same engine helpers the live card and
+ * the level sheet use.
+ */
+@Composable
+internal fun LevelStepperCard(
+    levelName: String,
+    level: Int,
+    maxLevel: Int,
+    selectedStage: Int?,
+    repUnitKey: String,
+    onSelectLevel: (Int) -> Unit,
+    onSelectStage: ((Int, Int) -> Unit)? = null,
+    onOpenLadder: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    // The sets this row trains: a level climbs one Roman step per set-step, so a two-set
+    // row has 9 numerals and a four-set row 17 (ProgressionEngine.stageLadder).
+    setCount: Int = 0
+    // SPACING OF THE CHEVRONS INSIDE THEIR TILES. Owner, 2026-11-21: *"the outside arrow buttons …
+    // are way too far away from each other inside the outside button, just make them close to each
+    // other"*. A Material chevron carries padding of its own inside its 24dp viewport, so two 14dp
+    // glyphs drawn edge to edge still show air between the strokes; the preview frames pass a
+    // negative gap and a slightly smaller glyph. Defaults keep today's look until the owner picks.
+) {
+    val entry = remember(levelName) { ProgressionEngine.entryFor(levelName) }
+    // Formatted in the composition, not inside a remember: [prescriptionDisplayText]
+    // is @Composable because it resolves a string resource. It already writes the unit the
+    // user picked and the "each" a two-dumbbell movement needs, so the weight block prints
+    // it unchanged - converting or re-wording here would be the second opinion this project
+    // has already paid for.
+    val prescribed = entry?.let { ProgressionEngine.prescribedValueAtLevel(it, level) }
+    val loadText = prescribed?.let { prescriptionDisplayText(it) }.orEmpty()
+    val loadLabelKey = when (prescribed?.kind) {
+        ProgressionEngine.ValueKind.DURATION -> "level_stepper_time_label"
+        ProgressionEngine.ValueKind.VARIATION -> "level_stepper_variant_label"
+        else -> "level_stepper_weight_label"
+    }
+    val stageCount = remember(entry, setCount) {
+        entry?.let { ProgressionEngine.patternLength(it, setCount).coerceAtLeast(1) } ?: 1
+    }
+    val currentStage = (selectedStage ?: 1).coerceIn(1, stageCount)
+    val tier = strengthTierFor(level, if (maxLevel > 0) maxLevel else level)
+    val canLevelDown = level > 1
+    val canLevelUp = maxLevel <= 0 || level < maxLevel
+
+    // THE STAGE BOXES, CUT WHERE THE REPS GO UNIFORM. Owner, 2026-11-20: the card no longer lists
+    // the whole ladder - *"the list under the current level is only supposed to be made of Roman
+    // numbers ... I only want to show the list from stage 8 to stage 9"* - so the steps are cut
+    // into runs and each run is one box whose caption is the run's first numeral. Tapping a box
+    // opens that run's own steps underneath and only those, never the whole ladder.
+    //
+    // WHERE A RUN ENDS IS THE WHOLE POINT. The ladder is a cascade - the same number on every set,
+    // then one set at a time climbs to the next equal row (8/8/8, 9/8/8, 9/9/8, 9/9/9, ...) - so a
+    // stage is ONE FULL REP CYCLE. Owner, 2026-11-20: *"Stage 1 should go from 8 8 8 to 9 9 8 and
+    // then the next stage should start from 9 9 9 ... so that the top step inside each stage is
+    // actually the reps having all the same ... and all the ones under are not the same but are
+    // changed"*. Cutting the ladder into three EQUAL runs (which is what this used to do) landed
+    // the boundary on an uneven row: a three-set row walked I-V, VI-X, XI-XIII, so its first box
+    // ended on 10 / 9 / 9 and the equal rows sat at the WRONG end of the run. The cycle length is
+    // the row's own set count - that is exactly how many steps it takes to climb from one equal
+    // row to the next - so the box count now follows the row instead of a fixed three.
+    val stageGroups = remember(stageCount, setCount) {
+        val perStage = setCount.takeIf { it in 1..stageCount } ?: 3
+        (1..stageCount).chunked(perStage)
+    }
+    var openGroup by remember(level, stageCount) {
+        mutableStateOf(stageGroups.indexOfFirst { currentStage in it }.coerceAtLeast(0))
+    }
+    val openStages = remember(entry, level, openGroup, stageGroups, setCount) {
+        stageGroups.getOrElse(openGroup) { stageGroups.first() }.map { step ->
+            EditorLevelStage(
+                stage = step,
+                roman = ProgressionEngine.stageName(step),
+                reps = entry?.let { ProgressionEngine.stageRepsForSets(it, level, step, setCount) }
+                    ?: emptyList()
+            )
+        }
+    }
+    val shape = RoundedCornerShape(16.dp)
+
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { testTag = "level_stepper" }
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+            // THE WASH. Owner, 2026-11-20: *"I think the gradient wash is a good addition"* - the
+            // card takes the rung's strength colour strongest where the level is declared and
+            // fades to nothing by the steps, so the tile says "this is Advanced" without a single
+            // label being recoloured.
+            modifier = Modifier
+                .background(
+                    Brush.verticalGradient(
+                        0f to tier.color.copy(alpha = 0.15f),
+                        0.55f to tier.color.copy(alpha = 0.06f),
+                        1f to tier.color.copy(alpha = 0.03f)
+                    )
+                )
+                .padding(horizontal = 10.dp, vertical = 10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // BOTH PAIRS MOVE LEVELS NOW, BY DIFFERENT AMOUNTS. Owner, 2026-11-21: *"the
+                // outside arrows need to skip three levels, I'm talking about levels, not stages
+                // and the inside arrow should only skip one level, not stage, so that I can have
+                // the buttons at the top switch to level and then select stages underneath it"*.
+                // So the chevrons no longer walk Roman numerals at all: the number in the middle is
+                // the LEVEL, the outer pair jumps three rungs of it, the inner pair one, and the
+                // stages are picked - as they always could be - on the boxes underneath.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    LevelStepArrow(
+                        forward = false,
+                        jump = true,
+                        enabled = canLevelDown,
+                        contentDescription = getString("level_step_three_down_desc"),
+                        testTag = "level_stepper_back_jump",
+                        onClick = { onSelectLevel(stepperTargetLevel(level, maxLevel, -LEVEL_JUMP)) }
+                    )
+                    LevelStepArrow(
+                        forward = false,
+                        jump = false,
+                        enabled = canLevelDown,
+                        contentDescription = getString("level_step_down_desc"),
+                        testTag = "level_stepper_back_one",
+                        onClick = { onSelectLevel(stepperTargetLevel(level, maxLevel, -1)) }
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = getString("adjust_levels_n", level),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    modifier = Modifier.semantics { testTag = "level_stepper_level" }
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    LevelStepArrow(
+                        forward = true,
+                        jump = false,
+                        enabled = canLevelUp,
+                        contentDescription = getString("level_step_up_desc"),
+                        testTag = "level_stepper_forward_one",
+                        onClick = { onSelectLevel(stepperTargetLevel(level, maxLevel, 1)) }
+                    )
+                    LevelStepArrow(
+                        forward = true,
+                        jump = true,
+                        enabled = canLevelUp,
+                        contentDescription = getString("level_step_three_up_desc"),
+                        testTag = "level_stepper_forward_jump",
+                        onClick = { onSelectLevel(stepperTargetLevel(level, maxLevel, LEVEL_JUMP)) }
+                    )
+                }
+            }
+
+            // THE TWO FACTS, EACH IN ITS OWN BLOCK: the rank this rung sits in, and the load the
+            // rung prescribes. Neither is a row of its own any more, and no label takes the rank
+            // colour except the rank itself.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                StepperFactBlock(
+                    label = getString("level_stepper_rank_label"),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(modifier = Modifier.size(8.dp).background(tier.color, CircleShape))
+                        Text(
+                            text = getString(tier.labelKey),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = tier.color,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { testTag = "level_stepper_tier" }
+                        )
+                    }
+                }
+                StepperFactBlock(
+                    label = getString(loadLabelKey),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = loadText.ifBlank { "—" },
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { testTag = "level_stepper_load" }
+                    )
+                }
+            }
+
+            // THE SECTION LABEL, ON THE LEFT, OVER THE STAGE BOXES. Owner, 2026-11-21: *"under the
+            // rank and weight when extending an exercise show a small section label on the left
+            // aligned saying stages so the user understands that those are the stages of the
+            // level"*. One caption for BOTH layouts (the two-set row's boxes and the grouped
+            // boxes), in the same small-caps voice the editor's other section heads use, because
+            // bare numerals I / V / IX read as anything - reps, sets, days - until something says
+            // what they are.
+            Text(
+                text = getString("level_stepper_stages_label")
+                    .uppercase(java.util.Locale.getDefault()),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.8.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { testTag = "level_stepper_stages_label" }
+            )
+
+            if (setCount == 2) {
+                // TWO-SET ROWS: ONE BUTTON PER ROMAN STEP, NO LIST. Owner, 2026-11-21:
+                // *"for exercises that only have two sets ... have each button be one step of
+                // the Roman numbers so that the user can click on one box button instead of
+                // seeing any list at all if the set amount is set to 2"*. A two-set row walks
+                // nine steps (stageLadder), so the whole climb fits as boxes; the range groups
+                // and the expanded rows below were two extra taps for a choice that fits on
+                // one screen.
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (1..stageCount).toList().chunked(5).forEach { rowStages ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            rowStages.forEach { step ->
+                                val isCurrent = step == currentStage
+                                // THE BOX CARRIES THE STEP'S REPS. Owner, 2026-11-21: *"for the
+                                // two set exercise maybe we should make the cards in general
+                                // bigger so that they also show the amount of reps directly
+                                // inside of them"*. A numeral alone made the user open the
+                                // step to learn what it asks; the same reps the card's banner
+                                // will prescribe are printed here, from the same engine call.
+                                val stepReps = entry
+                                    ?.let { ProgressionEngine.stageRepsForSets(it, level, step, setCount) }
+                                    .orEmpty()
+                                Surface(
+                                    onClick = { onSelectStage?.invoke(level, step) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                            else MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isCurrent) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .semantics { testTag = "level_stepper_step_$step" }
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 9.dp, horizontal = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = ProgressionEngine.stageName(step),
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                            color = if (isCurrent) MaterialTheme.colorScheme.primary
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1
+                                        )
+                                        if (stepReps.isNotEmpty()) {
+                                            Spacer(modifier = Modifier.height(3.dp))
+                                            Text(
+                                                text = stepReps.joinToString(" / "),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (isCurrent) MaterialTheme.colorScheme.primary
+                                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            // The last row's boxes keep the width of a full row's.
+                            repeat(5 - rowStages.size) { Spacer(modifier = Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            } else {
+            // THE MILESTONE BOXES. The word "Stage" is dropped the moment the row cannot hold it
+            // (owner, 2026-11-20: *"make sure that the label stage disappears if there is too many
+            // stages and they don't all fit on one row"*) - measured against the card's own width,
+            // never fixed, and never wrapped or shrunk to squeeze it in.
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val numerals = stageGroups.map { ProgressionEngine.stageName(it.first()) }
+                // Measured PER BOX rather than against the card: a three-set row now walks five
+                // stages instead of three, and "Stage XIII" needs roughly 78 dp to survive its
+                // own padding. When the boxes cannot hold it the word goes and the numerals
+                // stand alone - the owner's 2026-11-20 rule for a row that outgrows its labels.
+                val perBox = (maxWidth - 9.dp * (stageGroups.size - 1)) / stageGroups.size
+                val withWord = perBox >= 78.dp && numerals.all { it.length <= 4 }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    stageGroups.forEachIndexed { index, group ->
+                        val isOpen = index == openGroup
+                        // A STEP IN THE MIDDLE OF A RUN BELONGS TO ITS BOX. The current step used
+                        // to light a box only when it was the run's first, which was harmless
+                        // while the runs were arbitrary but is wrong now that a box is a stage:
+                        // step II lives inside the box captioned I, and the box has to say so.
+                        val holdsCurrent = currentStage in group
+                        // Resolved here, not inside the semantics lambda: getString is
+                        // @Composable and a semantics block is not.
+                        val boxText = if (withWord) getString("stage_current_format", numerals[index])
+                                      else numerals[index]
+                        val hereDescription = if (holdsCurrent) getString("level_details_current") else null
+                        Surface(
+                            onClick = { openGroup = index },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isOpen) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                    else MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { testTag = "level_stepper_milestone_${index + 1}" }
+                        ) {
+                            Text(
+                                text = boxText,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = if (isOpen) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 10.dp, horizontal = 4.dp)
+                                    .semantics {
+                                        hereDescription?.let { contentDescription = it }
+                                    }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ONLY THE OPEN BOX'S STEPS - never the whole ladder
+            if (openStages.any { it.reps.isNotEmpty() }) {
+                Column {
+                    Text(
+                        text = getString("level_stepper_steps_in_level"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { testTag = "level_stepper_steps_header" }
+                    )
+                    // ONE LINE OF COPY INSTEAD OF CHROME ON EVERY ROW. Owner picked option C:
+                    // *"the one caption with the line underneath it ... make sure that there is no
+                    // double line and the separation line becomes the selected line depending on
+                    // what is selected"* (2026-11-21). The rows themselves carry nothing but their
+                    // numbers; this caption is what tells the finger the list is pressable.
+                    Text(
+                        text = getString("tap_a_step_to_switch"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                        modifier = Modifier.semantics { testTag = "level_stepper_steps_hint" }
+                    )
+                    openStages.forEach { stage ->
+                        val reps = stage.reps
+                        val isCurrent = stage.stage == currentStage
+                        val selectable = onSelectStage != null && reps.isNotEmpty()
+                        // NO BOX, NO FILL, NO UNDERLINE OF ITS OWN: the row is only its numbers.
+                        // One rhythm for every row - 10 dp in, 8 dp above and below - so a marked
+                        // row and an unmarked one put their numerals on the same grid.
+                        val rowContent: @Composable () -> Unit = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = stage.roman,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = if (isCurrent) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.widthIn(min = 34.dp),
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = reps.joinToString(" / "),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (isCurrent) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                // THE DOT SAYS "YOU CAN PRESS THIS".
+                                //
+                                // Owner, 2026-11-21, after the caption-only list: *"a few ideas that can imply
+                                // that the user could technically also click on the other levels ... Maybe a
+                                // small dot on the right side"* - and then, once the four hints were rendered:
+                                // *"let's use the dot design"*. Four dp of text colour at 30%: enough to be
+                                // seen at arm's length, quiet enough to disappear from the reading order. It
+                                // marks the rows you could take - the current row's separator is its mark, so
+                                // the dot is not drawn on it.
+                                if (selectable && !isCurrent) {
+                                    Box(
+                                        modifier = Modifier
+                                            .semantics { testTag = "level_stepper_dot_${stage.stage}" }
+                                            .size(4.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+                                    )
+                                }
+                            }
+                        }
+                        Column {
+                            if (selectable) {
+                                Surface(
+                                    onClick = { onSelectStage?.invoke(level, stage.stage) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color.Transparent,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .semantics { testTag = "level_stepper_stage_${stage.stage}" }
+                                ) { rowContent() }
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color.Transparent,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .semantics { testTag = "level_stepper_stage_${stage.stage}" }
+                                ) { rowContent() }
+                            }
+                            // THE SEPARATOR IS THE MARKER.
+                            //
+                            // Owner, 2026-11-21: *"make sure that there is no double line and the
+                            // separation line becomes the selected line depending on what is
+                            // selected"*. So there is exactly ONE rule per row, always in the same
+                            // slot: a hairline (1 dp, inside a 2 dp slot) between the steps, and the
+                            // current row's hairline is drawn as the 2 dp primary rule instead. The
+                            // slot is 2 dp on every row, so moving the selection never changes the
+                            // height and the rule never doubles up with an underline of its own.
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp)
+                                    .height(2.dp)
+                            ) {
+                                if (isCurrent) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(2.dp)
+                                            .clip(RoundedCornerShape(1.dp))
+                                            .background(MaterialTheme.colorScheme.primary)
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(1.dp)
+                                            .align(Alignment.Center)
+                                            .background(
+                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.14f)
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+
+            // THE OUTPUT LINE SITS UNDER THE STEPS, where the eye lands after picking one: what
+            // the level and step in hand actually ask for, in one line.
+            val selectedReps = entry
+                ?.let { ProgressionEngine.stageRepsForSets(it, level, currentStage, setCount) }
+                .orEmpty()
+            SelectedOutputCard(
+                level = level,
+                loadText = loadText,
+                // ONE NUMBER WHEN THE STEP ASKS FOR ONE. Owner's example was "level 8 with
+                // 11 kilograms and 12 reps" - a single count, not a per-set row - so an even
+                // step prints "8 Reps" and only a step whose sets differ prints "9 / 8 / 8 / 8".
+                repsText = when {
+                    selectedReps.isEmpty() -> ""
+                    selectedReps.distinct().size == 1 ->
+                        "${selectedReps.first()} ${getString(repUnitKey)}"
+                    else -> selectedReps.joinToString(" / ") + " " + getString(repUnitKey)
+                }
+            )
+
+            if (onOpenLadder != null) {
+                TextButton(
+                    onClick = onOpenLadder,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    modifier = Modifier.semantics { testTag = "level_stepper_all_levels" }
+                ) {
+                    Text(
+                        text = getString("tap_to_see_every_level"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One of the stepper's two facts: a small caption over a value, on its own card-coloured block.
+ *
+ * The block exists so the weight cannot be mistaken for part of the level number and so the rank
+ * keeps a home after the tier chip was removed from the header.
+ */
+@Composable
+private fun StepperFactBlock(
+    label: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+            .padding(horizontal = 12.dp, vertical = 9.dp)
+    ) {
+        Text(
+            text = label.uppercase(java.util.Locale.getDefault()),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.8.sp
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+        content()
+    }
+}
+
+/**
+ * THE FINAL OUTPUT CARD - what the level and step the user is on actually asks him to do.
+ *
+ * Owner, 2026-11-21: *"under the selected level, exercise etc what if we can have another very
+ * small card that shows the output, the final output so for example level 8 with 11 kilograms and
+ * 12 reps that would be the final output but I don't want it to be too complicated I want it to
+ * simply be a final output for the user to understand what he is currently selecting and how the
+ * exercise looks"*.
+ *
+ * So it is ONE line of facts - the level, the load and the reps of the step in hand - and nothing
+ * else: no chart, no comparison with the level above, no second row of numbers to reconcile.
+ *
+ * SIZED TO THE EDITOR. Owner, 2026-11-21, after the three-way study: *"I want you to use option 3
+ * but make the sizing and spacing slightly better to match with the rest of the information on
+ * that edit screen"*. The study printed the line at 11sp on a rule of its own; here the level
+ * rides in `labelMedium` - the size of the "Sets" label immediately below - and the load and reps
+ * are `bodySmall`, the size every other value on that screen is set in, with a 12dp gap under the
+ * steps so it reads as the end of the stepper rather than another row of it. Nothing is smaller
+ * than the text around it, which is what made the study look like a sticker.
+ *
+ * [loadText] is already the formatted prescription ("30 kg each", "1:30") and [repsText] is
+ * already "8 / 8 / 8 Reps" or "12 Reps", so this only lays them out - it never re-derives a number
+ * the stepper above has already printed. That is the whole point of the card: the same answer,
+ * once more, where the eye lands after the list.
+ */
+@Composable
+private fun SelectedOutputCard(
+    level: Int,
+    loadText: String,
+    repsText: String,
+    modifier: Modifier = Modifier
+) {
+    // THE FACTS AS ONE TEXT, NOT THREE. A single string can take the row's remaining width and
+    // ellipsise at its end; three separate texts could only overflow the parent - and German is
+    // the long case ("30 kg pro Seite \u00b7 8 / 8 / 8 / 8 Wdh.").
+    val facts = listOf(loadText, repsText)
+        .filter { it.isNotBlank() }
+        .joinToString(" \u00b7 ")
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .semantics { testTag = "stepper_output_card" }
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = getString("adjust_levels_n", level),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1
+            )
+            Text(
+                text = "\u00b7",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.padding(horizontal = 6.dp)
+            )
+            Text(
+                text = facts,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+        }
+    }
+}
+
+/**
+ * One of the stepper's four arrows: a chevron, drawn twice on the OUTER pair so the shape
+ * itself says how far it moves.
+ *
+ * Disabled rather than hidden at the ends of the ladder, and visibly quieter when disabled,
+ * because the pair's existence is what tells the user the ladder continues in the other
+ * direction.
+ */
+@Composable
+private fun LevelStepArrow(
+    forward: Boolean,
+    jump: Boolean,
+    enabled: Boolean,
+    contentDescription: String,
+    testTag: String,
+    onClick: () -> Unit
+) {
+    val tint = if (enabled) MaterialTheme.colorScheme.primary
+               else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+    // A CLEAR BOX, NOT A BARE CHEVRON. Owner, 2026-11-21: *"arrows to skip level dont have
+    // clear boxes"*. The four controls were floating glyphs, so the tap target existed but
+    // looked like decoration. Each one now sits in its own ringed tile - the same 34 dp it
+    // always occupied - and a disabled arrow keeps a fainter ring rather than disappearing.
+    val shape = RoundedCornerShape(9.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(34.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = if (enabled) 0.9f else 0.55f))
+            .border(
+                width = 1.dp,
+                color = if (enabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f),
+                shape = shape
+            )
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .semantics { this.testTag = testTag }
+    ) {
+        // OUTSIDE = TWO CHEVRONS, INSIDE = ONE. Owner, 2026-11-21: *"about the arrows for
+        // currently the arrow outside is one and the internal arrow is two it should be the
+        // opposite make sure that"*. The wiring was already the intended way round - the outer
+        // pair jumps a whole level and passed `jump = true` - but the two 17 dp glyphs plus a
+        // 3 dp gap measured 37 dp inside a 34 dp box, so the `clip` cut the second one and the
+        // level jump LOOKED like a single chevron. The pair is drawn at 14 dp with no gap now:
+        // 28 dp of glyph inside 34 dp of tile, so the double arrow is unmistakably double and
+        // the inner Roman-step arrow stays a single one.
+        // THE PAIR PULLED INTO ITSELF. Owner, 2026-11-21, after four rendered designs:
+        // *"your recommended design for the arrows is too thick so let's go with the second
+        // design instead"* - the stock pair at 13 dp with a -6 dp gap.
+        //
+        // The gap is NEGATIVE because a Material chevron carries padding of its own inside its
+        // 24 dp viewport: drawn edge to edge (0 dp, what shipped before) the two strokes still
+        // had a chevron of air between them, which is the gap he kept seeing on the phone. Any
+        // closer than this and the strokes merge into a single fat arrow - which is exactly why
+        // the drawn-path design he rejected read as too thick.
+        if (!jump) {
+            Icon(
+                imageVector = if (forward) Icons.Default.ChevronRight else Icons.Default.ChevronLeft,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(14.dp)
+            )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy((-6).dp)
+            ) {
+                Icon(
+                    imageVector = if (forward) Icons.Default.ChevronRight else Icons.Default.ChevronLeft,
+                    contentDescription = contentDescription,
+                    tint = tint,
+                    modifier = Modifier.size(13.dp)
+                )
+                Icon(
+                    imageVector = if (forward) Icons.Default.ChevronRight else Icons.Default.ChevronLeft,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(13.dp)
+                )
+            }
+        }
+    }
+}
 
 /**
  * The exercise editor's LEVEL LIST — what stands where the locked sets / reps /
@@ -3778,6 +4733,10 @@ internal fun LevelPickerCard(
     // as the current one; it is cleared when the level changes, because there the whole
     // list is somebody else's.
     var openedRows by remember(selectedLevel) { mutableStateOf<List<EditorLevelStage>>(emptyList()) }
+    // THE OPEN LEVEL FOLDS BACK (owner, 2026-11-12: "when clicking on a level card that I
+    // expanded, we minimize it back to normal when clicking on the same arrow again"). Keyed on
+    // the selected level, so picking another level opens it fresh.
+    var levelFolded by remember(selectedLevel) { mutableStateOf(false) }
     Surface(
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
         shape = RoundedCornerShape(12.dp),
@@ -3887,22 +4846,29 @@ internal fun LevelPickerCard(
                 }
             }
 
-            options.forEach { option ->
+            val optionTiers = options.map { it.tier }
+            options.forEachIndexed { optionIndex, option ->
                 val selected = option.level == selectedLevel
+                if (startsTierGroup(optionTiers, optionIndex)) {
+                    option.tier?.let { StrengthTierHeader(it) }
+                }
+                val tierColor = option.tier?.let { strengthTierColor(it) }
                 Surface(
                     // Tapping a level APPLIES it (level, stage I) and opens its Roman
-                    // list beneath it. Tapping the level that is already applied does
-                    // NOTHING, deliberately: re-applying it writes stage I over the
-                    // stage the user just chose under it, which reads as the list
-                    // resetting itself. The way back to stage I is its own row.
-                    onClick = { if (!selected) onSelect(option.level) },
+                    // list beneath it. Tapping the level that is already applied never
+                    // RE-APPLIES it - that would write stage I over the stage just chosen
+                    // under it - it FOLDS or unfolds its list instead (owner, 2026-11-12).
+                    onClick = { if (!selected) onSelect(option.level) else levelFolded = !levelFolded },
                     shape = RoundedCornerShape(10.dp),
                     color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                             else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                     border = BorderStroke(
-                        1.dp,
-                        if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        if (selected) 2.dp else 1.5.dp,
+                        when {
+                            tierColor != null -> tierColor.copy(alpha = if (selected) 1f else 0.75f)
+                            selected -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        }
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -3935,25 +4901,14 @@ internal fun LevelPickerCard(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            // The researched max, marked where the rung is listed for
-                            // the same reason the full ladder marks it: the rungs above
-                            // it are real, so nothing else says where the evidence ends.
+                            // The two marks (owner, 2026-11-12), the same chips the Levels sheet draws.
+                            if (option.isProgression) {
+                                Spacer(modifier = Modifier.width(inlineGap))
+                                LevelMarkChip("level_progression", Modifier.semantics { testTag = "editor_level_progression_chip" })
+                            }
                             if (option.isMax) {
                                 Spacer(modifier = Modifier.width(inlineGap))
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                                    modifier = Modifier.semantics { testTag = "editor_level_max_chip" }
-                                ) {
-                                    Text(
-                                        text = getString("level_max"),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
-                                    )
-                                }
+                                LevelMarkChip("level_max", Modifier.semantics { testTag = "editor_level_max_chip" })
                             }
                             if (selected && !stackLoad) {
                                 Spacer(modifier = Modifier.width(inlineGap))
@@ -3979,11 +4934,13 @@ internal fun LevelPickerCard(
                             // belonging to the card rather than to that rung.
                             Spacer(modifier = Modifier.width(inlineGap))
                             Icon(
-                                imageVector = if (selected) Icons.Default.ExpandLess
+                                imageVector = if (selected && !levelFolded) Icons.Default.ExpandLess
                                               else Icons.Default.ExpandMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .semantics { testTag = "level_row_chevron_${option.level}" }
                             )
                         }
 
@@ -4039,7 +4996,7 @@ internal fun LevelPickerCard(
                         // 1.8x emulator: 28dp clips "XIII", and a weighted column
                         // steals the room the reps need (see the note on the rows
                         // themselves).
-                        if (selected && option.stageGroups.isNotEmpty()) {
+                        if (selected && !levelFolded && option.stageGroups.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 // A row drawn inside an OPEN dropdown is not drawn twice:
@@ -4338,8 +5295,15 @@ fun ExerciseEditDialog(
      * THE NAME IS THE FIRST ARGUMENT because the dialog is the only component that
      * knows which exercise is being edited — for an add that is the name in the
      * search field, which the host cannot see.
+     *
+     * THE SET COUNT IS THE LAST ARGUMENT, and it is not decoration: the Roman ladder is
+     * set-shaped ([ProgressionEngine.stageLadder]), so the numeral the user just tapped
+     * only means something at the set count the card was drawing. Without it the writer
+     * clamped the pick against the SAVED row's set count, and a row the user is changing
+     * from two sets to three refused every numeral above IX - the owner's *"the roman reps
+     * number is not selectable anymore … it bugs between 2 sets and 3 or 4"*.
      */
-    onStageChange: ((String, Int, Int) -> Unit)? = null,
+    onStageChange: ((String, Int, Int, Int) -> Unit)? = null,
     /** Called with the exercise's name and the ABSOLUTE level the user picked. */
     onLevelChange: ((String, Int) -> Unit)? = null,
     /** Opens the full level ladder for the named exercise. */
@@ -4395,6 +5359,15 @@ fun ExerciseEditDialog(
      * opened on.
      */
     levelSystemOn: Boolean = false,
+    /**
+     * The movements the day being edited already trains, asked for the day itself.
+     *
+     * A RESOLVER rather than a set because the add form can change the day inside the dialog, and
+     * the answer belongs to the day on screen. The picker draws those rows dimmed and unpickable
+     * (owner, 2026-11-20: *"show the exercises that are already selected for that day ... with a
+     * small label saying already in use"*).
+     */
+    inUseNamesForDay: (String) -> Set<String> = { emptySet() },
 ) {
     // Only an edit of an existing, level-managed row is locked; a fresh add
     // always keeps its inputs open. Touching a locked field (while enabled,
@@ -4419,15 +5392,22 @@ fun ExerciseEditDialog(
     // row - and therefore its levels - instead of silently falling back to the
     // custom boxes. The raw text is the last resort, which is what makes a name the
     // pool does not carry resolve to [EditorLevelData.NONE].
-    val levelName = exercise?.name
-        ?: ExerciseLocalization.canonicalFor(name.trim())
-        ?: name.trim()
-    // WHICH BLOCK OF FIFTEEN. 0 means "the page the exercise's level is on", which
-    // is what opening the form asks for; the list's own next/previous controls set
-    // a real start level. Keyed on the name so picking another exercise starts
-    // again from that exercise's own level instead of carrying a page across.
-    var levelPageStart by remember(levelName) { mutableStateOf(0) }
-    val levelData = levelDataFor?.invoke(levelName, levelPageStart) ?: EditorLevelData.NONE
+    //
+    // IT FOLLOWS THE FIELD, IN AN EDIT TOO. Owner, 2026-12-02: *"Make sure that the
+    // edit screen is not shown when replacing an exercise and when saving. Even
+    // though the exercise is new, the user can still edit it like any other
+    // exercise."* The form can REPLACE the movement it was opened on - the name
+    // field and the picker are both live in an edit - and this used to keep reading
+    // `exercise.name`, so after the swap the level card (and every level write it
+    // makes) still belonged to the movement being REPLACED. The title above the
+    // levels already said the new name; the rungs under it were the old one's.
+    // [name] is seeded from the row this editor opened on, so an edit that does not
+    // touch the field asks for exactly the same exercise it always did.
+    val levelName = ExerciseLocalization.canonicalFor(name.trim()) ?: name.trim()
+    // ONE PAGE, THE ONE THE EXERCISE IS ON. The level row is a single-level stepper
+    // now (owner, 2026-11-19), so there are no page controls to ask for another block:
+    // the full ladder is one tap away through [LevelStepperCard]'s own link.
+    val levelData = levelDataFor?.invoke(levelName, 0) ?: EditorLevelData.NONE
 
     // Only an edit of an existing, level-managed row is locked; a fresh add
     // always keeps its inputs open. Touching a locked field (while enabled,
@@ -4778,6 +5758,7 @@ fun ExerciseEditDialog(
                         // list below belongs to it, and a list that cannot say which
                         // row it is about is how "did my tap register?" starts.
                         selectedName = name.takeIf { it.isNotBlank() },
+                        inUseNames = inUseNamesForDay(dayOfWeek),
                         onPick = { pick -> adoptExercise(pick.name, pick.muscleGroup) }
                     )
                 } else {
@@ -4875,39 +5856,132 @@ fun ExerciseEditDialog(
                 // level, which the caption above already states. The picker still appears for a
                 // brand-new movement, where nothing is known and the choice is real.
                 if (levelMode && !(pickerMode && levelData.levelKnown)) {
-                    LevelPickerCard(
-                        options = levelData.options,
-                        repUnitKey = ProgressionEngine.repUnitKeyFor(name),
-                        // THE NEXT FIFTEEN ARE A SECOND SCREEN, not a scroll: the
-                        // buttons move the whole block, and they only exist where
-                        // there is a block to move to.
-                        pageRange = levelData.pageRange,
-                        totalLevels = levelData.maxLevel,
-                        onPreviousPage = levelData.previousPageStart
-                            ?.let { start -> { levelPageStart = start } },
-                        onNextPage = levelData.nextPageStart
-                            ?.let { start -> { levelPageStart = start } },
-                        selectedLevel = selectedLevel,
-                        onSelect = { level ->
-                            // A LEVEL row means "this level from its first stage":
-                            // applyExerciseLevel writes stage I, so the local highlight
-                            // has to follow it rather than keep pointing at whatever
-                            // stage the previous level was on.
-                            selectedLevel = level
-                            selectedStage = 1
-                            onLevelChange?.invoke(levelName, level)
-                        },
-                        // The name travels with every level write: in the add form it
-                        // is the exercise the user is ABOUT to add, and the host has
-                        // no other way to know which row this list belongs to.
-                        onOpenLadder = { onOpenLevelLadder?.invoke(levelName) },
-                        selectedStage = selectedStage,
-                        onSelectStage = { level, stage ->
-                            selectedLevel = level
-                            selectedStage = stage
-                            onStageChange?.invoke(levelName, level, stage)
+                    // ONE LEVEL, ITS OWN NUMBERS, AND FOUR ARROWS. Owner, 2026-11-19:
+                    // *"I want to not show all the levels as a list, but instead show one
+                    // level with all its information ... and have the user be able to
+                    // switch between that level using arrow buttons"*. The list itself is
+                    // not gone - it is the level sheet the card's level opens, which this
+                    // card links to, so every rung and the Roman stages stay reachable.
+                    val shownLevel = selectedLevel ?: levelData.level
+                    if (shownLevel != null) {
+                        LevelStepperCard(
+                            levelName = levelName,
+                            level = shownLevel,
+                            maxLevel = levelData.maxLevel,
+                            selectedStage = selectedStage,
+                            repUnitKey = ProgressionEngine.repUnitKeyFor(name),
+                            setCount = targetSetsStr.toIntOrNull() ?: levelData.setCount,
+                            onSelectLevel = { level ->
+                                // A level press means "this level from its first stage":
+                                // the writer applies stage I, so the local highlight has to
+                                // follow it rather than keep pointing at the previous
+                                // level's stage.
+                                selectedLevel = level
+                                selectedStage = 1
+                                onLevelChange?.invoke(levelName, level)
+                            },
+                            // The name travels with every write: in the add form it is the
+                            // exercise the user is ABOUT to add, and the host has no other
+                            // way to know which row this card belongs to.
+                            onSelectStage = { level, stage ->
+                                selectedLevel = level
+                                selectedStage = stage
+                                onStageChange?.invoke(
+                                    levelName,
+                                    level,
+                                    stage,
+                                    targetSetsStr.toIntOrNull() ?: levelData.setCount
+                                )
+                            },
+                            onOpenLadder = { onOpenLevelLadder?.invoke(levelName) }
+                        )
+
+                        // THE SET COUNT BESIDE THE LEVEL. Owner, 2026-11-21: *"Allow the
+                        // user to set his own amount of sets for a level exercise if he
+                        // wants to, and the amount recommended of sets will be the default
+                        // starting point of the exercise and when he changes it to another
+                        // amount the 'recommended' label will be gone. This setting is
+                        // visible together with the level setting of the exercise."*
+                        //
+                        // It edits the same [targetSetsStr] the custom-mode field writes, so
+                        // there is one value and one save path. The chip names the same
+                        // recommendation [adoptExercise] seeds the field with, and is drawn
+                        // only while the number still equals it - which is exactly the
+                        // "label is gone once you change it" rule, with no second flag to
+                        // fall out of sync. The preview above already reads this value, so
+                        // the reps on the card follow the stepper before the save.
+                        val recommendedSets = remember(name) {
+                            WorkoutTemplates.getRecommendedSetsForExercise(name)
                         }
-                    )
+                        val currentSets = targetSetsStr.toIntOrNull() ?: recommendedSets
+                        // CHANGING THE SETS MOVES THE NUMERAL, NOT THE WORK. Owner, 2026-12-02:
+                        // *"When changing sets, the amount of reps should not differ because the
+                        // roman number stays the same, instead switch the roman numbers when
+                        // switching sets so that the reps stay the same."* Keeping the numeral
+                        // while the ladder re-shapes around it silently rewrote the prescription
+                        // the card was showing - the shrug's "12 reps cannot be pressed", where a
+                        // two-set row read at a three-set numeral no longer has that rung at all.
+                        // [ProgressionEngine.stagePreservingReps] answers the numeral that asks
+                        // for the same reps on the new width, and the write carries the new set
+                        // count so the host clamps against the ladder on screen rather than the
+                        // saved row's.
+                        val applySetCount: (Int) -> Unit = { newSets ->
+                            val level = selectedLevel ?: levelData.level
+                            val entry = ProgressionEngine.entryFor(levelName)
+                            val stage = selectedStage ?: levelData.stage ?: 1
+                            val nextStage = if (entry != null && level != null) {
+                                ProgressionEngine.stagePreservingReps(
+                                    entry, level, stage, currentSets, newSets
+                                )
+                            } else stage
+                            targetSetsStr = newSets.toString()
+                            if (nextStage != stage) {
+                                selectedStage = nextStage
+                                if (level != null) {
+                                    onStageChange?.invoke(levelName, level, nextStage, newSets)
+                                }
+                            }
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = getString("sets"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (currentSets == recommendedSets) {
+                                Text(
+                                    text = getString("sets_recommended"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            SetsStepButton(
+                                symbol = "\u2212",
+                                description = getString("sets_decrease"),
+                                enabled = currentSets > MIN_EXERCISE_SETS,
+                                onClick = { applySetCount(currentSets - 1) }
+                            )
+                            Text(
+                                text = currentSets.toString(),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(22.dp)
+                            )
+                            SetsStepButton(
+                                symbol = "+",
+                                description = getString("sets_increase"),
+                                enabled = currentSets < MAX_EXERCISE_SETS,
+                                onClick = { applySetCount(currentSets + 1) }
+                            )
+                        }
+                    }
                 }
 
                 // One line of context under the list, for the same reason the old
@@ -5571,7 +6645,7 @@ fun WorkoutCalendar(
                     )
                     Text(
                         text = getString("training_output"),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
                         color = colorScheme.onSurface
                     )
                 }
@@ -5756,7 +6830,7 @@ private fun MetricItem(
     Column {
         Text(
             text = value,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+            style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
             color = color
         )
         Text(
@@ -5908,6 +6982,17 @@ private const val ANY_MUSCLE_GROUP_KEY = "__any_muscle_group__"
  */
 private const val EXPANDED_FILTER_MAX_WINDOW_SHARE = 0.28f
 
+/**
+ * HOW LONG AN OPEN FILTER TAKES TO FOLD AWAY.
+ *
+ * Both filter panels and the replace dialog's own height arithmetic read this one number, so a
+ * panel that closes BY ITSELF (the dialog folds it when the list under it is scrolled, see
+ * [ReplaceExerciseDialog]) and the exercise list that grows into the freed space move together - two
+ * unrelated durations is what makes an automatic collapse look like the layout jumped. 220 ms is
+ * long enough to read as a fold and short enough that a thumb already dragging never waits for it.
+ */
+private const val EXPANDED_FILTER_FOLD_MS = 220
+
 /** How long the picked card's "+" takes to turn into a tick before the swap is applied. */
 private const val REPLACE_TICK_MILLIS = 220L
 
@@ -5965,12 +7050,25 @@ fun filteredExercisesForPickers(
 fun EquipmentFilterRow(
     selectedEquipment: List<String>,
     onToggle: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /**
+     * The categories to DRAW, when the caller knows the user's kit. Null = every category.
+     *
+     * Owner, 2026-11-21: *"The equipment tab is showing everything not just the equipment"*.
+     * The chip grid was the whole catalogue regardless of what the user said they own, so a
+     * dumbbell-only setup was invited to filter by barbells and machines - categories that can
+     * only ever empty the list. The dialog hands in the declared kit; an unrestricted user (no
+     * kit on file) still sees every category, because there the full catalogue IS their kit.
+     */
+    availableCategories: List<String>? = null
 ) {
     // "Other" is not offered: it is not equipment the user can be said to lack, so a chip for it
     // is a control they never chose sitting among the ones they did. It stays in the FILTER
     // (see [WorkoutTemplates.filterableEquipmentCategories]) - only its chip is gone.
-    val equipmentOptions = WorkoutTemplates.filterableEquipmentCategories.map { category ->
+    val offered = (availableCategories ?: WorkoutTemplates.filterableEquipmentCategories)
+        .filter { it in WorkoutTemplates.filterableEquipmentCategories }
+        .ifEmpty { WorkoutTemplates.filterableEquipmentCategories }
+    val equipmentOptions = offered.map { category ->
         category to getString(WorkoutTemplates.equipmentLabelKey(category))
     }
     FlowRow(
@@ -6034,18 +7132,49 @@ fun EquipmentFilterCollapsible(
     selectedEquipment: List<String>,
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false
+    initiallyExpanded: Boolean = false,
+    /**
+     * Whether the open panel caps its own height and scrolls inside it. False where the HOST
+     * already scrolls the filters (the replace dialog's header, 2026-11-12): two scroll areas
+     * inside each other clip the chips and fight over the drag.
+     */
+    capOwnHeight: Boolean = true,
+    /** Which categories this user can actually pick - see [EquipmentFilterRow]. */
+    availableCategories: List<String>? = null,
+    /**
+     * Reports the open/closed state to the host. The replace dialog needs it: an open filter
+     * takes height from the exercise list, and without this the panel was clipped mid-chip by
+     * the header's own height cap (owner, 2026-11-21: the muscle tab "is not working").
+     */
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    /**
+     * When non-null the HOST owns the open/closed state; null keeps this row's own.
+     *
+     * The replace dialog needs that ownership: it folds an open panel away by itself the moment the
+     * exercise list under it is scrolled, and a panel remembering its own boolean could not be closed
+     * from the outside. Every other host leaves it null.
+     */
+    isExpanded: Boolean? = null
 ) {
-    var expanded by remember { mutableStateOf(initiallyExpanded) }
+    var internalExpanded by remember { mutableStateOf(initiallyExpanded) }
+    val expanded = isExpanded ?: internalExpanded
     val window = LocalWindowSize.current
+    val toggleExpanded: () -> Unit = {
+        val next = !expanded
+        if (isExpanded == null) internalExpanded = next
+        onExpandedChange?.invoke(next)
+    }
     Column(
         // The same cap as the muscle row's (see [EXPANDED_FILTER_MAX_WINDOW_SHARE]): one rule for
         // both filters, so whichever is open cannot eat the list the dialog exists to show.
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = (window.windowHeightDp * EXPANDED_FILTER_MAX_WINDOW_SHARE).dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .then(
+                if (capOwnHeight) Modifier
+                    .heightIn(max = (window.windowHeightDp * EXPANDED_FILTER_MAX_WINDOW_SHARE).dp)
+                    .verticalScroll(rememberScrollState())
+                else Modifier
+            )
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -6138,7 +7267,7 @@ fun EquipmentFilterCollapsible(
                 // Icon-only: the chevron is what tells the user the row opens, and
                 // at this font scale the words would push the glyphs off the row.
                 IconButton(
-                    onClick = { expanded = !expanded },
+                    onClick = toggleExpanded,
                     modifier = Modifier
                         .size(40.dp)
                         .semantics { testTag = "equipment_filter_toggle" }
@@ -6151,7 +7280,7 @@ fun EquipmentFilterCollapsible(
                 }
             } else {
                 TextButton(
-                    onClick = { expanded = !expanded },
+                    onClick = toggleExpanded,
                     contentPadding = PaddingValues(horizontal = 8.dp),
                     modifier = Modifier.semantics { testTag = "equipment_filter_toggle" }
                 ) {
@@ -6168,8 +7297,27 @@ fun EquipmentFilterCollapsible(
             }
         }
 
-        if (expanded) {
-            EquipmentFilterRow(selectedEquipment = selectedEquipment, onToggle = onToggle)
+        // A FOLD, NOT A POP - and the 8 dp that separates the grid from its row lives INSIDE the
+        // fold, so a closed filter is exactly one row tall (spacing between a zero-height child and
+        // its sibling still counts, and the replace dialog has no dp to spare).
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(
+                animationSpec = tween(EXPANDED_FILTER_FOLD_MS, easing = FastOutSlowInEasing),
+                expandFrom = Alignment.Top
+            ) + fadeIn(tween(EXPANDED_FILTER_FOLD_MS)),
+            exit = shrinkVertically(
+                animationSpec = tween(EXPANDED_FILTER_FOLD_MS, easing = FastOutSlowInEasing),
+                shrinkTowards = Alignment.Top
+            ) + fadeOut(tween(EXPANDED_FILTER_FOLD_MS))
+        ) {
+            Column(modifier = Modifier.padding(top = 8.dp)) {
+                EquipmentFilterRow(
+                    selectedEquipment = selectedEquipment,
+                    onToggle = onToggle,
+                    availableCategories = availableCategories
+                )
+            }
         }
     }
 }
@@ -6223,17 +7371,32 @@ fun MuscleGroupFilterCollapsible(
     selectedMuscleGroup: String?,
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false
+    initiallyExpanded: Boolean = false,
+    /**
+     * Whether the open panel caps its own height and scrolls inside it. False where the HOST
+     * already scrolls the filters (the replace dialog's header, 2026-11-12): two scroll areas
+     * inside each other clip the chips and fight over the drag.
+     */
+    capOwnHeight: Boolean = true,
+    /** Reports the open/closed state to the host - see [EquipmentFilterCollapsible]. */
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    /** Host-owned open/closed state - see [EquipmentFilterCollapsible.isExpanded]. */
+    isExpanded: Boolean? = null
 ) {
-    var expanded by remember { mutableStateOf(initiallyExpanded) }
+    var internalExpanded by remember { mutableStateOf(initiallyExpanded) }
+    val expanded = isExpanded ?: internalExpanded
     val window = LocalWindowSize.current
     val anyLabel = getString("any_muscle_group")
+    val toggleExpanded: () -> Unit = {
+        val next = !expanded
+        if (isExpanded == null) internalExpanded = next
+        onExpandedChange?.invoke(next)
+    }
 
     Column(
         // The CAP and the SCROLL now live on the expanded block, not here: the row that says which
         // group is filtering has to survive the scroll of the muscles under it (owner, 2026-10-11).
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -6333,7 +7496,7 @@ fun MuscleGroupFilterCollapsible(
             // value off the row.
             if (window.isLargeText) {
                 IconButton(
-                    onClick = { expanded = !expanded },
+                    onClick = toggleExpanded,
                     modifier = Modifier
                         .size(40.dp)
                         .semantics { testTag = "muscle_filter_toggle" }
@@ -6346,7 +7509,7 @@ fun MuscleGroupFilterCollapsible(
                 }
             } else {
                 TextButton(
-                    onClick = { expanded = !expanded },
+                    onClick = toggleExpanded,
                     contentPadding = PaddingValues(horizontal = 8.dp),
                     modifier = Modifier.semantics { testTag = "muscle_filter_toggle" }
                 ) {
@@ -6363,7 +7526,17 @@ fun MuscleGroupFilterCollapsible(
             }
         }
 
-        if (expanded) {
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(
+                animationSpec = tween(EXPANDED_FILTER_FOLD_MS, easing = FastOutSlowInEasing),
+                expandFrom = Alignment.Top
+            ) + fadeIn(tween(EXPANDED_FILTER_FOLD_MS)),
+            exit = shrinkVertically(
+                animationSpec = tween(EXPANDED_FILTER_FOLD_MS, easing = FastOutSlowInEasing),
+                shrinkTowards = Alignment.Top
+            ) + fadeOut(tween(EXPANDED_FILTER_FOLD_MS))
+        ) {
             // THE CHIPS SCROLL, THIS ROW DOES NOT. Owner, 2026-10-11: *"make sure the small
             // 'muscle group: back' is shown also while scrolling through each precise muscle so
             // that it shows what these muscle are (from the back cathegory / group)"*. The row
@@ -6391,10 +7564,16 @@ fun MuscleGroupFilterCollapsible(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = (window.windowHeightDp * EXPANDED_FILTER_MAX_WINDOW_SHARE).dp)
-                    .verticalScroll(muscleScroll)
+                    // The gap to the row above belongs to the fold, like the equipment grid's.
+                    .padding(top = 8.dp)
                     .then(
-                        if (muscleScroll.canScrollForward) {
+                        if (capOwnHeight) Modifier
+                            .heightIn(max = (window.windowHeightDp * EXPANDED_FILTER_MAX_WINDOW_SHARE).dp)
+                            .verticalScroll(muscleScroll)
+                        else Modifier
+                    )
+                    .then(
+                        if (capOwnHeight && muscleScroll.canScrollForward) {
                             Modifier.bottomEdgeFade(
                                 scrim = { MaterialTheme.colorScheme.surfaceContainerHigh }
                             )
@@ -6509,6 +7688,21 @@ fun MuscleGroupFilterCollapsible(
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** About one alternative card's height in the replace list: name, two lines of method, toggle. */
+private val REPLACE_CARD_HEIGHT = 110.dp
+
+/**
+ * How many alternative cards the replace list always keeps room for (owner, 2026-11-12: "3, 4
+ * or 5 exercises"). Three and a half, not four: the half card says the list goes on, and four
+ * full cards left a Pixel 7 Pro's header ~20dp short, clipping the muscle row even with both
+ * filters CLOSED (caught by ReplaceMuscleFilterTest's one-line check). Closed, the list still
+ * takes everything the header leaves, which is more.
+ */
+private const val REPLACE_LIST_MIN_CARDS = 3.5f
+
+/** On a short window the list still leaves the header this much of the body at least. */
+private const val REPLACE_LIST_MAX_SHARE = 0.68f
+
 @Composable
 fun ReplaceExerciseDialog(
     exercise: RoutineExerciseEntity,
@@ -6522,7 +7716,16 @@ fun ReplaceExerciseDialog(
      */
     userEquipmentCategories: List<String> = emptyList(),
     /** The user's granted FINE tags — see [ExerciseEditorDialog]'s note. */
-    userGrantedTags: Set<String>? = null
+    userGrantedTags: Set<String>? = null,
+    /**
+     * The movements the day being edited already trains, so the alternatives can say so.
+     *
+     * Owner, 2026-11-20: *"when replacing or editing or adding an exercise for today, the list of
+     * exercises should also show the exercises that are already selected for that day. But there
+     * should be grayed out and not [pickable] with a small label saying already in use"*. The
+     * replaced row itself is not in here - it is already out of the list.
+     */
+    inUseNames: Set<String> = emptySet()
 ) {
     val focusManager = LocalFocusManager.current
     val broadMuscleGroups = remember { WorkoutTemplates.getBroadMuscleGroups() }
@@ -6540,22 +7743,72 @@ fun ReplaceExerciseDialog(
             }
         )
     }
-    var selectedMuscleGroup by remember(exercise.name) {
-        // The filter offers broad body parts, so the exercise's own muscle group is
-        // reduced to its topic ("Lats" and "Upper Back" both start the filter on
-        // "Back") — the precise group still labels the replaced exercise itself.
-        mutableStateOf(
-            WorkoutTemplates
-                .getTopicForMuscle(resolvePreciseMuscleGroup(exercise.name, exercise.muscleGroup))
-                .takeIf { it != "Other" }
-                ?: broadMuscleGroups.first()
+    // The alternatives for a muscle choice, under the current kit. A plain function so the
+    // filter's STARTING muscle can ask it too (see below), with the same gates the list uses.
+    fun alternativesFor(muscle: String, equipment: List<String>): List<String> {
+        val equipmentFilter = equipment.ifEmpty { WorkoutTemplates.allEquipmentCategories }
+        var pool = if (muscle == ANY_MUSCLE_GROUP_KEY) {
+            equipmentFilter.flatMap { WorkoutTemplates.getAllExercisesForEquipment(it) }
+        } else {
+            equipmentFilter.flatMap { WorkoutTemplates.getExercisesForEquipment(it, muscle) }
+        }
+        // Fine-tag gate (same as the generator): the coarse Bodyweight chip
+        // covers every bar-less movement, so without it a dumbbells+chair setup
+        // was offered Pull-Ups and Muscle-Ups. Null when unrestricted.
+        val granted = WorkoutTemplates.pickerGrantedTags(userGrantedTags, userEquipmentCategories)
+        if (granted != null) pool = pool.filter { ExerciseEquipmentTags.isAvailable(it, granted) }
+        return ExercisePopularity.sortedByPopularity(
+            pool.distinct().filter { it.lowercase() != exercise.name.lowercase() }
         )
+    }
+
+    var selectedMuscleGroup by remember(exercise.name) {
+        // THE PRECISE MUSCLE FIRST (owner, 2026-11-12: "make sure the filter is not only selected
+        // for the muscle group but also for the precise muscle that the current exercise has").
+        // A lat pulldown opens on "Lats" - inside Back, whose chip the precise row sits under -
+        // so the first alternatives are the ones that train what the replaced exercise trained.
+        // It falls back to the broad part only when the precise muscle has nothing to offer under
+        // the user's kit, because an empty list is a worse start than a wider one.
+        val precise = resolvePreciseMuscleGroup(exercise.name, exercise.muscleGroup)
+        val broad = WorkoutTemplates.getTopicForMuscle(precise).takeIf { it != "Other" }
+        val start = when {
+            precise in WorkoutTemplates.getPreciseMuscleGroups() &&
+                alternativesFor(precise, selectedEquipment).isNotEmpty() -> precise
+            broad != null -> broad
+            else -> broadMuscleGroups.first()
+        }
+        mutableStateOf(start)
     }
 
     // The card whose acknowledgement is playing: its "+" turns into a tick while the swap is
     // held back for [REPLACE_TICK_MILLIS]. Nothing else can be picked meanwhile, so a second
     // tap can't swap a different exercise in behind the first one.
     var pickedName by remember { mutableStateOf<String?>(null) }
+
+    // WHICH FILTER IS OPEN, if any. It has to be known HERE, not only inside the two filter
+    // rows, because an open panel and the exercise list are competing for the same height:
+    // the list keeps 3.5 cards while both filters are shut, and one while a filter is open.
+    // Owner, 2026-11-21: the muscle tab "is not working" - it opened, but its chips were
+    // clipped mid-row by the header's own cap, so the row looked dead.
+    var openFilter by remember(exercise.name) { mutableStateOf<String?>(null) }
+
+    // THE LIST'S SCROLL IS ALSO A WAY OUT OF AN OPEN FILTER.
+    //
+    // Owner, 2026-11-21: *"if the user scrolls for the cards under it, that it automatically
+    // minimizes back to normal ... a nice clean transition so the user can keep scrolling"*.
+    // A finger on the alternatives means the reader wants the list, not the chips that hold it to
+    // one card - so the open panel gives its height back as soon as the list moves. NOTHING IS
+    // CONSUMED OR RE-TARGETED here: the same drag keeps scrolling the same list while the fold
+    // plays above it, which is why the finger never has to leave the glass and press again.
+    val alternativesListState = rememberLazyListState()
+    LaunchedEffect(alternativesListState) {
+        snapshotFlow { alternativesListState.isScrollInProgress }
+            .collect { scrolling -> if (scrolling && openFilter != null) openFilter = null }
+    }
+
+    // The day's own movements, lower-cased once: the routine row stores the pool's spelling while
+    // a search hit can arrive translated, and the comparison must not care.
+    val inUseKeys = remember(inUseNames) { inUseNames.map { it.lowercase() }.toSet() }
 
     // A card's method text starts clamped to two lines and can be opened in place. Kept as
     // a set rather than one slot, so comparing two alternatives does not collapse the first
@@ -6566,6 +7819,9 @@ fun ReplaceExerciseDialog(
 
     fun pick(name: String, muscleGroup: String) {
         if (pickedName != null) return
+        // A movement the day already trains is listed to be SEEN, not picked - the dimmed row and
+        // its label are the whole point, so the tap has to die here as well as in the ripple.
+        if (name.lowercase() in inUseKeys) return
         pickedName = name
         scope.launch {
             delay(REPLACE_TICK_MILLIS)
@@ -6576,20 +7832,7 @@ fun ReplaceExerciseDialog(
     }
 
     val alternatives = remember(exercise.name, selectedEquipment, selectedMuscleGroup) {
-        val equipmentFilter = selectedEquipment.ifEmpty { WorkoutTemplates.allEquipmentCategories }
-        var pool = if (selectedMuscleGroup == ANY_MUSCLE_GROUP_KEY) {
-            equipmentFilter.flatMap { WorkoutTemplates.getAllExercisesForEquipment(it) }
-        } else {
-            equipmentFilter.flatMap { WorkoutTemplates.getExercisesForEquipment(it, selectedMuscleGroup) }
-        }
-        // Fine-tag gate (same as the generator): the coarse Bodyweight chip
-        // covers every bar-less movement, so without it a dumbbells+chair setup
-        // was offered Pull-Ups and Muscle-Ups. Null when unrestricted.
-        val granted = WorkoutTemplates.pickerGrantedTags(userGrantedTags, userEquipmentCategories)
-        if (granted != null) pool = pool.filter { ExerciseEquipmentTags.isAvailable(it, granted) }
-        ExercisePopularity.sortedByPopularity(
-            pool.distinct().filter { it.lowercase() != exercise.name.lowercase() }
-        )
+        alternativesFor(selectedMuscleGroup, selectedEquipment)
     }
 
     // Search over the filtered pool. The same typo-tolerant matcher the
@@ -6608,9 +7851,13 @@ fun ReplaceExerciseDialog(
     val searchIndex = remember(searchCandidates) {
         ExerciseSearch.PreparedIndex.build(searchCandidates)
     }
-    val visibleAlternatives = remember(searchQuery, searchIndex, alternatives) {
-        if (searchQuery.isBlank()) alternatives
+    val visibleAlternatives = remember(searchQuery, searchIndex, alternatives, inUseKeys) {
+        val base = if (searchQuery.isBlank()) alternatives
         else ExerciseSearch.searchPrepared(searchIndex, searchQuery).map { it.canonical }
+        // Greyed-out (already-in-use) exercises always sink to the bottom of
+        // the list, no matter how the rest is ordered (owner: "should show at
+        // the bottom of the list no matter what order").
+        base.sortedWith(compareBy { it.lowercase() in inUseKeys })
     }
 
     val window = LocalWindowSize.current
@@ -6630,7 +7877,7 @@ fun ReplaceExerciseDialog(
     ) {
                 Text(
                     text = getString("replace_exercise"),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    style = brandTitleStyle(MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -6647,225 +7894,353 @@ fun ReplaceExerciseDialog(
                 // what the dialog is FOR, so the notice yields.
                 val compactHeader = window.isShort || window.isLargeText
 
-                Text(
-                    text = getString("replace_exercise_desc", translateExerciseName(exercise.name)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (compactHeader) 1 else 3,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // THE LIST ALWAYS KEEPS ROOM FOR SEVERAL CARDS (owner, 2026-11-12: with the
+                // equipment or muscle filter open "the list of exercises is so small, it's barely
+                // visible for one or two exercises ... it still always shows 3, 4 or 5 exercises").
+                // The list used to take whatever the header left, so an open filter grid squeezed
+                // it to a sliver. Now the list is guaranteed [REPLACE_LIST_MIN_CARDS] cards' height
+                // (capped at REPLACE_LIST_MAX_SHARE of the body on a short window), and the header -
+                // description, search and both filters - scrolls inside what remains. Both filters'
+                // open panels cap their own height, so the nested scroll is bounded.
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    val gap = window.dialogGap
+                    val area = maxHeight
+                    // AN OPEN FILTER BUYS ITS HEIGHT FROM THE LIST, not from the header's cap:
+                    // while one is open the list keeps a single card instead of 3.5, so the
+                    // chips are drawn fully and the list is still visibly there underneath.
+                    // ANIMATED, because the list grows into the space the folding panel gives
+                    // back: the two move on the same 220 ms curve so the cards neither jump up
+                    // nor wait for the chips to finish folding.
+                    val listMin by animateDpAsState(
+                        targetValue = (REPLACE_CARD_HEIGHT *
+                            if (openFilter == null) REPLACE_LIST_MIN_CARDS else 1f)
+                            .coerceAtMost(area * REPLACE_LIST_MAX_SHARE),
+                        animationSpec = tween(EXPANDED_FILTER_FOLD_MS, easing = FastOutSlowInEasing),
+                        label = "replaceListMin"
+                    )
+                    // THE TWO FILTER ROWS OUTRANK THE PROSE, AND THAT ORDER IS THE FIX.
+                    //
+                    // Owner, 2026-11-23: *"Replacing an exercise keeps the muscle group part
+                    // invisible which is only visible when opening equipment. Fix it"*. Measured
+                    // before the change: the header is capped at (area - listMin - gap) and
+                    // scrolls, and the muscle row was the LAST child inside it - so on a window
+                    // where the description, the search field and both rows did not fit, the
+                    // muscle row was laid out at 0x0 and could not be seen at all (reproduced at
+                    // de-rDE-w360dp-h740dp: header 157dp tall, `muscle_filter_value` 0..0).
+                    // Opening the equipment filter is what made it appear, because an open filter
+                    // drops `listMin` from 3.5 cards to one, which grows the header's cap.
+                    //
+                    // A filter row is a CONTROL, so it is never the thing that gives way: the
+                    // prose and the search field get their own cap and scroll inside what is left
+                    // after the filters have taken theirs. The filters' height is measured rather
+                    // than assumed, because it changes with the font scale, the language and an
+                    // open panel - and it is measured on the filters' own column, so shrinking the
+                    // prose can never feed back into their size.
+                    var filtersHeightPx by remember(exercise.name) { mutableStateOf(0) }
+                    val filtersHeight = with(LocalDensity.current) { filtersHeightPx.toDp() }
+                    val introMax = (area - listMin - gap - filtersHeight - gap).coerceAtLeast(0.dp)
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(gap)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = (area - listMin - gap).coerceAtLeast(0.dp))
+                                .verticalScroll(rememberScrollState())
+                                .semantics { testTag = "replace_header" },
+                            verticalArrangement = Arrangement.spacedBy(gap)
+                        ) {
+                            // WHAT IS REPLACED, AND THE SEARCH - the two things that can give
+                            // height back, in their own capped scroll area.
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = introMax)
+                                    .verticalScroll(rememberScrollState())
+                                    .semantics { testTag = "replace_intro" },
+                                verticalArrangement = Arrangement.spacedBy(gap)
+                            ) {
+                                Text(
+                                    text = getString("replace_exercise_desc", translateExerciseName(exercise.name)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = if (compactHeader || openFilter != null) 1 else 3,
+                                    overflow = TextOverflow.Ellipsis,
+                                    // The line count changes with the filter state, so the height
+                                    // change rides the same fold instead of snapping two lines tall.
+                                    modifier = Modifier.animateContentSize()
+                                )
 
-                // SEARCH — narrows the list beneath the filters so a known target
-                // never needs scrolling to reach. The ✕ clears without closing the
-                // dialog, so refining a mistyped query is one tap.
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    singleLine = true,
-                    placeholder = {
-                        Text(
-                            text = getString("replace_search_hint"),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = {
-                                searchQuery = ""
-                                focusManager.clearFocus()
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = getString("close")
+                                // SEARCH — narrows the list beneath the filters so a known target
+                                // never needs scrolling to reach. The ✕ clears without closing the
+                                // dialog, so refining a mistyped query is one tap.
+                                OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    singleLine = true,
+                                    placeholder = {
+                                        Text(
+                                            text = getString("replace_search_hint"),
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    },
+                                    trailingIcon = {
+                                        if (searchQuery.isNotEmpty()) {
+                                            IconButton(onClick = {
+                                                searchQuery = ""
+                                                focusManager.clearFocus()
+                                            }) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Close,
+                                                    contentDescription = getString("close")
+                                                )
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            // THE FILTERS THEMSELVES, measured so the prose above can be sized
+                            // around them. Both rows are drawn on every window size now.
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onSizeChanged { filtersHeightPx = it.height }
+                                    .semantics { testTag = "replace_filters" },
+                                verticalArrangement = Arrangement.spacedBy(gap)
+                            ) {
+                                // EQUIPMENT FILTER — collapsed to the glyphs of what is already
+                                // filtering the list, with the labelled grid one tap away.
+                                //
+                                // This is the fix for "the user can't even see exercises to
+                                // replace": the eight labelled chips used to be laid out
+                                // unconditionally, which at a large font scale is one chip per
+                                // line and 1300px of the dialog spent before the list begins.
+                                // Collapsed occupies ONE row whatever the font scale is.
+                                EquipmentFilterCollapsible(
+                                    // Its own cap + fold fade while it is open, so the chips scroll
+                                    // inside a visible boundary rather than being sliced by the
+                                    // header's height cap (see `listMin` above).
+                                    capOwnHeight = openFilter != null,
+                                    isExpanded = openFilter == "equipment",
+                                    availableCategories = userEquipmentCategories.ifEmpty { null },
+                                    onExpandedChange = { open ->
+                                        openFilter = if (open) "equipment" else null
+                                    },
+                                    selectedEquipment = selectedEquipment,
+                                    onToggle = { key ->
+                                        selectedEquipment = if (selectedEquipment.contains(key)) {
+                                            selectedEquipment - key
+                                        } else {
+                                            selectedEquipment + key
+                                        }
+                                    }
+                                )
+
+                                // MUSCLE FILTER — the equipment row's shape, because it is the same kind of
+                                // control: one line of summary while the list below is the thing being read,
+                                // and the body parts + precise muscles only when the user is choosing one.
+                                MuscleGroupFilterCollapsible(
+                                    // THE TEMPLATE THE EQUIPMENT ROW ALREADY FOLLOWED. The muscle
+                                    // panel was the one opened with `capOwnHeight = false` inside a
+                                    // height-capped, scrolling header, which is exactly the state
+                                    // the owner described as "not working": the body parts were
+                                    // drawn as a 6 dp sliver. Bounded and scrollable like its
+                                    // sibling, with the same fold fade.
+                                    capOwnHeight = openFilter != null,
+                                    isExpanded = openFilter == "muscle",
+                                    onExpandedChange = { open ->
+                                        openFilter = if (open) "muscle" else null
+                                    },
+                                    selectedMuscleGroup = selectedMuscleGroup.takeIf { it != ANY_MUSCLE_GROUP_KEY },
+                                    onSelect = { selectedMuscleGroup = it ?: ANY_MUSCLE_GROUP_KEY }
                                 )
                             }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                        // NEITHER THE COUNT LINE NOR RESET SITS ABOVE THE LIST HERE EITHER.
+                        //
+                        // Owner, 2026-10-11: *"i want the 'reset' button gone over the list of exercises
+                        // that are being shown"* - and the count caption went in the same pass. The
+                        // add-exercise card lost this row first ([ExercisePicker.kt]); this is its twin,
+                        // the surface the same complaint was about, and leaving the row here would have
+                        // been the one place two sibling pickers still disagreed.
+                        //
+                        // Reset was a second control for undoing what the two filter rows above already
+                        // undo in place: the "Any" chip for muscle, an untick for equipment. Both are
+                        // visible CHOICES rather than a word in the corner, and neither can be mistaken
+                        // for the list's own heading - which is what a Reset sitting on top of the
+                        // alternatives looked like.
+                        //
+                        // The count did not disappear, it moved to where it costs nothing: how many
+                        // movements the list holds is real information, and a screen reader is the one
+                        // reader that cannot see how far the list goes - see the list's own description
+                        // below. Resolved OUTSIDE `semantics {}` because that lambda is not a composable
+                        // scope, so a string lookup cannot happen inside it.
+                        val listDescription = getString("exercises_count", visibleAlternatives.size)
 
-                // EQUIPMENT FILTER — collapsed to the glyphs of what is already
-                // filtering the list, with the labelled grid one tap away.
-                //
-                // This is the fix for "the user can't even see exercises to
-                // replace": the eight labelled chips used to be laid out
-                // unconditionally, which at a large font scale is one chip per
-                // line and 1300px of the dialog spent before the list begins.
-                // Collapsed occupies ONE row whatever the font scale is.
-                EquipmentFilterCollapsible(
-                    selectedEquipment = selectedEquipment,
-                    onToggle = { key ->
-                        selectedEquipment = if (selectedEquipment.contains(key)) {
-                            selectedEquipment - key
-                        } else {
-                            selectedEquipment + key
-                        }
-                    }
-                )
-
-                // MUSCLE FILTER — the equipment row's shape, because it is the same kind of
-                // control: one line of summary while the list below is the thing being read,
-                // and the body parts + precise muscles only when the user is choosing one.
-                MuscleGroupFilterCollapsible(
-                    selectedMuscleGroup = selectedMuscleGroup.takeIf { it != ANY_MUSCLE_GROUP_KEY },
-                    onSelect = { selectedMuscleGroup = it ?: ANY_MUSCLE_GROUP_KEY }
-                )
-
-                // NEITHER THE COUNT LINE NOR RESET SITS ABOVE THE LIST HERE EITHER.
-                //
-                // Owner, 2026-10-11: *"i want the 'reset' button gone over the list of exercises
-                // that are being shown"* - and the count caption went in the same pass. The
-                // add-exercise card lost this row first ([ExercisePicker.kt]); this is its twin,
-                // the surface the same complaint was about, and leaving the row here would have
-                // been the one place two sibling pickers still disagreed.
-                //
-                // Reset was a second control for undoing what the two filter rows above already
-                // undo in place: the "Any" chip for muscle, an untick for equipment. Both are
-                // visible CHOICES rather than a word in the corner, and neither can be mistaken
-                // for the list's own heading - which is what a Reset sitting on top of the
-                // alternatives looked like.
-                //
-                // The count did not disappear, it moved to where it costs nothing: how many
-                // movements the list holds is real information, and a screen reader is the one
-                // reader that cannot see how far the list goes - see the list's own description
-                // below. Resolved OUTSIDE `semantics {}` because that lambda is not a composable
-                // scope, so a string lookup cannot happen inside it.
-                val listDescription = getString("exercises_count", visibleAlternatives.size)
-
-                if (visibleAlternatives.isEmpty()) {
-                    Text(
-                        text = getString("no_exercises_for_filters"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    LazyColumn(
-                        // weight(1f): the list takes whatever the compact header leaves,
-                        // instead of a fixed cap a short window cannot honour.
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .semantics {
-                                testTag = "replace_alternatives_list"
-                                contentDescription = listDescription
-                            },
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        itemsIndexed(visibleAlternatives) { _, altName ->
-                            // Always store the exercise's own precise muscle, whichever way it
-                            // was found: the filter is a broad body part, but the data behind
-                            // the label (and the Analytics split) stays precise.
-                            val altMuscleGroup = WorkoutTemplates.getMuscleGroupForExercise(altName)
-                                .ifBlank { selectedMuscleGroup }
-                            val (altDesc, _) = getExerciseDetails(altName, altMuscleGroup, exercise.targetIntensity)
-
-                            // Each card runs its own acknowledgement off the same animation, so
-                            // only the picked one turns its "+" into a tick and lifts its tint.
-                            val confirmProgress by animateFloatAsState(
-                                targetValue = if (pickedName == altName) 1f else 0f,
-                                animationSpec = tween(
-                                    durationMillis = REPLACE_TICK_MILLIS.toInt(),
-                                    easing = FastOutSlowInEasing
-                                ),
-                                label = "replaceConfirm"
+                        if (visibleAlternatives.isEmpty()) {
+                            Text(
+                                text = getString("no_exercises_for_filters"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-
-                            Card(
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = lerp(
-                                        MaterialTheme.colorScheme.surfaceVariant,
-                                        MaterialTheme.colorScheme.primaryContainer,
-                                        confirmProgress
-                                    )
-                                ),
+                        } else {
+                            LazyColumn(
+                                // weight(1f): the list takes whatever the compact header leaves,
+                                // instead of a fixed cap a short window cannot honour.
+                                // Its own state, because its scroll is what folds an open filter
+                                // away (see the LaunchedEffect above).
+                                state = alternativesListState,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .graphicsLayer {
-                                        val lift = 1f + 0.02f * confirmProgress
-                                        scaleX = lift
-                                        scaleY = lift
-                                    }
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) {
-                                        focusManager.clearFocus()
-                                        pick(altName, altMuscleGroup)
-                                    }
+                                    .weight(1f)
+                                    .semantics {
+                                        testTag = "replace_alternatives_list"
+                                        contentDescription = listDescription
+                                    },
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    ReplaceActionMark(progress = confirmProgress)
+                                itemsIndexed(visibleAlternatives) { _, altName ->
+                                    // Always store the exercise's own precise muscle, whichever way it
+                                    // was found: the filter is a broad body part, but the data behind
+                                    // the label (and the Analytics split) stays precise.
+                                    val altMuscleGroup = WorkoutTemplates.getMuscleGroupForExercise(altName)
+                                        .ifBlank { selectedMuscleGroup }
+                                    val (altDesc, _) = getExerciseDetails(altName, altMuscleGroup, exercise.targetIntensity)
+                                    val altInUse = altName.lowercase() in inUseKeys
 
-                                    Spacer(modifier = Modifier.width(12.dp))
+                                    // Each card runs its own acknowledgement off the same animation, so
+                                    // only the picked one turns its "+" into a tick and lifts its tint.
+                                    val confirmProgress by animateFloatAsState(
+                                        targetValue = if (pickedName == altName) 1f else 0f,
+                                        animationSpec = tween(
+                                            durationMillis = REPLACE_TICK_MILLIS.toInt(),
+                                            easing = FastOutSlowInEasing
+                                        ),
+                                        label = "replaceConfirm"
+                                    )
 
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = translateExerciseName(altName),
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-                                        )
-                                        if (altDesc.isNotBlank()) {
-                                            val isExpanded = altName in expandedAlternatives
-                                            var isClamped by remember(altName) { mutableStateOf(false) }
-                                            val descriptionInteraction = remember { MutableInteractionSource() }
-                                            val toggleInteraction = remember { MutableInteractionSource() }
+                                    Card(
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (altInUse) {
+                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                            } else {
+                                                lerp(
+                                                    MaterialTheme.colorScheme.surfaceVariant,
+                                                    MaterialTheme.colorScheme.primaryContainer,
+                                                    confirmProgress
+                                                )
+                                            }
+                                        ),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .graphicsLayer {
+                                                val lift = 1f + 0.02f * confirmProgress
+                                                scaleX = lift
+                                                scaleY = lift
+                                            }
+                                            .clickable(
+                                                enabled = !altInUse,
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) {
+                                                focusManager.clearFocus()
+                                                pick(altName, altMuscleGroup)
+                                            }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            // The "+" mark is the card's promise that a tap does
+                                            // something, so an in-use row does not draw one - the
+                                            // label takes its place at the head of the row instead.
+                                            if (!altInUse) {
+                                                ReplaceActionMark(progress = confirmProgress)
 
-                                            // A method text short enough to fit two lines is not a
-                                            // toggle at all: every tap on it must stay the tap that
-                                            // replaces the exercise. Only text the card actually cut
-                                            // off (or one already open) takes the press, and it takes
-                                            // it before the card can, so opening a description never
-                                            // swaps the exercise by accident.
-                                            val canToggle = isExpanded || isClamped
-                                            val toggle: () -> Unit = {
-                                                expandedAlternatives =
-                                                    if (isExpanded) expandedAlternatives - altName
-                                                    else expandedAlternatives + altName
+                                                Spacer(modifier = Modifier.width(12.dp))
                                             }
 
-                                            Text(
-                                                text = altDesc,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                                maxLines = if (isExpanded) Int.MAX_VALUE else 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                                onTextLayout = { layout ->
-                                                    if (!isExpanded) isClamped = layout.hasVisualOverflow
-                                                },
-                                                modifier = Modifier.clickable(
-                                                    enabled = canToggle,
-                                                    interactionSource = descriptionInteraction,
-                                                    indication = null,
-                                                    onClick = toggle
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = translateExerciseName(altName),
+                                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                                                    color = if (altInUse) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                                            else MaterialTheme.colorScheme.onSurface
                                                 )
-                                            )
+                                                if (altInUse) {
+                                                    Text(
+                                                        text = getString("exercise_already_in_use"),
+                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                                        maxLines = 1,
+                                                        modifier = Modifier.semantics { testTag = "replace_in_use_label" }
+                                                    )
+                                                }
+                                                if (altDesc.isNotBlank()) {
+                                                    val isExpanded = altName in expandedAlternatives
+                                                    var isClamped by remember(altName) { mutableStateOf(false) }
+                                                    val descriptionInteraction = remember { MutableInteractionSource() }
+                                                    val toggleInteraction = remember { MutableInteractionSource() }
 
-                                            if (canToggle) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier
-                                                        .clickable(
-                                                            interactionSource = toggleInteraction,
+                                                    // A method text short enough to fit two lines is not a
+                                                    // toggle at all: every tap on it must stay the tap that
+                                                    // replaces the exercise. Only text the card actually cut
+                                                    // off (or one already open) takes the press, and it takes
+                                                    // it before the card can, so opening a description never
+                                                    // swaps the exercise by accident.
+                                                    val canToggle = isExpanded || isClamped
+                                                    val toggle: () -> Unit = {
+                                                        expandedAlternatives =
+                                                            if (isExpanded) expandedAlternatives - altName
+                                                            else expandedAlternatives + altName
+                                                    }
+
+                                                    Text(
+                                                        text = altDesc,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                                        maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        onTextLayout = { layout ->
+                                                            if (!isExpanded) isClamped = layout.hasVisualOverflow
+                                                        },
+                                                        modifier = Modifier.clickable(
+                                                            enabled = canToggle,
+                                                            interactionSource = descriptionInteraction,
                                                             indication = null,
                                                             onClick = toggle
                                                         )
-                                                        .padding(top = 2.dp)
-                                                ) {
-                                                    Text(
-                                                        text = getString(if (isExpanded) "show_less" else "show_more"),
-                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                                        color = MaterialTheme.colorScheme.primary
                                                     )
-                                                    Icon(
-                                                        imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp
-                                                                      else Icons.Default.KeyboardArrowDown,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(16.dp)
-                                                    )
+
+                                                    if (canToggle) {
+                                                        Row(
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            modifier = Modifier
+                                                                .clickable(
+                                                                    interactionSource = toggleInteraction,
+                                                                    indication = null,
+                                                                    onClick = toggle
+                                                                )
+                                                                .padding(top = 2.dp)
+                                                        ) {
+                                                            Text(
+                                                                text = getString(if (isExpanded) "show_less" else "show_more"),
+                                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                            Icon(
+                                                                imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp
+                                                                              else Icons.Default.KeyboardArrowDown,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.primary,
+                                                                modifier = Modifier.size(16.dp)
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -6873,6 +8248,7 @@ fun ReplaceExerciseDialog(
                                 }
                             }
                         }
+
                     }
                 }
 
@@ -6930,5 +8306,52 @@ private fun ReplaceActionMark(progress: Float) {
                     scaleY = grow
                 }
         )
+    }
+}
+
+/** The fewest sets an exercise may be programmed with. */
+private const val MIN_EXERCISE_SETS = 1
+
+/**
+ * The most sets the editor offers.
+ *
+ * Eight rather than open-ended: the stage ladder is authored for one to four sets and pads
+ * beyond that by repeating the last set's target, so a larger number would be a prescription
+ * the engine can print but cannot shape. Eight is past any template the app ships.
+ */
+private const val MAX_EXERCISE_SETS = 8
+
+/**
+ * One round button of the editor's set stepper.
+ *
+ * A symbol rather than an icon, because the pair has to read as one arithmetic control and
+ * Material's Add/Remove glyphs are drawn at the same weight as the chevrons the level card
+ * already uses for something else.
+ */
+@Composable
+private fun SetsStepButton(
+    symbol: String,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        color = if (enabled) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+        modifier = Modifier
+            .size(30.dp)
+            .semantics { contentDescription = description }
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = symbol,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = if (enabled) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+            )
+        }
     }
 }

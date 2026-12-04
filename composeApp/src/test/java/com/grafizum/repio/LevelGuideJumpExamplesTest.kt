@@ -130,9 +130,9 @@ class LevelGuideJumpExamplesTest {
         composeTestRule.onNodeWithText("2 kg — Level 1 | XIII").assertExists()
         composeTestRule.onNodeWithText("3 kg — Level 2 | I").assertExists()
 
-        // Both cards' reps are on screen (the reset appears on each card and on the max
-        // card, so the count is what is worth pinning, not the presence).
-        composeTestRule.onAllNodesWithText("12 / 12 / 12").assertCountEquals(3)
+        // Both cards' reps are on screen (the reset appears on each card, and twice on the
+        // progression-and-max card since 2026-11-12, so the count is what is worth pinning).
+        composeTestRule.onAllNodesWithText("12 / 12 / 12").assertCountEquals(4)
     }
 
     /**

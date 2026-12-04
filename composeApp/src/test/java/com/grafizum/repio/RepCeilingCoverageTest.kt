@@ -85,9 +85,10 @@ class RepCeilingCoverageTest {
         assertEquals(50, ProgressionEngine.repCeilingFor(gluteBridge))
         // A handstand push-up ends near 12; the old flat cap asked for 25.
         assertEquals(12, ProgressionEngine.repCeilingFor(handstandPushUp))
-        // A strict push-up tops out around 25 and a strict pull-up lower still -
-        // which is the whole argument for a per-exercise table.
-        assertEquals(25, ProgressionEngine.repCeilingFor(pushUp))
+        // A strict push-up tops out at 42 (Strength Level's Advanced set of 60 for an
+        // 80 kg man, as a 70 % working set) and a strict pull-up far lower - which is
+        // the whole argument for a per-exercise table.
+        assertEquals(42, ProgressionEngine.repCeilingFor(pushUp))
         assertEquals(15, ProgressionEngine.repCeilingFor(pullUp))
         assertTrue(
             "the ladder must still be a ladder, not one rung",

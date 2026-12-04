@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import com.grafizum.repio.ui.components.EquipmentIconImage
 import com.grafizum.repio.ui.components.exerciseSetsSummaryLabel
@@ -61,7 +62,9 @@ import com.grafizum.repio.data.RoutineDayEntity
 import com.grafizum.repio.data.RoutineExerciseEntity
 import com.grafizum.repio.data.WorkoutTemplate
 import com.grafizum.repio.data.WorkoutTemplates
+import com.grafizum.repio.ui.components.LocalSafeArea
 import com.grafizum.repio.ui.components.LocalWindowSize
+import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.ui.components.LocalWeightUnit
 import com.grafizum.repio.ui.components.loadInputToKg
 import com.grafizum.repio.ui.components.MissingBodyPartsWarningCard
@@ -210,11 +213,21 @@ fun FirstTimeSetupScreen(
     // chosen frequency (the recommended rest distribution); ON hands the day chips to the
     // user, which is what makes 1 and 7 days honest choices rather than refused ones.
     var assistedSpecificDays by remember { mutableStateOf(false) }
+    // BEGINNER (false, the default) or ADVANCED setup. Saveable so a rotation or a
+    // trip to the keyboard does not fold the advanced questions away mid-answer.
+    var advancedSetup by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // What each of those days IS. Separate from how many there are: a 5-day
     // week can be an upper/lower alternation or a push/pull/legs cycle, and the
     // day picker alone never said which one you were getting.
     var assistedSplitStyle by remember { mutableStateOf(WorkoutTemplates.SplitStyle.DEFAULT) }
-    var assistedIntensity by remember { mutableStateOf("Medium") }
+    // The ADVANCED picker's answer. Easy by default, so opening Advanced shows the same
+    // difficulty the beginner build uses until the user picks another.
+    var assistedIntensity by remember { mutableStateOf("Easy") }
+    // THE DIFFICULTY THE BUILD USES. Beginner mode always builds at Easy (owner, 2026-11-12:
+    // the beginner difficulty belongs to beginner mode), so a pick made in Advanced and then
+    // folded away with "Simpler view" cannot start a beginner on Hard loads. Advanced uses the
+    // picker's own answer.
+    val buildIntensity = if (advancedSetup) assistedIntensity else "Easy"
     var assistedDuration by remember { mutableStateOf(WorkoutTemplates.DURATION_STANDARD) }
     val assistedIncludedExercises = remember { mutableStateListOf<String>() }
     val assistedExcludedExercises = remember { mutableStateListOf<String>() }
@@ -246,6 +259,7 @@ fun FirstTimeSetupScreen(
     }
 
     val isLightTheme = MaterialTheme.colorScheme.onSurface.luminance() < 0.5f
+    val safeArea = LocalSafeArea.current
 
     // State for Custom Routine Builder
     val customDays = remember {
@@ -314,7 +328,7 @@ fun FirstTimeSetupScreen(
                 setupType = "CUSTOM",
                 bodyParts = assistedBodyParts.toList(),
                 selectedDays = assistedSelectedDays.toList(),
-                intensity = assistedIntensity,
+                intensity = buildIntensity,
                 equipment = equipmentToSave,
                 workoutDuration = assistedDuration
             )
@@ -323,7 +337,7 @@ fun FirstTimeSetupScreen(
         val program = WorkoutTemplates.generateEngineProgram(
             bodyParts = assistedBodyParts.toList(),
             selectedDays = assistedSelectedDays.toList(),
-            intensity = assistedIntensity,
+            intensity = buildIntensity,
             workoutGoal = selectedWorkoutGoal,
             includedExercises = assistedIncludedExercises.toList(),
             excludedExercises = assistedExcludedExercises.toList(),
@@ -337,7 +351,7 @@ fun FirstTimeSetupScreen(
             setupType = "ASSISTED", 
             bodyParts = assistedBodyParts.toList(),
             selectedDays = assistedSelectedDays.toList(),
-            intensity = assistedIntensity,
+            intensity = buildIntensity,
             equipment = equipmentToSave,
             workoutDuration = assistedDuration,
             splitStyle = assistedSplitStyle.id
@@ -363,6 +377,11 @@ fun FirstTimeSetupScreen(
             themeKey = themeOption,
             userEquipmentCategories = EquipmentFilterBlockCategories(pickerEquipment),
             userGrantedTags = equipmentFilterBlockGrantedTags(pickerEquipment),
+            // What the day the form is on already trains: those rows stay listed, dimmed and
+            // unpickable, so the list says what the week holds instead of hiding it.
+            inUseNamesForDay = { day ->
+                customExercises.filter { it.dayOfWeek == day }.map { it.name }.toSet()
+            },
             // The level facts are resolved by NAME inside the dialog, so this editor
             // draws the same rungs for the same exercise as the routine editor.
             levelDataFor = { levelName, pageStart -> editorLevelData(viewModel, levelName, pageStart) },
@@ -437,6 +456,13 @@ fun FirstTimeSetupScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = window.screenPadding)
+                // THE STATUS BAR IS NOT SPACING. Owner, 2026-11-19: *"Inside the welcome tab the card all the way at
+                // the top doesn't have any spacing from the top it looks like it's half cut off"*. The app draws edge
+                // to edge, and this screen was the one that never added the safe area: its hero card started 32 dp from
+                // the window's own top edge, so the clock and the signal icons sat on top of it and the card's rounded
+                // corner was cut in half. Every other screen offsets by [LocalSafeArea]; this one now does too, and the
+                // 32 dp below it becomes what it always meant to be - air under the status bar.
+                .padding(top = safeArea.top)
         ) {
             if (isManualReentry) {
                 IconButton(
@@ -686,13 +712,26 @@ fun FirstTimeSetupScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             when (targetTab) {
                                 0 -> {
-                                    // ASSISTED BUILD — the only generated build on offer.
-                                    // Everything it needs is here, and the options most
-                                    // people leave alone live under Advanced.
+                                    // ASSISTED BUILD, in two depths (owner, 2026-11-11): BEGINNER
+                                    // is the default and asks the fewest questions possible -
+                                    // how many days a week, sex and bodyweight - and builds the
+                                    // rest from the defaults. ADVANCED is everything else
+                                    // (exact days, split, equipment, goal, session length,
+                                    // difficulty, preferences). It is NOT a switch: the owner
+                                    // wanted a beginner never to feel faced with things they
+                                    // have no idea about, and still to be persuaded to open it
+                                    // on their own - so it is an invitation card that says
+                                    // what it adds, placed after the three answers.
+                                    if (!advancedSetup) {
+                                        BeginnerSetupBadge()
+                                    }
 
                                     // 1. HOW OFTEN — the quickest choice, so it leads.
                                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                        OnboardingStepHeader(stepNumber = null, title = getString("choose_days"))
+                                        OnboardingStepHeader(
+                                            stepNumber = null,
+                                            title = getString(if (advancedSetup) "choose_days" else "choose_days_beginner")
+                                        )
                                         Card(
                                             shape = RoundedCornerShape(20.dp),
                                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -718,25 +757,6 @@ fun FirstTimeSetupScreen(
                                                 // drawn as a strip so the pauses between
                                                 // training days are visible at a glance.
                                                 WeekStrip(selectedDays = assistedSelectedDays)
-                                                // The weekday chips are NOT on screen by
-                                                // default (owner, 2026-10-09: show the days
-                                                // of the week "only if the user distinctively
-                                                // opens it"). The specific-days switch below
-                                                // is that deliberate opening; until then the
-                                                // strip above carries the same information
-                                                // without a grid of taps.
-                                                if (assistedSpecificDays) {
-                                                    Spacer(modifier = Modifier.height(12.dp))
-                                                    DaySelectionRow(
-                                                        selectedDays = assistedSelectedDays,
-                                                        onDayToggle = { day ->
-                                                            if (assistedSelectedDays.contains(day)) {
-                                                                // Always keep at least one training day.
-                                                                if (assistedSelectedDays.size > 1) assistedSelectedDays.remove(day)
-                                                            } else assistedSelectedDays.add(day)
-                                                        }
-                                                    )
-                                                }
                                                 // The owner wanted the "not recommended"
                                                 // marker "under or over the days of the week".
                                                 // It sits directly under the chips, where the
@@ -751,6 +771,56 @@ fun FirstTimeSetupScreen(
                                                             .semantics { testTag = "days_not_recommended" }
                                                     )
                                                 }
+                                                // 1x/week and 7x/week carry research-backed
+                                                // warnings; the choice itself stays available.
+                                                val warningKey = WorkoutTemplates.frequencyWarningKey(assistedSelectedDays.size)
+                                                if (warningKey.isNotBlank()) {
+                                                    Text(
+                                                        text = getString(warningKey),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.padding(top = 8.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    // 2. ABOUT YOU — sex and bodyweight, with the reason the
+                                    // app asks (owner, 2026-11-11). Written through at once:
+                                    // the same component is the Settings card, so the two
+                                    // places can never ask different questions.
+                                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                        OnboardingStepHeader(stepNumber = null, title = getString("lifter_profile_title"))
+                                        com.grafizum.repio.ui.components.LifterProfileBlock(viewModel)
+                                    }
+
+                                    // 3. THE WAY INTO ADVANCED - an invitation while closed, a
+                                    // heading with the way back while open.
+                                    AnimatedContent(
+                                        targetState = advancedSetup,
+                                        transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
+                                        label = "AdvancedSetupEntry"
+                                    ) { open ->
+                                        if (open) {
+                                            AdvancedSetupHeader(onSimpler = { advancedSetup = false })
+                                        } else {
+                                            AdvancedSetupInvite(onOpen = { advancedSetup = true })
+                                        }
+                                    }
+
+                                    AnimatedVisibility(visible = advancedSetup) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                            // A. THE EXACT DAYS AND WHAT EACH ONE IS
+                                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                                OnboardingStepHeader(stepNumber = null, title = getString("advanced_week_title"))
+                                                Card(
+                                                    shape = RoundedCornerShape(20.dp),
+                                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                                                    border = null,
+                                                    modifier = Modifier.fillMaxWidth()
+                                                ) {
+                                                    Column(modifier = Modifier.padding(12.dp)) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -796,15 +866,16 @@ fun FirstTimeSetupScreen(
                                                         modifier = Modifier.semantics { testTag = "specific_days_switch" }
                                                     )
                                                 }
-                                                // 1x/week and 7x/week carry research-backed
-                                                // warnings; the choice itself stays available.
-                                                val warningKey = WorkoutTemplates.frequencyWarningKey(assistedSelectedDays.size)
-                                                if (warningKey.isNotBlank()) {
-                                                    Text(
-                                                        text = getString(warningKey),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.padding(top = 8.dp)
+                                                if (assistedSpecificDays) {
+                                                    Spacer(modifier = Modifier.height(12.dp))
+                                                    DaySelectionRow(
+                                                        selectedDays = assistedSelectedDays,
+                                                        onDayToggle = { day ->
+                                                            if (assistedSelectedDays.contains(day)) {
+                                                                // Always keep at least one training day.
+                                                                if (assistedSelectedDays.size > 1) assistedSelectedDays.remove(day)
+                                                            } else assistedSelectedDays.add(day)
+                                                        }
                                                     )
                                                 }
                                                 // 1b. WHAT EACH DAY IS - the other half of the
@@ -839,11 +910,11 @@ fun FirstTimeSetupScreen(
                                                         onSelect = { assistedSplitStyle = it }
                                                     )
                                                 }
+                                                    }
+                                                }
                                             }
-                                        }
-                                    }
 
-                                    // 2. WHAT THE BUILD MAY USE
+                                    // B. WHAT THE BUILD MAY USE
                                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                         OnboardingStepHeader(stepNumber = null, title = getString("equipment"))
                                         EquipmentFilterBlock(
@@ -852,7 +923,7 @@ fun FirstTimeSetupScreen(
                                         )
                                     }
 
-                                    // 3. WHAT TO TRAIN — the goal, not body parts.
+                                    // C. WHAT TO TRAIN — the goal, not body parts.
                                     // Muscle-group picking moved under Advanced: the
                                     // generator distributes muscle groups itself from
                                     // the evidence-based split templates; beginners
@@ -866,19 +937,19 @@ fun FirstTimeSetupScreen(
                                         )
                                     }
 
-                                    // 4. HOW LONG — sets the per-session exercise budget
+                                    // D. HOW LONG — sets the per-session exercise budget
                                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                         OnboardingStepHeader(stepNumber = null, title = getString("choose_duration"))
                                         DurationSelectionBlock(assistedDuration) { assistedDuration = it }
                                     }
 
-                                    // 5. HOW HARD — sets the target RPE
+                                    // E. HOW HARD — sets the target RPE
                                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                         OnboardingStepHeader(stepNumber = null, title = getString("choose_intensity"))
                                         IntensitySelectionBlock(assistedIntensity) { assistedIntensity = it }
                                     }
 
-                                    // ADVANCED (collapsible) — fine-tuning most users leave alone
+                                    // F. PREFERENCES (collapsible) — fine-tuning most users leave alone
                                     Column {
                                         OnboardingStepHeader(
                                             stepNumber = null,
@@ -898,6 +969,9 @@ fun FirstTimeSetupScreen(
                                         }
                                     }
 
+                                        }
+                                    }
+
                                     // Warn about anything the chosen parts + equipment could not
                                     // actually cover, using the same build that will be saved.
                                     // The balance card judges the week against healthy
@@ -908,7 +982,7 @@ fun FirstTimeSetupScreen(
                                         WorkoutTemplates.generateEngineProgram(
                                             bodyParts = assistedBodyParts.toList(),
                                             selectedDays = assistedSelectedDays.toList(),
-                                            intensity = assistedIntensity,
+                                            intensity = buildIntensity,
                                             workoutGoal = selectedWorkoutGoal,
                                             includedExercises = assistedIncludedExercises.toList(),
                                             excludedExercises = assistedExcludedExercises.toList(),
@@ -952,10 +1026,10 @@ fun FirstTimeSetupScreen(
 
                                             Text(
                                                 text = fullDayName,
-                                                style = MaterialTheme.typography.headlineLarge.copy(
+                                                style = brandTitleStyle(MaterialTheme.typography.headlineLarge.copy(
                                                     fontWeight = FontWeight.ExtraBold,
                                                     textAlign = TextAlign.Center
-                                                ),
+                                                )),
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
@@ -1120,8 +1194,11 @@ fun FirstTimeSetupScreen(
                                                         }
                                                         if (!isCustomSelectionMode) {
                                                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                                IconButton(onClick = { replacingExercise = exercise }, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Refresh, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) }
-                                                                IconButton(onClick = { focusManager.clearFocus(); editingExercise = exercise }, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) }
+                                                                // ONE DIALOG AT A TIME: the replace picker and the editor are
+                                                                // two doors onto the same row, and leaving both open is how a
+                                                                // form ends up describing a row the other one just deleted.
+                                                                IconButton(onClick = { focusManager.clearFocus(); editingExercise = null; replacingExercise = exercise }, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Refresh, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) }
+                                                                IconButton(onClick = { focusManager.clearFocus(); replacingExercise = null; editingExercise = exercise }, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) }
                                                                 IconButton(onClick = { customExerciseToDelete = exercise }, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) }
                                                             }
                                                         }
@@ -1440,8 +1517,15 @@ fun FirstTimeSetupScreen(
             // kit, so a no-barbell builder never sees barbell swaps.
             userEquipmentCategories = EquipmentFilterBlockCategories(pickerEquipment),
             userGrantedTags = equipmentFilterBlockGrantedTags(pickerEquipment),
+            inUseNames = customExercises
+                .filter { it.dayOfWeek == exercise.dayOfWeek && it.id != exercise.id }
+                .map { it.name }
+                .toSet(),
             onDismiss = { replacingExercise = null },
             onReplace = { name, muscleGroup ->
+                // The pick IS the dismissal: the row under the form is being replaced, so the
+                // editor cannot stay open on it. See the guard in the routine screen.
+                editingExercise = null
                 // Drop the original and put the pick in its slot, keeping any demo
                 // link already recorded for that exercise. The new row is
                 // parameterized from the goal/difficulty this builder is still
@@ -1459,7 +1543,7 @@ fun FirstTimeSetupScreen(
                         newName = ExerciseLocalization.canonicalFor(name) ?: name,
                         newMuscleGroup = muscleGroup,
                         workoutGoal = selectedWorkoutGoal,
-                        intensity = assistedIntensity.ifBlank { "Medium" },
+                        intensity = buildIntensity.ifBlank { "Easy" },
                         videoUrl = knownUrl
                     )
                 )
@@ -1477,6 +1561,183 @@ fun FirstTimeSetupScreen(
  * without it every routine would silently be built as bodybuilding.
  */
 /** The display label for one of the five canonical goal keys. */
+/**
+ * BEGINNER, SAID OUT LOUD: the small pill that opens the default setup, so the
+ * user knows they are on the short version and how short it is.
+ */
+@Composable
+private fun BeginnerSetupBadge() {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().semantics { testTag = "beginner_setup_badge" }
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Bolt,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = getString("setup_mode_beginner_badge"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+        Text(
+            text = getString("setup_mode_beginner_hint"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * THE INVITATION INTO ADVANCED SETUP (owner, 2026-11-11: "Don't make the advance
+ * mode as a simple switch ... Advanced is also simply for slightly more
+ * information ... so that the user gets persuaded to also click on advance mode
+ * by himself").
+ *
+ * So it is a card, not a toggle: a question, one line on what it buys, the five
+ * things it adds shown as small chips so nothing behind it is a mystery, and an
+ * action that reads like a next step rather than a mode change. The whole card
+ * is the tap target.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AdvancedSetupInvite(onOpen: () -> Unit) {
+    val items = listOf(
+        Icons.Default.CalendarMonth to "advanced_item_days",
+        Icons.Default.FitnessCenter to "advanced_item_equipment",
+        Icons.Default.Flag to "advanced_item_goal",
+        Icons.Default.Timer to "advanced_item_duration",
+        Icons.Default.Speed to "advanced_item_difficulty",
+    )
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onOpen)
+            .semantics { testTag = "advanced_setup_invite" }
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Tune,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = getString("advanced_invite_title"),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Text(
+                text = getString("advanced_invite_body"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                items.forEach { (icon, key) ->
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.surface,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = getString(key),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                Text(
+                    text = getString("advanced_invite_action"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The heading of the open advanced setup, with the quiet way back. Going back
+ * KEEPS every answer given here - the simple view only hides the questions.
+ */
+@Composable
+private fun AdvancedSetupHeader(onSimpler: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().semantics { testTag = "advanced_setup_header" }
+    ) {
+        Icon(
+            imageVector = Icons.Default.Tune,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = getString("advanced_mode_title"),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = getString("advanced_mode_hint"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        TextButton(
+            onClick = onSimpler,
+            modifier = Modifier.semantics { testTag = "advanced_setup_simpler" }
+        ) {
+            Text(getString("advanced_mode_simpler"))
+        }
+    }
+}
+
 @Composable
 private fun goalLabelFor(goalKey: String): String = when (goalKey) {
     "goal_bodybuilding" -> getString("goal_bodybuilding")
@@ -1737,6 +1998,9 @@ private fun EquipmentTileSection(
     }
 }
 
+/** How strongly an UNTICKED equipment tile draws its glyph in the theme's accent. */
+internal const val UNTICKED_GLYPH_ALPHA = 0.6f
+
 /**
  * One equipment tile of the grid: the tag's icon over its short label, the
  * whole tile the tap target. Selected tiles fill with the primary tint and
@@ -1774,9 +2038,13 @@ private fun EquipmentIconTile(
             EquipmentIconImage(
                 icon = equipmentTagIcon(tag),
                 contentDescription = null,
+                // Both states in the THEME's colour (owner, 2026-11-12): an unticked tile used to
+                // draw its glyph in the neutral onSurfaceVariant grey, so the grid read in two
+                // colours whatever the theme. Unticked is the same accent at UNTICKED_GLYPH_ALPHA,
+                // and the tile's fill and rim still carry the ticked state.
                 tint = when {
                     checked -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    else -> MaterialTheme.colorScheme.primary.copy(alpha = UNTICKED_GLYPH_ALPHA)
                 },
                 modifier = Modifier.size(24.dp)
             )
@@ -2644,6 +2912,15 @@ fun AddExerciseDialog(
      */
     userGrantedTags: Set<String>? = null,
     /**
+     * The movements the day being edited already trains, asked for the day itself.
+     *
+     * A resolver because this form changes the day inside the dialog. The picker draws those rows
+     * dimmed, labelled and unpickable (owner, 2026-11-20: *"the list of exercises should also show
+     * the exercises that are already selected for that day ... with a small label saying already
+     * in use"*).
+     */
+    inUseNamesForDay: (String) -> Set<String> = { emptySet() },
+    /**
      * Resolves the level facts for the exercise this form is about RIGHT NOW,
      * keyed on its name.
      *
@@ -2917,6 +3194,7 @@ fun AddExerciseDialog(
                         grantedTags = userGrantedTags,
                         allAvailableExercises = allAvailableExercises,
                         selectedName = name.takeIf { it.isNotBlank() },
+                        inUseNames = inUseNamesForDay(dayOfWeek),
                         onPick = { pick -> adoptExercise(pick.name, pick.muscleGroup) }
                     )
                 } else {
@@ -2982,7 +3260,9 @@ fun AddExerciseDialog(
                             selectedStage = 1
                             onLevelChange?.invoke(levelName, level)
                         },
-                        onOpenLadder = { onOpenLevelLadder?.invoke(levelName) },
+                        // No "See every level" link here either (owner, 2026-11-12) - see the
+                        // routine editor's LevelPickerCard call.
+                        onOpenLadder = null,
                         selectedStage = selectedStage,
                         onSelectStage = { level, stage ->
                             selectedLevel = level

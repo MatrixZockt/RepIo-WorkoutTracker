@@ -21,14 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.grafizum.repio.data.ProgressionEngine
-import com.grafizum.repio.ui.components.EvolutionTreeDialog
+import com.grafizum.repio.ui.screens.ProgressionFullScreen
 import com.grafizum.repio.ui.theme.WorkoutTrackerTheme
 import com.grafizum.repio.ui.viewmodel.MasteryCardData
 
 /**
  * DEBUG SOURCE SET ONLY - not in any release build.
  *
- * Renders [EvolutionTreeDialog] against REAL `ProgressionEngine` data so the
+ * Renders [ProgressionFullScreen] against REAL `ProgressionEngine` data so the
  * Canvas drawing can be checked on a device. The popup otherwise only appears
  * when a workout is completed with a mastered exercise, which cannot be
  * provoked from adb, and the project has no ui-test-junit4 on the classpath, so
@@ -85,11 +85,10 @@ private fun Preview(exerciseName: String) {
         contentAlignment = Alignment.Center,
     ) {
         if (visible && offers.isNotEmpty()) {
-            EvolutionTreeDialog(
+            ProgressionFullScreen(
                 card = card,
                 offers = offers,
                 onEvolve = { visible = false },
-                onDecline = { visible = false },
                 onDismiss = { visible = false },
             )
         } else {

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  THE DUMBBELL STANDING UP - the wordmark's capital I.
+
+  The official mark's dumbbell, rotated onto its end, on a 100 x 174 viewport (so the collars are the top and bottom of
+  the letter and its foot sits on the baseline). Tinted with the text colour wherever it is drawn.
+
+  Owner, 2026-11-19: *"keep the current one but make it less thick so it still fits a bit more with the rest of the
+  font? Maybe give it a slight curve and not so abrupt"*. So the parts are thinner than the first cut - plate 28 deep
+  instead of 39, bar 18 wide instead of 22, collar 19 deep instead of the old slab - and every corner is a full round,
+  the same soft turn the face's letters have. The pieces still butt into each other by 1 unit so the letter reads as one
+  object rather than five.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="50dp"
+    android:height="87dp"
+    android:viewportWidth="100"
+    android:viewportHeight="174">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,4 H70 A8,8 0 0 1 78,12 V15 A8,8 0 0 1 70,23 H30 A8,8 0 0 1 22,15 V12 A8,8 0 0 1 30,4 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16,22 H84 A14,14 0 0 1 98,36 V36 A14,14 0 0 1 84,50 H16 A14,14 0 0 1 2,36 V36 A14,14 0 0 1 16,22 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50,49 H50 A9,9 0 0 1 59,58 V116 A9,9 0 0 1 50,125 H50 A9,9 0 0 1 41,116 V58 A9,9 0 0 1 50,49 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16,124 H84 A14,14 0 0 1 98,138 V138 A14,14 0 0 1 84,152 H16 A14,14 0 0 1 2,138 V138 A14,14 0 0 1 16,124 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,151 H70 A8,8 0 0 1 78,159 V162 A8,8 0 0 1 70,170 H30 A8,8 0 0 1 22,162 V159 A8,8 0 0 1 30,151 Z" />
+</vector>

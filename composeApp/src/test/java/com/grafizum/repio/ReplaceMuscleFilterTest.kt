@@ -163,7 +163,7 @@ class ReplaceMuscleFilterTest {
      * of the viewport at all. The old scroll was a workaround for the row living inside the capped
      * block, which is exactly what the owner asked to stop.
      */
-    private fun openFilter() = chip("muscle_filter_toggle").performClick()
+    private fun openFilter() = chip("muscle_filter_toggle").performScrollTo().performClick()
 
     private fun chip(tag: String) = composeTestRule.onNodeWithTag(tag)
 
@@ -180,7 +180,9 @@ class ReplaceMuscleFilterTest {
      * is no scrollable to reach through), which is why the two helpers are separate rather than one
      * guessed call.
      */
-    private fun pickRow(tag: String) = chip(tag).performClick()
+    // Since 2026-11-12 the dialog's header (search + both filters) scrolls as ONE area above a
+    // list that keeps its room, so every chip may be below the header's fold: scroll, then tap.
+    private fun pickRow(tag: String) = chip(tag).performScrollTo().performClick()
 
     // ---------------------------------------------------------------- compact
 
@@ -203,9 +205,11 @@ class ReplaceMuscleFilterTest {
         // THE NAME IS NOW ALSO DRAWN, in its own node beside the glyph (owner, 2026-10-16), which
         // is why that label carries a tag of its own: this slot is still the glyph, and only the
         // glyph, so both readings coexist rather than one replacing the other.
+        // It opens on the replaced exercise's PRECISE muscle (owner, 2026-11-12), and the glyph is
+        // that muscle's part - Back - so the name it carries is the precise muscle.
         assertEquals(
             "the collapsed row's glyph does not name the muscle the list is filtered to",
-            REPLACED_TOPIC, shownMuscle()
+            REPLACED_MUSCLE, shownMuscle()
         )
         assertNull(
             "the value slot is still drawing the group's NAME as text, not its glyph",
@@ -216,7 +220,7 @@ class ReplaceMuscleFilterTest {
         // is the same call the value slot makes.
         assertEquals(
             R.drawable.ic_muscle_back,
-            muscleGroupIconRes(REPLACED_TOPIC)
+            muscleGroupIconRes(REPLACED_MUSCLE)
         )
         // Every choice is behind the toggle: nothing of the vocabulary is on screen yet.
         chip("muscle_filter_precise_row").assertDoesNotExist()
@@ -285,7 +289,7 @@ class ReplaceMuscleFilterTest {
         assertEquals(
             "the collapsed row does not name the muscle it filters by, so the reading the owner " +
                 "asked for on 2026-10-16 is gone again",
-            REPLACED_TOPIC,
+            REPLACED_MUSCLE,
             chip("muscle_filter_value_label").fetchSemanticsNode()
                 .config.getOrNull(SemanticsProperties.Text)
                 ?.joinToString("") { it.text }
@@ -325,6 +329,9 @@ class ReplaceMuscleFilterTest {
         )
 
         openFilter()
+        // The header scrolls since 2026-11-12, so bring the precise block into view before
+        // measuring it - a clipped node reports an empty box.
+        chip("muscle_filter_precise_row").performScrollTo()
         val broad = chip("muscle_chip_$REPLACED_TOPIC").fetchSemanticsNode().boundsInRoot
         val precise = chip("muscle_filter_precise_row").fetchSemanticsNode().boundsInRoot
         assertTrue(
@@ -365,8 +372,9 @@ class ReplaceMuscleFilterTest {
         chip("muscle_chip_precise_Biceps").assertDoesNotExist()
         // "Any" is a visible choice rather than the absence of one.
         chip("muscle_chip_any").assertExists()
-        // The filter STARTS on the replaced exercise's own body part, and says so.
-        chip("muscle_chip_$REPLACED_TOPIC").assertIsSelected()
+        // The filter STARTS on the replaced exercise's own PRECISE muscle (owner, 2026-11-12:
+        // "not only selected for the muscle group but also for the precise muscle"), and says so.
+        chip("muscle_chip_precise_$REPLACED_MUSCLE").assertIsSelected()
     }
 
     // ----------------------------------------------------------------- honest
@@ -385,9 +393,10 @@ class ReplaceMuscleFilterTest {
         openFilter()
 
         assertEquals(
-            "the dialog does not open on the replaced exercise's own body part",
-            expectedPool(REPLACED_TOPIC), shownCount()
+            "the dialog does not open on the replaced exercise's own precise muscle",
+            expectedPool(REPLACED_MUSCLE), shownCount()
         )
+        assertTrue("the spinal-erector pool is empty", expectedPool(REPLACED_MUSCLE) > 0)
         assertTrue("the back pool is empty", expectedPool(REPLACED_TOPIC) > 0)
 
         pick("muscle_chip_precise_Lats")
@@ -537,5 +546,39 @@ class ReplaceMuscleFilterTest {
             "Triceps", shownMuscle()
         )
         chip("muscle_filter_precise_row").assertDoesNotExist()
+    }
+
+    /**
+     * THE OPEN FILTER BUYS ITS ROOM FROM THE LIST.
+     *
+     * The contract this test was written against (owner, 2026-11-12) was "the list still shows
+     * 3.5 cards while a filter is open, and the header scrolls". That is what produced the owner's
+     * 2026-11-21 report: with the header capped, the muscle panel opened into a six-dp sliver of
+     * chips, and the tabs looked broken. The list keeps ONE card while a filter is open now, and
+     * the open panel is drawn fully (it caps and scrolls itself, with the fold fade). So the
+     * assertions are inverted on purpose: the closed list is the roomy one, and an open filter
+     * may no longer starve itself.
+     */
+    @Test
+    fun anOpenFilterTakesItsRoomFromTheListNotFromItsOwnChips() {
+        render()
+        val density = composeTestRule.density.density
+        fun listHeightDp() =
+            composeTestRule.onNodeWithTag("replace_alternatives_list").fetchSemanticsNode().boundsInRoot.height / density
+
+        val closed = listHeightDp()
+        openFilter()
+        chip("equipment_filter_toggle").performScrollTo().performClick()
+        val open = listHeightDp()
+        assertTrue(
+            "with both filters open the alternatives list is ${"%.0f".format(open)}dp tall - " +
+                "it must still show a card, not vanish",
+            open >= 110f - 1f
+        )
+        assertTrue(
+            "the filters must take their height from the list " +
+                "(${"%.0f".format(closed)}dp closed, ${"%.0f".format(open)}dp open)",
+            closed > open
+        )
     }
 }

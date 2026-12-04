@@ -107,6 +107,7 @@ import com.grafizum.repio.data.WorkoutTemplates
 import com.grafizum.repio.ui.components.ExpandableExerciseCard
 import com.grafizum.repio.ui.components.ExerciseEditDialog
 import com.grafizum.repio.ui.components.MuscleGroupBadge
+import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.ui.components.ReplaceExerciseDialog
 import com.grafizum.repio.ui.components.SearchableExerciseField
 import com.grafizum.repio.ui.components.ThemedToast
@@ -130,10 +131,21 @@ fun WorkoutScreen(
     onBack: (() -> Unit)? = null,
     initialShowAddDialog: Boolean = false,
     onAddDialogDismissed: (() -> Unit)? = null,
-    onCustomClick: (() -> Unit)? = null
+    onCustomClick: (() -> Unit)? = null,
+    /**
+     * The exercise whose card My Workout's pencil asked to open. Same one-shot shape as
+     * [initialShowAddDialog]: the host hands the name over, this screen opens that card and
+     * calls [onExpandHandled], and the host clears its request.
+     */
+    expandExerciseName: String? = null,
+    onExpandHandled: (() -> Unit)? = null
 ) {
     val allExercises by viewModel.allRoutineExercises.collectAsState()
     val workoutState by viewModel.workoutNowState.collectAsState()
+    // THE ROW'S LEVEL AND STAGE ARE READ STRAIGHT FROM THE STORE, so nothing in this screen used
+    // to recompose when one was written: a tap on a Roman step stored the new stage and the card
+    // kept drawing the old one. Collected here so the reads below are keyed on it.
+    val progressionRevision by viewModel.progressionRevision.collectAsState()
     val isDeveloper = LocalDeveloperSkin.current
     val today = remember { getTodayDayOfWeek() }
     val allAvailableExercises by viewModel.allAvailableExercises.collectAsState()
@@ -164,6 +176,26 @@ fun WorkoutScreen(
     var showTemplatesSheet by remember { mutableStateOf(false) }
     var pendingTemplate by remember { mutableStateOf<WorkoutTemplate?>(null) }
     var expandedExerciseId by remember { mutableStateOf<Long?>(null) }
+    // The exercise whose LEVEL SHEET is open, opened from the expanded row's Levels button.
+    var levelsFor by remember { mutableStateOf<String?>(null) }
+
+    // AN EDITOR IS ABOUT A ROW THAT STILL EXISTS.
+    //
+    // Owner, 2026-12-02: *"When replacing an exercise with another one, it shows the edit screen
+    // already ... Make sure that the edit screen is not shown when replacing an exercise and when
+    // saving."* A replace does not edit the row in place - it deletes it and inserts the picked
+    // movement (see [WorkoutRepository.replaceExercise]), so an editor opened on the row that just
+    // left is a form for an id nothing owns any more: it draws the movement the user replaced, its
+    // Save updates no row, and it has to be dismissed before the new exercise can be edited. It
+    // now closes itself the moment its row is gone, which is the one place both hosts can promise
+    // "the edit screen is never shown for an exercise that is being replaced". A NEAR-NEW row
+    // (id 0, only ever an add) has no row to lose, and the empty-day case is a real deletion.
+    androidx.compose.runtime.LaunchedEffect(allExercises, editingExercise) {
+        val open = editingExercise ?: return@LaunchedEffect
+        if (open.id != 0L && allExercises.none { it.id == open.id }) {
+            editingExercise = null
+        }
+    }
 
     var isSelectionMode by remember { mutableStateOf(false) }
     val selectedExerciseIds = remember { mutableStateListOf<Long>() }
@@ -189,6 +221,21 @@ fun WorkoutScreen(
         }
     }
 
+    // THE CARD MY WORKOUT'S PENCIL ASKED FOR opens itself.
+    //
+    // Declared AFTER the day-reset effect above on purpose: both run on the first
+    // composition, and the reset would otherwise close the card this one just opened. The
+    // match is by name within the day already on screen - the pencil sits on the live card
+    // of that same day, so there is no day to switch to first.
+    androidx.compose.runtime.LaunchedEffect(expandExerciseName, allExercises) {
+        val requested = expandExerciseName ?: return@LaunchedEffect
+        val match = allExercises.firstOrNull {
+            it.name == requested && it.dayOfWeek == workoutState.selectedDayOfWeek
+        } ?: return@LaunchedEffect
+        expandedExerciseId = match.id
+        onExpandHandled?.invoke()
+    }
+
     // While in selection mode, the system back button exits selection mode
     // instead of navigating away from the edit screen.
     BackHandler(enabled = isSelectionMode) {
@@ -209,7 +256,7 @@ fun WorkoutScreen(
             ) {
                 Text(
                     text = getString("workout_templates"),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                    style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
                 )
                 Text(
                     text = getString("switch_program_text"),
@@ -457,8 +504,17 @@ fun WorkoutScreen(
                     val spacing = with(density) { 16.dp.toPx() }
 
                     // The neighbours' heights, read from the VISIBLE list - the only place a
-                    // row's measured size is known. A neighbour that is not composed reports
-                    // null and the step is refused rather than guessed at.
+                    // row's measured size is known. A neighbour that is not composed is not
+                    // evidence of anything: DRAGGING UP out of the visible window used to be
+                    // refused outright because the card above was no longer composed
+                    // (owner, 2026-11-21: *"reordering those doesn't move the list upward … it
+                    // works for downwards … but not the opposite"*), and the refusal made the
+                    // gesture look dead in exactly that direction. The held card's own measured
+                    // height is the honest fallback - every card in this list is built from the
+                    // same template - and only when nothing at all is measured is the step
+                    // refused.
+                    val ownSize = listState.layoutInfo.visibleItemsInfo
+                        .find { it.key == exerciseId }?.size
                     val nextSize = listState.layoutInfo.visibleItemsInfo
                         .find { it.key == reorderedList.getOrNull(currentIndex + 1)?.id }?.size
                     val prevSize = listState.layoutInfo.visibleItemsInfo
@@ -468,8 +524,8 @@ fun WorkoutScreen(
                         index = currentIndex,
                         travel = dragOffsetY + travel,
                         listSize = reorderedList.size,
-                        nextSize = nextSize,
-                        prevSize = prevSize,
+                        nextSize = nextSize ?: ownSize,
+                        prevSize = prevSize ?: ownSize,
                         spacing = spacing
                     )
                     dragOffsetY = stepped.offset
@@ -482,16 +538,25 @@ fun WorkoutScreen(
                 }
 
                 fun moveExerciseByDrag(exerciseId: Long, fingerYInItem: Float, dragDelta: Float) {
-                    // WHERE THE FINGER IS, recorded for the glide loop: its local Y
-                    // inside the card plus the card's current LAYOUT offset (never its
-                    // painted offset, which the drag itself moves). A move event is the
-                    // only place that local Y is known — and a finger HELD at a border
-                    // sends no further events — so the loop reads this reading every
-                    // frame rather than re-asking a gesture that has gone quiet.
-                    draggingFingerY = listState.layoutInfo.visibleItemsInfo
-                        .firstOrNull { it.key == exerciseId }?.offset?.toFloat()
-                        ?.plus(fingerYInItem)
-                        ?: Float.NaN
+                    // WHERE THE FINGER IS, recorded for the glide loop. A move event is the
+                    // only place that local Y is known — and a finger HELD at a border sends
+                    // no further events — so the loop reads this reading every frame rather
+                    // than re-asking a gesture that has gone quiet.
+                    //
+                    // IT INCLUDES THE CARD'S PAINTED OFFSET. Leaving that out was the upward
+                    // half of the 2026-11-21 report: the card is painted at its layout offset
+                    // PLUS `dragOffsetY`, so during an upward drag the reading sat |dragOffsetY|
+                    // px BELOW the finger and the top band could not be entered without the
+                    // finger leaving the screen — the list therefore never glided upwards and
+                    // the held card never reached the slots above it. Downwards the same error
+                    // pushed the reading INTO the bottom band early, which is why that direction
+                    // felt like it worked. See [draggedFingerYInViewport].
+                    draggingFingerY = draggedFingerYInViewport(
+                        itemTopInViewport = listState.layoutInfo.visibleItemsInfo
+                            .firstOrNull { it.key == exerciseId }?.offset?.toFloat(),
+                        fingerYInItem = fingerYInItem,
+                        paintedOffsetY = dragOffsetY
+                    )
 
                     travelDraggedItem(exerciseId, dragDelta)
                 }
@@ -580,10 +645,20 @@ fun WorkoutScreen(
                                     else -> targetDay
                                 }
 
-                                val focus = if (dayExercisesList.isNotEmpty()) {
-                                    dayExercisesList.map { effectiveMuscleGroup(it.name, it.muscleGroup) }
-                                        .map { com.grafizum.repio.ui.components.translateMuscleGroup(it) }
+                                // THE MUSCLE LOOKUP IS REMEMBERED. It is a map over every exercise
+                                // of the day (each one a catalog round-trip), and it used to run on
+                                // EVERY recomposition of this screen - including each one a drag
+                                // produces as `dragOffsetY`/`reorderedList` change. The day list is
+                                // the only input, so it is the only key; the label translation
+                                // stays outside because it is a composable read.
+                                val muscleKeys = remember(dayExercisesList) {
+                                    dayExercisesList
+                                        .map { effectiveMuscleGroup(it.name, it.muscleGroup) }
                                         .distinct()
+                                }
+                                val focus = if (muscleKeys.isNotEmpty()) {
+                                    muscleKeys
+                                        .map { com.grafizum.repio.ui.components.translateMuscleGroup(it) }
                                         .joinToString(", ")
                                 } else {
                                     getString("rest_recovery_day")
@@ -592,7 +667,7 @@ fun WorkoutScreen(
                                 Column(modifier = Modifier.fillMaxWidth()) {
                                     Text(
                                         text = dayName,
-                                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                                        style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
                                     )
                                     Text(
                                         text = focus,
@@ -790,9 +865,37 @@ fun WorkoutScreen(
                                     if (checked) selectedExerciseIds.add(exercise.id)
                                     else selectedExerciseIds.remove(exercise.id)
                                 },
-                                onEdit = { editingExercise = exercise },
+                                // ONE EXERCISE DIALOG AT A TIME. Opening the editor drops the
+                                // replace picker and the add form, so the two can never stack - the
+                                // replace path and the edit path used to be independent booleans
+                                // and a dialog left over from one could survive into the other.
+                                onEdit = {
+                                    showAddDialog = false
+                                    replacingExercise = null
+                                    editingExercise = exercise
+                                },
+                                // THE LEVEL, IN THE ROW ITSELF. Owner, 2026-11-19: with the
+                                // Edit button turned into a Levels button, the rung is switched
+                                // here with the same arrows the live card's pencil opens.
+                                stage = remember(progressionRevision, exercise.name) {
+                                    viewModel.currentProgressionState(exercise.name)?.stage
+                                },
+                                maxLevel = remember(progressionRevision, exercise.name) {
+                                    viewModel.progressionMaxLevel(exercise.name)
+                                },
+                                onOpenLevels = { levelsFor = exercise.name },
+                                onLevelChange = { level ->
+                                    viewModel.setExerciseLevelFromEditor(exercise.name, level)
+                                },
+                                onStageChange = { level, stage ->
+                                    viewModel.setExerciseStateFromEditor(exercise.name, level, stage)
+                                },
                                 onDelete = { exerciseToDelete = exercise },
-                                onReplace = { replacingExercise = exercise },
+                                onReplace = {
+                                    editingExercise = null
+                                    showAddDialog = false
+                                    replacingExercise = exercise
+                                },
                                 onSaveVideoUrl = { newUrl ->
                                     viewModel.saveExercise(exercise.copy(videoUrl = newUrl))
                                 },
@@ -808,7 +911,19 @@ fun WorkoutScreen(
                                 // printing it as one is the "it shows the setup default, not
                                 // mine" report.
                                 levelManaged = viewModel.isExerciseLevelManaged(exercise.name),
+                                // Re-read on every progression write: the reads ABOVE are keyed on
+                                // [progressionRevision], and that re-runs this whole call.
                                 level = viewModel.storedProgressionLevel(exercise.name),
+                                // WHAT THE EXPANDED CARD DRAWS FOR AN UNCHOSEN ROW. Owner,
+                                // 2026-12-03: a new exercise showed no rung, no load and no reps
+                                // until it had been saved once. The label still says "New" (see
+                                // [level] above - the derived level is not the user's choice), but
+                                // the card now steps through the starter prescription the system
+                                // would give it, so there is something to read the moment the row
+                                // exists: same engine call that prescribes a first session.
+                                starterState = remember(progressionRevision, exercise.name) {
+                                    viewModel.currentProgressionState(exercise.name)
+                                },
                                 modifier = (if (isDragging) {
                                     Modifier.graphicsLayer {
                                         translationY = dragOffsetY
@@ -816,8 +931,13 @@ fun WorkoutScreen(
                                         scaleY = 1.05f
                                         alpha = 0.8f
                                     }.zIndex(1f)
-                                } else {
+                                } else if (draggingItemId == null) {
+                                    // No placement animation while ANY card is held: the
+                                    // animation and the drag both move rows, and running them
+                                    // together is what made an upward drag read as a jump.
                                     Modifier.animateItem()
+                                } else {
+                                    Modifier
                                 }).then(cardDragModifier)
                             )
                         }
@@ -883,6 +1003,10 @@ fun WorkoutScreen(
             exercise = editingExercise,
             dayOfWeek = workoutState.selectedDayOfWeek,
             themeKey = themeOption,
+            // The day's own movements: listed, dimmed, labelled "already in use", unpickable.
+            inUseNamesForDay = { day ->
+                allExercises.filter { it.dayOfWeek == day }.map { it.name }.toSet()
+            },
             // THE LEVEL FACTS ARE RESOLVED BY NAME, inside the dialog. That is what
             // lets the ADD form (`editingExercise == null`) show the level list: the
             // dialog passes the name the user has picked in its own search field, and
@@ -911,9 +1035,10 @@ fun WorkoutScreen(
             onLevelChange = { levelName, level ->
                 viewModel.setExerciseLevelFromEditor(levelName, level)
             },
-            // A Roman numeral picked under a level: level AND stage in one write.
-            onStageChange = { levelName, level, stage ->
-                viewModel.setExerciseStateFromEditor(levelName, level, stage)
+            // A Roman numeral picked under a level: level AND stage in one write, clamped
+            // against the ladder of the set count the card was drawing.
+            onStageChange = { levelName, level, stage, setCount ->
+                viewModel.setExerciseStateFromEditor(levelName, level, stage, setCount)
             },
             onOpenLevelLadder = { levelName -> editorLevelLadder = levelName },
             // Leaving through Cancel puts the level, the stage and the lock back
@@ -954,6 +1079,18 @@ fun WorkoutScreen(
                 onDismiss = { editorLevelLadder = null }
             )
         }
+    }
+
+    // THE LEVEL SHEET, from the expanded row's Levels button: the same dialog the live
+    // card's level entry opens (rows that expand into their steps), opened as an edit
+    // pass so a row can be picked and written.
+    levelsFor?.let { name ->
+        LevelDetailsDialog(
+            viewModel = viewModel,
+            exerciseName = name,
+            fromEditorEditPass = true,
+            onDismiss = { levelsFor = null }
+        )
     }
 
     exerciseToDelete?.let { exercise ->
@@ -1169,6 +1306,11 @@ fun WorkoutScreen(
             exercise = exercise,
             userEquipmentCategories = viewModel.userEquipmentCategories(),
             userGrantedTags = viewModel.userGrantedEquipmentTags(),
+            // Everything else the same day trains - the replaced row is already out of the list.
+            inUseNames = allExercises
+                .filter { it.dayOfWeek == exercise.dayOfWeek && it.id != exercise.id }
+                .map { it.name }
+                .toSet(),
             onDismiss = { replacingExercise = null },
             onReplace = { name, muscleGroup ->
                 // Swap the original for the picked exercise, in its slot. The new
@@ -1356,6 +1498,8 @@ data class DragTravel(val index: Int, val offset: Float)
  *
  * A neighbour whose height is unknown ([nextSize]/[prevSize] null, because the row is not composed)
  * refuses the step rather than inventing a threshold, and either end of the list refuses it too.
+ * The caller passes the held card's own measured height in that case, so a drag out of the visible
+ * window still travels; only a drag with nothing measured at all is refused.
  * The leftover travel is deliberately allowed to exceed a row: it is the painted offset, and
  * consuming a whole row per step is what keeps the card under the finger.
  */
@@ -1370,12 +1514,49 @@ fun exerciseDragTravel(
     if (index < 0 || listSize <= 0) return DragTravel(index, travel)
     if (travel > 0f && index < listSize - 1 && nextSize != null) {
         val threshold = (nextSize + spacing) / 2f
-        if (travel > threshold) return DragTravel(index + 1, travel - (nextSize + spacing))
+        if (travel > threshold) {
+            // THE LEFTOVER STAYS INSIDE THE MIDPOINT BAND. A swap used to return the whole
+            // overshoot, which can be larger than the NEXT row when the neighbour heights
+            // differ: the next event then tested that leftover against the opposite branch and
+            // stepped straight back, so the card flickered between two slots and looked like it
+            // had been dropped while the finger was still down (owner, 2026-11-21: *"drag and
+            // dropping downwards works but not upwards, it glitches out and gets dropped"*).
+            // Clamping to half the crossed row is also the honest painted offset: half a row is
+            // the furthest a card can be from the slot it occupies.
+            val leftover = travel - (nextSize + spacing)
+            return DragTravel(index + 1, leftover.coerceIn(-threshold, threshold))
+        }
     } else if (travel < 0f && index > 0 && prevSize != null) {
         val threshold = -(prevSize + spacing) / 2f
-        if (travel < threshold) return DragTravel(index - 1, travel + (prevSize + spacing))
+        if (travel < threshold) {
+            val leftover = travel + (prevSize + spacing)
+            return DragTravel(index - 1, leftover.coerceIn(threshold, -threshold))
+        }
     }
     return DragTravel(index, travel)
+}
+
+/**
+ * The finger's Y in the list's viewport, for the edge-glide band.
+ *
+ * The card is PAINTED at its layout top plus [paintedOffsetY] — the drag's own translation — so the
+ * finger's viewport position is that sum plus [fingerYInItem], the pointer's local Y inside the
+ * card. Omitting [paintedOffsetY] does not look like a bug in either direction on its own; it makes
+ * the reading lag the finger by the drag distance, which is BELOW the finger during an upward drag
+ * (the top band becomes unreachable) and ABOVE it during a downward one (the bottom band triggers
+ * early). That asymmetry is the whole of "down works, up does not".
+ *
+ * A card missing from the visible list reports null and the answer is NaN — "not placed yet" —
+ * which the glide treats as "no direction".
+ */
+fun draggedFingerYInViewport(
+    itemTopInViewport: Float?,
+    fingerYInItem: Float,
+    paintedOffsetY: Float
+): Float = if (itemTopInViewport == null) {
+    Float.NaN
+} else {
+    itemTopInViewport + paintedOffsetY + fingerYInItem
 }
 
 fun exerciseDragAutoScrollDelta(

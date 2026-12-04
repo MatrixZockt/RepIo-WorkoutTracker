@@ -23,6 +23,31 @@ object NotificationHelper {
     private const val CHANNEL_ID = "rest_timer_channel"
     private const val NOTIFICATION_ID = 1001
 
+    /**
+     * THE INTENT A NOTIFICATION OPENS, AND WHY IT IS NOT `getLaunchIntentForPackage`.
+     *
+     * Owner, 2026-12-02 (board task_122s0a6h591t112s68484o0h): *"When clicking on the
+     * notification bar to open the app, the theme automatically switch back to default
+     * white and beige."* It did, and this is the mechanism: every colour theme has its own
+     * launcher entry ([com.grafizum.repio.ThemeLauncherEntry] subclasses, one per icon,
+     * because an activity-alias cannot carry a themed splash), and only BEIGE is enabled
+     * in the manifest. The package launch intent resolves to whichever entry that is - the
+     * default one - and that entry hands [com.grafizum.repio.MainActivity] its own
+     * `EXTRA_THEME_KEY`, which the activity writes into the stored preference silently
+     * because the hand-off is normally the honest source of truth for a launcher tap.
+     *
+     * A notification tap is not a launcher tap. It must open the app in the theme the user
+     * chose and change nothing, so this intent names MainActivity DIRECTLY (it is enabled
+     * and exported for exactly this) and carries no theme extra at all.
+     */
+    private fun appOpenIntent(context: Context): Intent =
+        Intent(context, com.grafizum.repio.MainActivity::class.java).apply {
+            action = Intent.ACTION_MAIN
+            addCategory(Intent.CATEGORY_LAUNCHER)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            setPackage(context.packageName)
+        }
+
     private const val UPDATE_CHANNEL_ID = "app_update_channel"
     private const val UPDATE_NOTIFICATION_ID = 1005
     private const val MOTIVATION_CHANNEL_ID = "motivation_channel"
@@ -85,15 +110,8 @@ object NotificationHelper {
 
         createUpdateNotificationChannel(context)
 
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        val launchIntent = appOpenIntent(context).apply {
             putExtra("START_UPDATE_FLOW", true)
-        } ?: Intent(context, com.grafizum.repio.MainActivity::class.java).apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("START_UPDATE_FLOW", true)
-            setPackage(context.packageName)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -224,15 +242,8 @@ object NotificationHelper {
 
         createMotivationNotificationChannel(context)
 
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        val launchIntent = appOpenIntent(context).apply {
             putExtra("TARGET_SCREEN", "workout")
-        } ?: Intent(context, com.grafizum.repio.MainActivity::class.java).apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("TARGET_SCREEN", "workout")
-            setPackage(context.packageName)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -309,15 +320,8 @@ object NotificationHelper {
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
 
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        val launchIntent = appOpenIntent(context).apply {
             putExtra("TARGET_SCREEN", "workout")
-        } ?: Intent(context, com.grafizum.repio.MainActivity::class.java).apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("TARGET_SCREEN", "workout")
-            setPackage(context.packageName)
         }
         val pendingIntent = PendingIntent.getActivity(
             context,

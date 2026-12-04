@@ -19,5 +19,24 @@
             android:name="com.grafizum.repio.DebugEvolutionPreviewActivity"
             android:exported="true"
             android:theme="@style/Theme.App.PostSplash.Beige" />
+        <!-- The progression rail: the A x C card, the gravity arrow and the magnetic snap, to feel. -->
+        <activity
+            android:name="com.grafizum.repio.DebugProgressionPreviewActivity"
+            android:exported="true"
+            android:theme="@style/Theme.App.PostSplash.Beige" />
+        <!-- The dumbbell that stands in for the I, five ways, for the owner to pick one. -->
+        <activity
+            android:name="com.grafizum.repio.DebugDumbbellReviewActivity"
+            android:exported="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.App.PostSplash.Beige" />
+        <!-- The beige mark on its own, for holding against the website's SVG. -->
+        <activity
+            android:name="com.grafizum.repio.DebugLogoPreviewActivity"
+            android:exported="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.App.PostSplash.Beige" />
     </application>
 </manifest>

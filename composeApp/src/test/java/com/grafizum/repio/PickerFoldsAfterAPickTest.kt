@@ -73,19 +73,23 @@ class PickerFoldsAfterAPickTest {
 
     /**
      * ...and the editor titles the movement above its levels, where the choice has to be readable.
+     *
+     * THE LEVEL CONTROL IS A STEPPER NOW. Owner, 2026-11-19: the editor shows ONE level with its
+     * numbers instead of the whole list, so the probe is the stepper's call site. The rule this
+     * case exists for is unchanged: whatever draws the levels must sit BELOW the exercise's name.
      */
     @Test
     fun theEditorTitlesTheChosenExerciseAboveItsLevels() {
         val title = components.indexOf("editor_level_exercise_title")
-        // THE CALL, NOT THE DEFINITION. `LevelPickerCard(` also matches the composable's own
+        // THE CALL, NOT THE DEFINITION. `LevelStepperCard(` also matches the composable's own
         // declaration, which sits far above the editor in this file - comparing against that made
         // this case fail on a source that was correct.
         val levels = components.indexOf(
-            "LevelPickerCard(\n                        options = levelData.options"
+            "LevelStepperCard(\n                            levelName = levelName"
         )
         assertTrue("the editor no longer titles the exercise above its levels", title > 0)
         assertTrue(
-            "the editor does not call LevelPickerCard with the level data any more, so this case " +
+            "the editor does not call LevelStepperCard with the level data any more, so this case " +
                 "cannot tell where the title sits relative to the levels",
             levels > 0
         )

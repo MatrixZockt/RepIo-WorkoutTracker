@@ -1,5 +1,6 @@
 package com.grafizum.repio.data
 
+import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
@@ -23,6 +24,193 @@ object ProgressionEngine {
 
     /** The three difficulties a user picks in setup, mapped to the CSV columns. */
     enum class Difficulty { EASY, MEDIUM, HARD }
+
+    // ------------------------------------------------------------------
+    // WHO IS LIFTING - the owner's 2026-11-11 ask: "show a section for female or
+    // male or not given and also for the body weight so that the user can input
+    // personal details for the exercise to change".
+    //
+    // Every load top in the data is the Advanced tier for an 80 kg MAN, and
+    // HumanCeiling.femaleLoad carries the same tier for a 65 kg WOMAN
+    // (tools/exercise-db/strength_standards.py). The profile only chooses which
+    // top a ladder climbs to and scales it for bodyweight; start levels, the hard
+    // cap and the tier colours are all shares of that top, so they follow.
+    //
+    // "Not given" is the reference lifter - exactly what the app did before.
+    // ------------------------------------------------------------------
+
+    enum class Sex(val id: String) {
+        FEMALE("female"), MALE("male"), NOT_GIVEN("");
+
+        companion object {
+            fun fromId(id: String?): Sex = entries.firstOrNull { it.id == id && id.isNotEmpty() } ?: NOT_GIVEN
+        }
+    }
+
+    data class LifterProfile(val sex: Sex = Sex.NOT_GIVEN, val bodyweightKg: Double? = null) {
+        companion object {
+            /** The lifter the data is authored for: no sex given, no bodyweight. */
+            val REFERENCE = LifterProfile()
+        }
+    }
+
+    /**
+     * The active lifter. Set by the view model from the user's settings; tests that
+     * change it put [LifterProfile.REFERENCE] back afterwards.
+     */
+    @Volatile
+    var profile: LifterProfile = LifterProfile.REFERENCE
+
+    /** The bodyweight Strength Level's tables are read at: 80 kg men, 65 kg women. */
+    const val REFERENCE_BODYWEIGHT_MALE_KG = 80.0
+    const val REFERENCE_BODYWEIGHT_FEMALE_KG = 65.0
+
+    /**
+     * Strength scales with bodyweight to the power 2/3, not linearly - muscle
+     * cross-section grows as mass^(2/3) (allometric scaling; Jaric 2002, and the
+     * same shape Strength Level's own per-bodyweight tables follow: its advanced
+     * male deadlift is 153 / 196 / 232 kg at 60 / 80 / 100 kg, against 162 / 196 /
+     * 227 kg predicted). Clamped, because a bodyweight far outside the tables' range
+     * is not something a power law should extrapolate.
+     */
+    private const val BODYWEIGHT_EXPONENT = 2.0 / 3.0
+    private const val BODYWEIGHT_FACTOR_MIN = 0.75
+    private const val BODYWEIGHT_FACTOR_MAX = 1.35
+
+    /** The bodyweights the settings accept, in kilograms; anything outside is a typo. */
+    val BODYWEIGHT_RANGE_KG: ClosedFloatingPointRange<Double> = 30.0..250.0
+
+    /** The women's Olympic bar: 15 kg (IWF), where the men's is 20 kg. */
+    private const val WOMENS_BAR_KG = 15.0
+    private const val MENS_BAR_KG = 20.0
+
+    fun bodyweightFactor(p: LifterProfile = profile): Double {
+        val bw = p.bodyweightKg ?: return 1.0
+        if (bw <= 0.0) return 1.0
+        val ref = if (p.sex == Sex.FEMALE) REFERENCE_BODYWEIGHT_FEMALE_KG else REFERENCE_BODYWEIGHT_MALE_KG
+        return Math.pow(bw / ref, BODYWEIGHT_EXPONENT).coerceIn(BODYWEIGHT_FACTOR_MIN, BODYWEIGHT_FACTOR_MAX)
+    }
+
+    private fun isKilogramLoad(entry: ProgressionEntry): Boolean =
+        entry.unit.startsWith("kg") && entry.unit != "kg_total_load"
+
+    /**
+     * The ladder's first rung for the active lifter: the row's own floor, except
+     * that a woman's empty Olympic bar weighs 15 kg, not 20.
+     */
+    fun floorLoad(entry: ProgressionEntry): Double? {
+        val base = entry.level1 ?: return null
+        if (profile.sex == Sex.FEMALE && entry.unit == "kg_total_barbell" && base == MENS_BAR_KG) {
+            return WOMENS_BAR_KG
+        }
+        return base
+    }
+
+    /**
+     * The ladder's max for the active lifter, in the row's own unit: the female
+     * Advanced top for a woman, scaled for bodyweight when one is given, and put
+     * back on the row's own grid (floor + k x step, never fewer than four rungs).
+     * Pin stacks, bands, seconds and added-load rows are the machine's or the
+     * clock's, not the lifter's, so they keep the authored top.
+     */
+    fun ceilingLoad(entry: ProgressionEntry): Double? {
+        val authored = entry.ceiling?.load ?: return null
+        if (!isKilogramLoad(entry)) return authored
+        val p = profile
+        val sexed = if (p.sex == Sex.FEMALE) entry.ceiling.femaleLoad ?: authored else authored
+        val factor = bodyweightFactor(p)
+        if (p.sex != Sex.FEMALE && factor == 1.0) return authored
+        val floor = floorLoad(entry) ?: return sexed
+        val step = rawStep(entry) ?: return sexed * factor
+        val raw = sexed * factor
+        val k = kotlin.math.floor((raw - floor) / step + 1e-9).coerceAtLeast(3.0)
+        return floor + k * step
+    }
+
+    /** The ladder's own step before half-kilo quantisation; see [constantStepLadder]. */
+    private fun rawStep(entry: ProgressionEntry): Double? {
+        val declared = entry.increment?.takeIf { it > 0.0 }
+        val finestAuthored = entry.levelValues.zipWithNext { a, b -> b - a }.filter { it > 0.0 }.minOrNull()
+        val raw = listOfNotNull(declared, finestAuthored).minOrNull() ?: return null
+        return if (entry.unit.contains("kg")) ((raw / 0.5).roundToInt() * 0.5).coerceAtLeast(0.5) else raw
+    }
+
+    // ------------------------------------------------------------------
+    // STRENGTH TIERS - the colour of each level in the level list (owner,
+    // 2026-11-11: "split up into the categories ... beginner novice middle hard
+    // or also elite exactly as ... strengthlevel.com").
+    //
+    // The max rung IS the Advanced tier (its load is Strength Level's Advanced
+    // 1RM as a 12-rep load), so every other tier is a fraction of it, read off the
+    // exercise's own page in [StrengthTiers] - or the median over every lift the
+    // site publishes for an exercise it does not list. Elite starts where the
+    // site's Elite tier is, and the last rung the ladder lists (the hard cap) is
+    // always Elite.
+    // ------------------------------------------------------------------
+
+    enum class StrengthTier { BEGINNER, NOVICE, INTERMEDIATE, ADVANCED, ELITE }
+
+    /**
+     * The band a rung belongs to when the engine has no value to compare - a rep ladder or a timed
+     * row, where [strengthTierAt] answers null.
+     *
+     * Owner, 2026-11-21: *"make it for every level showing the group, beginner, intermediate,
+     * expert, advanced etc."*. A level list drawn from [strengthTierAt] alone left some rungs
+     * bandless, so the headers appeared for part of the ladder and not the rest. This is the
+     * positional rule the level sheet already falls back to: the listed rungs cut into five equal
+     * bands, which is what the guide's own strip draws. It never overrides a researched answer -
+     * it only fills the hole.
+     */
+    fun strengthTierByPosition(level: Int, maxLevel: Int): StrengthTier {
+        if (maxLevel <= 1) return StrengthTier.BEGINNER
+        val fraction = ((level - 1).toFloat() / (maxLevel - 1)).coerceIn(0f, 1f)
+        val bands = StrengthTier.entries
+        return bands[(fraction * bands.size).toInt().coerceIn(0, bands.lastIndex)]
+    }
+
+    /** [novice, intermediate, elite] as fractions of advanced, for the active lifter. */
+    fun tierFractions(entry: ProgressionEntry): FloatArray {
+        val row = StrengthTiers.BY_SLUG[entry.slug]
+        val female = profile.sex == Sex.FEMALE
+        val own = if (female) row?.female ?: row?.male else row?.male
+        if (own != null) return own
+        val reps = isRepLadder(entry)
+        return when {
+            reps && female -> StrengthTiers.REP_DEFAULT_FEMALE
+            reps -> StrengthTiers.REP_DEFAULT_MALE
+            female -> StrengthTiers.LOAD_DEFAULT_FEMALE
+            else -> StrengthTiers.LOAD_DEFAULT_MALE
+        }
+    }
+
+    /** True when the tier comes from the exercise's own Strength Level page. */
+    fun hasOwnTierStandard(entry: ProgressionEntry): Boolean = StrengthTiers.BY_SLUG[entry.slug]?.male != null
+
+    private fun tierValue(entry: ProgressionEntry, level: Int, unit: WeightUnit): Double? =
+        if (isRepLadder(entry)) repsAtLevel(entry, level).toDouble()
+        else valueAtLevelWithCeiling(entry, level, unit)
+
+    /** The strength tier [level] of [entry] reaches, or null outside the level system. */
+    fun strengthTierAt(entry: ProgressionEntry, level: Int, unit: WeightUnit = WeightUnit.KG): StrengthTier? {
+        if (!isProgressionReady(entry)) return null
+        val max = effectiveMaxLevel(entry, unit).coerceAtLeast(1)
+        val value = tierValue(entry, level, unit) ?: return null
+        val top = tierValue(entry, max, unit) ?: return null
+        if (top <= 0.0) return null
+        val (novice, intermediate, elite) = tierFractions(entry).let { Triple(it[0], it[1], it[2]) }
+        if (level >= max) {
+            val cap = hardCapLevel(entry, unit)
+            if (cap <= max) return StrengthTier.ADVANCED
+            val atCap = tierValue(entry, cap, unit) ?: return StrengthTier.ADVANCED
+            val eliteFrom = minOf(top * elite, atCap) - 1e-6
+            return if (level > max && value >= eliteFrom) StrengthTier.ELITE else StrengthTier.ADVANCED
+        }
+        return when {
+            value >= top * intermediate - 1e-6 -> StrengthTier.INTERMEDIATE
+            value >= top * novice - 1e-6 -> StrengthTier.NOVICE
+            else -> StrengthTier.BEGINNER
+        }
+    }
 
     /**
      * One exercise's state in the level system, persisted by the app
@@ -102,7 +290,36 @@ object ProgressionEngine {
         "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"
     )
 
-    fun stageName(stage: Int): String = ROMAN.getOrElse(stage - 1) { "" }
+    /** Subtraction pairs for stages past XIII, longest first. */
+    private val ROMAN_SUBTRACTIVE = listOf(
+        1000 to "M", 900 to "CM", 500 to "D", 400 to "CD",
+        100 to "C", 90 to "XC", 50 to "L", 40 to "XL",
+        10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I"
+    )
+
+    /**
+     * The Roman numeral of [stage] (1-based).
+     *
+     * The first thirteen numerals are the table above, unchanged. PAST XIII the numeral is
+     * BUILT rather than looked up: a four-set row walks seventeen stages (see [stageLadder]),
+     * and a table that stopped at XIII returned an empty string for XIV-XVII - the "the 12th
+     * rep level's Roman number is missing from the edit box" report. Every host (the stepper,
+     * the editor's stage boxes, the level sheet) goes through this one function, so the fix
+     * reaches all of them.
+     */
+    fun stageName(stage: Int): String {
+        if (stage < 1) return ""
+        ROMAN.getOrNull(stage - 1)?.let { return it }
+        var remaining = stage
+        val numeral = StringBuilder()
+        for ((value, symbol) in ROMAN_SUBTRACTIVE) {
+            while (remaining >= value) {
+                numeral.append(symbol)
+                remaining -= value
+            }
+        }
+        return numeral.toString()
+    }
 
     /**
      * The per-set reps the Roman pattern prescribes at [stage] (1-based), or
@@ -331,10 +548,22 @@ object ProgressionEngine {
      * through is a row nobody authored a ceiling for, so the coverage test
      * fails the build rather than letting one ship silently.
      */
-    fun repCeilingFor(entry: ProgressionEntry): Int =
-        stepLadder(entry)?.last
-            ?: RepCeilings.forSlug(entry.slug)
+    fun repCeilingFor(entry: ProgressionEntry): Int {
+        stepLadder(entry)?.let { return it.last }
+        val authored = RepCeilings.forSlug(entry.slug)
             ?: if (isCoreRepRow(entry)) CORE_REP_CEILING else STANDARD_REP_CEILING
+        if (profile.sex != Sex.FEMALE) return authored
+        // A WOMAN'S CEILING (2026-11-11): the authored number is the 80 kg man's,
+        // so it is scaled by Strength Level's own female/male ratio for the same
+        // movement (push-ups 31 / 60, sit-ups 73 / 84), or by the family median
+        // where the site does not list it - upper-body pushing and pulling ~0.6,
+        // core and legs ~0.8. Never below 12 (the first progression checkpoint),
+        // and a ceiling already under 12 stays where it is.
+        val factor = StrengthTiers.BY_SLUG[entry.slug]?.femaleRepFactor
+            ?: if (ExerciseCatalog.entryForId(entry.id)?.muscle in StrengthTiers.UPPER_BODY_MUSCLES)
+                StrengthTiers.FEMALE_REP_FACTOR_UPPER else StrengthTiers.FEMALE_REP_FACTOR_LOWER
+        return (authored * factor).roundToInt().coerceAtLeast(minOf(authored, REP_CHECKPOINTS.first()))
+    }
 
     /**
      * True when [entry]'s ceiling came from the authored table rather than the
@@ -454,10 +683,16 @@ object ProgressionEngine {
         // the rungs the owner named, so they are written down rather than derived - a formula that
         // happened to produce them would be one edit away from not doing so.
         if (level <= ramp.size) return ramp[level - 1].coerceAtMost(top).coerceAtLeast(1)
-        val raw = ramp.last() + repStepFor(entry) * (level - ramp.size)
+        val step = repStepFor(entry)
+        val rungs = repRungs(entry)
         // Past the top rung the climb continues: the max is a marker, not a wall
-        // (owner 2026-10-13). Below it the top still lands inside the ceiling.
-        return if (level <= repRungs(entry)) raw.coerceIn(floor, top) else raw.coerceAtLeast(top)
+        // (owner 2026-10-13). It continues FROM THE CEILING by one step a rung
+        // (2026-11-11): continuing the raw arithmetic instead jumped a 25-rep
+        // push-up straight to 32 - seven reps for one level, where every rung
+        // below it was five - and left no rung inside the hard cap at all.
+        if (level > rungs) return top + step * (level - rungs)
+        val raw = ramp.last() + step * (level - ramp.size)
+        return raw.coerceIn(floor, top)
     }
 
     /** How many rungs the ladder has: the ramp's, then the stepped ones up to the ceiling. */
@@ -610,9 +845,95 @@ object ProgressionEngine {
         stage: Int,
         setCount: Int
     ): List<Int> {
-        val reps = prescribedReps(entry, level, stage).orEmpty()
-        if (reps.isEmpty() || setCount <= reps.size) return reps
-        return reps + List(setCount - reps.size) { reps.last() }
+        if (setCount <= 0) return prescribedReps(entry, level, stage).orEmpty()
+        // A ROW THAT TRAINS FEWER SETS THAN THE PATTERN IS ASKED FOR FEWER TARGETS - the
+        // owner, 2026-11-20: *"when it does change, then inside the My Workout tab, make sure
+        // that the sets are actually adapted for if it's 2 sets, sets that it is only showing
+        // two times the repetition and not three times. It's been adapted for four sets but it
+        // hasn't been adapted for two sets"*. [stageRepsForSets] shapes the rung in both
+        // directions.
+        //
+        // AND IT IS THE ONLY LOOKUP THAT KNOWS THE STAGE IS SET-SHAPED. The old first line read
+        // the RAW pattern at [stage], so a four-set row's stages 14-17 (see [stageLadder]) had
+        // no row at all, returned an empty list, and the live card fell from the per-set banner
+        // to the plain summary - the "this exercise has a completely different reps card"
+        // report. [stageRepsForSets] maps the shaped step back to its base stage before reading
+        // the pattern.
+        return stageRepsForSets(entry, level, stage, setCount)
+    }
+
+    /**
+     * THE REPS FALL AS THE PLATES RISE, above the working-load rung.
+     *
+     * The ladder climbs past the max rung to the absolute human ceiling - a 1RM-scale load (see
+     * [ABSOLUTE_MAX_OVER_MAX]) - so the 8-12 target the rung carries at the max cannot be asked
+     * for there: an 8-rep set at a 1RM is work nobody can do, and the last card said exactly
+     * that. So from [effectiveMaxLevel] to [hardCapLevel] the target tapers, on all sets at once,
+     * down to a single rep on the final rung:
+     *
+     *     level 39 (max, 42 kg/hand) -> 8 / 8 / 8     the researched working load
+     *     level 47 (58 kg/hand)      -> 6 / 6 / 6     halfway up the climb
+     *     level 53 (68 kg/hand)      -> 3 / 3 / 3     the max-effort range starts
+     *     level 54 (70 kg/hand)      -> 2 / 2 / 2
+     *     level 55 (74 kg/hand)      -> 1 / 1 / 1     the ceiling, and it says so
+     *
+     * The descent is spread over the rungs the ladder actually has, so it lands on 1 exactly at the
+     * top and never below it, and it keeps every set of a stage together: the same set-to-set shape
+     * the pattern already draws, only smaller. The final three rungs are pinned to 3 / 2 / 1 rather
+     * than left to rounding, so the strength end of the ladder reads as one.
+     *
+     * Levels AT OR BELOW the max are returned untouched - that is the region the ladder is
+     * trained in, and its prescription is the authored 8-12 working set.
+     *
+     * The alternative the owner offered - stopping the ladder at the last honest 8-12 load - is
+     * what the app had before his 2026-11-21 correction, and it is what he rejected: the last rung
+     * then read as the strongest WORKING set while calling itself the maximum a human can lift.
+     * A ladder that reaches a real maximum has to say what that maximum asks for, and it does not
+     * ask for eight reps.
+     */
+    /**
+     * True only on a LOAD rung ABOVE the exercise's max working rung - the stretch of a ladder a
+     * user can never reach by climbing normally.
+     *
+     * This is what earns the "(nRM)" tag on the card, and it is keyed to the RUNG, not to the rep
+     * count alone. A clean's working sets are two or three reps, so a rep-count test tagged its
+     * level 1 as "max effort" - the tag has to say "this rung is past the ladder's working load",
+     * which only a rung above [effectiveMaxLevel] can say.
+     */
+    fun isMaxEffortRung(entry: ProgressionEntry, level: Int): Boolean =
+        isProgressionReady(entry) &&
+            valueKindOf(entry) == ValueKind.LOAD &&
+            level > effectiveMaxLevel(entry)
+
+    private fun loadRepsAtLevel(
+        entry: ProgressionEntry,
+        level: Int,
+        base: List<Int>
+    ): List<Int> {
+        val max = effectiveMaxLevel(entry).coerceAtLeast(1)
+        if (level <= max || base.isEmpty()) return base
+        val cap = hardCapLevel(entry)
+        if (cap <= max) return base
+        // THE LAST THREE RUNGS ARE THE MAX-EFFORT RANGE, 3 - 2 - 1. Owner, 2026-11-21: *"id do the
+        // 1-3 reps as it approaches the ceiling the last one being 1 rep and showing something
+        // like (1RM)"*. Below them the target comes down from the working pattern in even steps
+        // and stops at four, so the strength end of the ladder is exactly three rungs wide and
+        // the card that says "max" says it with one rep.
+        if (level >= cap - 2) {
+            // Never MORE than the working pattern already asks: a two-rep row does not climb to
+            // three just because the ladder has a strength end.
+            val top = minOf(3, base.maxOrNull() ?: 3).coerceAtLeast(1)
+            return List(base.size) { (cap - level + 1).coerceIn(1, top) }
+        }
+        val last = (cap - 3).coerceAtLeast(max + 1)
+        val span = (last - max).coerceAtLeast(1)
+        val t = ((level - max).toDouble() / span).coerceIn(0.0, 1.0)
+        return base.map { working ->
+            // A row that already trains under four reps has nothing to taper into; it keeps its
+            // own target instead of being inflated toward the floor.
+            val floor = minOf(4, working)
+            (working - (working - floor) * t).roundToInt().coerceIn(floor, working)
+        }
     }
 
     /**
@@ -633,7 +954,11 @@ object ProgressionEngine {
 
     fun prescribedReps(entry: ProgressionEntry, level: Int, stage: Int): List<Int>? {
         val base = romanStageReps(entry, stage) ?: return null
-        if (!isProgressionReady(entry) || valueKindOf(entry) == ValueKind.LOAD) return base
+        if (!isProgressionReady(entry)) return base
+        // A LOAD keeps its authored pattern up to the max rung and TAPERS above it: by the last
+        // rung the ladder is a 1RM-scale load (see [ABSOLUTE_MAX_OVER_MAX]), and an 8-12 rep
+        // target at a 1RM is work nobody can do. See [loadRepsAtLevel].
+        if (valueKindOf(entry) == ValueKind.LOAD) return loadRepsAtLevel(entry, level, base)
 
         // A REP LADDER: the level IS the rep count, and the Roman stage
         // distributes it across the sets using the row's OWN cascade shape —
@@ -707,6 +1032,162 @@ object ProgressionEngine {
     fun patternLength(entry: ProgressionEntry): Int =
         entry.romanStages.count { it.isNotEmpty() }.coerceAtLeast(1)
 
+    /** How many Roman stages a row that trains [setCount] sets climbs through. */
+    fun patternLength(entry: ProgressionEntry, setCount: Int): Int =
+        if (setCount <= 0) patternLength(entry) else stageLadder(entry, setCount).size
+
+    /** One rung of a set-shaped ladder: the pattern stage it reads, and its per-set reps. */
+    data class StageRung(val baseStage: Int, val reps: List<Int>)
+
+    /**
+     * The stage ladder of [entry] shaped to a row that trains [setCount] sets.
+     *
+     * ONE ROMAN NUMBER IS ONE STEP OF ONE SET. A published pattern is a cascade -
+     * I [8,8,8], II [9,8,8], III [9,9,8], IV [9,9,9], ... - so its thirteen rows are
+     * twelve steps, four per set, and a level climbed twelve Roman steps on a
+     * three-set row. Owner, 2026-11-20: *"The amount of Roman number levels or stages
+     * as you call in between each state, each level should be increased then if the
+     * exercise has three or more or less sets. So if the exercise has two sets for
+     * example it wouldn't 12 Roman steps but only 8."* So the climb is counted in
+     * SET-STEPs: two sets walk 9 numerals (8 steps), three sets 13 (12 steps), four
+     * sets 17 (16 steps) - the same pattern, read at the width the row actually
+     * trains.
+     *
+     * FEWER SETS THAN THE PATTERN: each row keeps its first [setCount] values and the
+     * rungs that no longer differ are folded, so two sets walk [8,8] - [9,8] - [9,9] -
+     * [10,9] ... instead of repeating a third value the row never trains.
+     *
+     * MORE SETS THAN THE PATTERN: the same cascade carries on onto the extra sets, one
+     * set at a time, from the pattern's first row to its last - so four sets climb
+     * [8,8,8,8] - [9,8,8,8] - [9,9,8,8] ... - [12,12,12,12] in sixteen steps instead of
+     * twelve.
+     *
+     * Every rung remembers the PATTERN stage it reads ([StageRung.baseStage]) so the
+     * level's own prescription - a rep ladder's per-level target, the level-up maths -
+     * keeps being read from the row that was published, never from a number this
+     * reshaping invented.
+     */
+    fun stageLadder(entry: ProgressionEntry, setCount: Int): List<StageRung> {
+        val base = entry.romanStages.withIndex().filter { it.value.isNotEmpty() }
+        if (base.isEmpty()) return listOf(StageRung(1, emptyList()))
+        val rows = base.map { it.value }
+        val width = rows.maxOf { it.size }
+        if (setCount <= 0 || setCount == width) {
+            return base.map { StageRung(it.index + 1, it.value) }
+        }
+        val out = ArrayList<StageRung>(rows.size + 4)
+        var previous: List<Int>? = null
+        fun add(baseStage: Int, reps: List<Int>) {
+            if (reps == previous) return
+            out += StageRung(baseStage.coerceIn(1, rows.size), reps)
+            previous = reps
+        }
+        if (setCount < width) {
+            base.forEach { add(it.index + 1, it.value.take(setCount)) }
+            return out
+        }
+        val first = rows.first()
+        val last = rows.last()
+        fun at(row: List<Int>, index: Int) = row.getOrElse(index) { row.last() }
+        val steps = ((rows.size - 1).toDouble() * setCount / width).roundToInt().coerceAtLeast(1)
+        for (step in 0..steps) {
+            val reps = (0 until setCount).map { index ->
+                val from = at(first, index)
+                val climb = (at(last, index) - from).coerceAtLeast(0)
+                val raised = (step + setCount - 1 - index) / setCount
+                from + raised.coerceIn(0, climb)
+            }
+            add(1 + (step.toDouble() * (rows.size - 1) / steps).roundToInt(), reps)
+        }
+        return out
+    }
+
+    /**
+     * The per-set reps [stage] asks for on a row that trains [setCount] sets.
+     *
+     * The stage is read through [stageLadder], so the numeral the user sees and the
+     * reps beside it always describe the same rung; the level's own scaling is still
+     * [prescribedReps], read at the rung's underlying pattern stage.
+     */
+    fun stageRepsForSets(
+        entry: ProgressionEntry,
+        level: Int,
+        stage: Int,
+        setCount: Int
+    ): List<Int> {
+        if (setCount <= 0) return stageRowReps(entry, level, stage)
+        if (isDurationBased(entry)) return emptyList()
+        val ladder = stageLadder(entry, setCount)
+        val rung = ladder.getOrNull(stage - 1) ?: ladder.lastOrNull() ?: return emptyList()
+        val reps = prescribedReps(entry, level, rung.baseStage) ?: rung.reps
+        if (reps.isEmpty()) return emptyList()
+        return if (reps.size >= setCount) {
+            reps.take(setCount)
+        } else {
+            reps + List(setCount - reps.size) { reps.last() }
+        }
+    }
+
+    /**
+     * The stage of the [toSetCount] ladder that asks for the SAME reps [stage] asked
+     * for on [fromSetCount].
+     *
+     * CHANGING THE SET COUNT MUST NOT CHANGE THE WORK. Owner, 2026-12-02: *"When
+     * changing sets, the amount of reps should not differ because the roman number
+     * stays the same, instead switch the roman numbers when switching sets so that
+     * the reps stay the same."* The ladder is set-shaped ([stageLadder]), so numeral
+     * IV of a three-set row is [9,9,9] while numeral IV of a two-set row is [9,9,9]
+     * read at two sets - and numeral III is the row that actually says [9,9]. Keeping
+     * the numeral therefore MOVES the prescription, which is the report; keeping the
+     * prescription and moving the numeral is the answer.
+     *
+     * The search is on the rung's per-set targets, exact first and in ladder order, so
+     * a two-set row lands on the EARLIEST numeral that asks for that shape - the user
+     * has just changed one input and should not also be silently walked up two
+     * numerals past their own work. When no rung matches (the two ladders do not share
+     * a row), the nearest rung by total volume is used, ties going to the lower numeral.
+     *
+     * NUMERALS THAT DISAPPEAR: a two-set row cannot express [9,9,9] at all, so its
+     * closest rung is [9,9] and the stage comes back lower. That is the second report
+     * this fixes - *"the roman reps number is not selectable anymore"* - a stage picked
+     * on one set count being written back against a ladder that no longer has it.
+     * Callers that CLAMP the result must clamp to the ladder they just asked about, not
+     * to the stored row's old set count; see [WorkoutViewModel.setExerciseStateFromEditor].
+     */
+    fun stagePreservingReps(
+        entry: ProgressionEntry,
+        level: Int,
+        stage: Int,
+        fromSetCount: Int,
+        toSetCount: Int
+    ): Int {
+        val fromLadder = stageLadder(entry, fromSetCount)
+        if (toSetCount <= 0 || fromLadder.isEmpty()) return stage.coerceAtLeast(1)
+        if (toSetCount == fromSetCount) return stage.coerceIn(1, fromLadder.size)
+        val wanted = stageRepsForSets(entry, level, stage, fromSetCount)
+        val target = stageLadder(entry, toSetCount)
+        if (target.isEmpty()) return stage.coerceAtLeast(1)
+        if (wanted.isEmpty()) return stage.coerceIn(1, target.size)
+        // THE SAME REPS READ AT THE NEW WIDTH. A rung is always exactly [toSetCount] values
+        // wide, so a three-set [9,9,9] cannot be compared with a two-set rung at all - the
+        // shape the user is keeping is "nine a set", which at two sets is [9,9]. Going the
+        // other way pads the way [stageRepsForSets] does, by repeating the last set.
+        val expected = if (wanted.size >= toSetCount) {
+            wanted.take(toSetCount)
+        } else {
+            wanted + List(toSetCount - wanted.size) { wanted.last() }
+        }
+        val repsAt = { s: Int -> stageRepsForSets(entry, level, s, toSetCount) }
+        target.indices.firstOrNull { repsAt(it + 1) == expected }?.let { return it + 1 }
+        // No rung says exactly that (a ladder whose ends differ from this one's). Nearest by per-set
+        // volume, ties to the lower numeral.
+        val expectedTotal = expected.sum()
+        return target.indices
+            .minByOrNull { abs(repsAt(it + 1).sum() - expectedTotal) }
+            ?.plus(1)
+            ?: stage.coerceIn(1, target.size)
+    }
+
     // ------------------------------------------------------------------
     // Starting prescriptions
     // ------------------------------------------------------------------
@@ -763,8 +1244,77 @@ object ProgressionEngine {
     private const val MEDIUM_START_REPS = 8
     private const val HARD_START_REPS = 12
 
+    /**
+     * WHERE A LOAD LADDER STARTS: a share of the way from the implement floor to
+     * the max rung, read off the published standards rather than the CSV.
+     *
+     * The CSV put EVERY weighted row's Medium start on level 4 and Hard on level 7
+     * - which, now that a ladder walks one implement step per level, is the bar
+     * plus three steps: a 27.5 kg "medium" deadlift and a 35 kg "hard" one, for
+     * every user whatever they said about themselves.
+     *
+     * The shares are Strength Level's own tiers, measured: taking every lift it
+     * publishes as a 12-rep working load (x 0.70, the same conversion as the max),
+     * the BEGINNER load (~1 month of training) sits a median 0.23 of the way from
+     * the implement floor to the ADVANCED load, and the NOVICE load (~6 months)
+     * 0.43. So Medium opens a quarter of the way up and Hard just under half - for
+     * the reference lifter a 47.5 / 72.5 kg deadlift, a 45 / 65 kg squat, a
+     * 37.5 / 50 kg bench. Easy stays on the floor: the empty bar, the lightest pair, the first
+     * pin, which is where a never-trained user learns the movement.
+     *
+     * A share rather than a kilogram figure, so the same three choices land
+     * correctly on every implement (a pin stack, a band ladder, a kettlebell)
+     * and follow a ceiling the moment it is re-sourced (or made sex-specific).
+     */
+    private val LOAD_START_SHARE: Map<Difficulty, Double> = mapOf(
+        Difficulty.EASY to 0.0,
+        Difficulty.MEDIUM to 0.25,
+        Difficulty.HARD to 0.45,
+    )
+
+    /** The rung a LOAD ladder opens on for [difficulty]; see [LOAD_START_SHARE]. */
+    fun loadLadderStartLevel(entry: ProgressionEntry, difficulty: Difficulty): Int {
+        val max = effectiveMaxLevel(entry).coerceAtLeast(1)
+        val share = LOAD_START_SHARE[difficulty] ?: 0.0
+        return (1 + (max - 1) * share).roundToInt().coerceIn(1, max)
+    }
+
+    /**
+     * THE STRENGTH TIER A DIFFICULTY MAY START IN: Easy in Beginner, Medium no higher than Novice,
+     * Hard no higher than Intermediate - the same five tiers the level list colours.
+     *
+     * Owner, 2026-11-12: the user must not "start at 60 kilograms which is hard even though he
+     * put easy". The audit that followed found the start rules disagreeing with the tiers on
+     * whole families: every timed row (stretches, holds, cardio) opened Hard on its TOP level -
+     * the Advanced tier - and Easy one tier up, and the 3-rung skill ladders did the same. So
+     * whatever rule picks a start, it is capped here by the tiers the user can see.
+     */
+    private val START_TIER_LIMIT: Map<Difficulty, StrengthTier> = mapOf(
+        Difficulty.EASY to StrengthTier.BEGINNER,
+        Difficulty.MEDIUM to StrengthTier.NOVICE,
+        Difficulty.HARD to StrengthTier.INTERMEDIATE,
+    )
+
+    /**
+     * The highest level [difficulty] may start on (see [START_TIER_LIMIT]); level 1 when even
+     * the floor is above it, because nothing lighter exists, and unbounded for a row with no tiers.
+     */
+    fun startTierCap(entry: ProgressionEntry, difficulty: Difficulty): Int {
+        val limit = START_TIER_LIMIT.getValue(difficulty)
+        val max = effectiveMaxLevel(entry).coerceAtLeast(1)
+        if (strengthTierAt(entry, 1) == null) return Int.MAX_VALUE
+        return (1..max).lastOrNull { level ->
+            val tier = strengthTierAt(entry, level) ?: return@lastOrNull false
+            tier.ordinal <= limit.ordinal
+        } ?: 1
+    }
+
     fun startingPrescription(exerciseName: String, difficulty: Difficulty): StartingPrescription? {
         val entry = entryFor(exerciseName) ?: return null
+        return startingPrescription(entry, difficulty)
+    }
+
+    fun startingPrescription(entry: ProgressionEntry, difficulty: Difficulty): StartingPrescription? {
         if (!isProgressionReady(entry)) return null
 
         val (level, value, stage, reps) = when (difficulty) {
@@ -780,9 +1330,19 @@ object ProgressionEngine {
         // Medium 8, Hard 12 - see [repLadderStartLevel] for the measurement that made its CSV rung
         // the wrong answer. Every other method (load, stack, resistance, variation) keeps the CSV's
         // own Easy/Medium/Hard level, where a level is a LOAD and the start is a real choice.
-        val startLevel = if (isRepLadder(entry) || isCoachReviewed(entry)) {
-            repLadderStartLevel(entry, difficulty)
-        } else (level ?: 1)
+        // A LOAD ladder takes the load rule whether or not a coach reviewed the row. It used to
+        // be `LOAD && !coachReviewed`, which sent 33 weighted lifts (paused presses, cleans,
+        // weighted pull-ups) down the bodyweight rep-ramp rule, so their Easy opened on level 2
+        // instead of the lightest weight (audit 2026-11-12).
+        val isLoadLadder = valueKindOf(entry) == ValueKind.LOAD
+        val uncapped = when {
+            // A LOAD ladder opens on the standards' rung, not the CSV's "level 4"
+            // - see [loadLadderStartLevel].
+            isLoadLadder -> loadLadderStartLevel(entry, difficulty)
+            isRepLadder(entry) || isCoachReviewed(entry) -> repLadderStartLevel(entry, difficulty)
+            else -> level ?: 1
+        }
+        val startLevel = minOf(uncapped, startTierCap(entry, difficulty))
 
         // The reps MUST be read at the level this prescription actually starts
         // on. They used to be read at the CSV's own rung, which for a
@@ -835,8 +1395,15 @@ object ProgressionEngine {
         // the duration ladder is genuinely undescribable.
         if (stageReps.isEmpty() && !isDurationBased(entry)) return null
 
-        val startValue = if (isCoachReviewed(entry))
-            valueAtLevelWithCeiling(entry, startLevel)
+        // The value is read at the level the prescription starts on - for a LOAD
+        // ladder too. The CSV's own medium/hard value disagreed with the ladder's
+        // rung on 50 of 233 load rows (a barbell curl said 27.5 kg while level 4
+        // of its ladder is 17.5 kg), so the routine was written with one number
+        // and the card showed another.
+        // The value is ALWAYS the start level's own: once the tier cap can move a start, a
+        // CSV value read beside it would describe a level the user is not on.
+        val startValue = if (isCoachReviewed(entry) || isLoadLadder || startLevel != level)
+            valueAtLevelWithCeiling(entry, startLevel) ?: value
         else value
 
         return StartingPrescription(
@@ -879,17 +1446,15 @@ object ProgressionEngine {
         return levels.min()..levels.max()
     }
 
-    /** The next level each progression-ready strength exercise starts at. */
+    /**
+     * The level each progression-ready strength exercise starts at - the one
+     * [startingPrescription] really opens on, so the guide's "most exercises
+     * start at level N" describes the app and not the CSV's retired columns.
+     */
     private fun startingLevels(difficulty: Difficulty): List<Int> =
         ExerciseProgression.ENTRIES
             .filter { includeInStrength(it) }
-            .mapNotNull { entry ->
-                when (difficulty) {
-                    Difficulty.EASY -> entry.easyLevel
-                    Difficulty.MEDIUM -> entry.mediumLevel
-                    Difficulty.HARD -> entry.hardLevel
-                }
-            }
+            .mapNotNull { entry -> startingPrescription(entry, difficulty)?.level }
 
     /**
      * The level [exerciseName] would start at under [difficulty], regardless of
@@ -945,7 +1510,7 @@ object ProgressionEngine {
      */
     fun constantStepLadder(entry: ProgressionEntry): Pair<Double, Double>? {
         if (valueKindOf(entry) != ValueKind.LOAD) return null
-        val base = entry.level1 ?: entry.levelValues.firstOrNull() ?: return null
+        val base = floorLoad(entry) ?: entry.levelValues.firstOrNull() ?: return null
         if (base <= 0.0) return null
         val declared = entry.increment?.takeIf { it > 0.0 }
         val finestAuthored = entry.levelValues
@@ -968,7 +1533,7 @@ object ProgressionEngine {
      * count rather than invent a top.
      */
     private fun ladderTopValue(entry: ProgressionEntry): Double? =
-        entry.ceiling?.load?.takeIf { it > 0.0 }
+        ceilingLoad(entry)?.takeIf { it > 0.0 }
             ?: entry.maxValue?.takeIf { it > 0.0 }
 
     /** The load at a main level of an exercise, or null when the ladder is absent. */
@@ -1003,7 +1568,7 @@ object ProgressionEngine {
             return last + step * (level - n)
         }
         // No explicit sequence: linear ladder from level_1_value by the increment.
-        val base = entry.level1 ?: return null
+        val base = floorLoad(entry) ?: return null
         val inc = entry.increment ?: return base
         return base + inc * (level - 1)
     }
@@ -1019,17 +1584,108 @@ object ProgressionEngine {
 
     /** Clamps a user-chosen level into the exercise's (ceiling-aware) range. */
     fun clampLevel(entry: ProgressionEntry, level: Int, unit: WeightUnit = WeightUnit.KG): Int =
-        // The max is a marker, not a wall: levels keep going past it, so the bound
-        // is the picker's own limit rather than [effectiveMaxLevel].
-        level.coerceIn(minLevel(entry), PICKER_LEVEL_LIMIT)
+        // The max is a marker, not a wall: levels keep going past it - but only as
+        // far as the HARD CAP, the elite end of the same standards the max came
+        // from (see [hardCapLevel]). Beyond that a rung is not a level, it is a
+        // load no human lifts.
+        level.coerceIn(minLevel(entry), hardCapLevel(entry, unit))
 
     /**
-     * How many rungs the level picker lists. Deliberately far past every
-     * exercise's own ladder — the pool tops out around level 30 — because the
-     * rungs keep going past a program's end, and the rung its max lands on is
-     * marked "max" (see [LadderRung]).
+     * The ABSOLUTE bound on any level list - a sanity limit, not a prescription.
+     * Every real bound is [hardCapLevel]; this only stops a degenerate row (no
+     * step, no ceiling) from listing forever.
      */
     const val PICKER_LEVEL_LIMIT = 500
+
+    /**
+     * HOW FAR PAST THE MAX A LADDER MAY RUN, as a multiple of the max rung's own
+     * number.
+     *
+     * The max rung is the ADVANCED tier (top 20 % of lifters who log the lift) of
+     * Strength Level's standards, taken as a 12-rep working load - see
+     * `tools/exercise-db/strength_standards.py`. The tables carry exactly one tier
+     * above it, ELITE (top 5 %), and Strength Level's own Elite / Advanced ratio is
+     * 1.22-1.25 on every compound lift it publishes (80 kg man: squat 206 / 168,
+     * deadlift 239 / 196, bench 151 / 124, press 101 / 81). So the last rung any
+     * ladder lists is an elite lifter's working load - a ~170 kg deadlift, a
+     * ~105 kg bench for the reference lifter - and nothing past it.
+     *
+     * Owner, 2026-11-11: *"it doesn't have like 300kg which is basically
+     * impossible to lift for a normal human being"* - the 2026-10-13 "marker, not
+     * a wall" ruling had let the climb continue to level 500, which read 1,267 kg
+     * on a deadlift. The marker stays a marker and the climb past it stays
+     * selectable; it simply ends where the standards end.
+     */
+    const val HARD_CAP_OVER_MAX = 1.25
+
+    /**
+     * WHERE A **LOAD** LADDER ENDS: the absolute human ceiling for that lift.
+     *
+     * [HARD_CAP_OVER_MAX] is the Elite tier's *working* load - 1.25 x the Advanced 12-rep load
+     * the max rung carries. That is the strongest set a top-5 % lifter would train with, and it
+     * was being labelled "max": the owner read it and said no (2026-11-21): *"having 44kg should
+     * not even be the maximum for a human can possibly lift ... there is something definitely
+     * wrong. We need to adjust the maximum definition for the maximum level."*
+     *
+     * He is right, and the same two published ratios the rest of this system already uses say by
+     * how much. The max rung is a 12-rep load, and the 12-rep load is 0.70 of a 1RM (NSCA /
+     * Brzycki - the factor `tools/exercise-db/strength_standards.py` multiplies BY to get every
+     * ceiling in the app). Undoing it gives the Elite 1RM:
+     *
+     *     1.25 (Elite over Advanced) / 0.70 (12-rep load over 1RM) = 1.786
+     *
+     * On the reference 80 kg lifter that reads 152 kg on a bench - Strength Level's own Elite
+     * 1RM for that lifter is 151 (the number quoted in [HARD_CAP_OVER_MAX]'s note) - and 64 kg
+     * per dumbbell on a dumbbell deadlift instead of the 44 kg that made the owner stop. So the
+     * last rung is a one-rep human limit rather than a hard working set, which is what the chip
+     * on it claims to be.
+     *
+     * It applies to LOADS only. A rep ladder's ceiling is already a rep count, and a hold's is
+     * seconds; there is no 1RM hidden in either, so those keep [HARD_CAP_OVER_MAX].
+     */
+    const val ABSOLUTE_MAX_OVER_MAX = 1.25 / 0.70
+
+    /**
+     * The last level an exercise lists, levels up into, or accepts from the
+     * picker: the rung past [effectiveMaxLevel] where the prescription reaches the
+     * exercise's ceiling - [ABSOLUTE_MAX_OVER_MAX] times the max rung's load, or
+     * [HARD_CAP_OVER_MAX] times its rep count / seconds - bounded by
+     * [PICKER_LEVEL_LIMIT].
+     *
+     * Always at least the max itself, so a row whose ladder cannot climb past
+     * its max (no step to climb by) simply ends there.
+     */
+    fun hardCapLevel(entry: ProgressionEntry, unit: WeightUnit = WeightUnit.KG): Int {
+        if (!isProgressionReady(entry)) return 1
+        val max = effectiveMaxLevel(entry, unit).coerceAtLeast(1)
+        if (isRepLadder(entry)) {
+            val cap = (repsAtLevel(entry, max) * HARD_CAP_OVER_MAX).toInt()
+            var level = max
+            while (level < PICKER_LEVEL_LIMIT && repsAtLevel(entry, level + 1) <= cap) level++
+            return level
+        }
+        // A selectorized stack and a band ladder END at their top: pin 13 of a
+        // 12-pin stack is not a heavier load, it is a pin that does not exist.
+        if (entry.unit == "stack_step" || entry.unit == "resistance_step") return max
+        val atMax = valueAtLevelWithCeiling(entry, max, unit) ?: return max
+        if (atMax <= 0.0) return max
+        // A LOAD climbs to the absolute human ceiling; seconds and variation steps do not have
+        // a 1RM to undo, so they keep the Elite working-load multiple. See
+        // [ABSOLUTE_MAX_OVER_MAX].
+        val multiple = if (valueKindOf(entry) == ValueKind.LOAD) ABSOLUTE_MAX_OVER_MAX
+                       else HARD_CAP_OVER_MAX
+        val cap = atMax * multiple + 1e-9
+        var level = max
+        var current = atMax
+        while (level < PICKER_LEVEL_LIMIT) {
+            val next = valueAtLevelWithCeiling(entry, level + 1, unit) ?: break
+            // A rung that does not climb is not a level; stop rather than list it.
+            if (next <= current || next > cap) break
+            level++
+            current = next
+        }
+        return level
+    }
 
     /**
      * The level list starts at the first [EXTENSION_CHUNK] levels and grows by
@@ -1039,18 +1695,70 @@ object ProgressionEngine {
     const val EXTENSION_CHUNK = 50
 
     /**
-     * One row of the level picker. Every rung carries a real prescription,
-     * including the ones above [effectiveMaxLevel] — [isMax] marks the rung the
-     * researched ceiling lands on, which the picker labels "max" rather than
-     * stopping at it (owner 2026-10-13).
+     * One row of the level picker. Every rung carries a real prescription.
+     *
+     * TWO MARKS, owner 2026-11-12: *"the progression level in which the exercise would
+     * automatically update is realistic and the Max would be the absolute Max a person would
+     * possibly be able to do"*. [isProgression] marks the rung(s) where a harder movement is
+     * offered ([progressionOfferLevels]: the Advanced working load, or a rep ladder's
+     * checkpoints); [isMax] marks the absolute top, the Elite end ([hardCapLevel]) where the
+     * list stops. Before this the "max" chip sat on the Advanced rung, with Elite levels
+     * listed above a level called the max.
      */
     data class LadderRung(
         val level: Int,
         val prescribed: PrescribedValue?,
         val stageReps: List<Int>,
-        /** True on [effectiveMaxLevel]'s rung, so the UI can label it "max". */
-        val isMax: Boolean
+        /** True on [hardCapLevel]'s rung - the absolute top - so the UI can label it "max". */
+        val isMax: Boolean,
+        /** True where a progression is offered, so the UI can label it "progression". */
+        val isProgression: Boolean = false
     )
+
+    /**
+     * True when [entry] has something to progress INTO: a branch whose target is itself in
+     * the level system ([evolutionOffer] returns null for any other target).
+     */
+    fun hasProgressionTarget(entry: ProgressionEntry): Boolean =
+        entry.branches.any { branch -> entryFor(branch.entry)?.let { isProgressionReady(it) } == true }
+
+    /**
+     * THE LEVELS WHERE A PROGRESSION IS OFFERED - the rungs labelled "progression". A loaded
+     * row offers it on its max rung ([effectiveMaxLevel], the Advanced 12-rep load, see
+     * [isMastered]); a rep ladder at the FIRST level of each checkpoint it reaches
+     * ([repCheckpointAtLevel]: 12 / 25 / 50 reps), because declining one re-arms the next.
+     * Empty when the exercise has no progression to offer at all, so the label never
+     * promises a harder movement that does not exist.
+     */
+    fun progressionOfferLevels(entry: ProgressionEntry, unit: WeightUnit = WeightUnit.KG): Set<Int> {
+        if (!isProgressionReady(entry) || !hasProgressionTarget(entry)) return emptySet()
+        if (isRepLadder(entry)) {
+            val top = hardCapLevel(entry, unit)
+            return (1..top).filter { level ->
+                val here = repCheckpointAtLevel(entry, level) ?: return@filter false
+                level == 1 || repCheckpointAtLevel(entry, level - 1) != here
+            }.toSet()
+        }
+        return setOf(effectiveMaxLevel(entry, unit))
+    }
+
+    /**
+     * THE ONE RUNG A LIST IS ALLOWED TO MARK as this exercise's progression.
+     *
+     * Owner, 2026-11-21: *"one exercise should have one progression level … it will ask the
+     * user once at the end of the exercise"*. [progressionOfferLevels] marks EVERY checkpoint a
+     * rep ladder reaches (12 / 25 / 50 reps), which is right for the engine - a declined
+     * checkpoint re-arms at the next one - and wrong for a sheet: the level list wore two or
+     * three "progression" chips at once and read as several decisions. This narrows that set to
+     * what a list may draw: the next offer at or above [level], and nothing once all of them have
+     * been climbed past. The offer itself does not depend on this - the arrow beside the level
+     * stays reachable after the rung is surpassed (see WorkoutViewModel.canReopenProgression).
+     */
+    fun nextProgressionOfferLevel(
+        entry: ProgressionEntry,
+        level: Int,
+        unit: WeightUnit = WeightUnit.KG
+    ): Int? = progressionOfferLevels(entry, unit).filter { it >= level }.minOrNull()
 
     /**
      * The picker's rows: the exercise's own rungs 1..[maxLevel], then reference
@@ -1064,7 +1772,12 @@ object ProgressionEngine {
     fun ladderRungs(entry: ProgressionEntry, listLength: Int = PICKER_LEVEL_LIMIT): List<LadderRung> {
         if (!isProgressionReady(entry)) return emptyList()
         val max = effectiveMaxLevel(entry)
-        return (1..listLength.coerceAtLeast(max)).map { level ->
+        // The list never runs past the hard cap, whatever length was asked for:
+        // a rung above it is a load nobody lifts (see [hardCapLevel]).
+        val cap = hardCapLevel(entry)
+        val last = listLength.coerceAtLeast(max).coerceAtMost(cap)
+        val offers = progressionOfferLevels(entry)
+        return (1..last).map { level ->
             LadderRung(
                 level = level,
                 prescribed = prescribedValueAtLevel(entry, level),
@@ -1072,7 +1785,8 @@ object ProgressionEngine {
                 // higher rung, so the picker says what each level asks for
                 // rather than repeating stage I on every row.
                 stageReps = prescribedReps(entry, level, 1).orEmpty(),
-                isMax = level == max
+                isMax = level == cap,
+                isProgression = level in offers
             )
         }
     }
@@ -1095,15 +1809,23 @@ object ProgressionEngine {
      * Returns null when the ladder is complete (top level at top stage) or
      * when the data is inconsistent — never auto-progress on bad data.
      */
-    fun levelUp(entry: ProgressionEntry, state: ProgressionState): LevelProgression? {
+    fun levelUp(
+        entry: ProgressionEntry,
+        state: ProgressionState,
+        setCount: Int = 0
+    ): LevelProgression? {
         if (!isProgressionReady(entry)) return null
 
-        val maxStage = patternLength(entry)
+        val maxStage = patternLength(entry, setCount)
 
         return if (state.stage < maxStage) {
             // Simple stage progression, load unchanged.
             val nextStage = state.stage + 1
-            val nextReps = prescribedReps(entry, state.level, nextStage) ?: return null
+            val nextReps = if (setCount > 0) {
+                stageRepsForSets(entry, state.level, nextStage, setCount)
+            } else {
+                prescribedReps(entry, state.level, nextStage)
+            } ?: return null
             LevelProgression(
                 leveledUp = false,
                 newState = ProgressionState(state.level, nextStage),
@@ -1119,9 +1841,10 @@ object ProgressionEngine {
             // levels after it ... past-max levels must be selectable"). The only
             // bound left is the picker's own limit, which is also what
             // [clampLevel] writes to - so a level the app can list is a level it
-            // can level up into.
+            // can level up into. That bound is the HARD CAP - the elite end of the
+            // standards (see [hardCapLevel]) - and nothing levels up past it.
             val newLevel = state.level + 1
-            if (newLevel > PICKER_LEVEL_LIMIT) return null
+            if (newLevel > hardCapLevel(entry)) return null
             // A rep-progressed row (bodyweight/hold/cardio) must NOT reset to
             // the pattern floor here: there is no heavier load to compensate,
             // so a reset would silently DROP the user's reps at the moment
@@ -1159,6 +1882,71 @@ object ProgressionEngine {
                 stage = 1
             )
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Level-DOWNS: the half of the system that did not exist.
+    //
+    // Owner, 2026-11-11: *"a exercise leveling system that actually makes
+    // sense and decreases correctly"*. Until now a level only ever went UP: a
+    // missed set reset the stage's set count and nothing else, so a user who
+    // failed the same prescription for a month stayed on it, and a user who
+    // came back from eight weeks away was handed the load they left on.
+    //
+    // Two rules, both the ones the published progression models use:
+    //
+    //  1. DELOAD AFTER REPEATED FAILURE. Linear-progression programs (StrongLifts
+    //     5x5, Starting Strength) deload ~10% after failing the same weight on
+    //     2-3 consecutive sessions; the NSCA's "2-for-2" rule is the same idea
+    //     in the other direction. One level is one implement step (2.5 kg on a
+    //     bar, 1-2 kg per hand, one pin, one band, one rep rung), i.e. the
+    //     smallest honest decrease, and the stage resets to I because a fresh
+    //     rung starts at the pattern's floor like every other level change.
+    //  2. DETRAINING AFTER ABSENCE. Strength is held for ~2-3 weeks of complete
+    //     rest and then declines slowly (reviews of detraining: Mujika & Padilla
+    //     2000; Bosquet et al. 2013 report ~5-10% after 4+ weeks). So nothing
+    //     moves inside three weeks, then one level per further four weeks,
+    //     capped at three: the user is handed a load they can still lift, not
+    //     sent back to the empty bar.
+    // ------------------------------------------------------------------
+
+    /** Consecutive sessions a prescription must be missed before one level comes off. */
+    const val DELOAD_AFTER_FAILED_SESSIONS = 2
+
+    /** Days away from an exercise before any level comes off. */
+    const val DETRAINING_GRACE_DAYS = 21
+
+    /** Each further span of this many days away costs one more level. */
+    const val DETRAINING_DAYS_PER_LEVEL = 28
+
+    /** The most levels an absence may take, however long it was. */
+    const val DETRAINING_MAX_DROP = 3
+
+    /**
+     * The state one rung below [state], on stage I; null on level 1, which has
+     * nothing below it (the implement floor, the first rep rung).
+     */
+    fun levelDown(entry: ProgressionEntry, state: ProgressionState, levels: Int = 1): ProgressionState? {
+        if (!isProgressionReady(entry) || levels <= 0) return null
+        if (state.level <= minLevel(entry)) return null
+        return ProgressionState((state.level - levels).coerceAtLeast(minLevel(entry)), 1)
+    }
+
+    /**
+     * Whether [failedSessions] consecutive missed sessions are enough for a
+     * deload. Pure so the rule is one number in one place.
+     */
+    fun deloadIsDue(failedSessions: Int): Boolean = failedSessions >= DELOAD_AFTER_FAILED_SESSIONS
+
+    /**
+     * How many levels [daysSinceLastSet] days away from an exercise cost: 0 inside
+     * [DETRAINING_GRACE_DAYS], then one per [DETRAINING_DAYS_PER_LEVEL], at most
+     * [DETRAINING_MAX_DROP].
+     */
+    fun detrainingLevelDrop(daysSinceLastSet: Long): Int {
+        if (daysSinceLastSet < DETRAINING_GRACE_DAYS) return 0
+        val beyond = daysSinceLastSet - DETRAINING_GRACE_DAYS
+        return (1 + beyond / DETRAINING_DAYS_PER_LEVEL).toInt().coerceAtMost(DETRAINING_MAX_DROP)
     }
 
     /**
@@ -1287,7 +2075,26 @@ object ProgressionEngine {
         "jefferson_curl",                                    // Jefferson Curl
         "cross_body_hammer_curl",                            // Cross Body Hammer Curl
         "dumbbell_tricep_kickback",                          // Dumbbell Tricep Kickback
-
+        // THE SQUAT FAMILY HELD IN FRONT OF THE CHEST IS ONE BELL. Owner, 2026-12-02 (board
+        // task_2z5z6y4g521g372s4p33630f): *"Dumbell squat says 12 each, but the exercises is
+        // usually for one dumbell."* The plain dumbbell squat, the sumo squat and the
+        // somersault squat are all one weight hugged at the chest - the cell the app was
+        // describing as a PAIR because its unit column says `kg_per_dumbbell`. The rows that
+        // genuinely carry two (Dumbbell Front Squat at the shoulders, Dumbbell Lunge, the
+        // split squats, the reverse lunge) are deliberately NOT here and keep "each".
+        "dumbbell_squat",                                     // Dumbbell Squat
+        "dumbbell_sumo_squat",                                // Dumbbell Sumo Squat
+        "dumbbell_somersault_squat",                          // Dumbbell Somersault Squat
+        // THE SNATCH IS ONE BELL. Owner, 2026-12-02 (board
+        // task_1r221i0z6a2n0z2m6n5q151u): *"An exercise like dumbell snatch showed a
+        // weird design for the level. Find out what I mean and fix it for every level."*
+        // Beside its neighbours the odd thing was the WORD: a 4 kg goblet squat read
+        // "4 kg" and the snatch read "10 kg each" - a pair's wording on a lift that is
+        // pulled with one hand on ONE bell, at every level, because the label follows the
+        // row's `kg_per_dumbbell` unit rather than the movement. The kind is authored
+        // here for the same reason as the rest of this set: an exercise's properties come
+        // from data, and a rename must not re-word a prescription.
+        "dumbbell_snatch",                                    // Dumbbell Snatch
     )
 
     /** True when [entry] is performed with one implement, so its load is not "each". */
@@ -1458,8 +2265,8 @@ object ProgressionEngine {
 
     fun poundLadder(entry: ProgressionEntry): PoundLadder? {
         if (!entry.unit.contains("kg")) return null
-        val baseKg = entry.level1 ?: return null
-        val ceilingKg = entry.ceiling?.load ?: return null
+        val baseKg = floorLoad(entry) ?: return null
+        val ceilingKg = ceilingLoad(entry) ?: return null
         val step = WeightUnit.LBS.poundGrid(entry.increment)
         val base = WeightUnit.LBS.snapToGrid(baseKg * WeightUnit.LB_PER_KG, step)
         val top = WeightUnit.LBS.snapToGrid(ceilingKg * WeightUnit.LB_PER_KG, step)
@@ -1496,7 +2303,7 @@ object ProgressionEngine {
         // A pound ladder is generated, not rounded, so it does not go through
         // the ceiling-stretch arithmetic at all (see [poundLadder]).
         if (unit == WeightUnit.LBS) poundLadder(entry)?.let { return it.at(level) }
-        val ceiling = entry.ceiling?.load
+        val ceiling = ceilingLoad(entry)
         val effMax = effectiveMaxLevel(entry)
         // Above the max the ladder keeps climbing at the row's own rate, so the
         // max is a marker rather than a wall (owner 2026-10-13: "both climb like
@@ -1514,7 +2321,7 @@ object ProgressionEngine {
         if (ceiling == null) return raw
         if (raw == null) {
             // No explicit ladder: interpolate level 1 -> ceiling over maxLevel.
-            val base = entry.level1 ?: return null
+            val base = floorLoad(entry) ?: return null
             val max = maxLevel(entry)
             if (max <= 1 || ceiling <= base) return ceiling
             return (base + (ceiling - base) * (level - 1) / (max - 1)).coerceAtMost(ceiling)
@@ -1567,7 +2374,7 @@ object ProgressionEngine {
         if (isRepLadder(entry)) return repRungs(entry)
 
         val declared = maxLevel(entry)
-        val ceiling = entry.ceiling?.load ?: return declared
+        val ceiling = ceilingLoad(entry) ?: return declared
 
         // A LOAD ladder grows in rungs the gym can set: continue the row's own
         // increment from its top to the researched ceiling, so the ceiling is
@@ -1636,7 +2443,8 @@ object ProgressionEngine {
     fun isMastered(
         entry: ProgressionEntry,
         state: ProgressionState,
-        unit: WeightUnit = WeightUnit.KG
+        unit: WeightUnit = WeightUnit.KG,
+        setCount: Int = 0
     ): Boolean {
         if (!isProgressionReady(entry)) return false
         if (isRepLadder(entry)) return repCheckpointAtLevel(entry, state.level) != null
@@ -1662,7 +2470,7 @@ object ProgressionEngine {
         if (state.level < effMax) return false
         // ON the max rung the top stage still has to be finished: arriving is not
         // mastering. Above it there is no stage left to finish.
-        if (state.level == effMax) return state.stage >= patternLength(entry)
+        if (state.level == effMax) return state.stage >= patternLength(entry, setCount)
         return true
     }
 
@@ -1676,7 +2484,7 @@ object ProgressionEngine {
         // A rep ladder reaching a checkpoint is the ladder's own end for this
         // stretch of it — there is no load ceiling to have hit.
         if (isRepLadder(entry)) return MasteryReason.LADDER_COMPLETE
-        val ceiling = entry.ceiling?.load
+        val ceiling = ceilingLoad(entry)
         val effMax = effectiveMaxLevel(entry, unit)
         // In pounds the ladder is GENERATED to end on the ceiling, so reaching
         // its top rung is reaching the ceiling by construction; in kilograms the

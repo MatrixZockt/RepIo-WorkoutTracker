@@ -1,6 +1,5 @@
 package com.grafizum.repio.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -30,11 +29,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.Stairs
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
@@ -89,13 +90,17 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.grafizum.repio.ui.viewmodel.WorkoutViewModel
 import com.grafizum.repio.ui.components.LocalWindowSize
 import com.grafizum.repio.ui.components.ScreenHeader
+import com.grafizum.repio.ui.components.brandTabTitleStyle
 import com.grafizum.repio.data.WeightUnit
 import com.grafizum.repio.ui.components.appLanguageOptions
 import com.grafizum.repio.ui.components.TimersMergedCard
+import com.grafizum.repio.ui.components.ExpandReveal
 import com.grafizum.repio.ui.theme.LocalDeveloperSkin
 import kotlinx.coroutines.delay
 
@@ -132,6 +137,7 @@ fun SettingsScreen(
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
     val motivationalNudges by viewModel.motivationalNudges.collectAsState()
     val levelSystemEnabled by viewModel.levelSystemEnabled.collectAsState()
+    val progressionScreenEnabled by viewModel.progressionScreenEnabled.collectAsState()
     val levelSystemConfirmation by viewModel.levelSystemConfirmation.collectAsState()
     val selectedTheme by viewModel.themeOption.collectAsState()
     val developerThemeEnabled by viewModel.developerThemeEnabled.collectAsState()
@@ -340,7 +346,8 @@ fun SettingsScreen(
         ScreenHeader(
             title = getString("app_settings"),
             icon = Icons.Default.Settings,
-            titleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+            // The tab titles wear the wordmark's face (see brandTabTitleStyle).
+            titleStyle = brandTabTitleStyle()
         )
 
         Spacer(modifier = Modifier.height(window.sectionSpacing))
@@ -420,6 +427,46 @@ fun SettingsScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // ABOUT YOU CARD (owner, 2026-11-11: "I love the user to change these
+            // settings in the settings tab as well") - the same component the welcome
+            // screen shows, so the question and its reason are word for word the same.
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = getString("lifter_profile_title"),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = getString("lifter_profile_settings_desc"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    // Settings shows the sex but does not let it change: the week is priced
+                    // with the profile it was built with (card 1b3z). See the block's doc.
+                    com.grafizum.repio.ui.components.LifterProfileBlock(viewModel, sexLocked = true)
                 }
             }
 
@@ -511,20 +558,6 @@ fun SettingsScreen(
                     }
                 }
             }
-
-            // TIMERS SECTION
-            TimersMergedCard(
-                restValue = defaultRestTimerSeconds,
-                transitionValue = defaultExerciseTimerSeconds,
-                onRestSelected = { seconds ->
-                    pendingRestTimer = seconds
-                    showRestTimerConfirmation = true
-                },
-                onTransitionSelected = { seconds ->
-                    pendingTransitionTimer = seconds
-                    showTransitionTimerConfirmation = true
-                }
-            )
 
             // SCREEN KEEP ALIVE TOGGLE
             Card(
@@ -643,6 +676,115 @@ fun SettingsScreen(
                     // read are all deleted with it. What stays is the PER-EXERCISE lock,
                     // which lives on the workout card's level box (the padlock that reads
                     // "Level lock"/"Locked") and writes `routine_exercises.locked`.
+                }
+            }
+
+            // TIMERS — CUSTOM MODE ONLY (owner, 2026-11-21).
+            //
+            // Rest and exercise timers are part of what the level system prescribes while it is
+            // on, so opening the picker there offered a change the session would not honour. The
+            // controls now sit DIRECTLY UNDER the level-system switch and only unfold when that
+            // switch is off, with a one-line hint in its place otherwise - the order is the
+            // explanation: the switch above is the reason these exist or do not.
+            if (!levelSystemEnabled) {
+                TimersMergedCard(
+                    restValue = defaultRestTimerSeconds,
+                    transitionValue = defaultExerciseTimerSeconds,
+                    onRestSelected = { seconds ->
+                        pendingRestTimer = seconds
+                        showRestTimerConfirmation = true
+                    },
+                    onTransitionSelected = { seconds ->
+                        pendingTransitionTimer = seconds
+                        showTransitionTimerConfirmation = true
+                    }
+                )
+            } else {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Timer,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = getString("timers_custom_only_hint"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+            }
+
+            // FULL-SCREEN PROGRESSION — the post-workout screen itself. Off, the
+            // offer is never pushed into the session: the small arrow beside the level
+            // stays and opens the same screen on demand.
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(0.75f)
+                        ) {
+                            // A RAMP, NOT A SCREEN. Owner, 2026-11-21: *"the full screen
+                            // progression item card inside the settings I want the icon to be
+                            // changed to something that looks like a ramp up icon"*. The old
+                            // Fullscreen glyph said "this fills the screen" - true, but it said
+                            // nothing about levels; the staircase is the same shape as the thing
+                            // the screen shows.
+                            Icon(
+                                imageVector = Icons.Default.Stairs,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(
+                                    text = getString("progression_screen_toggle_title"),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = getString(
+                                        if (progressionScreenEnabled) "progression_screen_toggle_desc_on"
+                                        else "progression_screen_toggle_desc_off"
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Switch(
+                            checked = progressionScreenEnabled,
+                            onCheckedChange = { viewModel.setProgressionScreenEnabled(it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary
+                            ),
+                            modifier = Modifier.semantics { testTag = "progression_screen_switch" }
+                        )
+                    }
                 }
             }
 
@@ -1006,6 +1148,27 @@ fun SettingsScreen(
                     .height(if (showFAQ) 16.dp else 0.dp)
             )
         }
+
+        // THE MAKER'S LINE, at the very bottom of the page. Owner, 2026-11-19: *"add a 'Shipped with Grafizum.com' at
+        // the very far bottom of the settings screen"*, then *"the shape ... has a horrible spacing. Make sure that it
+        // has less spacing from the top, so less spacing from the privacy policy and it has slightly more spacing from
+        // the bottom bar so that it's even"*.
+        //
+        // IT SITS OUTSIDE the cards column on purpose. Inside it, the column's own 16 dp arrangement was added on top
+        // of this spacer and again under the line, which is what made the signature float in the middle of a hole: the
+        // line measured 56 dp clear of the privacy card against 12 dp above the navigation bar. Out here the two gaps
+        // are exactly what the two numbers say - 8 dp to the card above, 28 dp to the bar below - so the line reads as
+        // the last thing on the page, closer to the content it signs than to the bar it stops at.
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = getString("onboarding_made_with"),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 28.dp)
+        )
     }
 }
 
@@ -1184,7 +1347,7 @@ private fun GuideSectionCard(
                 }
             }
 
-            AnimatedVisibility(visible = expanded) {
+            ExpandReveal(visible = expanded) {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     content()
                 }

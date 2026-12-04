@@ -33,6 +33,7 @@ import com.grafizum.repio.R
 
 import com.grafizum.repio.BuildConfig
 import com.grafizum.repio.ui.components.LocalWindowSize
+import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.ui.theme.LocalDeveloperSkin
 import com.grafizum.repio.ui.viewmodel.WorkoutViewModel
 
@@ -101,7 +102,7 @@ fun EasterEggScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = "Easter Egg",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    style = brandTitleStyle(MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)),
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -143,7 +144,7 @@ fun EasterEggScreen(
                 ) {
                     Text(
                         text = "You found my easter egg, Hi!",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )

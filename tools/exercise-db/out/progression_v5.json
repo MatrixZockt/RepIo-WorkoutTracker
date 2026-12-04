@@ -62,7 +62,7 @@
   ],
   "ceiling": {
    "load": 40,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -250,7 +250,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -292,9 +292,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 10.0,
+   "basis": "Strength Level Arnold Press Advanced 1RM 34 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.8 -> 22 on the grid; https://strengthlevel.com/strength-standards/arnold-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2554,7 +2554,7 @@
   ],
   "ceiling": {
    "load": 60.0,
-   "femaleLoad": null,
+   "femaleLoad": 32.5,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -2568,7 +2568,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 160.0,
+  "maxValue": 125.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -2620,9 +2620,9 @@
    }
   ],
   "ceiling": {
-   "load": 160.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 125.0,
+   "femaleLoad": 80.0,
+   "basis": "Strength Level Barbell Calf Raise Advanced 1RM 182 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 127.4 -> 125 on the grid; https://strengthlevel.com/strength-standards/barbell-calf-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2635,7 +2635,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -2707,9 +2707,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Barbell Curl Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/barbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2722,7 +2722,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 10.0,
-  "maxValue": 20.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -2764,9 +2764,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Barbell Front Raise Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/barbell-front-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2779,7 +2779,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 160.0,
+  "maxValue": 147.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -2819,7 +2819,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / loaded hip-extension 2.00xBW (the bridge is the thrust's floor variant)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Hip Thrust Advanced 1RM 213 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 149.1 -> 147.5 on the grid; bridge read on the hip-thrust standard; https://strengthlevel.com/strength-standards/hip-thrust/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Banded Hip Thrust",
@@ -2833,9 +2833,9 @@
    }
   ],
   "ceiling": {
-   "load": 160.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / loaded hip-extension 2.00xBW (the bridge is the thrust's floor variant)"
+   "load": 147.5,
+   "femaleLoad": 105.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Hip Thrust Advanced 1RM 213 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 149.1 -> 147.5 on the grid; bridge read on the hip-thrust standard; https://strengthlevel.com/strength-standards/hip-thrust/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2848,7 +2848,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 80.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -2888,7 +2888,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / single-leg 1.25xBW (advanced single-leg standard)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Walking Lunge",
@@ -2902,9 +2902,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / single-leg 1.25xBW (advanced single-leg standard)"
+   "load": 80.0,
+   "femaleLoad": 50.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2917,7 +2917,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 35.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -2976,9 +2976,9 @@
    }
   ],
   "ceiling": {
-   "load": 35.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Lying Tricep Extension Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/lying-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -2991,7 +2991,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -3033,9 +3033,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Preacher Curl Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/preacher-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -3048,7 +3048,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 32.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -3102,9 +3102,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 32.5,
+   "femaleLoad": 17.5,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 32.5 on the grid; one implement in two hands, as the dumbbell pullover; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -3170,79 +3170,13 @@
   ],
   "ceiling": {
    "load": 15.0,
-   "femaleLoad": null,
+   "femaleLoad": 12.5,
    "basis": "v5 progression database maximum progression value"
   }
  },
  {
   "id": "barbell-reverse-lunge",
   "slug": "barbell_reverse_lunge",
-  "method": "discrete_load_reps",
-  "valueSource": "explicit_sequence",
-  "unit": "kg_total_barbell",
-  "level1": 20.0,
-  "increment": 2.5,
-  "maxLevel": 40,
-  "minValue": 20.0,
-  "maxValue": 100.0,
-  "step": null,
-  "repMin": 8,
-  "repMax": 12,
-  "restSeconds": 90,
-  "defaultSetCount": 3,
-  "easy": {
-   "level": 1,
-   "value": 20.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "medium": {
-   "level": 4,
-   "value": 27.5,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "hard": {
-   "level": 7,
-   "value": 40.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "resetPolicy": "none",
-  "resetStageAfterJump": "I",
-  "preJumpReps": "[12,12,12]",
-  "postJumpReps": "[8,8,8]",
-  "romanPattern": "{\"I\":[8,8,8],\"II\":[9,8,8],\"III\":[9,9,8],\"IV\":[9,9,9],\"V\":[10,9,9],\"VI\":[10,10,9],\"VII\":[10,10,10],\"VIII\":[11,10,10],\"IX\":[11,11,10],\"X\":[11,11,11],\"XI\":[12,11,11],\"XII\":[12,12,11],\"XIII\":[12,12,12]}",
-  "romanPatternId": "standard_3x8-12_v1",
-  "levelValueSequence": "[{\"level\":1,\"value\":20,\"unit\":\"kg_total_barbell\"},{\"level\":2,\"value\":22.5,\"unit\":\"kg_total_barbell\"},{\"level\":3,\"value\":25,\"unit\":\"kg_total_barbell\"},{\"level\":4,\"value\":27.5,\"unit\":\"kg_total_barbell\"},{\"level\":5,\"value\":30,\"unit\":\"kg_total_barbell\"},{\"level\":6,\"value\":35,\"unit\":\"kg_total_barbell\"},{\"level\":7,\"value\":40,\"unit\":\"kg_total_barbell\"},{\"level\":8,\"value\":45,\"unit\":\"kg_total_barbell\"},{\"level\":9,\"value\":50,\"unit\":\"kg_total_barbell\"},{\"level\":10,\"value\":60,\"unit\":\"kg_total_barbell\"}]",
-  "variationSequence": "",
-  "isBeginnerFriendly": true,
-  "isSimpleAppReady": true,
-  "requiresCoachReview": false,
-  "includeInStrengthV1": true,
-  "includeInCardioV1": false,
-  "includeInMobilityV1": false,
-  "beginnerBuildEligible": true,
-  "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / single-leg 1.25xBW (reverse stance; same single-leg standard)",
-  "branches": [
-   {
-    "entry": "Kettlebell Reverse Lunge",
-    "entrySlug": "kettlebell_reverse_lunge",
-    "nodes": [],
-    "note": "The standard next step up the lunge reverse ladder. Kettlebell Reverse Lunge keeps the same movement and asks more of it.",
-    "tag": "advanced"
-   }
-  ],
-  "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / single-leg 1.25xBW (reverse stance; same single-leg standard)"
-  }
- },
- {
-  "id": "barbell-row",
-  "slug": "bent_over_barbell_row",
   "method": "discrete_load_reps",
   "valueSource": "explicit_sequence",
   "unit": "kg_total_barbell",
@@ -3290,7 +3224,73 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / barbell row 1.00xBW intermediate (row is derived at 0.75x the bench standard)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)",
+  "branches": [
+   {
+    "entry": "Kettlebell Reverse Lunge",
+    "entrySlug": "kettlebell_reverse_lunge",
+    "nodes": [],
+    "note": "The standard next step up the lunge reverse ladder. Kettlebell Reverse Lunge keeps the same movement and asks more of it.",
+    "tag": "advanced"
+   }
+  ],
+  "ceiling": {
+   "load": 80.0,
+   "femaleLoad": 50.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)"
+  }
+ },
+ {
+  "id": "barbell-row",
+  "slug": "bent_over_barbell_row",
+  "method": "discrete_load_reps",
+  "valueSource": "explicit_sequence",
+  "unit": "kg_total_barbell",
+  "level1": 20.0,
+  "increment": 2.5,
+  "maxLevel": 40,
+  "minValue": 20.0,
+  "maxValue": 77.5,
+  "step": null,
+  "repMin": 8,
+  "repMax": 12,
+  "restSeconds": 90,
+  "defaultSetCount": 3,
+  "easy": {
+   "level": 1,
+   "value": 20.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "medium": {
+   "level": 4,
+   "value": 27.5,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "hard": {
+   "level": 7,
+   "value": 40.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "resetPolicy": "none",
+  "resetStageAfterJump": "I",
+  "preJumpReps": "[12,12,12]",
+  "postJumpReps": "[8,8,8]",
+  "romanPattern": "{\"I\":[8,8,8],\"II\":[9,8,8],\"III\":[9,9,8],\"IV\":[9,9,9],\"V\":[10,9,9],\"VI\":[10,10,9],\"VII\":[10,10,10],\"VIII\":[11,10,10],\"IX\":[11,11,10],\"X\":[11,11,11],\"XI\":[12,11,11],\"XII\":[12,12,11],\"XIII\":[12,12,12]}",
+  "romanPatternId": "standard_3x8-12_v1",
+  "levelValueSequence": "[{\"level\":1,\"value\":20,\"unit\":\"kg_total_barbell\"},{\"level\":2,\"value\":22.5,\"unit\":\"kg_total_barbell\"},{\"level\":3,\"value\":25,\"unit\":\"kg_total_barbell\"},{\"level\":4,\"value\":27.5,\"unit\":\"kg_total_barbell\"},{\"level\":5,\"value\":30,\"unit\":\"kg_total_barbell\"},{\"level\":6,\"value\":35,\"unit\":\"kg_total_barbell\"},{\"level\":7,\"value\":40,\"unit\":\"kg_total_barbell\"},{\"level\":8,\"value\":45,\"unit\":\"kg_total_barbell\"},{\"level\":9,\"value\":50,\"unit\":\"kg_total_barbell\"},{\"level\":10,\"value\":60,\"unit\":\"kg_total_barbell\"}]",
+  "variationSequence": "",
+  "isBeginnerFriendly": true,
+  "isSimpleAppReady": true,
+  "requiresCoachReview": false,
+  "includeInStrengthV1": true,
+  "includeInCardioV1": false,
+  "includeInMobilityV1": false,
+  "beginnerBuildEligible": true,
+  "validationStatus": "valid",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Pendlay Row",
@@ -3313,9 +3313,9 @@
    }
   ],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / barbell row 1.00xBW intermediate (row is derived at 0.75x the bench standard)"
+   "load": 77.5,
+   "femaleLoad": 42.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -3328,7 +3328,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 27.5,
+  "maxValue": 50.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -3378,9 +3378,9 @@
    }
   ],
   "ceiling": {
-   "load": 27.5,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 50.0,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Wrist Curl Advanced 1RM 74 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 51.8 -> 50 on the grid; https://strengthlevel.com/strength-standards/wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -3560,7 +3560,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 120.0,
+  "maxValue": 122.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -3610,9 +3610,9 @@
    }
   ],
   "ceiling": {
-   "load": 120.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 122.5,
+   "femaleLoad": 70.0,
+   "basis": "Strength Level Barbell Shrug Advanced 1RM 175 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 122.5 -> 122.5 on the grid; https://strengthlevel.com/strength-standards/barbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -3725,8 +3725,8 @@
   "branches": [],
   "ceiling": {
    "load": 55.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4491,7 +4491,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -4531,7 +4531,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced bench 1.25xBW (strength-standard tables: 0.5/0.75/1.0/1.5x)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Incline Barbell Bench Press",
@@ -4565,9 +4565,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced bench 1.25xBW (strength-standard tables: 0.5/0.75/1.0/1.5x)"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4580,7 +4580,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 80.0,
+  "maxValue": 77.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -4620,7 +4620,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / row 1.00xBW intermediate (chest-supported row standard)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Dumbbell Bench Pull",
@@ -4635,9 +4635,9 @@
    }
   ],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / row 1.00xBW intermediate (chest-supported row standard)"
+   "load": 77.5,
+   "femaleLoad": 42.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4650,7 +4650,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 32.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -4700,9 +4700,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 32.5,
+   "femaleLoad": 17.5,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 32.5 on the grid; one implement in two hands, as the dumbbell pullover; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4715,7 +4715,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 32.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -4767,9 +4767,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 32.5,
+   "femaleLoad": 17.5,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 32.5 on the grid; one implement in two hands, as the dumbbell pullover; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4782,7 +4782,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -4822,7 +4822,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand row 0.40xBW (per-hand row standard)",
+  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Single-Arm Dumbbell Row",
@@ -4837,9 +4837,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand row 0.40xBW (per-hand row standard)"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4852,7 +4852,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 77.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -4905,9 +4905,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 77.5,
+   "femaleLoad": 42.5,
+   "basis": "Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -4920,7 +4920,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -4983,9 +4983,9 @@
    }
   ],
   "ceiling": {
-   "load": 45.0,
-   "femaleLoad": 30.0,
-   "basis": "elite dumbbell curl ~45-50 kg/arm (StrengthLog); strict-form ceiling"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -5842,7 +5842,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 28.0,
+  "maxValue": 32.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -5882,7 +5882,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand single-leg 0.35xBW (single-leg dumbbell standard)",
+  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Bulgarian Split Squat Advanced 1RM 47 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 32.9 -> 32 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bulgarian-split-squat/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Bulgarian Split Squat (Kettlebell)",
@@ -5900,9 +5900,9 @@
    }
   ],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand single-leg 0.35xBW (single-leg dumbbell standard)"
+   "load": 32.0,
+   "femaleLoad": 20.0,
+   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Bulgarian Split Squat Advanced 1RM 47 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 32.9 -> 32 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bulgarian-split-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -7183,7 +7183,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -7233,9 +7233,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Barbell Curl Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/barbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -7305,7 +7305,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -7368,9 +7368,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -7383,7 +7383,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 40.0,
+  "maxValue": 44.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -7442,9 +7442,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 44.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Dumbbell Shrug Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 44 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -7457,7 +7457,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -7499,9 +7499,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -7514,7 +7514,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 30.0,
+  "maxValue": 75.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -7556,9 +7556,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 30.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 75 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -7999,7 +7999,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -8056,7 +8056,7 @@
   "branches": [],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -8070,7 +8070,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -8123,9 +8123,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Barbell Curl Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/barbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -8138,7 +8138,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 90.0,
+  "maxValue": 80.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -8178,7 +8178,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / close-grip bench ~90% of the flat-bench ceiling (bench standard 1.25xBW)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Close Grip Bench Press Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/close-grip-bench-press/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Close-Grip EZ-Bar Bench Press",
@@ -8191,9 +8191,9 @@
    }
   ],
   "ceiling": {
-   "load": 90.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / close-grip bench ~90% of the flat-bench ceiling (bench standard 1.25xBW)"
+   "load": 80.0,
+   "femaleLoad": 45.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Close Grip Bench Press Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/close-grip-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -8260,8 +8260,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -8274,7 +8274,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 80.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -8326,9 +8326,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 80.0,
+   "femaleLoad": 45.0,
+   "basis": "Strength Level Close Grip Bench Press Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/close-grip-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -8392,8 +8392,8 @@
   ],
   "ceiling": {
    "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 25.0,
+   "basis": "Strength Level EZ Bar Curl Advanced 1RM 60 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.0 -> 40 on the grid; https://strengthlevel.com/strength-standards/ez-bar-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -8406,7 +8406,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 80.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -8456,9 +8456,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 80.0,
+   "femaleLoad": 45.0,
+   "basis": "Strength Level Close Grip Bench Press Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/close-grip-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -8832,7 +8832,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 21.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -8886,9 +8886,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 21.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Concentration Curl Advanced 1RM 30 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 21.0 -> 21 on the grid; https://strengthlevel.com/strength-standards/dumbbell-concentration-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9200,7 +9200,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -9250,9 +9250,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Hammer Curl Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/hammer-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9540,7 +9540,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand advanced press 0.45xBW (dumbbell compound standard)",
+  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Incline Dumbbell Press",
@@ -9576,8 +9576,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand advanced press 0.45xBW (dumbbell compound standard)"
+   "femaleLoad": 20.0,
+   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9590,7 +9590,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 24.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -9642,9 +9642,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 24.0,
+   "femaleLoad": 11.0,
+   "basis": "Strength Level Dumbbell Fly Advanced 1RM 35 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 24.5 -> 24 on the grid; https://strengthlevel.com/strength-standards/dumbbell-fly/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9657,7 +9657,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -9720,9 +9720,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9735,7 +9735,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -9789,9 +9789,9 @@
    }
   ],
   "ceiling": {
-   "load": 50.0,
-   "femaleLoad": 32.0,
-   "basis": "balance, not strength, caps single-stance DB loading"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9873,7 +9873,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 32.0,
+  "maxValue": 34.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -9930,9 +9930,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 34.0,
+   "femaleLoad": 18.0,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 34 on the grid; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -9945,7 +9945,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 21.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -9997,9 +9997,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 21.0,
+   "femaleLoad": 10.0,
+   "basis": "Strength Level Dumbbell Reverse Curl Advanced 1RM 30 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 21.0 -> 21 on the grid; https://strengthlevel.com/strength-standards/dumbbell-reverse-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10012,7 +10012,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 19.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -10065,9 +10065,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 19.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Reverse Wrist Curl Advanced 1RM 28 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 19.6 -> 19 on the grid; https://strengthlevel.com/strength-standards/dumbbell-reverse-wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10080,7 +10080,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 40.0,
+  "maxValue": 44.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -10144,9 +10144,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 44.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Dumbbell Shrug Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 44 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10159,7 +10159,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 20.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -10213,9 +10213,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10228,7 +10228,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -10270,9 +10270,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10285,7 +10285,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -10348,9 +10348,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10363,7 +10363,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -10416,9 +10416,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10431,7 +10431,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 18.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -10491,9 +10491,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 18.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Front Raise Advanced 1RM 27 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 18.9 -> 18 on the grid; a press held at arm's length is leverage-limited like a front raise; https://strengthlevel.com/strength-standards/dumbbell-front-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10712,7 +10712,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 180.0,
+  "maxValue": 135.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -10752,7 +10752,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced deadlift 2.25xBW (strength-standard tables: 1.0/1.5/1.75/2.25x)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Deadlift Advanced 1RM 196 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 137.2 -> 135 on the grid; https://strengthlevel.com/strength-standards/deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Stiff Leg Deadlift",
@@ -10777,9 +10777,9 @@
    }
   ],
   "ceiling": {
-   "load": 180.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced deadlift 2.25xBW (strength-standard tables: 1.0/1.5/1.75/2.25x)"
+   "load": 135.0,
+   "femaleLoad": 82.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Deadlift Advanced 1RM 196 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 137.2 -> 135 on the grid; https://strengthlevel.com/strength-standards/deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10846,8 +10846,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10860,7 +10860,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -10910,9 +10910,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -10925,7 +10925,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -10977,9 +10977,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -11055,7 +11055,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 24.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -11097,9 +11097,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 24.0,
+   "femaleLoad": 11.0,
+   "basis": "Strength Level Dumbbell Fly Advanced 1RM 35 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 24.5 -> 24 on the grid; https://strengthlevel.com/strength-standards/dumbbell-fly/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -11175,7 +11175,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 180.0,
+  "maxValue": 135.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -11225,9 +11225,9 @@
    }
   ],
   "ceiling": {
-   "load": 180.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 135.0,
+   "femaleLoad": 82.5,
+   "basis": "Strength Level Deadlift Advanced 1RM 196 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 137.2 -> 135 on the grid; https://strengthlevel.com/strength-standards/deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -11597,7 +11597,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -11647,9 +11647,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -11730,7 +11730,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -11780,9 +11780,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -11846,7 +11846,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -11911,7 +11911,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -11979,7 +11979,7 @@
   ],
   "ceiling": {
    "load": 52,
-   "femaleLoad": null,
+   "femaleLoad": 32.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -12036,7 +12036,7 @@
   "branches": [],
   "ceiling": {
    "load": 52,
-   "femaleLoad": null,
+   "femaleLoad": 32.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -12103,7 +12103,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -12182,7 +12182,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -12241,9 +12241,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -12256,7 +12256,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -12310,9 +12310,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -12325,7 +12325,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 32.0,
+  "maxValue": 16.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -12375,9 +12375,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 16.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 16 on the grid; rear-delt work read on the lateral-raise standard (leverage-limited delt isolation); https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -12390,7 +12390,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -12440,9 +12440,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -12498,7 +12498,7 @@
   "branches": [],
   "ceiling": {
    "load": 52,
-   "femaleLoad": null,
+   "femaleLoad": 32.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -12555,7 +12555,7 @@
   "branches": [],
   "ceiling": {
    "load": 52,
-   "femaleLoad": null,
+   "femaleLoad": 32.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -12960,7 +12960,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -13010,9 +13010,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Barbell Curl Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/barbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13086,7 +13086,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -13140,9 +13140,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13209,8 +13209,8 @@
   ],
   "ceiling": {
    "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 24.0,
+   "basis": "Strength Level Dumbbell Calf Raise Advanced 1RM 58 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 40.6 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-calf-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13223,7 +13223,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -13277,9 +13277,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13292,7 +13292,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 17.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -13344,9 +13344,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 17.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 17 on the grid; rear-delt work read on the lateral-raise standard (leverage-limited delt isolation); https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13481,8 +13481,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13495,7 +13495,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 12.0,
+  "maxValue": 18.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -13547,9 +13547,9 @@
    }
   ],
   "ceiling": {
-   "load": 12.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 18.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Front Raise Advanced 1RM 27 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 18.9 -> 18 on the grid; a press held at arm's length is leverage-limited like a front raise; https://strengthlevel.com/strength-standards/dumbbell-front-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13562,7 +13562,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -13612,9 +13612,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13678,7 +13678,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -13692,7 +13692,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -13744,9 +13744,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13759,7 +13759,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -13813,9 +13813,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13828,7 +13828,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 12.0,
+  "maxValue": 17.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -13882,9 +13882,9 @@
    }
   ],
   "ceiling": {
-   "load": 12.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 17.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 17 on the grid; rear-delt work read on the lateral-raise standard (leverage-limited delt isolation); https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -13897,7 +13897,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -13937,7 +13937,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand compound 0.45xBW (loaded per hand)",
+  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "EZ-Bar Romanian Deadlift",
@@ -13951,9 +13951,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand compound 0.45xBW (loaded per hand)"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14006,7 +14006,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand press 0.35xBW (a hand holds well under what a bar takes)",
+  "minmaxSource": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Barbell Overhead Press",
@@ -14050,8 +14050,8 @@
   ],
   "ceiling": {
    "load": 28.0,
-   "femaleLoad": null,
-   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / per-hand press 0.35xBW (a hand holds well under what a bar takes)"
+   "femaleLoad": 14.0,
+   "basis": "dumbbell rack - lightest pair 2 kg/hand; ladder opens at 4 kg/hand with 2 kg steps / Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14064,7 +14064,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 39.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -14114,9 +14114,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 39.0,
+   "femaleLoad": 21.0,
+   "basis": "Strength Level Dumbbell Side Bend Advanced 1RM 56 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 39.2 -> 39 on the grid; https://strengthlevel.com/strength-standards/dumbbell-side-bend/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14172,7 +14172,7 @@
   "branches": [],
   "ceiling": {
    "load": 28,
-   "femaleLoad": null,
+   "femaleLoad": 17.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -14186,7 +14186,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 28.0,
+  "maxValue": 32.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -14238,9 +14238,9 @@
    }
   ],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 32.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bulgarian Split Squat Advanced 1RM 47 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 32.9 -> 32 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bulgarian-split-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14253,7 +14253,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 20.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -14307,9 +14307,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14322,7 +14322,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 32.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -14384,9 +14384,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Upright Row Advanced 1RM 84 kg (80 kg man) x 0.5 x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; the barbell standard split across two hands; https://strengthlevel.com/strength-standards/upright-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14452,7 +14452,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 18.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -14466,7 +14466,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -14528,9 +14528,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 17.0,
+   "basis": "Strength Level Dumbbell Wrist Curl Advanced 1RM 41 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 28.7 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14771,7 +14771,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -14833,9 +14833,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14901,8 +14901,8 @@
   ],
   "ceiling": {
    "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 25.0,
+   "basis": "Strength Level EZ Bar Curl Advanced 1RM 60 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.0 -> 40 on the grid; https://strengthlevel.com/strength-standards/ez-bar-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -14915,7 +14915,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 20.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -14965,9 +14965,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Barbell Front Raise Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/barbell-front-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15033,8 +15033,8 @@
   ],
   "ceiling": {
    "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Lying Tricep Extension Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/lying-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15047,7 +15047,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 35.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -15089,9 +15089,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 35.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Lying Tricep Extension Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/lying-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15104,7 +15104,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 32.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15158,9 +15158,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 32.5,
+   "femaleLoad": 17.5,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 32.5 on the grid; one implement in two hands, as the dumbbell pullover; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15173,7 +15173,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 37.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -15215,9 +15215,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 37.5,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Reverse Barbell Curl Advanced 1RM 57 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 39.9 -> 37.5 on the grid; https://strengthlevel.com/strength-standards/reverse-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15230,7 +15230,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 77.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15282,9 +15282,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 77.5,
+   "femaleLoad": 42.5,
+   "basis": "Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15297,7 +15297,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 140.0,
+  "maxValue": 112.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15337,7 +15337,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare EZ-curl bar ~10 kg (4 ft bar 6.8 kg / standard EZ bar 10 kg) / RDL 1.75xBW on the EZ bar (hinge standard; not the deadlift 2.25x)",
+  "minmaxSource": "bare EZ-curl bar ~10 kg (4 ft bar 6.8 kg / standard EZ bar 10 kg) / Strength Level Romanian Deadlift Advanced 1RM 163 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 114.1 -> 112.5 on the grid; https://strengthlevel.com/strength-standards/romanian-deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Romanian Deadlift",
@@ -15350,9 +15350,9 @@
    }
   ],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare EZ-curl bar ~10 kg (4 ft bar 6.8 kg / standard EZ bar 10 kg) / RDL 1.75xBW on the EZ bar (hinge standard; not the deadlift 2.25x)"
+   "load": 112.5,
+   "femaleLoad": 65.0,
+   "basis": "bare EZ-curl bar ~10 kg (4 ft bar 6.8 kg / standard EZ bar 10 kg) / Strength Level Romanian Deadlift Advanced 1RM 163 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 114.1 -> 112.5 on the grid; https://strengthlevel.com/strength-standards/romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15365,7 +15365,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 120.0,
+  "maxValue": 122.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -15415,9 +15415,9 @@
    }
   ],
   "ceiling": {
-   "load": 120.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 122.5,
+   "femaleLoad": 70.0,
+   "basis": "Strength Level Barbell Shrug Advanced 1RM 175 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 122.5 -> 122.5 on the grid; https://strengthlevel.com/strength-standards/barbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15430,7 +15430,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -15482,9 +15482,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Preacher Curl Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/preacher-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15497,7 +15497,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 47.5,
+  "maxValue": 57.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15547,9 +15547,9 @@
    }
   ],
   "ceiling": {
-   "load": 47.5,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 57.5,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Upright Row Advanced 1RM 84 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 58.8 -> 57.5 on the grid; https://strengthlevel.com/strength-standards/upright-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15562,7 +15562,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 27.5,
+  "maxValue": 50.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -15604,9 +15604,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 27.5,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 50.0,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Wrist Curl Advanced 1RM 74 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 51.8 -> 50 on the grid; https://strengthlevel.com/strength-standards/wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15733,7 +15733,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15786,9 +15786,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15801,7 +15801,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 32.0,
+  "maxValue": 34.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15854,9 +15854,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 34.0,
+   "femaleLoad": 18.0,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 34 on the grid; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -15869,7 +15869,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -15923,9 +15923,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -16069,7 +16069,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 140.0,
+  "maxValue": 92.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -16109,7 +16109,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / front squat within 1.75xBW (squat standard advanced rung)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Front Squat Advanced 1RM 133 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 93.1 -> 92.5 on the grid; https://strengthlevel.com/strength-standards/front-squat/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Overhead Squat",
@@ -16131,9 +16131,9 @@
    }
   ],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / front squat within 1.75xBW (squat standard advanced rung)"
+   "load": 92.5,
+   "femaleLoad": 55.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Front Squat Advanced 1RM 133 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 93.1 -> 92.5 on the grid; https://strengthlevel.com/strength-standards/front-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -16490,7 +16490,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -16530,7 +16530,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / per-hand compound 0.45xBW (the goblet hold is a front-loaded squat)",
+  "minmaxSource": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Barbell Back Squat",
@@ -16565,9 +16565,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / per-hand compound 0.45xBW (the goblet hold is a front-loaded squat)"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -16580,7 +16580,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 80.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -16620,7 +16620,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / good-morning 1.00xBW (hinge accessory standard; below the deadlift)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Good Morning Advanced 1RM 122 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 85.4 -> 85 on the grid; https://strengthlevel.com/strength-standards/good-morning/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Jefferson Curl",
@@ -16633,9 +16633,9 @@
    }
   ],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / good-morning 1.00xBW (hinge accessory standard; below the deadlift)"
+   "load": 85.0,
+   "femaleLoad": 45.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Good Morning Advanced 1RM 122 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 85.4 -> 85 on the grid; https://strengthlevel.com/strength-standards/good-morning/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -16876,7 +16876,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -16928,9 +16928,9 @@
    }
   ],
   "ceiling": {
-   "load": 50.0,
-   "femaleLoad": 32.0,
-   "basis": "neutral grip allows ~5 kg over the supinated curl"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Hammer Curl Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/hammer-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -17047,7 +17047,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -17123,7 +17123,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -17452,7 +17452,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 140.0,
+  "maxValue": 117.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -17492,12 +17492,12 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / squat standard advanced rung 1.75xBW applied to the elevation variant",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Squat Advanced 1RM 168 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 117.6 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/squat/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / squat standard advanced rung 1.75xBW applied to the elevation variant"
+   "load": 117.5,
+   "femaleLoad": 72.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Squat Advanced 1RM 168 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 117.6 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -17620,7 +17620,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 180.0,
+  "maxValue": 142.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -17672,9 +17672,9 @@
    }
   ],
   "ceiling": {
-   "load": 180.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 142.5,
+   "femaleLoad": 87.5,
+   "basis": "Strength Level Hex Bar Deadlift Advanced 1RM 207 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 144.9 -> 142.5 on the grid; https://strengthlevel.com/strength-standards/hex-bar-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18001,7 +18001,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 160.0,
+  "maxValue": 147.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -18041,12 +18041,12 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / loaded hip-extension 2.00xBW (hip-thrust standard advanced rung)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Hip Thrust Advanced 1RM 213 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 149.1 -> 147.5 on the grid; bridge read on the hip-thrust standard; https://strengthlevel.com/strength-standards/hip-thrust/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 160.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / loaded hip-extension 2.00xBW (hip-thrust standard advanced rung)"
+   "load": 147.5,
+   "femaleLoad": 105.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Hip Thrust Advanced 1RM 213 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 149.1 -> 147.5 on the grid; bridge read on the hip-thrust standard; https://strengthlevel.com/strength-standards/hip-thrust/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18230,7 +18230,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 75.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -18280,9 +18280,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Incline Bench Press Advanced 1RM 109 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 76.3 -> 75 on the grid; https://strengthlevel.com/strength-standards/incline-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18295,7 +18295,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 90.0,
+  "maxValue": 75.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -18335,12 +18335,12 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / incline bench ~90% of the flat-bench ceiling (bench standard 1.25xBW)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Incline Bench Press Advanced 1RM 109 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 76.3 -> 75 on the grid; https://strengthlevel.com/strength-standards/incline-bench-press/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 90.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / incline bench ~90% of the flat-bench ceiling (bench standard 1.25xBW)"
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Incline Bench Press Advanced 1RM 109 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 76.3 -> 75 on the grid; https://strengthlevel.com/strength-standards/incline-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18353,7 +18353,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -18406,9 +18406,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18482,9 +18482,9 @@
    }
   ],
   "ceiling": {
-   "load": 50.0,
-   "femaleLoad": 30.0,
-   "basis": "incline angle costs ~15% over flat"
+   "load": 36.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18497,7 +18497,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 24.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -18547,9 +18547,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 24.0,
+   "femaleLoad": 11.0,
+   "basis": "Strength Level Dumbbell Fly Advanced 1RM 35 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 24.5 -> 24 on the grid; https://strengthlevel.com/strength-standards/dumbbell-fly/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18562,7 +18562,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -18604,9 +18604,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Hammer Curl Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/hammer-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -18804,7 +18804,7 @@
   ],
   "ceiling": {
    "load": 60.0,
-   "femaleLoad": null,
+   "femaleLoad": 32.5,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -18997,7 +18997,7 @@
   ],
   "ceiling": {
    "load": 24.0,
-   "femaleLoad": null,
+   "femaleLoad": 12.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -19220,7 +19220,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 28.0,
+  "maxValue": 32.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -19262,9 +19262,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 32.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bulgarian Split Squat Advanced 1RM 47 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 32.9 -> 32 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bulgarian-split-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19328,8 +19328,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19342,7 +19342,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 24.0,
+  "maxValue": 20.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -19392,9 +19392,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 20.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Concentration Curl Advanced 1RM 30 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 21.0 -> 20 on the grid; https://strengthlevel.com/strength-standards/dumbbell-concentration-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19407,7 +19407,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -19447,7 +19447,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / per-hand compound 0.45xBW (bell deadlift standard)",
+  "minmaxSource": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Dumbbell Deadlift",
@@ -19483,9 +19483,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / per-hand compound 0.45xBW (bell deadlift standard)"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19618,8 +19618,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19632,7 +19632,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -19684,9 +19684,9 @@
    }
   ],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19752,7 +19752,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 18.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -19766,7 +19766,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -19819,9 +19819,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Hammer Curl Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 22 on the grid; https://strengthlevel.com/strength-standards/hammer-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19885,7 +19885,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -19899,7 +19899,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -19952,9 +19952,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -19967,7 +19967,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20024,9 +20024,9 @@
    }
   ],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20039,7 +20039,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20081,9 +20081,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20163,7 +20163,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 20.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -20216,9 +20216,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20231,7 +20231,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20281,9 +20281,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20296,7 +20296,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 32.0,
+  "maxValue": 34.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20348,9 +20348,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 34.0,
+   "femaleLoad": 18.0,
+   "basis": "Strength Level Dumbbell Pullover Advanced 1RM 49 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 34.3 -> 34 on the grid; https://strengthlevel.com/strength-standards/dumbbell-pullover/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20363,7 +20363,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20415,9 +20415,9 @@
    }
   ],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20430,7 +20430,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 24.0,
+  "maxValue": 18.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -20487,9 +20487,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 18.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Reverse Wrist Curl Advanced 1RM 28 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 19.6 -> 18 on the grid; https://strengthlevel.com/strength-standards/dumbbell-reverse-wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20502,7 +20502,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20544,9 +20544,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20620,7 +20620,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 18.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -20634,7 +20634,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 40.0,
+  "maxValue": 44.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -20687,9 +20687,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 44.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Dumbbell Shrug Advanced 1RM 63 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 44.1 -> 44 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20702,7 +20702,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20754,9 +20754,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20769,7 +20769,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 20.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -20822,9 +20822,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20837,7 +20837,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20890,9 +20890,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -20905,7 +20905,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -20957,9 +20957,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -21023,7 +21023,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 18.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -21037,7 +21037,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 18.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -21079,9 +21079,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 18.0,
+   "femaleLoad": 10.0,
+   "basis": "Strength Level Dumbbell Front Raise Advanced 1RM 27 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 18.9 -> 18 on the grid; a press held at arm's length is leverage-limited like a front raise; https://strengthlevel.com/strength-standards/dumbbell-front-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -21159,7 +21159,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "lightest cast bell 4 kg; ladder opens at 6 kg with 2 kg steps / per-hand ballistic hinge 0.45xBW (swing standard)"
   }
  },
@@ -21226,7 +21226,7 @@
   ],
   "ceiling": {
    "load": 52,
-   "femaleLoad": null,
+   "femaleLoad": 32.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -21283,7 +21283,7 @@
   "branches": [],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 18.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -21340,7 +21340,7 @@
   "branches": [],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 18.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -21354,7 +21354,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 24.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -21406,9 +21406,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 16.0,
+   "basis": "Strength Level Dumbbell Wrist Curl Advanced 1RM 41 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 28.7 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -21791,7 +21791,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 60.0,
+  "maxValue": 55.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -21841,9 +21841,9 @@
    }
   ],
   "ceiling": {
-   "load": 60.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 55.0,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Landmine Press Advanced 1RM 82 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 57.4 -> 55 on the grid; https://strengthlevel.com/strength-standards/landmine-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -21925,7 +21925,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 12.0,
+  "maxValue": 17.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -21977,9 +21977,9 @@
    }
   ],
   "ceiling": {
-   "load": 25.0,
-   "femaleLoad": 15.0,
-   "basis": "delt isolation caps early; elite strict raises ~25-30 kg"
+   "load": 17.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 17 on the grid; https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -22596,7 +22596,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 20.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -22660,9 +22660,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -23174,7 +23174,7 @@
   "branches": [],
   "ceiling": {
    "load": 24,
-   "femaleLoad": null,
+   "femaleLoad": 13.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -23363,7 +23363,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -23727,7 +23727,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced overhead press 0.70xBW (press standards: 0.35/0.55/0.75/0.9x)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Push Press",
@@ -23752,8 +23752,8 @@
   ],
   "ceiling": {
    "load": 55.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced overhead press 0.70xBW (press standards: 0.35/0.55/0.75/0.9x)"
+   "femaleLoad": 30.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -23766,7 +23766,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -23816,9 +23816,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -23884,7 +23884,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -23898,7 +23898,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -23950,9 +23950,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -23965,7 +23965,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24018,9 +24018,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24076,7 +24076,7 @@
   "branches": [],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -24144,8 +24144,8 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Bench Press Advanced 1RM 53 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 37.1 -> 36 on the grid; https://strengthlevel.com/strength-standards/dumbbell-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24158,7 +24158,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24200,9 +24200,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 26.0,
+   "basis": "Strength Level Goblet Squat Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; dumbbell and bell squats read on the goblet standard; https://strengthlevel.com/strength-standards/goblet-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24215,7 +24215,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24269,9 +24269,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24284,7 +24284,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24334,9 +24334,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24349,7 +24349,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24403,9 +24403,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24479,7 +24479,7 @@
   ],
   "ceiling": {
    "load": 36.0,
-   "femaleLoad": null,
+   "femaleLoad": 22.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -24493,7 +24493,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 4.0,
-  "maxValue": 20.0,
+  "maxValue": 18.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -24545,9 +24545,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 18.0,
+   "femaleLoad": 10.0,
+   "basis": "Strength Level Dumbbell Tricep Kickback Advanced 1RM 28 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 19.6 -> 18 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-kickback/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24560,7 +24560,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 60.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24602,9 +24602,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 60.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 27.5,
+   "basis": "Strength Level One Arm Landmine Press Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/one-arm-landmine-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24674,7 +24674,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24724,9 +24724,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24739,7 +24739,7 @@
   "increment": 2.0,
   "maxLevel": 20,
   "minValue": 6.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24781,9 +24781,9 @@
   "validationStatus": "valid_but_review_recommended",
   "branches": [],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24796,7 +24796,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 60.0,
+  "maxValue": 72.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -24846,9 +24846,9 @@
    }
   ],
   "ceiling": {
-   "load": 60.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 72.5,
+   "femaleLoad": 42.5,
+   "basis": "Strength Level Overhead Squat Advanced 1RM 107 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 74.9 -> 72.5 on the grid; https://strengthlevel.com/strength-standards/overhead-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -24861,7 +24861,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 20.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -24932,9 +24932,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -25004,7 +25004,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 180.0,
+  "maxValue": 135.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -25054,9 +25054,9 @@
    }
   ],
   "ceiling": {
-   "load": 180.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 135.0,
+   "femaleLoad": 82.5,
+   "basis": "Strength Level Deadlift Advanced 1RM 196 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 137.2 -> 135 on the grid; https://strengthlevel.com/strength-standards/deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -25130,7 +25130,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 120.0,
+  "maxValue": 115.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -25170,7 +25170,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / pause squat ~85-90% of the squat ceiling (1.75xBW; the paused hold is lighter)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Pause Squat Advanced 1RM 165 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 115.5 -> 115 on the grid; https://strengthlevel.com/strength-standards/pause-squat/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Front Squat",
@@ -25184,9 +25184,9 @@
    }
   ],
   "ceiling": {
-   "load": 120.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / pause squat ~85-90% of the squat ceiling (1.75xBW; the paused hold is lighter)"
+   "load": 115.0,
+   "femaleLoad": 70.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Pause Squat Advanced 1RM 165 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 115.5 -> 115 on the grid; https://strengthlevel.com/strength-standards/pause-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -25199,7 +25199,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -25249,9 +25249,9 @@
    }
   ],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -25264,7 +25264,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 75.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -25306,9 +25306,9 @@
   "validationStatus": "valid_but_review_recommended",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Incline Bench Press Advanced 1RM 109 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 76.3 -> 75 on the grid; https://strengthlevel.com/strength-standards/incline-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -25372,8 +25372,8 @@
   ],
   "ceiling": {
    "load": 55.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -25443,7 +25443,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 80.0,
+  "maxValue": 77.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -25483,12 +25483,12 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / barbell row 1.00xBW intermediate (same standard; dead-stop from the floor)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Pendlay Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/pendlay-row/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / barbell row 1.00xBW intermediate (same standard; dead-stop from the floor)"
+   "load": 77.5,
+   "femaleLoad": 47.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Pendlay Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/pendlay-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -26662,7 +26662,7 @@
   ],
   "ceiling": {
    "load": 40.0,
-   "femaleLoad": null,
+   "femaleLoad": 20.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -26859,7 +26859,7 @@
   "increment": 2.5,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 40.0,
+  "maxValue": 42.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -26911,9 +26911,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.5,
+   "femaleLoad": 25.0,
+   "basis": "Strength Level Preacher Curl Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42.5 on the grid; https://strengthlevel.com/strength-standards/preacher-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -26926,7 +26926,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -26978,9 +26978,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Hammer Curl Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/hammer-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -27240,7 +27240,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -27254,7 +27254,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 60.0,
+  "maxValue": 55.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -27306,9 +27306,9 @@
    }
   ],
   "ceiling": {
-   "load": 110.0,
-   "femaleLoad": 70.0,
-   "basis": "elite push press ~35% over the strict press"
+   "load": 55.0,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -27499,7 +27499,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 180.0,
+  "maxValue": 135.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -27551,9 +27551,9 @@
    }
   ],
   "ceiling": {
-   "load": 180.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 135.0,
+   "femaleLoad": 82.5,
+   "basis": "Strength Level Deadlift Advanced 1RM 196 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 137.2 -> 135 on the grid; https://strengthlevel.com/strength-standards/deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -27566,7 +27566,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 12.0,
+  "maxValue": 17.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -27619,9 +27619,9 @@
    }
   ],
   "ceiling": {
-   "load": 12.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 17.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 17 on the grid; rear-delt work read on the lateral-raise standard (leverage-limited delt isolation); https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -27708,7 +27708,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 40.0,
+  "maxValue": 37.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -27758,9 +27758,9 @@
    }
   ],
   "ceiling": {
-   "load": 40.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 37.5,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Reverse Barbell Curl Advanced 1RM 57 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 39.9 -> 37.5 on the grid; https://strengthlevel.com/strength-standards/reverse-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -27773,7 +27773,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 80.0,
+  "maxValue": 77.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -27827,9 +27827,9 @@
    }
   ],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 77.5,
+   "femaleLoad": 42.5,
+   "basis": "Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -27899,7 +27899,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 28.0,
+  "maxValue": 30.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -27962,9 +27962,9 @@
    }
   ],
   "ceiling": {
-   "load": 28.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 30.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Lunge Advanced 1RM 45 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 31.5 -> 30 on the grid; single-leg work read on the dumbbell-lunge standard; https://strengthlevel.com/strength-standards/dumbbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -28809,7 +28809,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 140.0,
+  "maxValue": 112.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -28849,7 +28849,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / RDL 1.75xBW - the hinge-standard ceiling; below the conventional deadlift 2.25x",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Romanian Deadlift Advanced 1RM 163 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 114.1 -> 112.5 on the grid; https://strengthlevel.com/strength-standards/romanian-deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Barbell Deadlift",
@@ -28862,9 +28862,9 @@
    }
   ],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / RDL 1.75xBW - the hinge-standard ceiling; below the conventional deadlift 2.25x"
+   "load": 112.5,
+   "femaleLoad": 65.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Romanian Deadlift Advanced 1RM 163 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 114.1 -> 112.5 on the grid; https://strengthlevel.com/strength-standards/romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -29330,7 +29330,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / seated overhead press 0.70xBW (press standard advanced rung)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Dumbbell Shoulder Press",
@@ -29345,8 +29345,8 @@
   ],
   "ceiling": {
    "load": 55.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / seated overhead press 0.70xBW (press standard advanced rung)"
+   "femaleLoad": 30.0,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -29474,7 +29474,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -29527,9 +29527,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 14.0,
+   "basis": "Strength Level Dumbbell Shoulder Press Advanced 1RM 42 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 29.4 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -29542,7 +29542,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -29596,9 +29596,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -29611,7 +29611,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 12.0,
+  "maxValue": 17.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -29665,9 +29665,9 @@
    }
   ],
   "ceiling": {
-   "load": 12.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 17.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 17 on the grid; https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -29680,7 +29680,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 20.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -29730,9 +29730,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Tricep Extension Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -29902,8 +29902,8 @@
   "branches": [],
   "ceiling": {
    "load": 55.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -30030,7 +30030,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 120.0,
+  "maxValue": 122.5,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -30082,9 +30082,9 @@
    }
   ],
   "ceiling": {
-   "load": 120.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 122.5,
+   "femaleLoad": 70.0,
+   "basis": "Strength Level Barbell Shrug Advanced 1RM 175 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 122.5 -> 122.5 on the grid; https://strengthlevel.com/strength-standards/barbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -30408,7 +30408,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 12.0,
+  "maxValue": 17.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -30461,9 +30461,9 @@
    }
   ],
   "ceiling": {
-   "load": 12.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 17.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Lateral Raise Advanced 1RM 25 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 17.5 -> 17 on the grid; https://strengthlevel.com/strength-standards/dumbbell-lateral-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -30662,7 +30662,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -30712,9 +30712,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -30727,7 +30727,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 32.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -30781,9 +30781,9 @@
    }
   ],
   "ceiling": {
-   "load": 32.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Dumbbell Row Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/dumbbell-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -30849,7 +30849,7 @@
   ],
   "ceiling": {
    "load": 20.0,
-   "femaleLoad": null,
+   "femaleLoad": 11.0,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -30863,7 +30863,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 23.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -30917,9 +30917,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 23.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Hammer Curl Advanced 1RM 33 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 23.1 -> 23 on the grid; https://strengthlevel.com/strength-standards/hammer-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -31103,7 +31103,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 36.0,
+  "maxValue": 18.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -31155,9 +31155,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 18.0,
+   "femaleLoad": 9.0,
+   "basis": "Strength Level Dumbbell Front Raise Advanced 1RM 27 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 18.9 -> 18 on the grid; a press held at arm's length is leverage-limited like a front raise; https://strengthlevel.com/strength-standards/dumbbell-front-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -31524,7 +31524,7 @@
   "increment": 2.0,
   "maxLevel": 30,
   "minValue": 4.0,
-  "maxValue": 36.0,
+  "maxValue": 42.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -31576,9 +31576,9 @@
    }
   ],
   "ceiling": {
-   "load": 36.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 42.0,
+   "femaleLoad": 28.0,
+   "basis": "Strength Level Dumbbell Romanian Deadlift Advanced 1RM 61 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 42.7 -> 42 on the grid; dumbbell hinges read on the dumbbell RDL standard; https://strengthlevel.com/strength-standards/dumbbell-romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -31667,7 +31667,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 35.0,
+  "maxValue": 40.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -31719,9 +31719,9 @@
    }
   ],
   "ceiling": {
-   "load": 35.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 40.0,
+   "femaleLoad": 20.0,
+   "basis": "Strength Level Lying Tricep Extension Advanced 1RM 59 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 41.3 -> 40 on the grid; https://strengthlevel.com/strength-standards/lying-tricep-extension/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -31788,7 +31788,7 @@
   ],
   "ceiling": {
    "load": 180,
-   "femaleLoad": null,
+   "femaleLoad": 111.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -31802,7 +31802,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -31844,14 +31844,71 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 45.0,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
   "id": "smith-machine-bent-over-row",
   "slug": "smith_machine_bent_over_row",
+  "method": "discrete_load_reps",
+  "valueSource": "explicit_sequence",
+  "unit": "kg_total_barbell",
+  "level1": 10.0,
+  "increment": 5.0,
+  "maxLevel": 30,
+  "minValue": 10.0,
+  "maxValue": 75.0,
+  "step": null,
+  "repMin": 8,
+  "repMax": 12,
+  "restSeconds": 90,
+  "defaultSetCount": 3,
+  "easy": {
+   "level": 1,
+   "value": 10.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "medium": {
+   "level": 4,
+   "value": 25.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "hard": {
+   "level": 7,
+   "value": 40.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "resetPolicy": "large_jump_reset",
+  "resetStageAfterJump": "I",
+  "preJumpReps": "[12,12,12]",
+  "postJumpReps": "[8,8,8]",
+  "romanPattern": "{\"I\":[8,8,8],\"II\":[9,8,8],\"III\":[9,9,8],\"IV\":[9,9,9],\"V\":[10,9,9],\"VI\":[10,10,9],\"VII\":[10,10,10],\"VIII\":[11,10,10],\"IX\":[11,11,10],\"X\":[11,11,11],\"XI\":[12,11,11],\"XII\":[12,12,11],\"XIII\":[12,12,12]}",
+  "romanPatternId": "standard_3x8-12_v1",
+  "levelValueSequence": "[{\"level\":1,\"value\":10,\"unit\":\"kg_total_barbell\"},{\"level\":2,\"value\":15,\"unit\":\"kg_total_barbell\"},{\"level\":3,\"value\":20,\"unit\":\"kg_total_barbell\"},{\"level\":4,\"value\":25,\"unit\":\"kg_total_barbell\"},{\"level\":5,\"value\":30,\"unit\":\"kg_total_barbell\"},{\"level\":6,\"value\":35,\"unit\":\"kg_total_barbell\"},{\"level\":7,\"value\":40,\"unit\":\"kg_total_barbell\"},{\"level\":8,\"value\":50,\"unit\":\"kg_total_barbell\"},{\"level\":9,\"value\":60,\"unit\":\"kg_total_barbell\"},{\"level\":10,\"value\":70,\"unit\":\"kg_total_barbell\"}]",
+  "variationSequence": "",
+  "isBeginnerFriendly": true,
+  "isSimpleAppReady": true,
+  "requiresCoachReview": false,
+  "includeInStrengthV1": true,
+  "includeInCardioV1": false,
+  "includeInMobilityV1": false,
+  "beginnerBuildEligible": true,
+  "validationStatus": "valid",
+  "branches": [],
+  "ceiling": {
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 75 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
+  }
+ },
+ {
+  "id": "smith-machine-bulgarian-split",
+  "slug": "smith_machine_bulgarian_split_squat",
   "method": "discrete_load_reps",
   "valueSource": "explicit_sequence",
   "unit": "kg_total_barbell",
@@ -31902,65 +31959,8 @@
   "branches": [],
   "ceiling": {
    "load": 80.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
-  }
- },
- {
-  "id": "smith-machine-bulgarian-split",
-  "slug": "smith_machine_bulgarian_split_squat",
-  "method": "discrete_load_reps",
-  "valueSource": "explicit_sequence",
-  "unit": "kg_total_barbell",
-  "level1": 10.0,
-  "increment": 5.0,
-  "maxLevel": 30,
-  "minValue": 10.0,
-  "maxValue": 140.0,
-  "step": null,
-  "repMin": 8,
-  "repMax": 12,
-  "restSeconds": 90,
-  "defaultSetCount": 3,
-  "easy": {
-   "level": 1,
-   "value": 10.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "medium": {
-   "level": 4,
-   "value": 25.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "hard": {
-   "level": 7,
-   "value": 40.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "resetPolicy": "large_jump_reset",
-  "resetStageAfterJump": "I",
-  "preJumpReps": "[12,12,12]",
-  "postJumpReps": "[8,8,8]",
-  "romanPattern": "{\"I\":[8,8,8],\"II\":[9,8,8],\"III\":[9,9,8],\"IV\":[9,9,9],\"V\":[10,9,9],\"VI\":[10,10,9],\"VII\":[10,10,10],\"VIII\":[11,10,10],\"IX\":[11,11,10],\"X\":[11,11,11],\"XI\":[12,11,11],\"XII\":[12,12,11],\"XIII\":[12,12,12]}",
-  "romanPatternId": "standard_3x8-12_v1",
-  "levelValueSequence": "[{\"level\":1,\"value\":10,\"unit\":\"kg_total_barbell\"},{\"level\":2,\"value\":15,\"unit\":\"kg_total_barbell\"},{\"level\":3,\"value\":20,\"unit\":\"kg_total_barbell\"},{\"level\":4,\"value\":25,\"unit\":\"kg_total_barbell\"},{\"level\":5,\"value\":30,\"unit\":\"kg_total_barbell\"},{\"level\":6,\"value\":35,\"unit\":\"kg_total_barbell\"},{\"level\":7,\"value\":40,\"unit\":\"kg_total_barbell\"},{\"level\":8,\"value\":50,\"unit\":\"kg_total_barbell\"},{\"level\":9,\"value\":60,\"unit\":\"kg_total_barbell\"},{\"level\":10,\"value\":70,\"unit\":\"kg_total_barbell\"}]",
-  "variationSequence": "",
-  "isBeginnerFriendly": true,
-  "isSimpleAppReady": true,
-  "requiresCoachReview": false,
-  "includeInStrengthV1": true,
-  "includeInCardioV1": false,
-  "includeInMobilityV1": false,
-  "beginnerBuildEligible": true,
-  "validationStatus": "valid",
-  "branches": [],
-  "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 50.0,
+   "basis": "Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -31973,7 +31973,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 160.0,
+  "maxValue": 125.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -32015,9 +32015,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 160.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 125.0,
+   "femaleLoad": 80.0,
+   "basis": "Strength Level Barbell Calf Raise Advanced 1RM 182 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 127.4 -> 125 on the grid; https://strengthlevel.com/strength-standards/barbell-calf-raise/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32030,7 +32030,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32072,9 +32072,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 45.0,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32087,7 +32087,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 140.0,
+  "maxValue": 90.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32129,9 +32129,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 90.0,
+   "femaleLoad": 55.0,
+   "basis": "Strength Level Front Squat Advanced 1RM 133 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 93.1 -> 90 on the grid; https://strengthlevel.com/strength-standards/front-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32144,7 +32144,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 80.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32186,9 +32186,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 45.0,
+   "basis": "Strength Level Good Morning Advanced 1RM 122 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 85.4 -> 85 on the grid; https://strengthlevel.com/strength-standards/good-morning/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32201,7 +32201,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 160.0,
+  "maxValue": 145.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32243,9 +32243,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 160.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 145.0,
+   "femaleLoad": 105.0,
+   "basis": "Strength Level Hip Thrust Advanced 1RM 213 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 149.1 -> 145 on the grid; bridge read on the hip-thrust standard; https://strengthlevel.com/strength-standards/hip-thrust/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32258,7 +32258,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 75.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32300,9 +32300,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Incline Bench Press Advanced 1RM 109 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 76.3 -> 75 on the grid; https://strengthlevel.com/strength-standards/incline-bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32315,7 +32315,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 140.0,
+  "maxValue": 110.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32355,17 +32355,74 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "counterbalanced Smith bar 10 kg in this database / RDL 1.75xBW (hinge standard; not the deadlift 2.25x)",
+  "minmaxSource": "counterbalanced Smith bar 10 kg in this database / Strength Level Romanian Deadlift Advanced 1RM 163 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 114.1 -> 110 on the grid; https://strengthlevel.com/strength-standards/romanian-deadlift/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "counterbalanced Smith bar 10 kg in this database / RDL 1.75xBW (hinge standard; not the deadlift 2.25x)"
+   "load": 110.0,
+   "femaleLoad": 65.0,
+   "basis": "counterbalanced Smith bar 10 kg in this database / Strength Level Romanian Deadlift Advanced 1RM 163 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 114.1 -> 110 on the grid; https://strengthlevel.com/strength-standards/romanian-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
   "id": "smith-machine-reverse-grip-bent-over-row",
   "slug": "smith_machine_reverse_grip_bent_over_row",
+  "method": "discrete_load_reps",
+  "valueSource": "explicit_sequence",
+  "unit": "kg_total_barbell",
+  "level1": 10.0,
+  "increment": 5.0,
+  "maxLevel": 30,
+  "minValue": 10.0,
+  "maxValue": 75.0,
+  "step": null,
+  "repMin": 8,
+  "repMax": 12,
+  "restSeconds": 90,
+  "defaultSetCount": 3,
+  "easy": {
+   "level": 1,
+   "value": 10.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "medium": {
+   "level": 4,
+   "value": 25.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "hard": {
+   "level": 7,
+   "value": 40.0,
+   "stage": "I",
+   "reps": "[8,8,8]"
+  },
+  "resetPolicy": "large_jump_reset",
+  "resetStageAfterJump": "I",
+  "preJumpReps": "[12,12,12]",
+  "postJumpReps": "[8,8,8]",
+  "romanPattern": "{\"I\":[8,8,8],\"II\":[9,8,8],\"III\":[9,9,8],\"IV\":[9,9,9],\"V\":[10,9,9],\"VI\":[10,10,9],\"VII\":[10,10,10],\"VIII\":[11,10,10],\"IX\":[11,11,10],\"X\":[11,11,11],\"XI\":[12,11,11],\"XII\":[12,12,11],\"XIII\":[12,12,12]}",
+  "romanPatternId": "standard_3x8-12_v1",
+  "levelValueSequence": "[{\"level\":1,\"value\":10,\"unit\":\"kg_total_barbell\"},{\"level\":2,\"value\":15,\"unit\":\"kg_total_barbell\"},{\"level\":3,\"value\":20,\"unit\":\"kg_total_barbell\"},{\"level\":4,\"value\":25,\"unit\":\"kg_total_barbell\"},{\"level\":5,\"value\":30,\"unit\":\"kg_total_barbell\"},{\"level\":6,\"value\":35,\"unit\":\"kg_total_barbell\"},{\"level\":7,\"value\":40,\"unit\":\"kg_total_barbell\"},{\"level\":8,\"value\":50,\"unit\":\"kg_total_barbell\"},{\"level\":9,\"value\":60,\"unit\":\"kg_total_barbell\"},{\"level\":10,\"value\":70,\"unit\":\"kg_total_barbell\"}]",
+  "variationSequence": "",
+  "isBeginnerFriendly": true,
+  "isSimpleAppReady": true,
+  "requiresCoachReview": false,
+  "includeInStrengthV1": true,
+  "includeInCardioV1": false,
+  "includeInMobilityV1": false,
+  "beginnerBuildEligible": true,
+  "validationStatus": "valid",
+  "branches": [],
+  "ceiling": {
+   "load": 75.0,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Bent Over Row Advanced 1RM 114 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 79.8 -> 75 on the grid; https://strengthlevel.com/strength-standards/bent-over-row/kg (fetched 2026-11-11)"
+  }
+ },
+ {
+  "id": "smith-machine-reverse-lunge",
+  "slug": "smith_machine_reverse_lunge",
   "method": "discrete_load_reps",
   "valueSource": "explicit_sequence",
   "unit": "kg_total_barbell",
@@ -32416,65 +32473,8 @@
   "branches": [],
   "ceiling": {
    "load": 80.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
-  }
- },
- {
-  "id": "smith-machine-reverse-lunge",
-  "slug": "smith_machine_reverse_lunge",
-  "method": "discrete_load_reps",
-  "valueSource": "explicit_sequence",
-  "unit": "kg_total_barbell",
-  "level1": 10.0,
-  "increment": 5.0,
-  "maxLevel": 30,
-  "minValue": 10.0,
-  "maxValue": 100.0,
-  "step": null,
-  "repMin": 8,
-  "repMax": 12,
-  "restSeconds": 90,
-  "defaultSetCount": 3,
-  "easy": {
-   "level": 1,
-   "value": 10.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "medium": {
-   "level": 4,
-   "value": 25.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "hard": {
-   "level": 7,
-   "value": 40.0,
-   "stage": "I",
-   "reps": "[8,8,8]"
-  },
-  "resetPolicy": "large_jump_reset",
-  "resetStageAfterJump": "I",
-  "preJumpReps": "[12,12,12]",
-  "postJumpReps": "[8,8,8]",
-  "romanPattern": "{\"I\":[8,8,8],\"II\":[9,8,8],\"III\":[9,9,8],\"IV\":[9,9,9],\"V\":[10,9,9],\"VI\":[10,10,9],\"VII\":[10,10,10],\"VIII\":[11,10,10],\"IX\":[11,11,10],\"X\":[11,11,11],\"XI\":[12,11,11],\"XII\":[12,12,11],\"XIII\":[12,12,12]}",
-  "romanPatternId": "standard_3x8-12_v1",
-  "levelValueSequence": "[{\"level\":1,\"value\":10,\"unit\":\"kg_total_barbell\"},{\"level\":2,\"value\":15,\"unit\":\"kg_total_barbell\"},{\"level\":3,\"value\":20,\"unit\":\"kg_total_barbell\"},{\"level\":4,\"value\":25,\"unit\":\"kg_total_barbell\"},{\"level\":5,\"value\":30,\"unit\":\"kg_total_barbell\"},{\"level\":6,\"value\":35,\"unit\":\"kg_total_barbell\"},{\"level\":7,\"value\":40,\"unit\":\"kg_total_barbell\"},{\"level\":8,\"value\":50,\"unit\":\"kg_total_barbell\"},{\"level\":9,\"value\":60,\"unit\":\"kg_total_barbell\"},{\"level\":10,\"value\":70,\"unit\":\"kg_total_barbell\"}]",
-  "variationSequence": "",
-  "isBeginnerFriendly": true,
-  "isSimpleAppReady": true,
-  "requiresCoachReview": false,
-  "includeInStrengthV1": true,
-  "includeInCardioV1": false,
-  "includeInMobilityV1": false,
-  "beginnerBuildEligible": true,
-  "validationStatus": "valid",
-  "branches": [],
-  "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 50.0,
+   "basis": "Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32530,8 +32530,8 @@
   "branches": [],
   "ceiling": {
    "load": 55.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Shoulder Press Advanced 1RM 81 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 56.7 -> 55 on the grid; every barbell press reads the standing-press standard; https://strengthlevel.com/strength-standards/shoulder-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32587,8 +32587,8 @@
   "branches": [],
   "ceiling": {
    "load": 120.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "femaleLoad": 70.0,
+   "basis": "Strength Level Barbell Shrug Advanced 1RM 175 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 122.5 -> 120 on the grid; https://strengthlevel.com/strength-standards/barbell-shrug/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32601,7 +32601,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 100.0,
+  "maxValue": 80.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32641,12 +32641,12 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "counterbalanced Smith bar 10 kg in this database / single-leg 1.25xBW (a split squat is single-leg; not a bilateral squat 1.75x)",
+  "minmaxSource": "counterbalanced Smith bar 10 kg in this database / Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "counterbalanced Smith bar 10 kg in this database / single-leg 1.25xBW (a split squat is single-leg; not a bilateral squat 1.75x)"
+   "load": 80.0,
+   "femaleLoad": 50.0,
+   "basis": "counterbalanced Smith bar 10 kg in this database / Strength Level Barbell Lunge Advanced 1RM 116 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 81.2 -> 80 on the grid; https://strengthlevel.com/strength-standards/barbell-lunge/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32659,7 +32659,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 140.0,
+  "maxValue": 110.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32699,12 +32699,12 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "counterbalanced Smith bar 10 kg in this database / advanced squat 1.75xBW (strength-standard tables: 0.75/1.25/1.5/1.75x)",
+  "minmaxSource": "counterbalanced Smith bar 10 kg in this database / Strength Level Smith Machine Squat Advanced 1RM 158 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 110.6 -> 110 on the grid; https://strengthlevel.com/strength-standards/smith-machine-squat/kg (fetched 2026-11-11)",
   "branches": [],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "counterbalanced Smith bar 10 kg in this database / advanced squat 1.75xBW (strength-standard tables: 0.75/1.25/1.5/1.75x)"
+   "load": 110.0,
+   "femaleLoad": 60.0,
+   "basis": "counterbalanced Smith bar 10 kg in this database / Strength Level Smith Machine Squat Advanced 1RM 158 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 110.6 -> 110 on the grid; https://strengthlevel.com/strength-standards/smith-machine-squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32717,7 +32717,7 @@
   "increment": 5.0,
   "maxLevel": 30,
   "minValue": 10.0,
-  "maxValue": 45.0,
+  "maxValue": 55.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -32759,9 +32759,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 45.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 55.0,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Upright Row Advanced 1RM 84 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 58.8 -> 55 on the grid; https://strengthlevel.com/strength-standards/upright-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -32825,7 +32825,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -32896,7 +32896,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -32949,9 +32949,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -33015,7 +33015,7 @@
   ],
   "ceiling": {
    "load": 110,
-   "femaleLoad": null,
+   "femaleLoad": 68.0,
    "basis": "curated ladder top (ladder_backfill.py)"
   }
  },
@@ -33133,7 +33133,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -33175,9 +33175,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -33190,7 +33190,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 140.0,
+  "maxValue": 117.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -33230,7 +33230,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced squat 1.75xBW (strength-standard tables: 0.75/1.25/1.5/1.75x)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Squat Advanced 1RM 168 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 117.6 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/squat/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Front Squat",
@@ -33255,9 +33255,9 @@
    }
   ],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / advanced squat 1.75xBW (strength-standard tables: 0.75/1.25/1.5/1.75x)"
+   "load": 117.5,
+   "femaleLoad": 72.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Squat Advanced 1RM 168 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 117.6 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -34217,7 +34217,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 140.0,
+  "maxValue": 117.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -34257,7 +34257,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / stiff-leg/RDL 1.75xBW (hinge standard; below the conventional deadlift 2.25x)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Stiff Leg Deadlift Advanced 1RM 170 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 119.0 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/stiff-legged-deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Sumo Deadlift",
@@ -34272,9 +34272,9 @@
    }
   ],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / stiff-leg/RDL 1.75xBW (hinge standard; below the conventional deadlift 2.25x)"
+   "load": 117.5,
+   "femaleLoad": 67.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Stiff Leg Deadlift Advanced 1RM 170 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 119.0 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/stiff-legged-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -34474,7 +34474,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -34538,9 +34538,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -34618,7 +34618,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 180.0,
+  "maxValue": 152.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -34658,7 +34658,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / deadlift stance standard 2.25xBW (sumo is a deadlift not a squat)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Sumo Deadlift Advanced 1RM 218 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 152.6 -> 152.5 on the grid; https://strengthlevel.com/strength-standards/sumo-deadlift/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Hex Bar Deadlift",
@@ -34672,9 +34672,9 @@
    }
   ],
   "ceiling": {
-   "load": 180.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / deadlift stance standard 2.25xBW (sumo is a deadlift not a squat)"
+   "load": 152.5,
+   "femaleLoad": 87.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Sumo Deadlift Advanced 1RM 218 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 152.6 -> 152.5 on the grid; https://strengthlevel.com/strength-standards/sumo-deadlift/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -34687,7 +34687,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 140.0,
+  "maxValue": 117.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -34727,7 +34727,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / squat standard advanced rung 1.75xBW (a wide stance is not a deadlift)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Squat Advanced 1RM 168 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 117.6 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/squat/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "Barbell Back Squat",
@@ -34751,9 +34751,9 @@
    }
   ],
   "ceiling": {
-   "load": 140.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / squat standard advanced rung 1.75xBW (a wide stance is not a deadlift)"
+   "load": 117.5,
+   "femaleLoad": 72.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level Squat Advanced 1RM 168 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 117.6 -> 117.5 on the grid; https://strengthlevel.com/strength-standards/squat/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -35069,7 +35069,7 @@
   ],
   "ceiling": {
    "load": 35.0,
-   "femaleLoad": null,
+   "femaleLoad": 17.5,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -35083,7 +35083,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 80.0,
+  "maxValue": 77.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -35123,7 +35123,7 @@
   "includeInMobilityV1": false,
   "beginnerBuildEligible": true,
   "validationStatus": "valid",
-  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / row 1.00xBW intermediate (T-bar is a supported row; same standard)",
+  "minmaxSource": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level T Bar Row Advanced 1RM 111 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 77.7 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/t-bar-row/kg (fetched 2026-11-11)",
   "branches": [
    {
     "entry": "One Arm Kettlebell Row",
@@ -35145,9 +35145,9 @@
    }
   ],
   "ceiling": {
-   "load": 80.0,
-   "femaleLoad": null,
-   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / row 1.00xBW intermediate (T-bar is a supported row; same standard)"
+   "load": 77.5,
+   "femaleLoad": 42.5,
+   "basis": "bare Olympic bar 20 kg (IWF standard men's bar) / Strength Level T Bar Row Advanced 1RM 111 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 77.7 -> 77.5 on the grid; https://strengthlevel.com/strength-standards/t-bar-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -35398,7 +35398,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 60.0,
+  "maxValue": 67.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -35448,9 +35448,9 @@
    }
   ],
   "ceiling": {
-   "load": 60.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 67.5,
+   "femaleLoad": 40.0,
+   "basis": "Strength Level Thruster Advanced 1RM 98 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 68.6 -> 67.5 on the grid; https://strengthlevel.com/strength-standards/thruster/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -35697,7 +35697,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 20.0,
+  "maxValue": 19.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -35750,9 +35750,9 @@
    }
   ],
   "ceiling": {
-   "load": 20.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 19.0,
+   "femaleLoad": 10.0,
+   "basis": "Strength Level Dumbbell Tricep Kickback Advanced 1RM 28 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 19.6 -> 19 on the grid; https://strengthlevel.com/strength-standards/dumbbell-tricep-kickback/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -36609,7 +36609,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 47.5,
+  "maxValue": 57.5,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -36651,9 +36651,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 47.5,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 57.5,
+   "femaleLoad": 30.0,
+   "basis": "Strength Level Upright Row Advanced 1RM 84 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 58.8 -> 57.5 on the grid; https://strengthlevel.com/strength-standards/upright-row/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -37436,7 +37436,7 @@
   ],
   "ceiling": {
    "load": 35.0,
-   "femaleLoad": null,
+   "femaleLoad": 17.5,
    "basis": "smallest plate 1.25 kg per side = 2.5 kg added / advanced weighted calisthenics ~+40% BW added"
   }
  },
@@ -37494,7 +37494,7 @@
   "branches": [],
   "ceiling": {
    "load": 35.0,
-   "femaleLoad": null,
+   "femaleLoad": 17.5,
    "basis": "smallest plate 1.25 kg per side = 2.5 kg added / advanced weighted calisthenics ~+40% BW added"
   }
  },
@@ -37559,7 +37559,7 @@
   ],
   "ceiling": {
    "load": 35.0,
-   "femaleLoad": null,
+   "femaleLoad": 17.5,
    "basis": "v5 progression database maximum progression value"
   }
  },
@@ -37573,7 +37573,7 @@
   "increment": 2.5,
   "maxLevel": 40,
   "minValue": 20.0,
-  "maxValue": 100.0,
+  "maxValue": 85.0,
   "step": null,
   "repMin": 8,
   "repMax": 12,
@@ -37615,9 +37615,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 100.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 85.0,
+   "femaleLoad": 47.5,
+   "basis": "Strength Level Bench Press Advanced 1RM 124 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 86.8 -> 85 on the grid; https://strengthlevel.com/strength-standards/bench-press/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -37923,7 +37923,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 28.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -37973,9 +37973,9 @@
    }
   ],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 28.0,
+   "femaleLoad": 17.0,
+   "basis": "Strength Level Dumbbell Wrist Curl Advanced 1RM 41 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 28.7 -> 28 on the grid; https://strengthlevel.com/strength-standards/dumbbell-wrist-curl/kg (fetched 2026-11-11)"
   }
  },
  {
@@ -38041,7 +38041,7 @@
   "increment": 1.0,
   "maxLevel": 30,
   "minValue": 2.0,
-  "maxValue": 24.0,
+  "maxValue": 22.0,
   "step": null,
   "repMin": 8,
   "repMax": 15,
@@ -38083,9 +38083,9 @@
   "validationStatus": "valid",
   "branches": [],
   "ceiling": {
-   "load": 24.0,
-   "femaleLoad": null,
-   "basis": "v5 progression database maximum progression value"
+   "load": 22.0,
+   "femaleLoad": 12.0,
+   "basis": "Strength Level Dumbbell Curl Advanced 1RM 32 kg (80 kg man) x 0.7 (12-rep load, NSCA/Brzycki) = 22.4 -> 22 on the grid; https://strengthlevel.com/strength-standards/dumbbell-curl/kg (fetched 2026-11-11)"
   }
  }
 ]

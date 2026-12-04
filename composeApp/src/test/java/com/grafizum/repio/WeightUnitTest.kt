@@ -161,7 +161,10 @@ class WeightUnitTest {
         // grid and at level 11 on a 1.25 lb one; generated, it cannot.
         assertEquals(5.0, ladder.stepLb, 1e-9)
         assertTrue(ladder.at(2) > ladder.at(1))
-        assertTrue(ladder.levels >= 10)
+        // 4 -> 22 kg per dumbbell since the 2026-11-11 standards pass (Strength
+        // Level's Advanced Arnold press, 34 kg 1RM, as a 12-rep load): 10 -> 50 lb
+        // at 5 lb a rung is nine rungs, every one of them distinct.
+        assertTrue(ladder.levels >= 8)
         for (level in 2..ladder.levels) {
             assertTrue("level $level", ladder.at(level) > ladder.at(level - 1))
         }

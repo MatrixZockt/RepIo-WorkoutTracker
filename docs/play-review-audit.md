@@ -54,7 +54,7 @@ Declarations that live in Play Console, not in code (see §6).
 
 **What leaves the device.** Two paths only:
 
-1. **Support tickets** — **removed.** The in-app form and `SupportManager` are gone, along with Firestore, App Check and the `google-services` plugin. Settings now offers a button that opens the user's mail app addressed to `repio@grafizum.com`, so the app transmits nothing and there is no ticket data to declare.
+1. **Support tickets** — **removed.** The in-app form and `SupportManager` are gone, along with Firestore, App Check and the `google-services` plugin. Settings now offers a button that opens the user's mail app addressed to `repio-support@grafizum.com`, so the app transmits nothing and there is no ticket data to declare.
 2. **Play Core update check** — `AppUpdateChecker`, flexible and dismissible.
 
 Everything else — workout history, plan, levels, settings — is Room/SQLite plus

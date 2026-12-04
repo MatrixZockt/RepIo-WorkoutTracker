@@ -77,13 +77,25 @@ internal object RepCeilings {
 
     // --- Pectorals (19) ---
     // A push ladder is decided by leverage, not by the chest. A wall incline is a 40 rep movement; a pseudo-planche push-up is a skill almost nobody passes 12 of. The middle of the family - a strict Push-Up - stops at 25, which is already an elite bodyweight number.
-    "wall_push_ups" to 40,   // Wall Push Ups
-    "incline_push_up" to 35,   // Incline Push-Up
-    "knee_push_ups" to 30,   // Knee Push Ups
+    // THE PUSH-UP, RE-SOURCED (owner, 2026-11-11: "change the push up rep maximum
+    // based on the same strength level information ... I trust you"). Strength
+    // Level's Advanced push-up set for an 80 kg man is 60 reps
+    // (https://strengthlevel.com/strength-standards/push-ups/kg); as a working set
+    // (x 0.70, the share every load ladder uses for its top) that is 42. It was 25,
+    // which is BELOW Strength Level's Intermediate (38). The three easier push-ups
+    // stay ABOVE the push-up, so an easier lever still allows more reps, and inside
+    // the 12..50 band every rep ladder keeps (50 is where work with no load to
+    // raise simply ends): wall 50, incline 48, knee 45. Strength Level's own
+    // incline figure (52) sits under its push-up, which reads as a weaker
+    // population logging it rather than an easier movement being harder.
+    // Mirrors tools/exercise-db/strength_standards.py REP_CEILING_OVERRIDES.
+    "wall_push_ups" to 50,   // Wall Push Ups
+    "incline_push_up" to 48,   // Incline Push-Up
+    "knee_push_ups" to 45,   // Knee Push Ups
     "stability_ball_push_up" to 30,   // Stability Ball Push-Up
     "trx_chest_press" to 30,   // TRX Chest Press
     "chest_dips" to 25,   // Chest Dips
-    "push_up" to 25,   // Push-Up
+    "push_up" to 42,   // Push-Up (Strength Level Advanced 60 reps x 0.70)
     "stability_ball_push_up_hands_on_ball" to 25,   // Push-Up (Hands on Ball) (Ball)
     "ring_push_up" to 25,   // Ring Push-Up
     "straight_bar_dips" to 25,   // Straight Bar Dips

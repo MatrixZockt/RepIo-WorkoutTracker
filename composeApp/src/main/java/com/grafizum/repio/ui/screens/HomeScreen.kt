@@ -54,6 +54,8 @@ import androidx.compose.foundation.border
 import com.grafizum.repio.ui.theme.LocalDeveloperSkin
 import com.grafizum.repio.ui.components.LocalWindowSize
 import com.grafizum.repio.ui.components.ScreenHeader
+import com.grafizum.repio.ui.components.brandTabTitleStyle
+import com.grafizum.repio.ui.components.brandTitleStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,6 +69,9 @@ fun HomeScreen(
     val loggedSets by viewModel.allLoggedSets.collectAsState()
     val todayRecap by viewModel.todayRecap.collectAsState()
     val userStats by viewModel.userStats.collectAsState()
+    // The schedule's level line is read from the stored progression state, so it has to follow every
+    // level write - the same revision RoutineScreen keys its row on.
+    val progressionRevision by viewModel.progressionRevision.collectAsState()
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     val window = LocalWindowSize.current
@@ -156,7 +161,9 @@ fun HomeScreen(
         // title wrap inside its own column instead of squeezing whatever sits beside it.
         ScreenHeader(
             title = getString("smart_workout_assistant"),
-            icon = Icons.Default.Home
+            icon = Icons.Default.Home,
+            // The tab titles wear the wordmark's face (see brandTabTitleStyle).
+            titleStyle = brandTabTitleStyle()
         )
 
         Spacer(modifier = Modifier.height(window.sectionSpacing))
@@ -253,9 +260,13 @@ fun HomeScreen(
                                 }
                             }
 
+                            // The day wears the same face as the day title at the top of
+                            // the My Workout tab (brandTabTitleStyle), so the two tabs name
+                            // the same day the same way instead of Home using plain
+                            // ExtraBold body type (owner, 2026-12-03).
                             Text(
                                 text = dayName,
-                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                style = brandTabTitleStyle(),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
 
@@ -428,7 +439,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = getString("todays_schedule"),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)),
                             // weight only, never fill: the "expand all" chip keeps its size and a
                             // long translated title ellipsizes rather than squeezing it.
                             modifier = Modifier.weight(1f, fill = false),
@@ -641,21 +652,34 @@ fun HomeScreen(
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        // "3 sets x 90 s" for a timed exercise, not "... x 8–12 reps":
-                                        // see [exerciseSetsSummaryLabel]. Jumping Jacks was listed
-                                        // on TODAY'S SCHEDULE as a rep exercise while the workout
-                                        // card under it ran a timer (owner, 2026-10-09: "it shows
-                                        // reps in the card yet the exercise is based on time and
-                                        // has a timer????"), because this row decided the unit on
-                                        // its own and always said "reps". The number is the level's
-                                        // own prescription, so the schedule and the card agree.
-                                        text = exerciseSetsSummaryLabel(
-                                            exerciseName = exercise.name,
-                                            targetSets = exercise.targetSets,
-                                            storedTarget = exercise.targetReps,
-                                            prescribed = viewModel.progressionDisplayLevel(exercise.name)
-                                                ?.let { viewModel.progressionPrescribedAt(exercise.name, it) },
-                                        ),
+                                        // THE LEVEL AND THE SETS, THE SAME LINE THE EDIT SCREEN
+                                        // DRAWS. Owner, 2026-12-02 (task_4m225u49153h2q512s0p612b):
+                                        // *"Sets and reps of the exervises in the home screen are not
+                                        // at all accurate, replace them with the level and sets system
+                                        // the same that is in the edit screen."* It said "3 sets x
+                                        // 8-12 reps" - the ROW's stored range, which the level system
+                                        // then overrides, so the schedule and the card disagreed on
+                                        // every levelled exercise. A level-managed row now reads
+                                        // "Level 6 x 3 sets"; a movement with no ladder (a custom
+                                        // exercise, or the level system switched off) keeps the old
+                                        // sets-and-reps line, because there is no level to name.
+                                        text = if (viewModel.isExerciseLevelManaged(exercise.name)) {
+                                            // Read through the revision so a level picked in the editor
+                                            // is on this row the moment Home is drawn again.
+                                            progressionRevision
+                                            exerciseLevelSummaryLabel(
+                                                targetSets = exercise.targetSets,
+                                                level = viewModel.storedProgressionLevel(exercise.name),
+                                            )
+                                        } else {
+                                            exerciseSetsSummaryLabel(
+                                                exerciseName = exercise.name,
+                                                targetSets = exercise.targetSets,
+                                                storedTarget = exercise.targetReps,
+                                                prescribed = viewModel.progressionDisplayLevel(exercise.name)
+                                                    ?.let { viewModel.progressionPrescribedAt(exercise.name, it) },
+                                            )
+                                        },
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

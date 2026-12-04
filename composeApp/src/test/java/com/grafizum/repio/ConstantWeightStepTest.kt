@@ -116,11 +116,11 @@ class ConstantWeightStepTest {
         assertEquals("the bench's own barbell increment", 2.5, step, 1e-9)
 
         val top = ProgressionEngine.effectiveMaxLevel(bench)
-        // The researched top for this lifter is 100 kg (advanced bench, 1.25x an 80 kg
-        // bodyweight). The old 180 kg elite mark is listed as displaced in
-        // docs/level-system-phase2-level-rebuild.md and comes back in a line if wanted.
-        assertEquals("the sourced top is the last rung", 100.0, value(bench, top), 1e-9)
-        assertEquals("(100 - 20) / 2.5 + 1 rungs", 33, top)
+        // The researched top for this lifter is 85 kg: Strength Level's Advanced
+        // bench (124 kg 1RM, 80 kg man) as a 12-rep working load (x 0.70), on the
+        // bar's 2.5 kg grid. See docs/level-system-standards-2026-11-11.md.
+        assertEquals("the sourced top is the last rung", 85.0, value(bench, top), 1e-9)
+        assertEquals("(85 - 20) / 2.5 + 1 rungs", 27, top)
         // More levels for the same max, exactly as asked: the CSV authored ten
         // values and the old engine stretched those to 58 growing rungs.
         assertTrue("the ladder must be longer than the authored list", top > bench.levelValues.size)

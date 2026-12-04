@@ -141,7 +141,8 @@ class RepProgressionOfferTest {
         val planche = ProgressionEngine.entryFor("Pseudo Planche Push Ups")!!
         // Ceilings stay per exercise (RepCeilings).
         assertEquals(50, ProgressionEngine.repCeilingFor(crunches))
-        assertEquals(25, ProgressionEngine.repCeilingFor(pushup))
+        // 42 since 2026-11-11: Strength Level's Advanced push-up set as a working set.
+        assertEquals(42, ProgressionEngine.repCeilingFor(pushup))
         assertEquals(12, ProgressionEngine.repCeilingFor(planche))
 
         // "1 level is 5 reps": the pattern's climb of 4 plus one, for every row

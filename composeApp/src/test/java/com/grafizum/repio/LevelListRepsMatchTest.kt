@@ -117,16 +117,32 @@ class LevelListRepsMatchTest {
     }
 
     /**
-     * And the row must actually DRAW them: the composition is private Compose, so this pins the
-     * one call site that joins a LOAD prescription to the rung's reps.
+     * AND THE LOADED ROW NO LONGER PRINTS THEM. Owner, 2026-11-21: *"for the reps I want them
+     * completely removed. It should only show the weight if the weight is the one changing. And
+     * if it's only reps showing without the weight changing then it should be reps which is
+     * showing changed."*
+     *
+     * That reverses the 2026-10-31 rule this class was built around, so the reversal is pinned
+     * where the old one was: the composition is private Compose, so the check is on the call site.
+     * A LOAD row prints its load and stops; the rep count appears only on a rung that has no load
+     * to raise (`repSpanText`), which is the case where reps are what change.
      */
     @Test
-    fun theLoadedRowJoinsItsRepsToTheLoad() {
+    fun aLoadedRowPrintsItsLoadAndOnlyARepRowPrintsReps() {
         assertTrue(
-            "the LOAD branch of the level row must reach the rung's own reps",
-            dialogCode.contains("ValueKind.LOAD") &&
-                dialogCode.contains("prescriptionDisplayText(row.prescribed) + \" · \"") &&
-                dialogCode.contains("row.stageReps.joinToString")
+            "a load must not be joined to its reps any more",
+            !dialogCode.contains("prescriptionDisplayText(row.prescribed) + \" · \"") &&
+                !dialogCode.contains("row.stageReps.joinToString")
+        )
+        assertTrue(
+            "the LOAD branch of the level row must print the load alone",
+            dialogCode.contains(
+                "row.prescribed?.kind == com.grafizum.repio.data.ProgressionEngine.ValueKind.LOAD ->"
+            )
+        )
+        assertTrue(
+            "a weightless rung must still print the reps that change",
+            dialogCode.contains("repSpanText(row.stageReps, row.repUnitKey)")
         )
     }
 }

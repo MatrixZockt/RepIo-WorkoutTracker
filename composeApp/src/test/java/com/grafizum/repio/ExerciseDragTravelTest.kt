@@ -1,5 +1,7 @@
 package com.grafizum.repio
 
+import com.grafizum.repio.ui.screens.draggedFingerYInViewport
+import com.grafizum.repio.ui.screens.exerciseDragAutoScrollDelta
 import com.grafizum.repio.ui.screens.exerciseDragTravel
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -138,6 +140,100 @@ class ExerciseDragTravelTest {
         )
         assertEquals("an empty list is inert", 0, step(index = 0, travel = 900f, listSize = 0).index)
         assertEquals("and so is a card that is not in the list", -1, step(index = -1, travel = 900f).index)
+    }
+
+    /**
+     * UPWARDS, THE FINGER WAS NEVER WHERE THE CODE THOUGHT IT WAS.
+     *
+     * Owner, 2026-11-21: *"reordering those doesn't move the list upward if the user grabs one and
+     * moves upwards. It works for downwards, it moves and scrolls downwards while dragging an
+     * exercise but not the opposite."*
+     *
+     * The card is painted at its layout top PLUS the drag's translation, and the reading dropped
+     * that translation. During an upward drag that put the reading |offset| px BELOW the finger, so
+     * the top band — the only thing that glides the list up — needed the finger to leave the screen
+     * before it saw it. Downwards the same error pushed the reading INTO the bottom band early,
+     * which is exactly why that direction felt fine.
+     */
+    @Test
+    fun anUpwardDragReachesTheTopBandButTheReadingThatOmittedTheOffsetDidNot() {
+        val itemTop = 400f
+        val grabbedAt = 60f
+        val painted = -320f
+
+        val finger = draggedFingerYInViewport(
+            itemTopInViewport = itemTop,
+            fingerYInItem = grabbedAt,
+            paintedOffsetY = painted
+        )
+        assertEquals("the finger's real viewport position", itemTop + painted + grabbedAt, finger, 0.001f)
+        val gliding = exerciseDragAutoScrollDelta(
+            fingerYInViewport = finger,
+            viewportTop = 0f,
+            viewportBottom = 2000f,
+            margin = 200f,
+            maxSpeed = 60f,
+            canScrollBackward = true,
+            canScrollForward = true
+        )
+        assertTrue(
+            "a finger held in the top band must glide the list upwards, got $gliding",
+            gliding < 0f
+        )
+
+        // The reading the shipped code produced: the layout position only.
+        val stale = exerciseDragAutoScrollDelta(
+            fingerYInViewport = itemTop + grabbedAt,
+            viewportTop = 0f,
+            viewportBottom = 2000f,
+            margin = 200f,
+            maxSpeed = 60f,
+            canScrollBackward = true,
+            canScrollForward = true
+        )
+        assertEquals(
+            "and the old reading asked for no scroll at all, which is the report",
+            0f,
+            stale,
+            0.001f
+        )
+
+        assertEquals(
+            "downwards the same sum holds",
+            itemTop + 150f + grabbedAt,
+            draggedFingerYInViewport(itemTop, grabbedAt, 150f),
+            0.001f
+        )
+        assertTrue(
+            "a card that is not placed reports 'unknown' rather than zero",
+            draggedFingerYInViewport(null, grabbedAt, painted).isNaN()
+        )
+    }
+
+    /**
+     * The wiring both fixes live in, pinned in source: a pure case cannot see that the gesture
+     * passes the painted offset, or that it hands the step a size when a neighbour is not composed.
+     */
+    @Test
+    fun theGesturePassesThePaintedOffsetAndASizeToStepWith() {
+        val source = File("src/main/java/com/grafizum/repio/ui/screens/RoutineScreen.kt").readText()
+
+        assertTrue(
+            "the drag no longer derives the finger's position through the shared rule, so the " +
+                "reading can silently drop the painted offset again",
+            Regex("""draggingFingerY = draggedFingerYInViewport\([\s\S]{0,400}?paintedOffsetY = dragOffsetY""")
+                .containsMatchIn(source)
+        )
+        assertTrue(
+            "the held card's own measured height is not read, so an upward step out of the " +
+                "visible window is refused again (the owner's 'it does not move upward')",
+            source.contains("val ownSize = listState.layoutInfo.visibleItemsInfo")
+        )
+        assertTrue(
+            "an uncomposed neighbour is passed through as null instead of falling back to that size",
+            Regex("""nextSize = nextSize \?: ownSize""").containsMatchIn(source) &&
+                Regex("""prevSize = prevSize \?: ownSize""").containsMatchIn(source)
+        )
     }
 
     /**

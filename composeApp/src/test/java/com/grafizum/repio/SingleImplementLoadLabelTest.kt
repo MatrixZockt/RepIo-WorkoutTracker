@@ -40,6 +40,12 @@ class SingleImplementLoadLabelTest {
         "Jefferson Curl",
         "Cross Body Hammer Curl",
         "Dumbbell Tricep Kickback",
+        // One bell hugged at the chest - the squat family (2026-12-02).
+        "Dumbbell Squat",
+        "Dumbbell Sumo Squat",
+        "Dumbbell Somersault Squat",
+        // Pulled with one hand on ONE bell (2026-12-02, the snatch level card).
+        "Dumbbell Snatch",
     )
 
     /** Movements that genuinely hold a bell in each hand - these keep "each". */
@@ -49,6 +55,10 @@ class SingleImplementLoadLabelTest {
         "Dumbbell Fly",
         "Dumbbell Lateral Raise",
         "Bent-Over Dumbbell Row",
+        // The two-bell squat family stays "each" - the squat rows above are the one-bell ones.
+        "Dumbbell Front Squat",
+        "Dumbbell Split Squat",
+        "Dumbbell Lunge",
     )
 
     @Test
@@ -60,6 +70,32 @@ class SingleImplementLoadLabelTest {
             assertNotNull("$name must prescribe a load at level 1", prescribed)
             assertEquals(
                 "$name is held in one hand, so its weight must not read 'each'",
+                ProgressionEngine.LoadUnit.KG,
+                prescribed!!.loadUnit,
+            )
+        }
+    }
+
+    /**
+     * The snatch card the owner reported, level by level.
+     *
+     * Board task_1r221i0z6a2n0z2m6n5q151u: *"An exercise like dumbell snatch showed a weird
+     * design for the level ... fix it for every level."* The level card prints one line per
+     * level, so a wrong unit is a wrong unit at EVERY rung: this walks the whole ladder rather
+     * than asserting level 1 and trusting the rest, which is how the squat family's "each"
+     * survived in the first place.
+     */
+    @Test
+    fun theSnatchCardSaysKgOnEveryLevel() {
+        val entry = ProgressionEngine.entryFor("Dumbbell Snatch")
+        assertNotNull("the pool must still contain Dumbbell Snatch", entry)
+        val maxLevel = entry!!.maxLevel ?: 1
+        assertTrue("the snatch must have a ladder to walk", maxLevel > 1)
+        for (level in 1..maxLevel) {
+            val prescribed = ProgressionEngine.prescribedValueAtLevel(entry, level)
+            assertNotNull("the snatch must prescribe a load at level $level", prescribed)
+            assertEquals(
+                "level $level of the snatch is ONE bell, so it must not read 'each'",
                 ProgressionEngine.LoadUnit.KG,
                 prescribed!!.loadUnit,
             )

@@ -295,7 +295,10 @@ class EditPassCancelTest {
     private fun seedDay(name: String) {
         viewModel.saveExercise(
             RoutineExerciseEntity(
-                id = 1L, dayOfWeek = "Monday", name = name, muscleGroup = "Chest",
+                // ZERO, not an invented id: [WorkoutRepository.saveExercise] inserts at 0 and
+                // UPDATES at anything else, so `id = 1L` in an in-memory database updated a row
+                // that did not exist, wrote nothing, and left the test timing out on a seed.
+                id = 0L, dayOfWeek = "Monday", name = name, muscleGroup = "Chest",
                 targetSets = 3, targetReps = "8-12", targetIntensity = "Medium",
                 targetWeightKg = 0.0, restSeconds = 60, videoUrl = "", orderIndex = 0
             )

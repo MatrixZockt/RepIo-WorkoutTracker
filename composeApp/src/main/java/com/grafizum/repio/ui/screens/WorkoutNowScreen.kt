@@ -12,13 +12,22 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -34,12 +43,18 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Constraints
@@ -79,9 +95,10 @@ import com.grafizum.repio.ui.components.LocalWeightUnit
 import com.grafizum.repio.util.NotificationHelper
 import com.grafizum.repio.ui.components.loggedLoadSummary
 import com.grafizum.repio.ui.components.formatLoadValue
-import com.grafizum.repio.ui.components.EvolutionTreeDialog
 import com.grafizum.repio.ui.components.LocalWindowSize
 import com.grafizum.repio.ui.components.ScreenHeader
+import com.grafizum.repio.ui.components.brandTabTitleStyle
+import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.ui.components.ThemedToast
 import com.grafizum.repio.ui.components.MuscleGroupBadge
 import com.grafizum.repio.ui.components.WorkoutRecapCard
@@ -110,6 +127,16 @@ fun WorkoutNowScreen(
     onBack: (() -> Unit)? = null,
     onChangeRoutine: (() -> Unit)? = null,
     onAdjustLevels: () -> Unit = {},
+    /**
+     * The routine door for the level card's pencil: given the exercise's name, the host
+     * opens the Edit tab with that exercise's card expanded.
+     *
+     * Owner, 2026-12-03: *"the edit button under my workout should open the edit tab with
+     * the workout expanded."* So the pencil no longer stacks the editor popup on top of a
+     * live session; it takes the user to where the exercise is edited in place. A null host
+     * (no routine tab, e.g. a preview) keeps the popup as the fallback.
+     */
+    onEditInRoutine: ((String) -> Unit)? = null,
     isActive: Boolean = true
 ) {
     val workoutState by viewModel.workoutNowState.collectAsState()
@@ -125,6 +152,21 @@ fun WorkoutNowScreen(
     // that jumps straight to a level.
     var levelDetailsFor by remember { mutableStateOf<String?>(null) }
     var editingExercise by remember { mutableStateOf<RoutineExerciseEntity?>(null) }
+
+    // AN EDITOR IS ABOUT A ROW THAT STILL EXISTS.
+    //
+    // The routine screen can replace a movement while this tab is alive (the owner's 2026-12-02
+    // report: *"it shows the edit screen already ... Make sure that the edit screen is not shown
+    // when replacing an exercise and when saving"*), and a replace deletes the old row rather than
+    // updating it. An editor left holding that row then draws an exercise nothing owns any more,
+    // and its Save writes an id that no longer exists. It closes itself here too, so the live tab
+    // and the routine tab answer the same question the same way.
+    LaunchedEffect(allExercises, editingExercise) {
+        val open = editingExercise ?: return@LaunchedEffect
+        if (open.id != 0L && allExercises.none { it.id == open.id }) {
+            editingExercise = null
+        }
+    }
 
     // The evolution popup. A QUEUE of whole trees rather than a pair of names,
     // so three exercises finishing their ladders in one session are three
@@ -147,6 +189,8 @@ fun WorkoutNowScreen(
     }
     val allAvailableExercises by viewModel.allAvailableExercises.collectAsState()
     val themeKey by viewModel.themeOption.collectAsState()
+    // The post-workout screen can be turned off in Settings; the offer then waits
+    // behind the small arrow beside the level instead of opening by itself.
     // Why the last press of the level pill did not open the ladder. Null = no
     // notice showing; see the pill's onBlockedTap for the two reasons.
     var blockedLevelNotice by remember { mutableStateOf<String?>(null) }
@@ -206,19 +250,15 @@ fun WorkoutNowScreen(
         allExercises.filter { it.dayOfWeek == workoutState.selectedDayOfWeek }
     }
 
-    // The evolution popup: "here is where you are, here is what it becomes".
+    // The progression screen: "here is where you are, here is what it becomes".
     // Accepting re-levels the target; declining LOCKS the exercise at its cap
     // and nothing re-offers it except the editor.
     evolutionQueue.firstOrNull()?.let { tree ->
-        EvolutionTreeDialog(
+        ProgressionFullScreen(
             card = tree.card,
             offers = tree.offers,
             onEvolve = { target ->
                 viewModel.acceptEvolution(tree.card.exerciseName, target)
-                markEvolutionShown(tree.card.exerciseName)
-            },
-            onDecline = {
-                viewModel.declineEvolution(tree.card.exerciseName)
                 markEvolutionShown(tree.card.exerciseName)
             },
             onDismiss = { markEvolutionShown(tree.card.exerciseName) },
@@ -316,9 +356,17 @@ fun WorkoutNowScreen(
         // it and write ... next to it". One row is still the invariant - a wrapped
         // "Donnerstag" pushed the header's actions down - so the cap is the ellipsis
         // ScreenHeader draws, not a second line.
+        // NO DUMBBELL IN FRONT OF THE DAY NAME, ON ANY PHONE. Owner, 2026-11-20: *"have it change
+        // that the logo of the dumbbell at the top inside the my workout tab is gone so that the
+        // name of the day can have enough space. Apply this for every phone size"*. The tile was a
+        // disc plus a 16 dp glyph plus a gap - about 54 dp - taken out of the same row the day name
+        // needs ("Donnerstag" at 28.8 sp is ~158 dp), which is why the German header used to end in
+        // an ellipsis on a 360 dp screen. The other three tabs keep their tab marks: this one is the
+        // only header whose title is a word long enough to compete with its own icon.
         ScreenHeader(
             title = dayOfWeekDisplayName(workoutState.selectedDayOfWeek),
-            icon = Icons.Default.FitnessCenter,
+            // The tab titles wear the wordmark's face (see brandTabTitleStyle).
+            titleStyle = brandTabTitleStyle(),
             trailing = {
                 // Both header actions are siblings in one Row, so the gap between
                 // them is structural (spacedBy) rather than a start-padding bolted
@@ -328,13 +376,25 @@ fun WorkoutNowScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(window.headerIconSpacing)
                 ) {
-                    // "Levels": re-opens the guide as a compact popup so the
-                    // system stays explainable at any time.
-                    HeaderActionPill(
-                        label = getString("levels_menu_title"),
-                        icon = Icons.Default.FormatListNumbered,
-                        onClick = onAdjustLevels
-                    )
+                    // "WORKOUT" FIRST, THE QUESTION MARK LAST - at the row's right edge.
+                    //
+                    // The help button went through three shapes. It was a word ("Levels"), then
+                    // the word's own 88dp pill with a 16dp Material `HelpOutline` inside it
+                    // (owner, 2026-11-19: *"make the question mark not a simple small ball, but
+                    // make it the same box size that the current label levels has"*), and now
+                    // OPTION C of four previews: *"Implement option C please"* - the pill, the
+                    // ring and the icon's own circle are all gone, and what is left is a small
+                    // filled square with a big bare '?' in it.
+                    //
+                    // Three rules follow from that and they are the whole control:
+                    //   - it sits AFTER the edit button, so the primary action of the header
+                    //     ends the row and help is the last, smallest thing in it;
+                    //   - the GLYPH carries no circle of its own any more. `HelpOutline` was a
+                    //     circle drawn inside a box - a shape inside a shape - and the box does
+                    //     that job now, which is why the mark could grow to 21sp in a 34dp box;
+                    //   - it is a plain `clickable` Box rather than an icon button, because an
+                    //     IconButton would centre a 24dp glyph and re-impose Material's minimum
+                    //     size on the 34dp square the owner picked.
                     if (onChangeRoutine != null) {
                         HeaderActionPill(
                             label = getString("workout"),
@@ -342,6 +402,17 @@ fun WorkoutNowScreen(
                             onClick = onChangeRoutine,
                             modifier = Modifier.semantics { testTag = "change_workout_button" }
                         )
+                    }
+                    // ...AND ON A NARROW PHONE IT IS THE ONE THAT YIELDS. Owner, 2026-11-20: *"I don't want the
+                    // name to go on a second row if the name is too long, instead have the question mark box be
+                    // displayed somewhere else maybe or maybe hidden in general and since the user can still go into
+                    // settings and click on the question mark box"*. Below 360 dp the row has "Donnerstag" at the
+                    // narrow heading size plus the edit pill, and the help square is what pushed the actions onto a
+                    // second line. It is therefore not drawn there at all: the day name keeps its full row and the
+                    // guide stays one tap away in Settings (the same guide this button opens), so nothing becomes
+                    // unreachable - only one redundant entry point goes away on the smallest phones.
+                    if (window.widthDp >= 360) {
+                        HeaderHelpButton(onClick = onAdjustLevels)
                     }
                 }
             }
@@ -386,7 +457,37 @@ fun WorkoutNowScreen(
                 },
                 label = "DayTransition"
             ) { targetDay ->
-                val dayExercises = allExercises.filter { it.dayOfWeek == targetDay }
+                // REMEMBERED, because this page recomposes far more often than the routine
+                // changes: every state tick of the session (a logged set, the rest timer's own
+                // countdown, a level read) walks this lambda again, and the old trailing-lambda
+                // `filter` rescanned the whole routine each time. The day and the routine are the
+                // only inputs, so they are the only keys. Measured with `dumpsys gfxinfo` over
+                // five cold day switches before/after: see the perf note on the board card -
+                // small on its own, and honest about being small.
+                val dayExercises = remember(allExercises, targetDay) {
+                    allExercises.filter { it.dayOfWeek == targetDay }
+                }
+
+                // "DO IT AFTER" - THE SESSION'S OWN ORDER.
+                //
+                // Board task_671n676r6p2n5m3u5j392l5o: *"Can we implement a \"do it after\" button
+                // so in case a machine is occupied the user can press it to do a different
+                // exercise that is planned for the day while waiting?"* The routine's order is the
+                // PROGRAMME and stays untouched; this list only says the order THIS session walks
+                // it. Pressing the button swaps the current exercise with the one after it, so the
+                // next movement comes forward and the deferred one waits one slot - which is
+                // exactly the shape of the ask: wait for the rack, not for the workout.
+                //
+                // Saveable, because the order has to survive a rotation mid-session; cleared with
+                // the session's own state, since a new day is a new order.
+                var sessionOrder by rememberSaveable(targetDay) { mutableStateOf(emptyList<Long>()) }
+                val sessionExercises = remember(dayExercises, sessionOrder) {
+                    if (sessionOrder.isEmpty()) dayExercises
+                    else {
+                        val rank = sessionOrder.withIndex().associate { it.value to it.index }
+                        dayExercises.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
+                    }
+                }
 
                 // Inside the page scroll this column cannot claim the window height (the
                 // constraints are unbounded, so `fillMaxSize` would be a no-op anyway): it
@@ -426,7 +527,7 @@ fun WorkoutNowScreen(
                                     Spacer(modifier = Modifier.height(12.dp))
                                     Text(
                                         text = getString("rest_recovery_day"),
-                                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                                        style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
@@ -477,7 +578,7 @@ fun WorkoutNowScreen(
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
                                         text = getString("workout_completed_title"),
-                                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                        style = brandTitleStyle(MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -495,6 +596,65 @@ fun WorkoutNowScreen(
                                         WorkoutRecapCard(recap = recap)
                                     }
                                     Spacer(modifier = Modifier.height(window.sectionSpacing))
+
+                                    // ONE LINE PER PENDING PROGRESSION, ABOVE THE BUTTON.
+                                    //
+                                    // Owner, 2026-11-21: *"instead of showing a big progress screen
+                                    // at the end multiple times, simply add a label saying the next
+                                    // time u do the exercise x, u can tap on the arrow button"*. The
+                                    // full screen used to open by itself on every mastery refresh,
+                                    // which is what made it appear several times for one exercise.
+                                    // It still opens - from the arrow beside the level in the live
+                                    // card - and this line is the only thing completion says about
+                                    // it. It sits INSIDE the card, above the restart button, because
+                                    // the card plus the recap already fills the screen: under the
+                                    // card it rendered half off the bottom edge.
+                                    val pendingProgressions = workoutState.evolutionTrees
+                                    if (pendingProgressions.isNotEmpty()) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            pendingProgressions.forEach { tree ->
+                                                val pendingName = translateExerciseName(tree.card.exerciseName)
+                                                Surface(
+                                                    // Tapping the line opens the same offer, so a
+                                                    // user who wants to progress today does not
+                                                    // have to wait for the next session.
+                                                    onClick = {
+                                                        evolutionQueue = (evolutionQueue + tree)
+                                                            .distinctBy { it.card.exerciseName }
+                                                    },
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                                                    border = BorderStroke(
+                                                        1.dp,
+                                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                                    ),
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .semantics { testTag = "progression_hint" }
+                                                ) {
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                                            contentDescription = null,
+                                                            tint = MaterialTheme.colorScheme.primary,
+                                                            modifier = Modifier.size(15.dp)
+                                                        )
+                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                        Text(
+                                                            text = getString("progression_hint_next", pendingName),
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurface,
+                                                            maxLines = 2
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                    }
 
                                     if (targetDay == today) {
                                         Button(
@@ -522,27 +682,6 @@ fun WorkoutNowScreen(
                                 }
                             }
 
-                            // YOUR PROGRESSION OPPORTUNITIES — the evolution
-                            // popup opens on its own when the workout completes.
-                            // The owner asked for it "as a popup window to show
-                            // the user there is something here", and a section
-                            // the user has to notice and scroll to is exactly
-                            // the thing that does not do that, so the branch
-                            // cards are gone from here.
-                            LaunchedEffect(workoutState.evolutionToken) {
-                                // MERGED, not assigned: the token bumps on every
-                                // mastery refresh, and each refresh re-publishes
-                                // every pending offer. Assigning the list is what
-                                // produced the owner's "2 popups to progress the
-                                // same exercise" — the second one arrived from the
-                                // refresh the first popup's own Accept kicked off.
-                                evolutionQueue = seedEvolutionQueue(
-                                    pending = evolutionQueue,
-                                    incoming = workoutState.evolutionTrees,
-                                    alreadyShown = evolutionShown
-                                )
-                            }
-
                             // A TRUE CEILING with no branch has no evolution to
                             // offer, so no popup opens for it — and deleting the
                             // section would silently delete the fact that the
@@ -557,8 +696,8 @@ fun WorkoutNowScreen(
                         }
                     } else {
                         // ACTIVE WORKOUT SESSION VIEW
-                        val exerciseIndex = workoutState.currentExerciseIndex.coerceIn(0, dayExercises.size - 1)
-                        val currentExercise = dayExercises[exerciseIndex]
+                        val exerciseIndex = workoutState.currentExerciseIndex.coerceIn(0, sessionExercises.size - 1)
+                        val currentExercise = sessionExercises[exerciseIndex]
                         
                         // WHETHER THIS EXERCISE MEASURES IN SECONDS has ONE answer
                         // app-wide: [WorkoutTemplates.isExerciseTimeBased], which asks
@@ -577,10 +716,10 @@ fun WorkoutNowScreen(
                         // timer????"). The routine string is a rendering of the
                         // prescription, not its source.
                         val isTimeBased = WorkoutTemplates.isExerciseTimeBased(currentExercise.name)
-                        val totalExercises = dayExercises.size
+                        val totalExercises = sessionExercises.size
 
-                        val nextExercise = if (exerciseIndex + 1 < dayExercises.size) {
-                            dayExercises[exerciseIndex + 1]
+                        val nextExercise = if (exerciseIndex + 1 < sessionExercises.size) {
+                            sessionExercises[exerciseIndex + 1]
                         } else null
 
                         // v5 level system: what to do THIS set. Everything shown
@@ -623,6 +762,11 @@ fun WorkoutNowScreen(
                             getString("progression_duration_value", workoutState.currentExerciseSeconds)
                         } else null
                         val loadText = when {
+                            // A ROPE CARRIES NO LOAD. Owner, 2026-11-20: *"Jump rope showing 20kg, why?"* A timed
+                            // exercise is prescribed in seconds and has no weight at all, but the session's saved
+                            // weight default (20 kg) was printed beside it - a number about the app's defaults, not
+                            // about the movement. Nothing that is measured in seconds prints a load here any more.
+                            isTimeBased -> null
                             prescribed?.kind == ProgressionEngine.ValueKind.LOAD ->
                                 prescriptionDisplayText(prescribed)
                             workoutState.currentWeightKg > 0.0 ->
@@ -632,34 +776,60 @@ fun WorkoutNowScreen(
                             else -> null
                         }
 
-                        // Pinned Top Progress
-                        Column {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                val labelText = getString(
-                                    "exercise_x_of_y", exerciseIndex + 1, totalExercises,
-                                    workoutState.currentSetNumber, currentExercise.targetSets
-                                )
-                                
-                                Text(
-                                    text = labelText,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = if (isDeveloper) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
+                        // ONE ROW FOR THE WHOLE PROGRESS READ.
+                        //
+                        // Owner, 2026-11-21: *"inside my workout it shows the sets number at
+                        // the top as well. I want that gone, its useless"* and *"for the
+                        // amount of exercises done based on the total exercise for the day,
+                        // we move the label and keep only the numbers but have the numbers be
+                        // on the same row height as the progression bar"*. So the old line
+                        // ("Exercise 2 of 6 • Set 1 of 3") is gone - the set count repeated
+                        // the card, and the words repeated the numbers - and "2/6" now shares
+                        // its row with the bar. That removes a whole line from a screen the
+                        // owner is trying to keep unscrollable.
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = getString("exercise_progress_short", exerciseIndex + 1, totalExercises),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                color = if (isDeveloper) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                modifier = Modifier.semantics { testTag = "workout_progress_numbers" }
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            val progress = ((exerciseIndex.toFloat() + (workoutState.currentSetNumber.toFloat() / currentExercise.targetSets)) / totalExercises.toFloat()).coerceIn(0f, 1f)
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(8.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .border(BorderStroke(0.dp, Color.Transparent)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
 
-                                if (targetDay == today) {
-                                    Button(
+                            if (targetDay == today) {
+                                    // NO BOX AROUND "RESTART". Owner, 2026-11-20: *"Change the restart label box in
+                                    // the top-right corner during a live exercise. Make it maybe only in the colour of
+                                    // the theme without a background colour so no white font but beige font for the
+                                    // beige theme. No box, no border, or nothing, just the label that can be
+                                    // pressed."* A filled Button put a second surface in a row whose only job is to
+                                    // say where you are in the day; the label itself is the control now, in the
+                                    // theme's own ink, with the ripple as its only chrome.
+                                    TextButton(
                                         onClick = { showRestartDialog = true },
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = workoutActionButtonColors(),
-                                        border = if (isDeveloper) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        colors = ButtonDefaults.textButtonColors(
+                                            contentColor = if (isDeveloper) {
+                                                MaterialTheme.colorScheme.onBackground
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            }
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
                                         modifier = Modifier
                                             .heightIn(min = 32.dp)
                                             .semantics { testTag = "restart_workout_button" }
@@ -676,21 +846,113 @@ fun WorkoutNowScreen(
                                         )
                                     }
                                 }}
-                            Spacer(modifier = Modifier.height(6.dp))
-                            val progress = ((exerciseIndex.toFloat() + (workoutState.currentSetNumber.toFloat() / currentExercise.targetSets)) / totalExercises.toFloat()).coerceIn(0f, 1f)
-                            LinearProgressIndicator(
-                                progress = { progress },
+
+                        // THE REST LABEL, UNDER THE STATUS BAR - NOT A CARD OF ITS OWN.
+                        //
+                        // Owner, 2026-11-21: *"when a user has a rest timer set, rest timer
+                        // doesn't have a card by itself, but it shows a label under the current
+                        // exercise status bar so that it only shows us a enable which the user
+                        // can skip if not as a simple very small button but he can still easily
+                        // press on it"*. The card is gone from the scrolling body; resting adds
+                        // ONE row between the progress numbers and the exercise card: a 14 dp
+                        // clock, the label, the countdown, and a 30 dp Skip pill that is small
+                        // enough to sit in that row and still a real tap target.
+                        val restRunning = workoutState.isTimerActive &&
+                            workoutState.restTimerSeconds > 0 &&
+                            !workoutState.isExerciseTimerActive &&
+                            targetDay == workoutState.timerDayOfWeek
+                        if (restRunning) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .border(BorderStroke(0.dp, Color.Transparent)),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
+                                    .padding(top = 6.dp)
+                                    .semantics { testTag = "rest_label_row" }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Timer,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (workoutState.currentSetNumber == 1) getString("exercise_transition_label") else getString("rest_timer"),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = getString("seconds_remaining", workoutState.restTimerSeconds),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                if (!notificationsEnabled) {
+                                    IconButton(
+                                        onClick = {
+                                            val needsRuntimeGrant =
+                                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                                    ContextCompat.checkSelfPermission(
+                                                        context,
+                                                        Manifest.permission.POST_NOTIFICATIONS
+                                                    ) != PackageManager.PERMISSION_GRANTED
+                                            if (needsRuntimeGrant) {
+                                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                            } else {
+                                                NotificationHelper.openNotificationSettings(context)
+                                            }
+                                        },
+                                        modifier = Modifier.size(30.dp)
+                                    ) {
+                                        // NEUTRAL, NOT THE ACCENT. Drawn in `primary` this bell took
+                                        // the theme's accent, and on the red-accented schemes a
+                                        // hollow bell in red reads as an error (device pass,
+                                        // 2026-11-11: "the rest card's mute control is drawn in
+                                        // the danger red, which reads as an error at a glance").
+                                        // A muted-notifications hint is secondary, so it gets the
+                                        // same onSurfaceVariant every other secondary glyph uses.
+                                        Icon(
+                                            imageVector = Icons.Default.NotificationsOff,
+                                            contentDescription = getString("allow_notifications"),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Surface(
+                                    onClick = { viewModel.stopTimer() },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                    contentColor = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .heightIn(min = 30.dp)
+                                        .semantics { testTag = "rest_skip" }
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                    ) {
+                                        Text(
+                                            text = getString("skip"),
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                            maxLines = 1
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = Icons.Default.SkipNext,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
+                                }
+                            }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
                         // Scrollable middle section
                         Column(
@@ -702,13 +964,36 @@ fun WorkoutNowScreen(
                                         focusManager.clearFocus()
                                     })
                                 }
-                                // The page itself scrolls at a large text scale; a second
-                                // viewport here would only fight it for the drag.
+                                // NO INNER SCROLL VIEWPORT ANY MORE. Owner, 2026-11-21: *"I want
+                                // it to now be in the my workout tab so that the my workout tab is
+                                // not at all scrollable anymore ... for small phones make sure you
+                                // check that fact and that you implement it to be static and not
+                                // scrollable anymore"*. The rest card was what pushed this column
+                                // past the fold; with it gone, the exercise card and the level card
+                                // fit the height the weight(1f) column is given, so the session is
+                                // laid out once and never scrolled. The ONE exception stays the
+                                // large-text frame: at 1.8x the fixed header and day wheel alone can
+                                // be taller than the window, and clipping there would hide the
+                                // exercise entirely (see the root scroll).
+                                //
+                                // AND A HARD FLOOR BELOW 600 dp TALL. 360 x 640 is the smallest
+                                // window the app is laid out for, and there the whole session now
+                                // fits (rendered, see evidence/my-workout-static-2026-11-21). A
+                                // 320 x 568 device is 72 dp shorter than that and would clip the
+                                // level card instead of offering it, so those windows keep the
+                                // old scroll viewport: nothing is lost, nothing is cut.
                                 .then(
-                                    if (window.isLargeText) Modifier
-                                    else Modifier.verticalScroll(viewModel.workoutNowScrollState)
+                                    if (window.isLargeText || window.windowHeightDp < 600) {
+                                        Modifier.verticalScroll(viewModel.workoutNowScrollState)
+                                    } else Modifier
                                 ),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            // TIGHTER STACK, SO THE SESSION FITS ONE SCREEN. Owner, 2026-11-20/21:
+                            // *"rescale the entire My Workout screen so that the page for the
+                            // current lift workout isn't scrollable"*. 16 dp between the rest
+                            // strip, the exercise card and the level card was three gaps that
+                            // each ate a line of content; the cards carry their own padding, so
+                            // the column only needs to separate them.
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             // TIMER AREA (only shown on the day the timer belongs to)
                             val isTimerActive = workoutState.isTimerActive && workoutState.restTimerSeconds > 0
@@ -723,124 +1008,7 @@ fun WorkoutNowScreen(
                             val clockHeld = workoutState.isExerciseClockPaused &&
                                 targetDay == workoutState.timerDayOfWeek
 
-                            if (isTimerForThisDay && !isExTimer) {
-                                // Running Rest Timer Card (Only for Rest)
-                                //
-                                // SAME RIM AND SHAPE AS THE TWO CARDS BELOW IT, ONE GREY RUNG
-                                // UNDER THEIR FILL (owner, 2026-10-14: "for the timer reset do
-                                // the same things of background color border etc. as the
-                                // design", then "i want the rest timer slightly greyed again
-                                // so it gives the vibe that its there temporary"). It used to
-                                // be a 15% accent wash inside a 40% accent rim at 16dp, which
-                                // is THREE ways off the card family in this column: the cards
-                                // are [workoutCardFill] at 20dp with a [workoutCardRim] edge.
-                                // So the one card that means "a timer is running" also looked
-                                // like it belonged to a different screen - and on a dark theme
-                                // the wash was the muddy tan the owner rejected for the other
-                                // cards. It now reads as a card of the same family - see the
-                                // fill's own comment below for why it recedes - whose accent
-                                // is in its writing (the timer icon, the label, the countdown)
-                                // rather than in its fill, which is the rule those cards follow.
-                                Card(
-                                    shape = RoundedCornerShape(20.dp),
-                                    colors = CardDefaults.cardColors(
-                                        // SLIGHTLY GREYED, because this card is TEMPORARY.
-                                        //
-                                        // Owner, 2026-10-14: *"actually i want the rest timer
-                                        // slightly greyed again so it gives the vibe that its
-                                        // there temporary"*. It is the only card on My Workout
-                                        // that comes and goes by itself - it exists while a
-                                        // rest or transition is counting down and is gone the
-                                        // moment the user logs the next set. The two cards
-                                        // under it are the workout, so ONE RUNG DOWN the grey
-                                        // ladder is the whole signal: `surfaceVariant` is the
-                                        // neutral card grey (#191919 on a dark scheme, one step
-                                        // under the hero cards' #1E1E1E) and on a light scheme
-                                        // it is the neutral #F4F1ED instead of the hero cards'
-                                        // warm `primary` tint - greyer in both appearances, so
-                                        // the timer reads as a passing overlay rather than as
-                                        // part of the plan. The rim and the shape still come
-                                        // from the shared card pair, so it stays in the
-                                        // family; only its surface recedes.
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.primary
-                                    ),
-                                    border = BorderStroke(1.dp, workoutCardRim(MaterialTheme.colorScheme, LocalLightTheme.current)),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        modifier = Modifier.padding(16.dp)
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(
-                                                imageVector = Icons.Default.Timer,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Column {
-                                                val label = if (workoutState.currentSetNumber == 1) {
-                                                    getString("exercise_transition_label")
-                                                } else {
-                                                    getString("rest_timer")
-                                                }
-                                                Text(
-                                                    text = label,
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                                                )
-                                                Text(
-                                                    text = getString("seconds_remaining", workoutState.restTimerSeconds),
-                                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        }
-
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            if (!notificationsEnabled) {
-                                                IconButton(
-                                                    onClick = {
-                                                        // Android 13+ owns this permission through its own
-                                                        // dialog, so always try that first. The launcher's
-                                                        // callback falls back to the settings page when the
-                                                        // system refuses to show the dialog again. Older
-                                                        // releases have no runtime permission: there the tap
-                                                        // goes straight to the notification settings page.
-                                                        val needsRuntimeGrant =
-                                                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                                                ContextCompat.checkSelfPermission(
-                                                                    context,
-                                                                    Manifest.permission.POST_NOTIFICATIONS
-                                                                ) != PackageManager.PERMISSION_GRANTED
-                                                        if (needsRuntimeGrant) {
-                                                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                                        } else {
-                                                            NotificationHelper.openNotificationSettings(context)
-                                                        }
-                                                    }
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.NotificationsOff,
-                                                        contentDescription = getString("allow_notifications"),
-                                                        tint = MaterialTheme.colorScheme.error
-                                                    )
-                                                }
-                                            }
-
-                                            IconButton(onClick = { viewModel.stopTimer() }) {
-                                                Icon(
-                                                    imageVector = Icons.Default.SkipNext,
-                                                    contentDescription = "Skip Timer",
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            } else if (targetDay == today && isTimeBased) {
+                            if (targetDay == today && isTimeBased) {
                                 // THE TIMED EXERCISE'S OWN CLOCK - START, HOLD, RESUME, RESTART.
                                 //
                                 // Owner, 2026-10-16: *"small start/stop/resume/restart by the
@@ -943,6 +1111,18 @@ fun WorkoutNowScreen(
                                 }
                             }
 
+                            // THE DESCRIPTION PEEK HIDES THE PRESCRIPTION UNDER IT. Owner,
+                            // 2026-12-02 (task_0e3n0q0p5j4824541p1e3g3x): *"When extending the
+                            // workout to see the description in the my workout tab, minimize the
+                            // part under it showing reps etc, completely. So the user only sees the
+                            // description card and when reminimizing the description card, show the
+                            // live reps etc again like usual."* So the state lives HERE, above both
+                            // cards, and the level/reps card below is not drawn at all while the
+                            // method text is open - it is the one card the description replaces,
+                            // and its room is what lets a long description be read without
+                            // scrolling.
+                            var showPeek by remember { mutableStateOf(false) }
+
                             // CURRENT EXERCISE CARD — the hero of the screen. Painted in
                             // the same language as the level card below it — one fill rule
                             // for both ([workoutCardFill]), so the two cards read as one
@@ -956,8 +1136,17 @@ fun WorkoutNowScreen(
                                 border = BorderStroke(1.dp, workoutCardRim(MaterialTheme.colorScheme, LocalLightTheme.current)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(modifier = Modifier.padding(window.cardPadding)) {
-                                    var showPeek by remember { mutableStateOf(false) }
+                                // TIGHTER CARD ON A SHORT WINDOW. Owner, 2026-11-21: the page must
+                                // not scroll "and for small phones make sure you check that fact".
+                                // At 360 x 640 dp the resting row costs 36 dp the idle page never
+                                // spends, and that was enough to clip the bottom of the level
+                                // card. The two hero cards therefore give back their padding and
+                                // their inner gaps while `window.isShort` (640dp tall or less).
+                                Column(
+                                    modifier = Modifier.padding(
+                                        if (window.isShort) window.cardPadding * 0.68f else window.cardPadding
+                                    )
+                                ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -995,7 +1184,11 @@ fun WorkoutNowScreen(
                                         }
                                     }
 
-                                    Spacer(modifier = Modifier.height(window.sectionSpacing / 2))
+                                    Spacer(
+                                        modifier = Modifier.height(
+                                            if (window.isShort) 2.dp else window.sectionSpacing / 2
+                                        )
+                                    )
 
                                     val (description, _) = com.grafizum.repio.ui.components.getExerciseDetails(currentExercise.name, currentExercise.muscleGroup, currentExercise.targetIntensity)
 
@@ -1005,7 +1198,7 @@ fun WorkoutNowScreen(
                                     // means anything.
                                     Text(
                                         text = com.grafizum.repio.ui.components.translateExerciseName(currentExercise.name),
-                                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                                        style = brandTitleStyle(MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)),
                                         color = MaterialTheme.colorScheme.onSurface,
                                         // Two lines are always ALLOWED; they are only
                                         // ever used when the text needs them. A second
@@ -1022,7 +1215,7 @@ fun WorkoutNowScreen(
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis)
 
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(if (window.isShort) 6.dp else 12.dp))
 
                                     AnimatedVisibility(visible = showPeek) {
                                         Column(modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)) {
@@ -1056,7 +1249,11 @@ fun WorkoutNowScreen(
                                         }
                                     }
 
-                                    Spacer(modifier = Modifier.height(window.sectionSpacing))
+                                    Spacer(
+                                        modifier = Modifier.height(
+                                            if (window.isShort) 8.dp else window.sectionSpacing
+                                        )
+                                    )
 
                                     // Tools + context row. The demo button renders nothing
                                     // when the exercise has no video link, so the SPACER
@@ -1073,7 +1270,7 @@ fun WorkoutNowScreen(
                                             onSaveDemoUrl = { newUrl ->
                                                 viewModel.saveExercise(currentExercise.copy(videoUrl = newUrl))
                                             },
-                                            modifier = Modifier.height(44.dp)
+                                            modifier = Modifier.height(if (window.isShort) 36.dp else 44.dp)
                                         )
 
                                         Spacer(modifier = Modifier.weight(1f))
@@ -1126,6 +1323,7 @@ fun WorkoutNowScreen(
                             // where every other gap on the screen is 16 - so the two cards
                             // read as belonging to different groups. Dropping the spacer
                             // puts them the same distance apart as everything else.
+                            if (!showPeek) {
                             LevelPrescriptionCard(
                                 exerciseName = currentExercise.name,
                                 level = progLevel,
@@ -1148,7 +1346,13 @@ fun WorkoutNowScreen(
                                 // stepper that used to step the level from here, and
                                 // the pencil that used to sit on the exercise card
                                 // above: one edit screen, one door into it.
-                                onOpenEditor = { editingExercise = currentExercise },
+                                onOpenEditor = {
+                                    // The edit tab with this exercise's card open, or - for a
+                                    // host with no routine tab - the popup, unchanged.
+                                    val routineDoor = onEditInRoutine
+                                    if (routineDoor != null) routineDoor(currentExercise.name)
+                                    else editingExercise = currentExercise
+                                },
                                 onOpenDetails = { levelDetailsFor = currentExercise.name },
                                 // The card's own lock control writes the per-exercise pin,
                                 // so the control and its consequence are one fact.
@@ -1203,6 +1407,11 @@ fun WorkoutNowScreen(
                                 progressionTarget = viewModel.pendingProgressionTarget(
                                     currentExercise.name
                                 )?.let { translateExerciseName(it) },
+                                // DECLINED, STILL ONE TAP AWAY (owner, 2026-11-12): the caption
+                                // goes once the user said no, the small arrow stays.
+                                progressionReopenable = viewModel.canReopenProgression(
+                                    currentExercise.name
+                                ),
                                 // THE ARROW UP'S DOOR (owner, 2026-10-17): the same
                                 // tree the post-workout card opens, rebuilt from the
                                 // exercise in front of the user. It is handed over
@@ -1212,7 +1421,10 @@ fun WorkoutNowScreen(
                                 // a second gate here would be a second source of
                                 // truth for one decision.
                                 onOpenProgression = {
+                                    // The arrow is an explicit request, so the offer is built on
+                                    // request: a decline or the review cooldown cannot swallow it.
                                     val card = viewModel.masteryCardFor(currentExercise.name)
+                                        ?: viewModel.progressionCardOnRequest(currentExercise.name)
                                     if (card != null) {
                                         val offers = viewModel.evolutionOffersFor(card)
                                         if (offers.isNotEmpty()) {
@@ -1229,6 +1441,7 @@ fun WorkoutNowScreen(
                                     }
                                 }
                             )
+                            }
 
                         }
 
@@ -1239,7 +1452,7 @@ fun WorkoutNowScreen(
                             targetDay == workoutState.timerDayOfWeek
 
                         if (isSelectedDayToday) {
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(if (window.isShort) 8.dp else 16.dp))
                             // THE LOG BUTTON: GREY WHILE THE CLOCK RUNS, THEMED WHEN IT STOPS.
                             //
                             // Owner, 2026-10-16: *"log button grey to themed"*. It used to be
@@ -1255,13 +1468,33 @@ fun WorkoutNowScreen(
                             // Both kinds of exercise log through the SAME call, which is what makes
                             // a timed set record its seconds rather than a rep count - see
                             // [WorkoutViewModel.logCurrentSetAndAdvance].
+                            // THE LOG BUTTON PRESSES IN. Owner, 2026-11-20: *"Make the log button have a slight press
+                            // feedback so on press it gets pressed down and on release it comes slightly back up and
+                            // goes to the next set, and when the user holds his finger on it its supposed to stay
+                            // pressed until he lifts it back up."* The press state is the button's OWN interaction
+                            // source, so the scale follows the finger: down for as long as it is held, back up on
+                            // release - which is the same frame the click fires on and the set is logged.
+                            val logPress = remember { MutableInteractionSource() }
+                            val logPressed by logPress.collectIsPressedAsState()
+                            val logScale by animateFloatAsState(
+                                targetValue = if (logPressed) 0.96f else 1f,
+                                animationSpec = tween(durationMillis = 90),
+                                label = "logPressScale"
+                            )
                             Button(
-                                onClick = { viewModel.logCurrentSetAndAdvance(dayExercises) },
+                                onClick = { viewModel.logCurrentSetAndAdvance(sessionExercises) },
                                 enabled = logSetEnabled(clockRunning = isClockRunning),
+                                interactionSource = logPress,
                                 colors = workoutActionButtonColors(),
                                 shape = RoundedCornerShape(20.dp),
                                 border = null,
-                                modifier = Modifier.fillMaxWidth().height(52.dp)
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                                    .graphicsLayer {
+                                        scaleX = logScale
+                                        scaleY = logScale
+                                    }
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1282,7 +1515,7 @@ fun WorkoutNowScreen(
                                 modifier = Modifier.fillMaxWidth().height(52.dp)
                             ) {
                                 Button(
-                                    onClick = { viewModel.navigateToExercise(workoutState.currentExerciseIndex - 1, dayExercises.size) },
+                                    onClick = { viewModel.navigateToExercise(workoutState.currentExerciseIndex - 1, sessionExercises.size) },
                                     enabled = workoutState.currentExerciseIndex > 0,
                                     colors = workoutActionButtonColors(),
                                     shape = RoundedCornerShape(20.dp),
@@ -1294,8 +1527,8 @@ fun WorkoutNowScreen(
                                     Text(getString("previous"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                                 }
                                 Button(
-                                    onClick = { viewModel.navigateToExercise(workoutState.currentExerciseIndex + 1, dayExercises.size) },
-                                    enabled = workoutState.currentExerciseIndex < dayExercises.size - 1,
+                                    onClick = { viewModel.navigateToExercise(workoutState.currentExerciseIndex + 1, sessionExercises.size) },
+                                    enabled = workoutState.currentExerciseIndex < sessionExercises.size - 1,
                                     colors = workoutActionButtonColors(),
                                     shape = RoundedCornerShape(20.dp),
                                     border = null,
@@ -1304,6 +1537,36 @@ fun WorkoutNowScreen(
                                     Text(getString("next"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Icon(imageVector = Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(20.dp))
+                                }
+                            }
+
+                            // DO IT AFTER - the occupied-machine escape hatch.
+                            //
+                            // It is a quiet text button rather than a third button in the row:
+                            // PREVIOUS / NEXT are the two moves a session makes, and this one is
+                            // a detour around a busy rack, not a third direction. It only appears
+                            // when there IS a later exercise to bring forward, so on the day's
+                            // last movement there is nothing on screen that cannot work.
+                            if (workoutState.currentExerciseIndex < sessionExercises.size - 1) {
+                                TextButton(
+                                    onClick = {
+                                        // Swap the movement in hand with the one after it and
+                                        // stay at this index: the next movement is now here and
+                                        // the deferred one waits one slot later.
+                                        sessionOrder = doItAfterOrder(
+                                            ids = sessionExercises.map { it.id },
+                                            index = workoutState.currentExerciseIndex,
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .semantics { testTag = "do_it_after" }
+                                ) {
+                                    Text(
+                                        text = getString("do_it_after"),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
                             }
                         }
@@ -1355,6 +1618,14 @@ fun WorkoutNowScreen(
             exercise = exercise,
             dayOfWeek = exercise.dayOfWeek,
             themeKey = themeKey,
+            // The session's other movements: listed, dimmed, labelled "already in use",
+            // unpickable - the row being edited is not one of them.
+            inUseNamesForDay = { day ->
+                allExercises
+                    .filter { it.dayOfWeek == day && it.id != exercise.id }
+                    .map { it.name }
+                    .toSet()
+            },
             // The level facts are resolved by NAME inside the dialog, so the same
             // editor serves an edit and an add. See [editorLevelData].
             levelDataFor = { levelName, pageStart -> editorLevelData(viewModel, levelName, pageStart) },
@@ -1399,10 +1670,10 @@ fun WorkoutNowScreen(
             onLevelChange = { levelName, level ->
                 viewModel.setExerciseLevelFromEditor(levelName, level)
             },
-            // A Roman numeral picked under a level: level AND stage in one write,
-            // so the choice the user made is the one the card shows next session.
-            onStageChange = { levelName, level, stage ->
-                viewModel.setExerciseStateFromEditor(levelName, level, stage)
+            // A Roman numeral picked under a level: level AND stage in one write, clamped
+            // against the ladder of the set count the card was drawing.
+            onStageChange = { levelName, level, stage, setCount ->
+                viewModel.setExerciseStateFromEditor(levelName, level, stage, setCount)
             },
             onOpenLevelLadder = { levelName -> editorLevelLadder = levelName },
             onDismiss = { editingExercise = null },
@@ -1578,7 +1849,8 @@ fun levelPageRange(
 fun levelEditorOptions(
     viewModel: WorkoutViewModel,
     exerciseName: String,
-    range: IntRange
+    range: IntRange,
+    setCount: Int = 0
 ): List<EditorLevelOption> {
     val entry = ProgressionEngine.entryFor(exerciseName) ?: return emptyList()
     if (!ProgressionEngine.isProgressionReady(entry)) return emptyList()
@@ -1586,31 +1858,52 @@ fun levelEditorOptions(
     val shown = viewModel.progressionMaxLevel(exerciseName)
     if (shown <= 0) return emptyList()
 
-    // The stages a level is climbed through, in Roman numerals. A level's stage
-    // count is the exercise's pattern length - the same number the card's stage
-    // dots are drawn from - so the two cannot disagree about how many there are.
-    val stageCount = ProgressionEngine.patternLength(entry).coerceAtLeast(1)
-    // The rung the research ends on. It is a MARK, not a stop: the levels above it
-    // are drawn and selectable like every other rung (owner 2026-10-13).
-    val maxRung = ProgressionEngine.effectiveMaxLevel(entry)
+    // The stages a level is climbed through, in Roman numerals - for the SETS this row
+    // trains, which is the same number the workout card and the stepper count. A two-set
+    // row climbs 9 numerals, a three-set row 13, a four-set row 17 (see
+    // ProgressionEngine.stageLadder), so the list cannot promise a step the row does not
+    // take.
+    val stageCount = ProgressionEngine.patternLength(entry, setCount).coerceAtLeast(1)
+    // The two marks (owner 2026-11-12): "progression" where a harder movement is offered,
+    // "max" on the absolute top - the Elite end the list stops at.
+    val maxRung = ProgressionEngine.hardCapLevel(entry)
+    // ONE MARK, NOT ONE PER CHECKPOINT (owner, 2026-11-21): a rep ladder wears "progression" on
+    // every checkpoint it reaches (12 / 25 / 50 reps), so the editor's list showed two or three
+    // of them for a single exercise. Only the next one is marked; the engine keeps the full set
+    // because a declined checkpoint re-arms at the next one.
+    val offerRung = ProgressionEngine.nextProgressionOfferLevel(entry, state.level)
+    // The unit the loads are printed in, read through collectAsState so a switch rebuilds the page
+    // instead of leaving the old "kg" on every rung.
+    val unitKey = viewModel.weightUnit.collectAsState().value.id
 
-    return range.map { level ->
-        EditorLevelOption(
-            level = level,
-            isCurrent = level == state.level,
-            isMax = level == maxRung,
-            loadText = ProgressionEngine.prescribedValueAtLevel(entry, level)
-                ?.let { prescriptionDisplayText(it) }
-                .orEmpty(),
-            stageGroups = roundedStageGroups(
-                (1..stageCount).map { stage ->
+    // BUILT ONCE PER (exercise, page, sets, level, stage), NOT ONCE PER RECOMPOSITION. This was a
+    // plain `range.map` inside a @Composable, so every recomposition of the editor rebuilt the
+    // whole page of rungs - fifteen levels x a stage ladder each, with an engine call per rung
+    // (strengthTierAt, prescribedValueAtLevel, stageRepsForSets) - and the editor recomposes on
+    // every keystroke of the add form's search field and on every rung tapped. The keys are
+    // exactly what the map reads, so nothing can go stale: change the level, the stage, the set
+    // count, the page, the unit or the exercise, and it rebuilds.
+    // WHAT THE ENGINE SAYS, once per key. The formatting has to stay outside: the row's text goes
+    // through getString, which is a composable, so a remembered block cannot build the finished
+    // [EditorLevelOption]. The facts can be remembered all the same, and they are the expensive
+    // half - an engine call per rung and per stage.
+    val facts = remember(
+        exerciseName, range, setCount, state.level, state.stage, shown, unitKey
+    ) {
+        range.map { level ->
+            LevelRungFacts(
+                level = level,
+                tier = viewModel.strengthTierAt(exerciseName, level)
+                    ?: ProgressionEngine.strengthTierByPosition(level, shown),
+                prescribed = ProgressionEngine.prescribedValueAtLevel(entry, level),
+                stages = (1..stageCount).map { stage ->
                     EditorLevelStage(
                         stage = stage,
                         roman = ProgressionEngine.stageName(stage),
                         // Empty for a timed exercise: its work is seconds, and the
                         // stage row would otherwise print the Roman rep pattern the
                         // ladder carries. See ProgressionEngine.stageRowReps.
-                        reps = ProgressionEngine.stageRowReps(entry, level, stage),
+                        reps = ProgressionEngine.stageRepsForSets(entry, level, stage, setCount),
                         // Marked per LEVEL, not once: only the level the user is actually
                         // on can have a current stage, so the stage the exercise sits on
                         // lights up on its own rung and nowhere else.
@@ -1618,9 +1911,41 @@ fun levelEditorOptions(
                     )
                 }
             )
+        }
+    }
+
+    return facts.map { fact ->
+        EditorLevelOption(
+            level = fact.level,
+            isCurrent = fact.level == state.level,
+            isMax = fact.level == maxRung,
+            isProgression = fact.level == offerRung,
+            // EVERY RUNG CARRIES ITS BAND (owner, 2026-11-21: *"make it for every level showing
+            // the group, beginner, intermediate, expert, advanced etc."*). strengthTierAt answers
+            // null where the engine has no LOAD to compare (rep ladders, timed rows), which drew a
+            // level list with band headers on some rungs and none on others. The positional rule
+            // the sheet already falls back to fills the gap, so a level can no longer be bandless.
+            tier = fact.tier,
+            loadText = fact.prescribed?.let { prescriptionDisplayText(it) }.orEmpty(),
+            stageGroups = roundedStageGroups(fact.stages)
         )
     }
 }
+
+/**
+ * The engine's answer for ONE rung of an editor page, held across recompositions.
+ *
+ * It exists so [levelEditorOptions] can keep the expensive half (an engine call per rung, another
+ * per stage) while still formatting the text where formatting belongs - in composition, because
+ * `getString` is composable. See the `remember` in [levelEditorOptions] for the keys and why they
+ * are exactly the inputs the block reads.
+ */
+private data class LevelRungFacts(
+    val level: Int,
+    val tier: ProgressionEngine.StrengthTier?,
+    val prescribed: ProgressionEngine.PrescribedValue?,
+    val stages: List<EditorLevelStage>
+)
 
 /**
  * EVERY level fact the exercise editor needs about [exerciseName], in one call.
@@ -1653,13 +1978,15 @@ fun editorLevelData(
     val state = viewModel.currentProgressionState(exerciseName) ?: return EditorLevelData.NONE
     val maxLevel = viewModel.progressionMaxLevel(exerciseName)
     val range = levelPageRange(state.level, maxLevel, requestedPageStart)
+    val setCount = viewModel.targetSetsForExercise(exerciseName)
     return EditorLevelData(
         levelsManaged = true,
         level = state.level,
         stage = state.stage,
         caption = levelEditorCaption(viewModel, exerciseName),
         maxLevel = maxLevel,
-        options = levelEditorOptions(viewModel, exerciseName, range),
+        options = levelEditorOptions(viewModel, exerciseName, range, setCount),
+        setCount = setCount,
         // The neighbouring blocks, or null at the ends of the ladder - so the list
         // can say where the ladder continues without doing page arithmetic itself.
         previousPageStart = if (range.first > 1) {
@@ -1759,12 +2086,24 @@ fun dayOfWeekDisplayName(dayOfWeek: String): String {
  */
 @Composable
 private fun HeaderActionPill(
-    label: String,
+    /** The pill's word, or null for an icon-only pill that keeps the word's footprint. */
+    label: String?,
     icon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null
 ) {
     val isDeveloper = LocalDeveloperSkin.current
+    val window = LocalWindowSize.current
+    // A NARROW PHONE GETS THE WORD WITHOUT THE GLYPH. Owner, 2026-11-19: *"change the German label ... so the
+    // 'donnerstag' label fits in the top and doesnt have the '...' at the end"*, and *"do a check for different screen
+    // sizes so everything fits well"*. Measured at 360 dp wide with the German word at 12 sp: 54 dp of icon tile +
+    // 158 dp of "Donnerstag" + 91 dp of pill + 12 dp gap + 34 dp of help square came to 349 dp inside a 328 dp row, so
+    // the title lost its last two letters even after the shorter word. Dropping the pencil (the pill's word already
+    // says what it does, and the pencil is the only part a talk-back user does not hear) and tightening the padding by
+    // 2 dp a side hands the title 26 dp - enough for the full day name at 360 dp, with the default header unchanged on
+    // every wider phone.
+    val showGlyph = label == null || !window.isNarrow
     OutlinedButton(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
@@ -1773,16 +2112,85 @@ private fun HeaderActionPill(
             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
             contentColor = MaterialTheme.colorScheme.primary
         ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = if (window.isNarrow) 10.dp else 12.dp, vertical = 4.dp),
         modifier = modifier.heightIn(min = 40.dp)
     ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(modifier = Modifier.width(6.dp))
+        if (showGlyph) {
+            Icon(imageVector = icon, contentDescription = contentDescription, modifier = Modifier.size(16.dp))
+        }
+        if (label != null) {
+            if (showGlyph) Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
+ * THE HELP BUTTON: a bare question mark inside a hairline ring, with NOTHING filled behind it.
+ *
+ * 34dp box, 1dp primary ring, 21sp ExtraBold '?', and no container colour at all. The shape
+ * history is worth keeping because every version was a ruling: it was a word ("Levels"), then
+ * an 88dp pill with a Material `HelpOutline` in it, then option C of four previews - a small
+ * FILLED square with 10dp corners - and finally the ring.
+ *
+ * Owner, 2026-11-20: *"for the design I think using the ring makes more sense so option D"*,
+ * then, of the six ring refinements: *"Use the hairline example, make sure the spacing inside
+ * matches the same as the plain ring spacing, so make it less spacious inside because that's
+ * too much"*. So the ring is the 1dp hairline of preview 1, while the BOX and the GLYPH keep
+ * preview 2's measurements - the roomy 38dp sample was the one thing to reject. A ring with the
+ * plain ring's inside: the mark does not move, only what is around it changed.
+ *
+ * It is deliberately NOT an [IconButton] or an [OutlinedButton]: both would restore Material's
+ * own minimum size and glyph padding and undo the 34dp control this is. The ripple is clipped
+ * to the ring, so a press stays inside the shape, and the touch target is the 34dp box the
+ * owner chose rather than an invisible 48dp frame that would push the header's two controls
+ * apart again.
+ */
+@Composable
+private fun HeaderHelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = getString("levels_help_desc")
+    val ink = MaterialTheme.colorScheme.primary
+    // THE BOX AND ITS GLYPH GROW TOGETHER, BUT ONLY A LITTLE. This header is the one that has to
+    // survive a 1.8 text scale (see [ScreenHeader]): a 21sp '?' would then stand ~38dp tall in a
+    // fixed 34dp square and paint over its own edges, and a square that grew all the way would
+    // outgrow the edit pill beside it. So both scale up to 1.35x and then stop - the glyph stays
+    // inside its box at every font size, and the pair stays smaller than the primary action.
+    val fontScale = LocalDensity.current.fontScale
+    val growth = fontScale.coerceIn(1f, 1.35f)
+    val boxSize = (34f * growth).dp
+    val glyphSize = (21f * growth / fontScale).sp
+    Box(
+        modifier = modifier
+            .size(boxSize)
+            // THE RING IS DRAWN BEFORE THE CLIP so its own stroke is never shaved by the shape
+            // it traces; the clickable sits under the clip so the ripple cannot spill into a
+            // square around a round control.
+            .border(1.dp, ink, CircleShape)
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick
+            )
+            .semantics {
+                testTag = "levels_help_button"
+                contentDescription = description
+            },
+        contentAlignment = Alignment.Center
+    ) {
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            text = "?",
+            color = ink,
+            fontSize = glyphSize,
+            lineHeight = glyphSize,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -2005,6 +2413,20 @@ fun levelPillBlockedReason(
  */
 private const val PILL_SHADOW_ELEVATION_DP = 0
 
+/**
+ * ONE GEOMETRY FOR THE HEADER'S CHIPS (owner, 2026-11-13): *"make sure the level box has the same
+ * border roundness as level lock and it has the same spacing as well"*. The level box and the
+ * Level lock chip are two controls on one row, so they share a corner, a padding and a height -
+ * read from here by both, never typed twice. The level box used to COMPACT while a progression
+ * was pending (4dp of padding, made for the caption that sat above the row); on a box that short
+ * the same 12dp corner read as a full pill beside the lock's squarer one. The caption is gone,
+ * so the compaction went with it.
+ */
+const val HEADER_CHIP_CORNER_DP = 12
+const val HEADER_CHIP_HORIZONTAL_PADDING_DP = 10
+const val HEADER_CHIP_VERTICAL_PADDING_DP = 7
+const val HEADER_CHIP_MIN_HEIGHT_DP = 34
+
 data class LevelPillStyle(
     val borderWidthDp: Int,
     val horizontalPaddingDp: Int,
@@ -2036,8 +2458,9 @@ fun levelPillStyle(editing: Boolean, progressionAvailable: Boolean): LevelPillSt
     LevelPillStyle(
         // THIN, as asked: one hairline, never a 2dp ring, never a fill.
         borderWidthDp = 1,
-        horizontalPaddingDp = if (progressionAvailable) 9 else 12,
-        verticalPaddingDp = if (progressionAvailable) 4 else 7,
+        // The lock chip's own padding, in every state (see [HEADER_CHIP_CORNER_DP]).
+        horizontalPaddingDp = HEADER_CHIP_HORIZONTAL_PADDING_DP,
+        verticalPaddingDp = HEADER_CHIP_VERTICAL_PADDING_DP,
         shadowElevationDp = PILL_SHADOW_ELEVATION_DP,
     )
 
@@ -2307,6 +2730,48 @@ internal fun workoutActionButtonColors(): ButtonColors = ButtonDefaults.buttonCo
     ),
 )
 
+/**
+ * The "look at me" hop for the card's progression arrow (owner, 2026-11-20: *"When an exercise can
+ * be progressed for the first time, show the arrow animated like jumping to catch the users
+ * attention. When clicking on it or when doing the first set, stop the jumping animation"*).
+ *
+ * Two short lifts and a long rest: it reads as a nudge, not as a loop the eye has to fight. Zero
+ * when the system removes animations, where a still arrow is the honest answer.
+ */
+@Composable
+private fun arrowHop(): Dp {
+    val context = LocalContext.current
+    val enabled = remember(context) {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) != 0f
+    }
+    if (!enabled) return 0.dp
+    val transition = rememberInfiniteTransition(label = "progressionArrowHop")
+    val hop by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = 2600
+                0f at 0
+                1f at 240 using FastOutSlowInEasing
+                0f at 480 using FastOutSlowInEasing
+                0.8f at 720 using FastOutSlowInEasing
+                0f at 960 using FastOutSlowInEasing
+                0f at 2600
+            },
+        ),
+        label = "progressionArrowHopValue",
+    )
+    return ARROW_HOP * hop
+}
+
+/** How far the card's arrow hops when it wants to be noticed. */
+private val ARROW_HOP = 5.dp
+
 @OptIn(ExperimentalMaterial3Api::class) // Surface(onClick) for the level pill
 @Composable
 // `internal` rather than `private` ONLY so a test can lay the card out and measure
@@ -2346,6 +2811,12 @@ internal fun LevelPrescriptionCard(
     onToggleLock: () -> Unit,
     progressionAvailable: Boolean,
     progressionTarget: String?,
+    /**
+     * True when the offer was shown and DECLINED but the exercise still sits on a progression
+     * level: the card keeps the small arrow (no caption) so the offer is one tap away
+     * (owner, 2026-11-12). See [WorkoutViewModel.canReopenProgression].
+     */
+    progressionReopenable: Boolean = false,
     /**
      * Opens the progression offer for this exercise, so the user can progress
      * NOW rather than only at the end of the workout.
@@ -2392,12 +2863,16 @@ internal fun LevelPrescriptionCard(
 
     Surface(
         shape = RoundedCornerShape(20.dp),
-        // Level mode wears the theme's card fill ([workoutCardFill]: the primary tint on a
-        // light scheme, the neutral card grey on a dark one); custom mode a lighter neutral
-        // so the card still visually confirms which mode is driving the workout. Both
-        // get a hairline rim so they hold their edge against the background.
-        color = if (inSystem) workoutCardFill(MaterialTheme.colorScheme, LocalLightTheme.current)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        // THE ACCENT-RAIL CARD (owner, 2026-11-19: *"do accent rail"*).
+        //
+        // It used to be four warm tints stacked: the page background, an 8% primary wash on the card
+        // ([workoutCardFill]), a 12% primary well inside that, and the rim between them - which is
+        // what the owner read as "so many shades of beige". The card is now one near-white surface
+        // with a NEUTRAL hairline; the accent is kept for the edge of the set block (the 3 dp rail
+        // drawn on the banner below) and for the type. Custom mode keeps the neutral card so the two
+        // modes still read differently.
+        color = if (LocalLightTheme.current) Color(0xFFFFFDFA)
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
         // THE SAME RIM AS THE CARD ABOVE IT (owner, 2026-10-14: "the border of the card
         // under be the same as the card above"). It used to be its own inline tint,
         // `primary.copy(alpha = 0.35f)`, which happens to equal [workoutCardRim] on a LIGHT
@@ -2406,12 +2881,22 @@ internal fun LevelPrescriptionCard(
         // the theme the owner was looking at. Reading the rim from the one shared function is
         // what makes them match in every theme and in both appearances, and it is the rule
         // the exercise card above already followed.
-        border = BorderStroke(1.dp, workoutCardRim(MaterialTheme.colorScheme, LocalLightTheme.current)),
+        border = BorderStroke(
+            1.dp,
+            if (LocalLightTheme.current) MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+            else workoutCardRim(MaterialTheme.colorScheme, LocalLightTheme.current)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(window.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(window.sectionSpacing / 2)
+            // One rhythm for the whole card: the header, the set block and the summary are all one
+            // 12 dp step apart. It used to ride `window.sectionSpacing / 2`, which on a large window is
+            // a different number (18 dp), so the same card had one spacing on a phone and another on a
+            // tablet.
+                                        modifier = Modifier.padding(
+                                if (window.isShort) window.cardPadding * 0.68f else window.cardPadding
+                            ),
+            verticalArrangement = Arrangement.spacedBy(if (window.isShort) 8.dp else 12.dp)
         ) {
             // ---- Header: level pill anchored LEFT with the Roman stage as a
             // side note OUTSIDE the pill's background; the stepper (− level +)
@@ -2425,53 +2910,10 @@ internal fun LevelPrescriptionCard(
             // one line and the header row's geometry is untouched whether or
             // not an offer is pending - which is the "doesnt break any
             // graphics" the owner asked for.
-            if (progressionAvailable) {
-                // ONE line: the caption and the exercise it can become, with
-                // the arrow joining THOSE TWO rather than sitting between the
-                // level pill and the name.
-                //
-                // That was the owner's other complaint: "have the label be shown
-                // somehow that its progression and doesnt look like it would
-                // indicate the next exercise". An arrow pointing from the LEVEL
-                // at an exercise name reads as "your next exercise is X", which
-                // is a different promise from "this can become X". Moving the
-                // arrow inside the caption line makes it join "progression" to
-                // its target instead, and it also removes a row from the card.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics { testTag = "progression_available_label" }
-                ) {
-                    Text(
-                        text = getString("progression_available").uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1
-                    )
-                    if (progressionTarget != null) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .padding(horizontal = 5.dp)
-                                .size(13.dp)
-                        )
-                        Text(
-                            text = progressionTarget,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
-                }
-            }
+            // NO CAPTION (owner, 2026-11-12): "instead of writing new progression with the new
+            // exercise on top, remove that entire label and only show the arrow pointing upwards
+            // indicating that there is a progression". The arrow beside the level box is the whole
+            // signal now, and tapping it opens the progression popup again.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2513,7 +2955,7 @@ internal fun LevelPrescriptionCard(
                         if (controls.levelPillEnabled) onOpenDetails() else onBlockedTap()
                     },
                     enabled = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(HEADER_CHIP_CORNER_DP.dp),
                     // ONE look, in every state: the level is a label in a thin
                     // ring, and the lock beside it is the only thing that changes
                     // colour when the exercise is locked (owner, 2026-10-09).
@@ -2536,10 +2978,12 @@ internal fun LevelPrescriptionCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(
-                            horizontal = pillStyle.horizontalPaddingDp.dp,
-                            vertical = pillStyle.verticalPaddingDp.dp
-                        )
+                        modifier = Modifier
+                            .heightIn(min = HEADER_CHIP_MIN_HEIGHT_DP.dp)
+                            .padding(
+                                horizontal = pillStyle.horizontalPaddingDp.dp,
+                                vertical = pillStyle.verticalPaddingDp.dp
+                            )
                     ) {
                         // The reading itself - "Level 10 | IV" - comes from
                         // [LevelStageLabel] rather than from three literals here, so
@@ -2551,16 +2995,9 @@ internal fun LevelPrescriptionCard(
                         LevelStageLabel(
                             level = level,
                             stage = stage ?: 1,
-                            // A pending progression makes the box COMPACT: the owner's words
-                            // were that the level should stop taking the row's whole vertical
-                            // height and give the space to the progression it can become.
-                            // Height comes off the padding and the type size rather than from
-                            // a fixed height, so nothing can clip at a large font scale.
-                            style = if (progressionAvailable) {
-                                MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
-                            } else {
-                                MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold)
-                            },
+                            // One size in every state: the box no longer compacts for a pending
+                            // progression, so it keeps the lock chip's height (owner, 2026-11-13).
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                             // The label reads on the CARD's own background now that
                             // there is no fill, so it is primary in both skins - the
                             // developer skin's gold on its dark card included.
@@ -2582,18 +3019,50 @@ internal fun LevelPrescriptionCard(
                 // than in the caption line above, because the caption is a label and
                 // this is a control — and beside the level it reads as "this level
                 // can go up", which is the whole sentence the owner asked for.
-                if (progressionAvailable && onOpenProgression != null) {
+                // After a DECLINE the same arrow stays (owner, 2026-11-12), without the caption:
+                // the user knows they could still progress, and one tap reopens the offer.
+                if ((progressionAvailable || progressionReopenable) && onOpenProgression != null) {
+                    // FIRST TIME IT CAN GO UP, THE ARROW SAYS SO BY MOVING (owner, 2026-11-20).
+                    // A rung that has just become progressable is otherwise announced by a small
+                    // glyph and nothing else, so the arrow hops twice and rests. It stops the
+                    // moment the user does what it asks - opens the offer, or logs the first set -
+                    // because a control that keeps dancing after it was answered is noise.
+                    var attention by remember(exerciseName) { mutableStateOf(progressionAvailable) }
+                    LaunchedEffect(currentSetNumber) {
+                        if (currentSetNumber > 1) attention = false
+                    }
+                    val hop = if (attention && progressionAvailable) arrowHop() else 0.dp
+                    // BARE AND CLOSE. Owner, 2026-12-02 (board task_4r330g5f2h6g6o3u0d186o0p):
+                    // *"the arrow opening the progression should not have a circle but be bare and be
+                    // nearer to the level box."* The thin accent ring this used to draw made the
+                    // glyph read as a badge rather than a control, and the ring's own padding pushed
+                    // it 15 dp of empty air away from the box it belongs to. So: no ring, an 18 dp
+                    // glyph, and the 40 dp touch target pulled 10 dp toward the level chip (the
+                    // header row spaces its children 8 dp apart, and the level box's own rim is the
+                    // only thing between them now). `offset` moves the drawing without moving the
+                    // siblings, so the lock/pencil cluster on the right keeps its anchored edge.
+                    // The hop animation survives untouched - it is the only thing that says "this
+                    // level can go up" to someone who has never tapped it.
                     IconButton(
-                        onClick = onOpenProgression,
+                        onClick = {
+                            // The hop has done its job the moment it is obeyed.
+                            attention = false
+                            onOpenProgression?.invoke()
+                        },
                         modifier = Modifier
-                            .size(36.dp)
+                            .offset(x = (-10).dp)
+                            .size(40.dp)
                             .semantics { testTag = "progression_arrow_up" }
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowUpward,
-                            contentDescription = getString("progression_available"),
+                            contentDescription = getString(
+                                if (progressionAvailable) "progression_available" else "progression_reopen"
+                            ),
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier
+                                .size(18.dp)
+                                .graphicsLayer { translationY = -hop.toPx() }
                         )
                     }
                 }
@@ -2737,7 +3206,7 @@ internal fun LevelPrescriptionCard(
                     // this card is drawn in - the reason it read as a foreign control.
                     Surface(
                         onClick = onToggleLock,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(HEADER_CHIP_CORNER_DP.dp),
                         color = if (locked) workoutWellFill(MaterialTheme.colorScheme, LocalLightTheme.current)
                                 else Color.Transparent,
                         border = BorderStroke(
@@ -2749,10 +3218,15 @@ internal fun LevelPrescriptionCard(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            // 7dp of vertical padding is the level box's own resting
-                            // padding, so the two chips in this header stand at the same
-                            // height instead of one being visibly stubbier.
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp)
+                            // The level box's own geometry - corner, padding and a shared
+                            // minimum height - so the two chips in this header stand at the
+                            // same height instead of one being visibly stubbier.
+                            modifier = Modifier
+                                .heightIn(min = HEADER_CHIP_MIN_HEIGHT_DP.dp)
+                                .padding(
+                                    horizontal = HEADER_CHIP_HORIZONTAL_PADDING_DP.dp,
+                                    vertical = HEADER_CHIP_VERTICAL_PADDING_DP.dp
+                                )
                         ) {
                             Icon(
                                 imageVector = if (locked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -2794,16 +3268,31 @@ internal fun LevelPrescriptionCard(
                 if (cardBody != LevelCardBody.SUMMARY &&
                     (cardBody == LevelCardBody.BANNER_DURATION || activeReps != null)
                 ) {
+                    // Read once, outside the draw lambda: drawBehind is not a composable scope.
+                    val railColor = MaterialTheme.colorScheme.primary
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = workoutWellFill(MaterialTheme.colorScheme, LocalLightTheme.current),
-                        border = BorderStroke(1.dp, workoutWellRim(MaterialTheme.colorScheme, LocalLightTheme.current)),
-                        modifier = Modifier.fillMaxWidth()
+                        // No fill and no ring: the block is marked by the rail alone, so it no longer adds a shade
+                        // of beige on top of the card's own.
+                        color = Color.Transparent,
+                        border = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .drawBehind {
+                                drawRoundRect(
+                                    color = railColor,
+                                    topLeft = Offset(0f, 0f),
+                                    size = Size(3.dp.toPx(), size.height),
+                                    cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx())
+                                )
+                            }
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                            // The rail is 3 dp + a 12 dp gutter, so the text starts where a normal
+                            // 14 dp inset would put it.
+                            modifier = Modifier.padding(start = 15.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
                         ) {
                             Column {
                                 Text(
@@ -2825,7 +3314,7 @@ internal fun LevelPrescriptionCard(
                                         } else {
                                             activeReps.toString()
                                         },
-                                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+                                        style = brandTitleStyle(MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold)),
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1
                                     )
@@ -2862,6 +3351,13 @@ internal fun LevelPrescriptionCard(
                                 }
                             }
                             Column(
+                                // THE RIGHT COLUMN TAKES ONLY WHAT IS LEFT, NEVER THE
+                                // HEADLINE'S ROOM. Owner, 2026-11-21: four sets must read
+                                // beside the current reps exactly as three do. A weighted
+                                // (fill = false) column is measured after the headline, so
+                                // a fourth target wraps inside it instead of squeezing the
+                                // number it belongs to.
+                                modifier = Modifier.weight(1f, fill = false),
                                 // One even rhythm for every line in this stack.
                                 // The rows used to be laid out by whatever each
                                 // one happened to be (a centred dots row, a
@@ -2906,6 +3402,10 @@ internal fun LevelPrescriptionCard(
                                 // Small label with EVERY set's target, so the stage's
                                 // whole shape ("9 / 8 / 8") reads next to the pills and
                                 // nobody has to guess what the remaining sets will ask.
+                                // SAME POSITION AT EVERY SET COUNT (owner, 2026-11-21): the
+                                // list stays beside the current reps; at four sets and up it
+                                // wraps to a second line inside this column instead of moving
+                                // under the banner or clipping its last target.
                                 if (repTargets.size > 1 && cardBody != LevelCardBody.BANNER_DURATION) {
                                     // A duration banner already states the seconds in
                                     // its headline; listing per-set REP targets beside
@@ -2915,7 +3415,8 @@ internal fun LevelPrescriptionCard(
                                         text = repTargets.joinToString(" / ") + " " + getString(ProgressionEngine.repUnitKeyFor(exerciseName)),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
+                                        maxLines = 2,
+                                        textAlign = TextAlign.End,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -2943,7 +3444,7 @@ internal fun LevelPrescriptionCard(
                     Box(modifier = Modifier.weight(1f, fill = false)) {
                         Text(
                             text = primaryText ?: fallbackReps,
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                            style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
                             color = MaterialTheme.colorScheme.onSurface,
                             // TWO LINES, because this line is often the exercise's own
                             // name. Measured on the owner's 1.8x emulator: "Dumbbell
@@ -3068,5 +3569,35 @@ private fun MasteryCeilingSummary(
                 }
             }
         }
+    }
+}
+
+/**
+ * THE ORDER "DO IT AFTER" WRITES.
+ *
+ * Board task_671n676r6p2n5m3u5j392l5o, the owner's own framing: *"Can we implement a \"do it
+ * after\" button so in case a machine is occupied the user can press it to do a different exercise
+ * that is planned for the day while waiting? Or would this be bad because order is important in
+ * exercises?"*
+ *
+ * Order IS important, so this does not skip anything and does not touch the routine: the movement
+ * in hand and the one after it change places, and the session keeps walking the same day from the
+ * same index. The next movement comes forward (which is what the user wanted while the rack was
+ * busy) and the deferred one takes its slot rather than being dropped - a swap, not a skip. The
+ * programme on disk is untouched, so tomorrow's order is exactly what it was.
+ *
+ * The swap is with the ADJACENT movement and no further, because the pair is the smallest change
+ * that answers the ask: dragging an exercise past several others would quietly re-order a
+ * warm-up or a pre-exhaust pair, which is the part of the day where order is the exercise.
+ *
+ * A list shorter than two, or an index past the end, answers the input unchanged - there is
+ * nothing to swap with, and the button is not drawn in that state anyway.
+ */
+fun doItAfterOrder(ids: List<Long>, index: Int): List<Long> {
+    if (index < 0 || index + 1 >= ids.size) return ids
+    return ids.toMutableList().also {
+        val held = it[index]
+        it[index] = it[index + 1]
+        it[index + 1] = held
     }
 }

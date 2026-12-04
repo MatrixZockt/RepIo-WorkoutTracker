@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.pager.HorizontalPager
+import com.grafizum.repio.ui.screens.OnboardingPagerScreen
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -101,6 +103,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.grafizum.repio.data.AppDatabase
 import com.grafizum.repio.data.WorkoutRepository
 import com.grafizum.repio.util.AppUpdateChecker
+import com.grafizum.repio.util.InAppReview
 import com.grafizum.repio.util.applyAppIconChange
 import com.grafizum.repio.util.NotificationHelper
 import com.grafizum.repio.ui.components.AdaptiveWidthContainer
@@ -665,6 +668,21 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
         }
     }
 
+    // ---------------- Play in-app review: once, after the third workout ----------------
+    //
+    // The viewmodel raises `reviewPromptDue` when the day that ends is the third one and the
+    // ask has never happened (see InAppReview). This is the only place the Play sheet is
+    // launched, because `launchReviewFlow` needs a real Activity - and it runs from the
+    // Activity's own composition scope so leaving mid-flow cannot launch into a dead window.
+    val reviewPromptDue by viewModel.reviewPromptDue.collectAsState()
+    LaunchedEffect(reviewPromptDue) {
+        if (!reviewPromptDue) return@LaunchedEffect
+        activity?.let { InAppReview.request(it) }
+        // Recorded whether or not Play had a sheet to show: the ask is spent either way, and
+        // Play's own quota decides what the user actually sees.
+        viewModel.markReviewPromptShown()
+    }
+
     // ------------------------------------------------------------------------------
 
     if (showExitConfirmation) {
@@ -769,11 +787,9 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
         // Inside the theme, where LocalWindowSize is actually provided.
         val window = LocalWindowSize.current
         var showAppSplash by remember { mutableStateOf(true) }
-        // Observed as state rather than read once through a plain accessor: the
-        // dismissal has to recompose this branch away, which only happens when
-        // the flag is collected. Reading it as a value left the walkthrough on
-        // screen forever, because nothing else changed after the tap.
-        val showLevelGuide by viewModel.shouldShowLevelGuide.collectAsState()
+        // The swipe walkthrough. Collected rather than read once: dismissing it has to recompose this branch away, and
+        // only a collected StateFlow does that.
+        val showOnboarding by viewModel.shouldShowOnboarding.collectAsState()
         // Collected, not read once: the splash has to recompose the moment the plan is
         // actually on screen. Owner, 2026-10-27: load in as soon as it is ready, with a
         // 0.2 s floor and no fixed wait - see AppSplashScreen.
@@ -781,23 +797,15 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
 
         if (showAppSplash) {
             AppSplashScreen(ready = startupReady, onComplete = { showAppSplash = false })
-        } else if (showLevelGuide) {
-            // One-time level-guide gate, shown once per install and before the
-            // welcome setup: it announces the level system, then dismissing it
-            // hands the user straight to the workout chooser. Its description
-            // of the Easy/Medium/Hard choice is written in the future tense,
-            // since that choice is still ahead of them on a fresh install.
-            // Neither this gate nor the setup below is inside the Scaffold, so neither
-            // inherits Scaffold's system-bar insets; each reserves them itself from the
-            // theme's [LocalSafeArea]. See that token for why a 16dp page margin was not
-            // enough on the Pixel 7a and looked fine on the S22+.
-            LevelGuideOnboardingScreen(
-                onDismiss = { viewModel.markLevelGuideSeen() },
-                // Wired to the same preference as Settings ▸ Language. The
-                // setApplicationLocales effect above reacts to it, so a pick here
-                // re-renders this very screen in the chosen language.
+        } else if (showOnboarding) {
+            // BEFORE EVERYTHING ELSE, including the level guide and the welcome setup: the owner asked for the walkthrough
+            // "before the app is opening up and starting", and on a fresh install it is the first thing drawn.
+            OnboardingPagerScreen(
+                // Wired to the same preference as Settings ▸ Language: the setApplicationLocales effect above reacts
+                // to it, so a pick here re-renders the walkthrough in the chosen language.
                 appLanguage = appLanguage,
-                onLanguageSelected = { viewModel.setAppLanguage(it) }
+                onLanguageSelected = { viewModel.setAppLanguage(it) },
+                onFinish = { viewModel.markOnboardingSeen() }
             )
         } else if (isFirstTimeUser) {
             // Adaptive shell: caps content width and centers it on tablets/foldables.
@@ -984,7 +992,11 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
                                         // ICONS and their content descriptions only -
                                         // no truncated label, no overlap, and the screen
                                         // each tab opens still names itself in its header.
-                                        label = if (window.isLargeText) {
+                                        // ...and on a sub-360 dp phone, where four labels in ~80 dp each read as
+                                        // "Mein Train..." and "Einstellun..." (the same ellipsis the owner asked to
+                                        // be rid of at the top of the screen). Icons plus their content
+                                        // descriptions carry the bar, and each screen still names itself.
+                                        label = if (window.isLargeText || window.widthDp < 360) {
                                             null
                                         } else {
                                         {
@@ -1124,7 +1136,14 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         tonalElevation = 6.dp,
+                        // A COMPACT STRIP, NOT A BANNER. Owner, 2026-11-21: *"rest pause in app
+                        // notification is too big"*. It stays a full-width tap target for the
+                        // workout, but it is capped so it reads as a passing note on a tablet,
+                        // and everything inside it is one step smaller than it was - the old
+                        // 16 dp padding, 40 dp tile and two full lines made a resting phone
+                        // look like it had opened a dialog.
                         modifier = Modifier
+                            .widthIn(max = 380.dp)
                             .fillMaxWidth()
                             .border(
                                 width = 1.dp,
@@ -1133,24 +1152,24 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
                             )
                     ) {
                         androidx.compose.foundation.layout.Row(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp)),
+                                    .size(28.dp)
+                                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)),
                                 contentAlignment = androidx.compose.ui.Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Timer,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                             
-                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(16.dp))
+                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(10.dp))
                             
                             androidx.compose.foundation.layout.Column(
                                 modifier = Modifier.weight(1f)
@@ -1160,17 +1179,21 @@ fun MainAppStructure(viewModel: WorkoutViewModel) {
                                     if (inAppTimerWasExercise) R.string.notification_exercise_title
                                     else R.string.notification_title
                                 ),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = stringResource(
                                         if (inAppTimerWasExercise) R.string.notification_exercise_text
                                         else R.string.in_app_rest_ended_message
                                     ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

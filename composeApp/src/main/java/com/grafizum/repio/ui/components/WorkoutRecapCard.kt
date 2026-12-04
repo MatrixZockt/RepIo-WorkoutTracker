@@ -1,6 +1,13 @@
 package com.grafizum.repio.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,7 +75,15 @@ import com.grafizum.repio.util.getString
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WorkoutRecapCard(recap: WorkoutRecap) {
+fun WorkoutRecapCard(
+    recap: WorkoutRecap,
+    /**
+     * Whether the exercise list starts OPEN. Folded by default (owner, 2026-11-12: "in the
+     * finished workout, in the My Workout tab and the Home tab, I want a list of exercises
+     * minimized unless the user decides to expand it").
+     */
+    exercisesInitiallyExpanded: Boolean = false
+) {
     val durationMinutes = (recap.durationSeconds / 60).toInt()
     // Tonnage follows the unit too, but WITHOUT the grid: it is a sum of many
     // sets, not a load anyone sets on a bar, so it converts and rounds whole.
@@ -204,17 +219,92 @@ fun WorkoutRecapCard(recap: WorkoutRecap) {
                     }
                 }
 
-                // ---- LAYER 3: what was actually done. ----
+                // ---- LAYER 3: what was actually done - FOLDED until asked for. ----
+                //
+                // Owner, 2026-11-12: the list stays minimized unless the user expands it, with an
+                // expand control "nice and modern, fitting with the design of the app". So the
+                // layer opens on ONE line - the count and a preview of the first names - with a
+                // rounded "Show" pill whose chevron turns as the list slides open. The whole line is
+                // the tap target, and the same pill folds it again.
                 if (recap.exerciseRows.isNotEmpty()) {
+                    var exercisesOpen by androidx.compose.runtime.saveable.rememberSaveable {
+                        androidx.compose.runtime.mutableStateOf(exercisesInitiallyExpanded)
+                    }
+                    val chevronTurn by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (exercisesOpen) 180f else 0f,
+                        animationSpec = androidx.compose.animation.core.tween(280),
+                        label = "recapChevron"
+                    )
+                    // map (inline) before joinToString: a composable call cannot sit in
+                    // joinToString's transform.
+                    val preview = recap.exerciseRows.take(2)
+                        .map { translateExerciseName(it.exerciseName) }
+                        .joinToString(", ") +
+                        (recap.exerciseRows.size - 2).let { more -> if (more > 0) " +$more" else "" }
                     RecapLayer {
-                        Text(
-                            text = getString("recap_exercises"),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 1.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { exercisesOpen = !exercisesOpen }
+                                // Inside the clip, so the rounded corner never trims the first
+                                // letter of the caption (it read "Ɛxercises" without it).
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                                .semantics { testTag = "recap_exercises_toggle" }
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = getString("recap_exercises") + "  ·  " + recap.exerciseRows.size,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        letterSpacing = 1.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (!exercisesOpen) {
+                                    Text(
+                                        text = preview,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.size(8.dp))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 5.dp, bottom = 5.dp)
+                                ) {
+                                    Text(
+                                        text = getString(if (exercisesOpen) "show_less" else "show_more"),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier
+                                            .padding(start = 2.dp)
+                                            .size(18.dp)
+                                            .graphicsLayer { rotationZ = chevronTurn }
+                                    )
+                                }
+                            }
+                        }
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = exercisesOpen,
+                            enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+                        ) {
+                        Column(modifier = Modifier.fillMaxWidth().semantics { testTag = "recap_exercises_list" }) {
                         recap.exerciseRows.forEachIndexed { index, row ->
                             if (index > 0) {
                                 Box(
@@ -251,6 +341,8 @@ fun WorkoutRecapCard(recap: WorkoutRecap) {
                                 Spacer(modifier = Modifier.height(9.dp))
                             }
                         }
+                        }
+                        }
                     }
                 }
             }
@@ -276,7 +368,7 @@ private fun StatBox(value: String, label: String, modifier: Modifier = Modifier)
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -156,6 +156,16 @@ fun ExerciseResultCard(
     modifier: Modifier = Modifier,
     /** True for the exercise the host is currently about to add: tinted, not just tapped. */
     isSelected: Boolean = false,
+    /**
+     * True when the day being edited already trains this movement.
+     *
+     * Owner, 2026-11-20: *"the list of exercises should also show the exercises that are already
+     * selected for that day. But there should be grayed out and not [pickable] with a small label
+     * saying already in use"*. So the row STAYS - hiding it was the old behaviour and it made the
+     * list lie about what the day holds - and instead it is drawn dimmed with the label where the
+     * muscle badge sits, because the one fact that matters on a row you cannot take is why.
+     */
+    isInUse: Boolean = false,
     onClick: () -> Unit
 ) {
     // The precise muscle, not the broad part the filter works in: the badge is the
@@ -166,12 +176,16 @@ fun ExerciseResultCard(
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                             else MaterialTheme.colorScheme.surfaceVariant
+            containerColor = when {
+                isInUse -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                isSelected -> MaterialTheme.colorScheme.primaryContainer
+                else -> MaterialTheme.colorScheme.surfaceVariant
+            }
         ),
         modifier = modifier
             .fillMaxWidth()
             .clickable(
+                enabled = !isInUse,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick
@@ -194,12 +208,24 @@ fun ExerciseResultCard(
             Text(
                 text = translateExerciseName(name),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                color = if (isInUse) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            MuscleGroupBadge(muscleGroup = precise, exerciseName = name)
+            if (isInUse) {
+                Text(
+                    text = getString("exercise_already_in_use"),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    modifier = Modifier.semantics { testTag = "exercise_picker_in_use" }
+                )
+            } else {
+                MuscleGroupBadge(muscleGroup = precise, exerciseName = name)
+            }
         }
     }
 }
@@ -236,7 +262,15 @@ fun ExercisePickerBody(
     /** The exercise already picked, drawn tinted so a change of mind is visible. */
     selectedName: String? = null,
     /** The catalogue the search may range over; defaults to the pool's own names. */
-    allAvailableExercises: List<String> = emptyList()
+    allAvailableExercises: List<String> = emptyList(),
+    /**
+     * The movements the day being edited ALREADY trains.
+     *
+     * They are listed like everything else - see [ExerciseResultCard.isInUse] for the owner's
+     * wording - but drawn dimmed, labelled and unpickable, so the list says what the day holds
+     * without offering a second copy of it.
+     */
+    inUseNames: Set<String> = emptySet()
 ) {
     val focusManager = LocalFocusManager.current
     val window = LocalWindowSize.current
@@ -279,6 +313,10 @@ fun ExercisePickerBody(
         names.map { name -> ExerciseSearch.Candidate(name, ExerciseLocalization.allNamesFor(name)) }
     }
     val searchIndex = remember(searchCandidates) { ExerciseSearch.PreparedIndex.build(searchCandidates) }
+    // Compared on canonical names, lower-cased once: the routine row stores the pool's own
+    // spelling while a search hit can arrive translated, and the comparison must not care.
+    val inUseKeys = remember(inUseNames) { inUseNames.map { it.lowercase() }.toSet() }
+
     val visible = remember(searchQuery, searchIndex, pool) {
         if (searchQuery.isBlank()) pool
         else {
@@ -419,7 +457,8 @@ fun ExercisePickerBody(
                 items(visible) { name ->
                     ExerciseResultCard(
                         name = name,
-                        isSelected = selectedName != null && name.equals(selectedName, ignoreCase = true)
+                        isSelected = selectedName != null && name.equals(selectedName, ignoreCase = true),
+                        isInUse = name.lowercase() in inUseKeys
                     ) {
                         focusManager.clearFocus()
                         onPick(

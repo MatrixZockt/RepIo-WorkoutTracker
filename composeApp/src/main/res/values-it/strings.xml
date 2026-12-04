@@ -113,10 +113,10 @@
         <item quantity="many">%1$d serie × %2$s</item>
         <item quantity="other">%1$d serie × %2$s</item>
     </plurals>
-    <plurals name="sets_x_level_pl">
-        <item quantity="one">%1$d serie × %2$s</item>
-        <item quantity="many">%1$d serie × %2$s</item>
-        <item quantity="other">%1$d serie × %2$s</item>
+    <plurals name="level_x_sets_pl">
+        <item quantity="one">%2$s × %1$d serie</item>
+        <item quantity="many">%2$s × %1$d serie</item>
+        <item quantity="other">%2$s × %1$d serie</item>
     </plurals>
     <string name="level_new">Nuovo</string>
     <string name="target_time">Tempo Target</string>
@@ -124,6 +124,11 @@
     <string name="app_settings">Impostazioni App</string>
     <string name="keep_screen_on">Mantieni Schermo Attivo</string>
     <string name="force_screen_stay_active">Mantieni lo schermo attivo mentre l\'app è aperta</string>
+    <string name="progression_screen_toggle_title">Progressione a schermo intero</string>
+    <string name="progression_screen_toggle_desc_on">Attivo: dopo l’allenamento lo schermo intero mostra il passo successivo dell’esercizio.</string>
+    <string name="progression_screen_toggle_desc_off">Disattivo: dopo l’allenamento non si apre nulla. La freccia accanto al livello sì.</string>
+
+
     <string name="motivational_nudges">Spinte Motivazionali</string>
     <string name="motivational_nudges_desc">Se salti un giorno di allenamento, RepIo ti invia una frase motivazionale di un vero atleta per rimetterti in carreggiata. Disattiva per non riceverle più.</string>
     <string name="notification_motivation_channel_name">Spinte motivazionali</string>
@@ -297,6 +302,7 @@
     </plurals>
     <string name="start_workout_again">RICOMINCIA ALLENAMENTO</string>
     <string name="exercise_x_of_y">Esercizio %1$d di %2$d • Serie %3$d/%4$d</string>
+    <string name="exercise_progress_short">%1$d/%2$d</string>
     <string name="rest_timer">RIPOSO</string>
     <string name="intensity_label">Difficoltà</string>
     <string name="rest_timer_label">Tempo di Riposo</string>
@@ -410,6 +416,10 @@
     <string name="exercise_name">Nome Esercizio</string>
     <string name="muscle_group">Gruppo Muscolare</string>
     <string name="sets">Serie</string>
+    <string name="sets_recommended">consigliato</string>
+    <string name="progression_hint_next">La prossima volta con %1$s, tocca la freccia accanto al livello per vedere il passo successivo.</string>
+    <string name="sets_decrease">Una serie in meno</string>
+    <string name="sets_increase">Una serie in più</string>
     <string name="reps">Ripetizioni</string>
     <string name="steps">Passi</string>
     <string name="per_side_arm">per braccio</string>
@@ -446,6 +456,7 @@
     <string name="select">Seleziona</string>
     <string name="select_time">Seleziona Tempo</string>
     <string name="timer_durations">Durate Timer</string>
+    <string name="timers_custom_only_hint">I tempi di recupero e di esercizio seguono il sistema di livelli. Passa a Personalizzato per impostarli tu.</string>
     <string name="timer_settings_desc">Imposta le pause tra serie ed esercizi</string>
 
     <string name="faq_change_program_q">Come cambio il mio programma?</string>
@@ -627,6 +638,8 @@
     <string name="action_back">Indietro</string>
     <string name="previous">Precedente</string>
     <string name="next">Successivo</string>
+    <string name="do_it_after">Fallo dopo</string>
+    <string name="do_it_after_hint">Macchina occupata? Fai prima il prossimo.</string>
     <string name="ok">OK</string>
     <string name="confirm">Conferma</string>
     <string name="confirm_action_question">L\'applicazione di queste modifiche modificherà la tua configurazione attuale.</string>
@@ -719,6 +732,7 @@
     <string name="evolution_new_branch">Nuovo</string>
     <string name="evolution_accept">Evolvi</string>
     <string name="evolution_not_now">Non ora</string>
+    <string name="progression_keep">Mantieni</string>
     <string name="evolution_decline">Tieni questo esercizio e bloccalo qui</string>
     <string name="evolution_decline_warns">Il blocco tiene questo esercizio al tuo livello più alto. Puoi comunque alzarlo più avanti da questo esercizio nell’editor.</string>
     <string name="evolution_locked_badge">Bloccato al massimo – Alza livello</string>
@@ -732,8 +746,8 @@
     <string name="intensity_medium">Medio</string>
     <string name="intensity_hard">Difficile</string>
     <string name="intensity_easy_desc">Fa partire ogni esercizio dall’inizio della sua scala di livello (livello 1 per la maggior parte). Carichi più leggeri, con spazio per aggiungere peso a ogni sessione.</string>
-    <string name="intensity_medium_desc">La partenza equilibrata: la maggior parte degli esercizi inizia al livello 4 della propria scala, con margine per salire o scendere.</string>
-    <string name="intensity_hard_desc">Una partenza avanzata: la maggior parte degli esercizi inizia intorno al livello 7 della propria scala, quindi la prima sessione è già impegnativa.</string>
+    <string name="intensity_medium_desc">La partenza equilibrata: ogni esercizio con pesi inizia a un quarto della propria scala, il peso di chi si allena da circa un mese, con margine per salire o scendere.</string>
+    <string name="intensity_hard_desc">Una partenza avanzata: ogni esercizio con pesi inizia quasi a metà della propria scala, il peso di chi si allena da circa sei mesi, quindi la prima sessione è già impegnativa.</string>
     <string name="intensity_level_value">Livello %1$d</string>
 
     <string name="tempo_label">Tempo</string>
@@ -902,9 +916,9 @@
     <string name="large_jump_example_arrow">grande salto</string>
     <string name="large_jump_example_caption">Se il prossimo carico è un grande salto, l\'app azzera le tue ripetizioni per renderlo gestibile.</string>
     <string name="level_max">max</string>
-    <string name="level_max_example_title">Il livello massimo</string>
-    <string name="level_max_example_arrow">continua comunque</string>
-    <string name="level_max_example_caption">Ogni esercizio ha un massimo basato sulle evidenze, segnato con &quot;max&quot;. È un riferimento, non un limite: sopra di esso i livelli continuano a salire allo stesso ritmo.</string>
+    <string name="level_max_example_title">Progressione e massimo</string>
+    <string name="level_max_example_arrow">passa all\'esercizio più difficile o continua a salire</string>
+    <string name="level_max_example_caption">Due livelli sono segnati. &quot;progressione&quot; è dove ti viene proposta una versione più difficile dell\'esercizio - il carico di lavoro di un atleta avanzato. Se rifiuti, continui a salire attraverso i livelli élite fino a &quot;max&quot;, il massimo realisticamente possibile, dove la lista finisce.</string>
     <string name="lock_example_title">Bloccare un esercizio</string>
     <string name="lock_example_caption">Tocca il blocco sulla scheda del livello per tenere QUESTO esercizio al livello attuale \u2014 resta lì anche dopo un allenamento completato, e il riquadro del livello non offre più il cambio. Toccalo di nuovo per sbloccare.</string>
     <string name="difficulty_change_example_title">Cambiare la difficoltà iniziale</string>
@@ -933,15 +947,17 @@
     <string name="exercise_unlock_desc">Sblocca questo esercizio per poterlo spostare di nuovo</string>
     <string name="level_details_locked_hint">Questo esercizio è bloccato: sbloccalo sulla scheda per cambiare livello.</string>
     <string name="stage_current_format">Stadio %1$s</string>
-    <string name="stage_down_desc">Gradazione romana precedente</string>
-    <string name="stage_up_desc">Prossima gradazione romana</string>
+    <string name="level_step_three_down_desc">Tre livelli indietro</string>
+    <string name="level_step_three_up_desc">Tre livelli avanti</string>
     <string name="set_progress_format">Serie %1$d di %2$d</string>
     <string name="level_details_tap_hint">Tocca per passare</string>
-    <string name="level_details_extend">Mostra altri %1$d livelli</string>
     <string name="loading">Caricamento…</string>
     <string name="level_details_beyond_plan">fuori piano</string>
     <string name="level_details_beyond_plan_desc">Non fa parte del programma di questo esercizio</string>
     <string name="level_details_beyond_plan_note">Il programma di questo esercizio finisce al livello %1$d. I livelli successivi sono solo di riferimento e non si possono selezionare.</string>
+    <string name="level_details_expand">Mostra passaggi</string>
+    <string name="levels_help_desc">Come funzionano i livelli</string>
+    <string name="level_details_collapse">Nascondi passaggi</string>
     <string name="level_system_toggle_title">Sistema di livelli</string>
     <string name="level_system_toggle_desc_on">Gli esercizi seguono i loro livelli: ripetizioni e peso sono prescritti per te.</string>
     <string name="level_system_toggle_desc_off">Modalità personalizzata: scegli tu serie, ripetizioni e peso.</string>
@@ -983,4 +999,111 @@
     <string name="session_arms_core">Braccia e core</string>
     <string name="session_weak_point">Punti deboli</string>
     <string name="form_demo_description">Dimostrazione del movimento</string>
+
+    <!-- Il walkthrough a swipe: un'idea per pagina. -->
+    <string name="onboarding_step_of">%1$d di %2$d</string>
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_back">Indietro</string>
+    <string name="onboarding_next">Avanti</string>
+    <string name="onboarding_start">Inizia ad allenarti</string>
+    <string name="onboarding_tagline">Il tuo assistente di allenamento</string>
+    <string name="onboarding_welcome_title">Ogni esercizio ha un livello</string>
+    <string name="onboarding_welcome_body">Ogni esercizio ha il suo livello, e il livello decide peso e ripetizioni. Niente più tentativi a caso in palestra.</string>
+    <string name="onboarding_tiers_title">Cinque fasce di forza</string>
+    <string name="onboarding_tiers_heading">Livelli di forza</string>
+    <string name="onboarding_tiers_body">I livelli vanno da Principiante a Élite. Il colore mostra quanto è già forte quel peso, così vedi a colpo d\'occhio a che punto sei.</string>
+    <string name="onboarding_steps_title">Ogni stadio, una ripetizione in più</string>
+    <string name="onboarding_steps_body">Completa tutte le serie per lo stadio dopo.</string>
+    <string name="onboarding_progression_title">Poi il peso aumenta</string>
+    <string name="onboarding_progression_body">Ogni esercizio è una scala di stadi. Se completi tutte le serie sullo stadio più alto, il peso sale di un livello al prossimo allenamento.</string>
+    <string name="onboarding_stages_title">Ogni stadio aggiunge una rip.</string>
+    <string name="onboarding_stages_body">Ogni stadio alza una sola serie di una ripetizione, non tutte e tre: 8 / 8 / 8 → 9 / 8 / 8 → 9 / 9 / 8 → 9 / 9 / 9. Il numero romano sulla scheda ti dice a che stadio sei.</string>
+    <string name="onboarding_lock_title">Blocca un livello</string>
+    <string name="onboarding_lock_body">Blocca un esercizio e il suo livello resta dov\'è, anche dopo aver finito la sessione. Perfetto quando il peso va già bene e vuoi restare lì.</string>
+    <string name="onboarding_optional_title">Il sistema di livelli è opzionale</string>
+    <string name="onboarding_optional_body">Lascialo attivo e RepIo stabilisce ogni serie. Se lo disattivi, gli stessi numeri diventano tuoi da inserire - e puoi riattivarlo quando vuoi.</string>
+    <string name="onboarding_optional_prescribed">Prescritto</string>
+    <string name="onboarding_optional_custom">I tuoi numeri</string>
+    <string name="onboarding_custom_title">Oppure scrivilo tu</string>
+    <string name="onboarding_custom_body">Preferisci i tuoi numeri? Disattiva il sistema a livelli per un esercizio e inserisci serie, ripetizioni e peso da solo. Puoi riattivarlo quando vuoi.</string>
+    <string name="onboarding_edit_exercise_custom">Modifica esercizio (personalizzato)</string>
+    <string name="onboarding_progress_title">Il tuo livello totale</string>
+    <string name="onboarding_progress_body">Il livello totale riunisce tutti gli esercizi che alleni in un numero solo: uno sguardo e sai se stai crescendo in tutta l\'app.</string>
+    <!-- About you (sex, bodyweight) and strength-tier colours, 2026-11-11 -->
+    <string name="lifter_profile_title">Su di te</string>
+    <string name="lifter_profile_settings_desc">Adatta i pesi di ogni livello al tuo corpo</string>
+    <string name="lifter_sex_female">Donna</string>
+    <string name="lifter_sex_male">Uomo</string>
+    <string name="lifter_sex_not_given">Non indicato</string>
+    <string name="lifter_bodyweight_label">Peso corporeo (facoltativo)</string>
+    <string name="lifter_bodyweight_placeholder">es. 75</string>
+    <string name="lifter_bodyweight_invalid">Inserisci un peso tra %1$d e %2$d %3$s</string>
+    <string name="lifter_profile_why_title">Perché lo chiediamo</string>
+    <string name="lifter_profile_why_body">Per personalizzare meglio i tuoi esercizi. Gli standard di forza pubblicati cambiano in base al sesso e al peso corporeo, quindi i pesi di partenza, il limite di ogni scala di livelli e le categorie di forza vengono impostati sugli standard per una persona come te. Gli esercizi restano gli stessi. Il sesso resta fisso per la settimana che stai seguendo; il peso corporeo puoi cambiarlo qui, e un nuovo piano settimanale applica entrambi.</string>
+    <string name="strength_tier_beginner">Principiante</string>
+    <string name="strength_tier_novice">Novizio</string>
+    <string name="strength_tier_intermediate">Intermedio</string>
+    <string name="strength_tier_advanced">Avanzato</string>
+    <string name="strength_tier_elite">Élite</string>
+    <string name="strength_tier_legend">I colori indicano la categoria di forza di ogni livello, secondo strengthlevel.com</string>
+    <string name="lifter_bodyweight_unit_toggle">Passa da chilogrammi a libbre</string>
+    <!-- Welcome screen: beginner by default, advanced by invitation (2026-11-11). -->
+    <string name="choose_days_beginner">Quanti giorni a settimana vuoi allenarti?</string>
+    <string name="setup_mode_beginner_badge">Avvio rapido · 3 domande</string>
+    <string name="setup_mode_beginner_hint">Rispondi a queste domande e creiamo per te un piano equilibrato. Puoi cambiare tutto in seguito.</string>
+    <string name="advanced_invite_title">Vuoi un piano ancora più su misura?</string>
+    <string name="advanced_invite_body">Qualche informazione in più fa molta differenza: dicci con cosa ti alleni, qual è il tuo obiettivo e quanto può durare una sessione, e il piano viene costruito intorno a te.</string>
+    <string name="advanced_invite_action">Personalizza il mio piano</string>
+    <string name="advanced_item_days">Giorni precisi</string>
+    <string name="advanced_item_equipment">La tua attrezzatura</string>
+    <string name="advanced_item_goal">Il tuo obiettivo</string>
+    <string name="advanced_item_duration">Durata della sessione</string>
+    <string name="advanced_item_difficulty">Livello di partenza</string>
+    <string name="advanced_mode_title">Configurazione avanzata</string>
+    <string name="advanced_mode_hint">Qui è tutto facoltativo. Ciò che non tocchi mantiene il valore predefinito.</string>
+    <string name="advanced_mode_simpler">Vista semplice</string>
+    <string name="advanced_week_title">La tua settimana</string>
+    <string name="level_tier_range">Livelli %1$d–%2$d</string>
+    <string name="level_block_stages">Fasi</string>
+    <string name="level_block_weight">Peso</string>
+    <string name="level_block_reps">Rip.</string>
+    <string name="level_block_time">Tempo</string>
+    <string name="level_rep_max_tag">(max %1$dRM)</string>
+    <string name="level_block_sets">Serie</string>
+    <string name="level_progression">progressione</string>
+    <string name="progression_reopen">Passa a un esercizio più difficile</string>
+    <string name="onboarding_continue">Continua</string>
+    <string name="onboarding_made_with">Pubblicato con Grafizum.com</string>
+    <string name="onboarding_welcome_headline">Benvenuto in RepIo</string>
+    <string name="level_stepper_rank_label">Rango</string>
+    <string name="level_stepper_weight_label">Peso</string>
+    <string name="level_stepper_time_label">Tempo</string>
+    <string name="level_stepper_variant_label">Variante</string>
+    <string name="level_stepper_steps_in_level">Passi in questo livello</string>
+    <string name="level_stepper_stages_label">Stadi</string>
+    <string name="level_stepper_output_level">Livello</string>
+    <string name="tap_a_step_to_switch">Tocca un passo per cambiare</string>
+    <string name="exercise_already_in_use">Già in uso</string>
+    <!-- Profilo del piano: il sesso è fisso per la settimana in corso, il peso serve solo alla visualizzazione -->
+    <string name="lifter_sex_locked_hint">Il sesso è fissato per il piano che stai seguendo. Crea un nuovo piano settimanale per cambiarlo.</string>
+    <string name="lifter_bodyweight_display_only">Salvato per te e per il prossimo piano. Questa settimana mantiene i pesi con cui è stata creata: serve un nuovo piano per applicarlo.</string>
+    <string name="progression_title">Progressione</string>
+    <string name="progression_next">Prossimo</string>
+    <string name="progression_next_recommended">Prossimo · consigliato</string>
+    <string name="progression_n_of_n">%1$d di %2$d</string>
+    <string name="progression_level_short">Liv %1$d</string>
+    <string name="progression_start_cta">↑ Inizia %1$s</string>
+    <string name="progression_subtitle">Hai completato %1$s — scegli cosa diventa.</string>
+    <string name="progression_finished">Completato</string>
+    <string name="progression_choose_exercise">Scegli il tuo esercizio</string>
+    <string name="progression_expand">Mostra la descrizione completa</string>
+    <string name="progression_collapse">Nascondi la descrizione</string>
+    <string name="progression_stat_per_session">Per sessione</string>
+    <string name="progression_stat_difficulty">Difficoltà</string>
+    <string name="progression_same_muscle">stesso muscolo</string>
+    <string name="progression_was_value">prima %1$s</string>
+    <string name="progression_reps_value">%1$d rip.</string>
+    <string name="progression_difficulty_harder">Più difficile</string>
+    <string name="progression_difficulty_easier">Più facile</string>
+    <string name="progression_difficulty_different">Diverso</string>
 </resources>

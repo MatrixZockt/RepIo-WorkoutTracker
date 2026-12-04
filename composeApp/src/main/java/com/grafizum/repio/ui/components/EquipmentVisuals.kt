@@ -35,7 +35,9 @@ import com.grafizum.repio.data.WorkoutTemplates
  * Generic material symbols cannot draw gym hardware — a bench is not a sofa
  * (`Weekend`), a rack is not moving boxes (`Storage`), a machine is not a robot
  * arm (`PrecisionManufacturing`). The nine shapes that matter most are custom
- * vector drawables (ic_eq_*) drawn for exactly the equipment they name; only
+ * vector drawables (ic_eq_*) drawn for exactly the equipment they name (the
+ * nine machine glyphs - cable, the seven stations and the generic machine - are
+ * drawn in the Material outlined hand, filled 2-unit outlines); only
  * the shapes material genuinely covers (dumbbell, bands, stairs, wall, bag,
  * towel) still use stock icons.
  *
@@ -57,7 +59,11 @@ fun EquipmentIconImage(
     icon: EquipmentIcon,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = Color.Unspecified
+    // THE THEME'S COLOUR BY DEFAULT (owner, 2026-11-12: the equipment icons must follow the app's
+    // theme). This used to default to Color.Unspecified, which draws a drawable in its own raw
+    // #FF000000 - so the exercise filter's equipment chips, which pass no tint, showed BLACK
+    // glyphs on every one of the nine themes. A call site may still pass its own state colour.
+    tint: Color = equipmentGlyphTint()
 ) {
     when (icon) {
         is EquipmentIcon.Vector -> Icon(icon.imageVector, contentDescription, modifier = modifier, tint = tint)
@@ -101,12 +107,31 @@ fun equipmentTagIcon(tag: String): EquipmentIcon = when (tag) {
     ExerciseEquipmentTags.DUMBBELLS_AND_BENCH -> EquipmentIcon.Res(R.drawable.ic_eq_bench)
     // Legacy pre-split tag: a persisted "chair or bench" still has to draw
     // something, and the bench is the tile that replaced it.
+    ExerciseEquipmentTags.CHAIR_OR_BENCH -> EquipmentIcon.Res(R.drawable.ic_eq_bench)
     ExerciseEquipmentTags.DUMBBELLS_AND_FLOOR -> EquipmentIcon.Vector(Icons.Outlined.FitnessCenter)
     ExerciseEquipmentTags.BARBELL_AND_RACK -> EquipmentIcon.Res(R.drawable.ic_eq_rack)
     ExerciseEquipmentTags.BARBELL_AND_FLOOR -> EquipmentIcon.Res(R.drawable.ic_eq_barbell)
+    ExerciseEquipmentTags.BARBELL_ONLY -> EquipmentIcon.Res(R.drawable.ic_eq_barbell)
     ExerciseEquipmentTags.KETTLEBELL_ONLY -> EquipmentIcon.Res(R.drawable.ic_eq_kettlebell)
+    ExerciseEquipmentTags.KETTLEBELL_AND_BENCH -> EquipmentIcon.Res(R.drawable.ic_eq_kettlebell)
+    // Nothing to bring: the same figure the "Bodyweight" category chip draws.
+    ExerciseEquipmentTags.NONE_REQUIRED -> EquipmentIcon.Vector(Icons.Outlined.SelfImprovement)
+    // THE MACHINES GROUP. Owner: *"for the machines the icons are not showing the actual
+    // machines but random shapes"* - the seven stations had no branch here and fell to
+    // `Category` (a triangle, a circle and a square). Each now draws its own machine from
+    // the side, in the Material outlined hand of SelfImprovement and FitnessCenter, and
+    // MachineIconTest fails if any stored tag reaches the fallback again.
     ExerciseEquipmentTags.CABLE_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_cable)
+    ExerciseEquipmentTags.LEG_PRESS_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_leg_press)
+    ExerciseEquipmentTags.LAT_PULLDOWN_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_lat_pulldown)
+    ExerciseEquipmentTags.SMITH_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_smith)
+    ExerciseEquipmentTags.LEG_EXTENSION_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_leg_extension)
+    ExerciseEquipmentTags.LEG_CURL_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_leg_curl)
+    ExerciseEquipmentTags.CHEST_PRESS_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_chest_press)
+    ExerciseEquipmentTags.SEATED_ROW_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_seated_row)
     ExerciseEquipmentTags.MACHINE_OTHER -> EquipmentIcon.Res(R.drawable.ic_eq_machine)
+    // Only an UNKNOWN string lands here (a tag from a future version, a corrupted pref).
+    // Every tag in ExerciseEquipmentTags.ALL_TAGS has a drawing above.
     else -> EquipmentIcon.Vector(Icons.Outlined.Category)
 }
 
@@ -119,6 +144,9 @@ fun equipmentCategoryIcon(category: String): EquipmentIcon = when (category) {
     WorkoutTemplates.EQUIPMENT_CABLE -> EquipmentIcon.Res(R.drawable.ic_eq_cable)
     WorkoutTemplates.EQUIPMENT_MACHINE -> EquipmentIcon.Res(R.drawable.ic_eq_machine)
     WorkoutTemplates.EQUIPMENT_BANDS -> EquipmentIcon.Vector(Icons.Outlined.Gesture)
+    // "Other" (and "All") are never drawn as a kit glyph - the chip rows iterate
+    // WorkoutTemplates.filterableEquipmentCategories, which leaves them out - so the fallback
+    // is reachable only by a category string this function does not know.
     else -> EquipmentIcon.Vector(Icons.Outlined.Category)
 }
 

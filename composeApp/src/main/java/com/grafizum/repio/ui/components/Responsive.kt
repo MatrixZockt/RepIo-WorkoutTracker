@@ -29,6 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.em
+import com.grafizum.repio.R
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -548,6 +552,62 @@ fun AdaptiveWidthContainer(
  * buttons off-screen or squeeze them: the title block takes the leftover width and is
  * CAPPED with an ellipsis inside it, while the actions keep their intrinsic size.
  */
+/**
+ * THE TAB TITLES WEAR THE WORDMARK'S OWN FACE.
+ *
+ * Owner, 2026-12-02 (board task_424k6y6n4t4f6c3b4e2x045x): *"Make the title of each tab, in the
+ * same font as the repio logo (without replacing the 'I' tho too."*
+ *
+ * The logo is Bricolage ([R.font.bricolage_wordmark], the face [BrandGreeting] sets the greeting
+ * in) and its capital I is a DUMPBELL IMAGE stood on the baseline. This style takes the typeface
+ * and the wordmark's -0.025 em tracking and nothing else: the titles are plain [Text], so an I
+ * stays an I - the substitution belongs to the logo, not to every sentence that shares its font.
+ *
+ * Normal weight on purpose: the wordmark is cut at one weight, and asking for ExtraBold makes
+ * Android smear a fake bold over a display face that was drawn to be used as-is.
+ */
+@Composable
+fun brandTabTitleStyle(): TextStyle = MaterialTheme.typography.headlineLarge.copy(
+    fontFamily = FontFamily(Font(R.font.bricolage_wordmark)),
+    fontWeight = FontWeight.Normal,
+    letterSpacing = (-0.025f).em
+)
+
+/**
+ * TEMPORARY LOOK-SEE — the switch that puts the wordmark's face on every OTHER big title.
+ *
+ * Owner, 2026-12-03: *"make that same font on every other big title thing (temporarily so i can
+ * see how it looks like)"*. Set this to `false` and every big title goes back to the face it had
+ * BEFORE, with no other edit: the call sites hand [brandTitleStyle] the style they used to pass,
+ * and the function either keeps it (off) or restyles it (on). One boolean is the whole revert.
+ *
+ * Where it applies: every `display*` and `headline*` [Text] in the app - hero numbers, section and
+ * dialog titles, the exercise name, the day in the setup flow - plus [ScreenHeader]'s own default,
+ * so a header that does not pass a style is covered too. It is NOT applied to `title*`/`body*`
+ * text, which is not what "big title" means here.
+ *
+ * NORMAL WEIGHT AND THE WORDMARK'S TRACKING, for the same reason [brandTabTitleStyle] sets them:
+ * Bricolage ships as ONE weight, so leaving ExtraBold/Bold on it only gets Android to smear a
+ * synthetic bold over a display face drawn to be used as-is - which would be a different
+ * letterform than the one being judged here.
+ */
+const val SHOW_BRAND_ON_EVERY_BIG_TITLE = true
+
+/**
+ * [SHOW_BRAND_ON_EVERY_BIG_TITLE] in one place: keep [base] while the look-see is off, otherwise
+ * swap its family for the wordmark's and take the weight and tracking the face is cut at.
+ *
+ * Everything else about [base] - its size, line height and alignment - survives, so a title that
+ * sized itself for a narrow phone (the hero number, the setup day) keeps that size.
+ */
+fun brandTitleStyle(base: TextStyle): TextStyle =
+    if (!SHOW_BRAND_ON_EVERY_BIG_TITLE) base
+    else base.copy(
+        fontFamily = FontFamily(Font(R.font.bricolage_wordmark)),
+        fontWeight = FontWeight.Normal,
+        letterSpacing = (-0.025f).em
+    )
+
 @Composable
 fun ScreenHeader(
     title: String,
@@ -562,7 +622,9 @@ fun ScreenHeader(
     val window = LocalWindowSize.current
     val tint = MaterialTheme.colorScheme.primary
     val resolvedTitleStyle = titleStyle
-        ?: MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
+        // A header that does not pass a style takes the brand face too while the look-see is
+        // on, so no screen title is left on the old one (see brandTitleStyle).
+        ?: brandTitleStyle(MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold))
 
     // THE ACTIONS DROP BELOW THE TITLE WHEN THE TEXT IS BIG.
     //
@@ -572,6 +634,13 @@ fun ScreenHeader(
     // accessibility tree, and the same header on the other tabs showed an empty gap
     // between the icon and the pills. No amount of spacing fixes a row whose parts
     // do not fit; the row has to become two rows.
+    // A NARROW PHONE NEVER STACKS. Owner, 2026-11-20: *"I don't want the name to go on a second row if the name is too
+    // long - instead have the question mark box be displayed somewhere else, maybe or maybe hidden in general, since the
+    // user can still go into settings and click on the question mark box"*. Stacking was this file's answer to a 320 dp
+    // row that could not hold an icon, a full day name and two actions; the owner rejected the second row outright, so
+    // the row stays one row on every phone width and the header's own screens drop the least important action when it is
+    // narrow (My Workout hides the help box below 360 dp - the level guide is still in Settings). Only a large font
+    // scale, which is not a width and cannot be traded for an action, still gets the stacked layout.
     val stackActions = window.isLargeText && trailing != null
 
     Column(

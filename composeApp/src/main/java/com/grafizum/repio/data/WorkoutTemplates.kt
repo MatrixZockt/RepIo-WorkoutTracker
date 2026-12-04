@@ -1898,6 +1898,96 @@ object WorkoutTemplates {
     private fun isMajorPart(part: String): Boolean =
         getTopicForMuscle(part) in setOf("Chest", "Back", "Legs")
 
+    /**
+     * HOW MANY DAYS OF THE WEEK TRAIN THE TRUNK: three, or every day of a shorter
+     * week. Owner report 2026-11-11: "When making a 5 exercises a week exercise plan
+     * the only core exercise I have is one on Saturday ... I think we need to change
+     * that", answered with "3 days a week". The trunk recovers fast and its job in a
+     * session is bracing, so a little on several days beats one block; three keeps
+     * the balance card's ceiling (10 core movements a week) well out of reach.
+     */
+    const val ENGINE_TRUNK_DAYS_PER_WEEK = 3
+
+    /** The balance card's weekly legs floor, which a borrowed leg slot must respect. */
+    private const val ENGINE_LEGS_FLOOR = 3
+
+    /**
+     * The balance card's weekly CORE ceiling (`core 0..10` in WorkoutComponents).
+     * The 7-day week's dedicated core day already fills most of it, so a trunk day
+     * is only added while the week stays at or under this.
+     */
+    private const val ENGINE_CORE_CEILING = 10
+
+    /**
+     * The two muscles an added trunk slot alternates between. Not
+     * [ENGINE_TRUNK_PARTS]: the spinal erectors are a BACK muscle in the app's own
+     * topic map, so a slot spent on them reads as one more back movement and the
+     * week still shows no core.
+     */
+    private val ENGINE_CORE_ROTATION = listOf("Abs", "Obliques")
+
+    /**
+     * WHICH SLOT OF WHICH DAY CLOSES ON A TRUNK MOVEMENT, keyed by the day's index
+     * in [orderedDays]. A day whose own rotation already reaches a trunk muscle
+     * (the lower day, the core day) counts as a trunk day and gets nothing extra.
+     *
+     * The other days are added one at a time - while the week stays under the
+     * balance card's core ceiling - each the day FURTHEST from every trunk day so far (by weekday, wrapping Sunday to Monday), until the week has
+     * [ENGINE_TRUNK_DAYS_PER_WEEK] of them. A day spends its spare slot - the last
+     * one with no chest, back or leg muscle to train, so no floor moves. A day with
+     * no spare (a short full-body session is all majors) may give its last LEG slot
+     * instead, but only while the week keeps at least [ENGINE_LEGS_FLOOR] leg slots
+     * and that day keeps one: three full-body days of three leg slots each can spare
+     * one apiece, a single short full-body day cannot.
+     */
+    private fun engineTrunkSlots(orderedDays: List<String>, types: List<String>, slotCount: Int): Map<Int, Int> {
+        val weekIndex = listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+        val dayParts = orderedDays.indices.map { enginePartsFor(types.getOrElse(it) { "full_body" }) }
+        fun partAt(day: Int, slot: Int) = dayParts[day].let { it[slot % it.size] }
+        fun isLegPart(part: String) = getTopicForMuscle(part) == "Legs"
+
+        val trunkDays = dayParts.indices
+            .filter { day -> dayParts[day].isNotEmpty() && (0 until slotCount).any { isTrunkPart(partAt(day, it)) } }
+            .toMutableSet()
+        var legSlots = dayParts.indices.filter { dayParts[it].isNotEmpty() }
+            .sumOf { day -> (0 until slotCount).count { isLegPart(partAt(day, it)) } }
+        var coreSlots = dayParts.indices.filter { dayParts[it].isNotEmpty() }
+            .sumOf { day -> (0 until slotCount).count { isTrunkPart(partAt(day, it)) } }
+        val claims = mutableMapOf<Int, Int>()
+        val target = minOf(ENGINE_TRUNK_DAYS_PER_WEEK, orderedDays.size)
+
+        fun spareOf(day: Int): Int? =
+            (0 until slotCount).lastOrNull { !isMajorPart(partAt(day, it)) }
+        fun legFallbackOf(day: Int): Int? {
+            val legs = (0 until slotCount).filter { isLegPart(partAt(day, it)) }
+            return if (legs.size >= 2 && legSlots - 1 >= ENGINE_LEGS_FLOOR) legs.last() else null
+        }
+        fun distance(a: Int, b: Int): Int {
+            val d = kotlin.math.abs(weekIndex.indexOf(orderedDays[a]) - weekIndex.indexOf(orderedDays[b]))
+            return minOf(d, 7 - d)
+        }
+
+        while (trunkDays.size < target && coreSlots + 1 <= ENGINE_CORE_CEILING) {
+            val best = dayParts.indices
+                .filter { it !in trunkDays && dayParts[it].isNotEmpty() }
+                .mapNotNull { day ->
+                    val spare = spareOf(day)
+                    val slot = spare ?: legFallbackOf(day) ?: return@mapNotNull null
+                    val spread = trunkDays.minOfOrNull { distance(day, it) } ?: 7
+                    // Furthest first; a spare slot before a borrowed leg slot; then
+                    // the earlier day, so the choice is deterministic.
+                    Triple(day, slot, spread * 2 + if (spare != null) 1 else 0)
+                }
+                .maxWithOrNull(compareBy<Triple<Int, Int, Int>> { it.third }.thenByDescending { it.first })
+                ?: break
+            if (isLegPart(partAt(best.first, best.second))) legSlots--
+            claims[best.first] = best.second
+            trunkDays += best.first
+            coreSlots++
+        }
+        return claims
+    }
+
     private fun engineTypeLabel(type: String): String =
         if (type == "full_body") "Full Body" else type.replaceFirstChar { it.uppercase() }
 
@@ -2016,16 +2106,17 @@ object WorkoutTemplates {
             return GeneratedProgram(emptyList(), emptyList(), emptyList(), emptyList())
         }
         val types = engineSplitFor(orderedDays.size)
-        // Judged over the WHOLE week, before any day is built: a week that already
-        // carries a trunk day keeps it as its only source of trunk work (see the
-        // closing-slot rules below).
-        val weekHasATrunkDay = types.any { type -> enginePartsFor(type).any { isTrunkPart(it) } }
         // Slots are built BY TIME from the goal template and the picked
         // session window — see engineSlotsFor. The prompt's flat 6-exercise
         // cap is superseded by the owner's duration requirement: these
         // templates cost 5-13 minutes per slot, so 6 exercises cannot fill
         // a 45-60 minute window, which is exactly the defect being fixed.
         val slots = engineSlotsFor(goalKey, duration)
+        // Judged over the WHOLE week, before any day is built: which days close on
+        // a trunk movement, so the trunk is trained on several days spread across
+        // the week rather than on the one lower day (see [engineTrunkSlots]).
+        val trunkSlots = engineTrunkSlots(orderedDays, types, slots.size)
+        var trunkCursor = 0
 
         val includedKeys = includedExercises
             .mapNotNull { raw -> ExerciseLocalization.canonicalFor(raw) ?: raw }
@@ -2068,31 +2159,42 @@ object WorkoutTemplates {
             // already an isolation - so no compound is displaced and the trunk is
             // never promoted into the lead slots:
             //
-            //  1. A TRUNK-LESS WEEK closes each of its sessions on one trunk
-            //     movement, rotating Abs -> Obliques -> Spinal Erectors. The whole
-            //     week is judged at once here: a week that already carries a trunk
-            //     day (the 5- and 7-day splits have a lower/core day; the 4- and
-            //     7-day ones a lower day) is left EXACTLY as it was - adding a
-            //     second source of trunk work to it would break the balance card's
-            //     ceiling, which counts 10 core rows a week as the evidence-backed
-            //     maximum.
+            //  1. TRUNK DAYS: [engineTrunkSlots] picks, for the whole week, the
+            //     days that close on one core movement (alternating Abs and
+            //     Obliques) so the trunk is trained on three days, spread
+            //     apart, or on every day of a shorter week. Owner report
+            //     2026-11-11: a 5-day week had core "only on Saturday". A day whose
+            //     own rotation already reaches the trunk (the lower and core days)
+            //     counts as one of the three and gets nothing added.
             //  2. Otherwise the closing slot rotates through the parts this day
             //     cannot reach, so the tail is trained across the week.
             //
-            // A slot that trains a MAJOR is left alone by both, and that is the
-            // balance rule rather than caution: a short day is five slots, the
-            // floors need chest, back and three leg movements, and five cannot hold
-            // those AND the trunk - so the trunk waits for a day with room instead
-            // of dropping the week under the legs floor, which is the report the
-            // balance card exists for.
-            val rotationReachesTrunk = parts.take(slots.size).any { isTrunkPart(it) }
-            val claimTrunkSlot = !weekHasATrunkDay && !rotationReachesTrunk
+            // A slot that trains a MAJOR is left alone by rule 2, and by rule 1
+            // with one exception: a day with no spare slot (a short full-body
+            // session is all majors) may give up its last LEG slot to the trunk,
+            // but only while the week keeps the balance card's legs floor of three
+            // and the day keeps a leg movement of its own.
+            val trunkSlot = trunkSlots[index]
             val unreached = parts.drop(slots.size)
             // The LAST slot of the day that has no major to train - the one slot
             // that can be spent without touching the chest/back/legs floors. A day
             // with none (every slot trains a major, which is what a five-slot
             // full_body session is) is left alone by both rules below.
-            val spareSlot = slots.indices.lastOrNull { !isMajorPart(parts[it % parts.size]) }
+            //
+            // A TRUNK slot is not spare either. The lower day's abs sit in a
+            // non-major slot, and until 2026-11-11 rule 2 handed that slot to the
+            // calves on a short lower day - so the one day the split itself gives
+            // the trunk trained none.
+            val spareSlot = slots.indices.lastOrNull {
+                val p = parts[it % parts.size]
+                !isMajorPart(p) && !isTrunkPart(p)
+            }
+            // The trunk muscles TOMORROW's own rotation trains, so an added core
+            // slot today picks the other one and the two days share nothing.
+            val tomorrowsTrunk = types.getOrNull(index + 1)?.let { next ->
+                enginePartsFor(next).let { np -> slots.indices.map { np[it % np.size] } }
+                    .filter { isTrunkPart(it) }.toSet()
+            }.orEmpty()
             val trainedToday = mutableSetOf<String>()
             slots.forEachIndexed { slotIndex, slot ->
                 // Round-robin the day's mapped parts. When the day type repeats
@@ -2101,14 +2203,29 @@ object WorkoutTemplates {
                 // full-body day trains the same majors by construction.
                 val roundRobin = parts[slotIndex % parts.size]
                 val base = when {
+                    slotIndex == trunkSlot -> {
+                        // Alternate Abs and Obliques on a cursor of their own,
+                        // skipping the one the previous day trained and, where it
+                        // can, the one tomorrow's own rotation trains.
+                        val start = trunkCursor++
+                        val order = ENGINE_CORE_ROTATION.indices
+                            .map { ENGINE_CORE_ROTATION[(start + it) % ENGINE_CORE_ROTATION.size] }
+                        order.firstOrNull { it !in prevDayParts && it !in trainedToday && it !in tomorrowsTrunk }
+                            ?: order.firstOrNull { it !in prevDayParts && it !in trainedToday }
+                            ?: order.first()
+                    }
                     slotIndex != spareSlot -> roundRobin
-                    claimTrunkSlot -> ENGINE_TRUNK_PARTS[tailCursor++ % ENGINE_TRUNK_PARTS.size]
                     unreached.isNotEmpty() -> unreached[tailCursor++ % unreached.size]
                     else -> roundRobin
                 }
-                val part = if (base in prevDayParts) {
-                    parts.firstOrNull { it !in prevDayParts && it !in trainedToday } ?: base
-                } else base
+                val part = when {
+                    base !in prevDayParts -> base
+                    // A trunk slot stays a trunk slot: yesterday's abs move today's
+                    // to the obliques or the lower back, never to a quad.
+                    isTrunkPart(base) -> ENGINE_CORE_ROTATION.firstOrNull { it !in prevDayParts && it !in trainedToday }
+                        ?: parts.firstOrNull { it !in prevDayParts && it !in trainedToday } ?: base
+                    else -> parts.firstOrNull { it !in prevDayParts && it !in trainedToday } ?: base
+                }
 
                 var pool = getExercisesForPart(part)
                 grantedTagsFor(equipment)?.let { allowed -> pool = widenWithSubstitutes(pool, allowed) }
@@ -2141,7 +2258,11 @@ object WorkoutTemplates {
                     slotCount = slots.size,
                     usedThisWeek = usedThisWeek,
                     usedToday = usedToday,
-                    preferred = includedKeys
+                    preferred = includedKeys,
+                    // The week leans the way the evidence does, as a RANKING key - see
+                    // [activeSexTypical] and [sexPreferenceRank]. Nothing is filtered out here, so
+                    // the day still fills and a part whose only movements are neutral is untouched.
+                    sexTypical = activeSexTypical()
                 )
                 if (pick == null) {
                     // ONLY AN EMPTY POOL IS A FILTER HOLE. A part that this day
@@ -2771,6 +2892,49 @@ object WorkoutTemplates {
             muscle.equals(aliasPart, ignoreCase = true) ||
                 (muscle.isNotEmpty() && getTopicForMuscle(muscle).lowercase() == resolved)
         })
+            // THE WEEK LEANS THE WAY THE EVIDENCE DOES — IT DOES NOT DELETE ANYTHING. Owner,
+            // 2026-11-21 (second pass): *"I don't want it to be so strict … only propose for the
+            // week when creating it, exercises that mostly females would do … It shouldn't force
+            // the exercise to be only for male."* So the part's candidates are REORDERED, not
+            // filtered: movements typical of the active lifter's sex come first, neutral next, the
+            // opposite-typical ones last. The generator already takes the head of this list, so a
+            // male week is built mostly of what men mostly do, while every part still has every
+            // candidate it always had and a part with no typical option still trains.
+            .let { sexPreferredOrder(it) }
+    }
+
+    /**
+     * THE PREFERENCE ITSELF: [candidates] in effectiveness order, grouped
+     * typical-of-this-lifter → neutral → opposite-typical, each group keeping its own order.
+     *
+     * Soft by construction: nothing is dropped, so the body parts, the muscle coverage and the
+     * length of the week cannot change — only WHICH movement fills a slot. A profile with no sex
+     * given ("other") is returned untouched, and so is a part whose movements are all neutral,
+     * which is most of the pool.
+     */
+    /**
+     * What the active lifter's sex makes typical, or null when the profile has not given one (the
+     * setup's "other" included). Null means "no preference": every ranking below is a no-op.
+     */
+    fun activeSexTypical(): SexTypical.Leaning? = when (ProgressionEngine.profile.sex) {
+        ProgressionEngine.Sex.MALE -> SexTypical.Leaning.MALE
+        ProgressionEngine.Sex.FEMALE -> SexTypical.Leaning.FEMALE
+        ProgressionEngine.Sex.NOT_GIVEN -> null
+    }
+
+    fun sexPreferredOrder(candidates: List<String>): List<String> {
+        val sex = ProgressionEngine.profile.sex
+        if (sex == ProgressionEngine.Sex.NOT_GIVEN) return candidates
+        val typical = if (sex == ProgressionEngine.Sex.FEMALE) SexTypical.Leaning.FEMALE
+        else SexTypical.Leaning.MALE
+        if (candidates.none { SexTypical.leaningOf(it) != SexTypical.Leaning.NEUTRAL }) return candidates
+        return candidates.sortedByDescending { name ->
+            when (SexTypical.leaningOf(name)) {
+                typical -> 2
+                SexTypical.Leaning.NEUTRAL -> 1
+                else -> 0
+            }
+        }
     }
 
     /** Equipment-specific views of [getExercisesForPart], kept for call sites. */
@@ -2849,6 +3013,49 @@ object WorkoutTemplates {
      * All chains containing [exerciseName]. Two movements are interchangeable
      * when they share a chain — the pattern, not the name, is what transfers.
      */
+    /**
+     * MOVEMENTS THAT ARE PRESCRIBED FOR ONE SEX AND NOT THE OTHER, and what to train instead.
+     *
+     * Owner, 2026-11-20: *"Bench dips is an exercise mostly for women, men should have triceps
+     * extension for example, recheck all of the exercises based on what is being recommended based
+     * on the users sex"*, then: *"Drop the bench dip and have it swapped with triceps extension"*.
+     * Bench Dips lead with the pectorals on the female-side standards, and a man's arm day has
+     * better answers; the list is ordered strongest first and each link is equipment-gated by the
+     * caller, so a bodyweight-only lifter lands on Diamond Push Ups rather than a machine. The
+     * table is shaped for the "recheck all of them" half of the card: add rows here, no other code.
+     *
+     * "Not given" changes nothing, which is also what keeps every existing plan - and every
+     * fixture built before this - exactly as it was.
+     */
+    private val sexSwaps: Map<ProgressionEngine.Sex, Map<String, List<String>>> = mapOf(
+        ProgressionEngine.Sex.MALE to mapOf(
+            "Bench Dips" to listOf(
+                "Dumbbell Tricep Extension",
+                "EZ-Bar Lying Triceps Extension",
+                "Cable Tricep Pushdown",
+                "Skull Crusher",
+                "Diamond Push Ups"
+            )
+        )
+    )
+
+    /**
+     * What the active lifter should train instead of [original], or null when nothing applies.
+     * [equipment] is gated the same way as every other substitution: empty means unrestricted,
+     * and the first link the kit allows wins.
+     */
+    fun sexSwapFor(original: String, equipment: List<String> = emptyList()): String? {
+        val table = sexSwaps[ProgressionEngine.profile.sex] ?: return null
+        val candidates = table.entries
+            .firstOrNull { it.key.equals(original, ignoreCase = true) }
+            ?.value ?: return null
+        val granted = grantedTagsFor(equipment)
+        return candidates.firstOrNull { link ->
+            !link.equals(original, ignoreCase = true) &&
+                (granted == null || ExerciseEquipmentTags.isAvailable(link, granted))
+        }
+    }
+
     private fun chainsFor(exerciseName: String): List<List<String>> =
         substitutionChains.filter { chain ->
             chain.any { it.equals(exerciseName, ignoreCase = true) }
@@ -2891,6 +3098,12 @@ object WorkoutTemplates {
         equipment: List<String>,
         exclude: List<String> = emptyList()
     ): String? {
+        // BEFORE the equipment gate, so the swap also happens for an unrestricted kit: a man
+        // with a full gym must not be handed Bench Dips just because nothing blocks them.
+        sexSwapFor(original, equipment)?.let { return it }
+        // NOTE: the rest of the sex handling is a PREFERENCE, not a swap (see
+        // [sexPreferredOrder]) — the owner wants the week built mostly of what his sex mostly does,
+        // not each movement force-replaced. Only the hand-picked pair above is an outright swap.
         val picked = ExerciseEquipmentTags.allowedTagsFor(equipment)
         if (equipment.all { it.isBlank() }) return original
         // Fine-tag availability decides the gate; bodyweight needs no special

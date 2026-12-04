@@ -129,9 +129,15 @@ class TimedExerciseClockTest {
             "the old log-at-start path is back, so a set is recorded before the work is done",
             viewModel.contains("fun startExerciseTimerWithLog("),
         )
+        // WHICH LIST IT HANDS OVER IS NOT PINNED, WHICH CALL IT IS. This used to assert the
+        // literal `logCurrentSetAndAdvance(dayExercises)`; the "do it after" session order
+        // (2026-12-02) made the button pass `sessionExercises` - the day's exercises in the order
+        // the session will actually run them - so the argument changed while the behaviour this
+        // test exists for did not. A source-text guard that spells out the argument goes red on
+        // every rename and says nothing about logging; the call itself is the fact.
         assertTrue(
             "the log button no longer logs a set at all",
-            screen.contains("viewModel.logCurrentSetAndAdvance(dayExercises)"),
+            screen.contains("viewModel.logCurrentSetAndAdvance("),
         )
     }
 }

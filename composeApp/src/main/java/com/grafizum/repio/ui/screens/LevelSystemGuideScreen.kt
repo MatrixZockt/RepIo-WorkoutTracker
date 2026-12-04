@@ -46,6 +46,7 @@ import com.grafizum.repio.data.ProgressionEngine
 import com.grafizum.repio.ui.components.LEVEL_STAGE_SEPARATOR
 import com.grafizum.repio.ui.components.LevelStageLabel
 import com.grafizum.repio.ui.components.RankBadge
+import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.util.getString
 import com.grafizum.repio.util.rememberCurrentLocale
 
@@ -456,13 +457,19 @@ private fun LargeJumpExample() {
  */
 @Composable
 private fun MaxLevelExample() {
+    // The two marks the level lists draw (owner, 2026-11-12): "progression" where a harder
+    // movement is offered, then the climb on through the Elite levels to "max", the top.
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         GuideDataRow(
-            getString("adjust_levels_n", 11) + "  " + getString("level_max"),
+            getString("adjust_levels_n", 11) + "  " + getString("level_progression"),
             "12 / 12 / 12"
         )
         GuideArrowRow(getString("level_max_example_arrow"))
-        GuideDataRow(getString("adjust_levels_n", 12), "8 / 8 / 8", highlight = true)
+        GuideDataRow(
+            getString("adjust_levels_n", 15) + "  " + getString("level_max"),
+            "12 / 12 / 12",
+            highlight = true
+        )
     }
     GuideCaption(getString("level_max_example_caption"))
 }
@@ -1103,7 +1110,7 @@ private fun OverallHomeGraphic() {
                     // same letter a user sees on Home rather than the number that
                     // produced it.
                     text = getString("rank_label_format", OverallLevelExample.medianRank),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                    style = brandTitleStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )

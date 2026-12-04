@@ -42,23 +42,30 @@ class ProgressionEngineTest {
     }
 
     @Test
-    fun barbellBenchPressHardStartsAtLevel7With40Kg() {
+    fun barbellBenchPressHardStartsOnTheNoviceShareOfItsLadder() {
+        // 2026-11-11: a LOAD ladder opens on the standards' rung - Hard is 0.45 of
+        // the way from the bar to the max rung (50 kg on a 20 -> 85 kg bench), not
+        // the CSV's "level 7" (which was the bar plus six 2.5 kg steps). See
+        // ProgressionEngine.loadLadderStartLevel.
         val p = ProgressionEngine.startingPrescription("Barbell Bench Press", ProgressionEngine.Difficulty.HARD)
         assertNotNull(p)
-        assertEquals(7, p!!.level)
-        assertEquals(40.0, p.value!!, 0.001)
+        assertEquals(13, p!!.level)
+        assertEquals(50.0, p.value!!, 0.001)
         assertEquals(listOf(8, 8, 8), p.reps)
     }
 
     @Test
-    fun dumbbellBicepCurlMediumStartsAtTheCsvStackValue() {
+    fun dumbbellBicepCurlMediumStartsAQuarterOfTheWayUpItsOwnLadder() {
         val name = "Dumbbell Bicep Curl"
         val p = ProgressionEngine.startingPrescription(name, ProgressionEngine.Difficulty.MEDIUM)
         assertNotNull("dumbbell curls must have a prescription", p)
-        // Medium starts at the CSV's medium_main_level with the matching load.
+        // Medium is a quarter of the way from the lightest pair to the advanced
+        // max, and its value is that rung's own load (2026-11-11) - not the CSV's
+        // level 4, which was 5 kg for every lifter alike.
         val entry = entry(name)
-        assertEquals(entry.mediumValue!!, p!!.value!!, 0.001)
-        assertEquals(4, p.level)
+        assertEquals(ProgressionEngine.loadLadderStartLevel(entry, ProgressionEngine.Difficulty.MEDIUM), p!!.level)
+        assertEquals(ProgressionEngine.valueAtLevelWithCeiling(entry, p.level)!!, p.value!!, 0.001)
+        assertTrue("a medium curl is heavier than the lightest pair", p.value!! > entry.level1!!)
     }
 
     @Test
@@ -283,12 +290,28 @@ class ProgressionEngineTest {
     }
 
     @Test
+    fun fourSetRowsKeepTheirTargetsPastTheRawPattern() {
+        // A four-set row walks seventeen stages, but the published pattern only has
+        // thirteen rows. Reading the raw pattern at stages 14-17 returned nothing, which
+        // emptied the live card's per-set targets and dropped it to the plain summary.
+        val entry = ProgressionEngine.entryFor("Ab Wheel Rollout") ?: return
+        val targets = ProgressionEngine.stageTargetsForSets(entry, level = 1, stage = 17, setCount = 4)
+        assertEquals(4, targets.size)
+    }
+
+    @Test
     fun stageNameIsRomanButOnlyForTheEngine() {
         // The engine speaks Roman internally and the UI surfaces it in the level
         // box, the editor's level list and this name.
         assertEquals("I", ProgressionEngine.stageName(1))
         assertEquals("XIII", ProgressionEngine.stageName(13))
-        assertEquals("", ProgressionEngine.stageName(14))
+        // FOUR-SET ROWS WALK SEVENTEEN STAGES (stageLadder), so the numerals past XIII
+        // are built rather than left blank - the owner's "the 12th rep level's Roman
+        // number isn't displayed in the edit box". This used to assert "" here, which
+        // was the bug rather than the contract.
+        assertEquals("XIV", ProgressionEngine.stageName(14))
+        assertEquals("XVI", ProgressionEngine.stageName(16))
+        assertEquals("XVII", ProgressionEngine.stageName(17))
     }
 
     @Test
@@ -330,8 +353,12 @@ class ProgressionEngineTest {
         // The max is a MARKER, not a wall (owner 2026-10-13): the writer's bound
         // is the picker's own limit, so a level past the exercise's max is stored
         // as the level the user asked for rather than clamped back onto the max.
-        assertEquals(ProgressionEngine.PICKER_LEVEL_LIMIT, ProgressionEngine.clampLevel(be, 999))
-        assertEquals(top + 1, ProgressionEngine.clampLevel(be, top + 1))
+        // ...up to the HARD CAP (2026-11-11), the elite end of the same standards,
+        // and no further: see HardCapTest.
+        val cap = ProgressionEngine.hardCapLevel(be)
+        assertTrue("the cap is at or above the max", cap >= top)
+        assertEquals(cap, ProgressionEngine.clampLevel(be, 999))
+        assertEquals(minOf(top + 1, cap), ProgressionEngine.clampLevel(be, top + 1))
     }
 
     // --- Display helpers (the My-Workout UI path) ------------------------------
@@ -441,9 +468,20 @@ class ProgressionEngineTest {
      */
     @Test
     fun typicalStartingLevelIsThePoolsMostCommonStart() {
+        // The mode of the levels the app REALLY opens on (2026-11-11), not of the
+        // CSV's retired easy/medium/hard columns: since load ladders open on a
+        // share of their own ladder (ProgressionEngine.loadLadderStartLevel), the
+        // CSV's "1 / 4 / 7" no longer describes any user's first session.
+        val strengthRows = com.grafizum.repio.data.ExerciseProgression.ENTRIES
+            .filter { ProgressionEngine.isProgressionReady(it) && it.includeInStrengthV1 }
+        for (difficulty in ProgressionEngine.Difficulty.entries) {
+            val mode = strengthRows
+                .mapNotNull { ProgressionEngine.startingPrescription(it, difficulty)?.level }
+                .groupingBy { it }.eachCount().maxByOrNull { it.value }!!.key
+            assertEquals(difficulty.name, mode, ProgressionEngine.typicalStartingLevel(difficulty))
+        }
+        // Easy is the implement floor for every load ladder.
         assertEquals(1, ProgressionEngine.typicalStartingLevel(ProgressionEngine.Difficulty.EASY))
-        assertEquals(4, ProgressionEngine.typicalStartingLevel(ProgressionEngine.Difficulty.MEDIUM))
-        assertEquals(7, ProgressionEngine.typicalStartingLevel(ProgressionEngine.Difficulty.HARD))
     }
 
     @Test

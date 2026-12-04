@@ -142,6 +142,12 @@ def f(value: str) -> float | None:
 
 
 def main() -> int:
+    # SUPERSEDED 2026-11-11 by apply_strength_standards.py. The multiples below
+    # are one-rep-max standards that this script wrote as 12-rep working loads;
+    # running it again would overwrite the sourced maxima with them.
+    raise SystemExit(
+        "rebuild_maxima.py is superseded by apply_strength_standards.py - run that instead"
+    )
     with CSV_PATH.open(newline="", encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh)
         fields = list(reader.fieldnames or [])

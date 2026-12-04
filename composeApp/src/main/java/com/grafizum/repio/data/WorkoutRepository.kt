@@ -1,29 +1,31 @@
 package com.grafizum.repio.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import com.grafizum.repio.util.startOfTodayMillis
 
 class WorkoutRepository(private val dao: WorkoutDao) {
 
-    val allRoutineDays: Flow<List<RoutineDayEntity>> = dao.getAllRoutineDays()
-    val allRoutineExercises: Flow<List<RoutineExerciseEntity>> = dao.getAllRoutineExercises()
-    val allLoggedSets: Flow<List<LoggedSetEntity>> = dao.getAllLoggedSets()
+    val allRoutineDays: Flow<List<RoutineDayEntity>> = dao.getAllRoutineDays().endingWhenTheDatabaseCloses()
+    val allRoutineExercises: Flow<List<RoutineExerciseEntity>> = dao.getAllRoutineExercises().endingWhenTheDatabaseCloses()
+    val allLoggedSets: Flow<List<LoggedSetEntity>> = dao.getAllLoggedSets().endingWhenTheDatabaseCloses()
 
     /** The cached overall-level row (see [OverallLevelCalculator]), null before the first computation. */
-    val userStats: Flow<UserStatsEntity?> = dao.getUserStats()
+    val userStats: Flow<UserStatsEntity?> = dao.getUserStats().endingWhenTheDatabaseCloses()
 
     fun getExercisesForDay(dayOfWeek: String): Flow<List<RoutineExerciseEntity>> {
-        return dao.getExercisesForDay(dayOfWeek)
+        return dao.getExercisesForDay(dayOfWeek).endingWhenTheDatabaseCloses()
     }
 
     fun getLoggedSetsSince(startTime: Long): Flow<List<LoggedSetEntity>> {
-        return dao.getLoggedSetsSince(startTime)
+        return dao.getLoggedSetsSince(startTime).endingWhenTheDatabaseCloses()
     }
 
     fun getLoggedSetsForExercise(exerciseName: String): Flow<List<LoggedSetEntity>> {
-        return dao.getLoggedSetsForExercise(exerciseName)
+        return dao.getLoggedSetsForExercise(exerciseName).endingWhenTheDatabaseCloses()
     }
+
 
     suspend fun ensureDataSeeded() {
         val days = dao.getAllRoutineDays().first()
@@ -276,4 +278,31 @@ class WorkoutRepository(private val dao: WorkoutDao) {
     suspend fun deleteTodayLogs() {
         dao.deleteLoggedSetsSince(startOfTodayMillis())
     }
+}
+
+/**
+ * A CLOSED DATABASE ENDS THE STREAM; IT DOES NOT THROW INTO THE MAIN THREAD.
+ *
+ * Room reads these flows inside the collector the view model starts with
+ * `stateIn(viewModelScope, WhileSubscribed(5000))`. A read that lands after the database has been
+ * closed - the app tearing down, or a test's `@After` closing its in-memory database while the
+ * five-second subscription timeout is still running - threw
+ * `IllegalStateException: Cannot perform this operation because the connection pool has been
+ * closed` out of that collector. `viewModelScope` installs no handler, so the exception reached
+ * the thread's uncaught handler: in the unit-test JVM it surfaced on the NEXT test as
+ * `UncaughtExceptionsBeforeTest` (which is how an app-wide audit found it, on
+ * NewExerciseLevelEditTest), and the same race on a device is a crash at shutdown.
+ *
+ * ONLY THAT ONE FAILURE IS ABSORBED, and only on its own message: any other error - and any
+ * cancellation, which `catch` never sees - still propagates, so a real query failure keeps failing
+ * loudly instead of quietly rendering an empty list. `ClosedDatabaseEndsTheStreamTest` pins both
+ * halves.
+ */
+internal fun <T> Flow<T>.endingWhenTheDatabaseCloses(): Flow<T> = catch { error ->
+    val closedPool = generateSequence(error as Throwable?) { it.cause }
+        .any { cause ->
+            cause is IllegalStateException &&
+                cause.message.orEmpty().contains("connection pool has been closed")
+        }
+    if (!closedPool) throw error
 }

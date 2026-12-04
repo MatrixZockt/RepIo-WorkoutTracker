@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -183,6 +184,41 @@ class ExercisePickerBodyTest {
             shownCount()
         )
         composeTestRule.onNodeWithText(STAPLE).assertIsDisplayed()
+    }
+
+    /**
+     * A MOVEMENT THE DAY ALREADY TRAINS IS SHOWN, NOT HIDDEN.
+     *
+     * Owner, 2026-11-20: *"the list of exercises should also show the exercises that are already
+     * selected for that day. But there should be grayed out and not [pickable] with a small label
+     * saying already in use"*. Both halves are asserted on the drawn row rather than on the
+     * argument: the name is still listed, the label sits beside it, and the row carries no click
+     * action - so a picker that quietly omitted the day's own exercises, or offered a second copy
+     * of them, fails here.
+     */
+    @Test
+    fun aMovementTheDayAlreadyTrainsIsListedAndUnpickable() {
+        composeTestRule.setContent {
+            WorkoutTrackerTheme {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    ExercisePickerBody(
+                        equipmentCategories = KIT_CATEGORIES,
+                        grantedTags = KIT_TAGS,
+                        inUseNames = setOf(STAPLE),
+                        onPick = { picked = it }
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText(STAPLE).assertIsDisplayed()
+        // The label lives INSIDE the row, whose clickable merges its semantics away, so it is
+        // read from the unmerged tree - the same way a screen reader reaches the row's text.
+        composeTestRule.onNodeWithTag("exercise_picker_in_use", useUnmergedTree = true)
+            .assertIsDisplayed()
+        // Disabled, not merely dimmed: Compose keeps the row's OnClick action in its semantics
+        // while the click itself is inert, so "not pickable" is the DISABLED flag on the row.
+        composeTestRule.onNodeWithText(STAPLE).assertIsNotEnabled()
     }
 
     /**

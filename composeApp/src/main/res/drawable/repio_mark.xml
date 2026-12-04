@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  repio_mark.xml - REDRAWN FROM THE OFFICIAL MARK, not from the launcher plate.
+  The shapes are the site's own artwork (https://repio.grafizum.com/assets/brand/repio-mark.webp): the two outer collars,
+  the two plates, the bar and the pulse line, measured off that file on its 256 grid - x 38..212, y 34..218, stroke 10,
+  corner radii 7-10 - and rebuilt as geometry so they stay crisp at any size instead of being an upscaled bitmap.
+  White fill on purpose: the mark is tinted wherever it is drawn.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M47.00,52.00 H48.00 C52.97,52.00 57.00,56.03 57.00,61.00 V109.00 C57.00,113.97 52.97,118.00 48.00,118.00 H47.00 C42.03,118.00 38.00,113.97 38.00,109.00 V61.00 C38.00,56.03 42.03,52.00 47.00,52.00 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M67.00,35.00 H86.00 C91.52,35.00 96.00,39.48 96.00,45.00 V126.00 C96.00,131.52 91.52,136.00 86.00,136.00 H67.00 C61.48,136.00 57.00,131.52 57.00,126.00 V45.00 C57.00,39.48 61.48,35.00 67.00,35.00 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M103.00,74.00 H148.00 C151.87,74.00 155.00,77.13 155.00,81.00 V89.00 C155.00,92.87 151.87,96.00 148.00,96.00 H103.00 C99.13,96.00 96.00,92.87 96.00,89.00 V81.00 C96.00,77.13 99.13,74.00 103.00,74.00 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M164.00,35.00 H183.00 C188.52,35.00 193.00,39.48 193.00,45.00 V126.00 C193.00,131.52 188.52,136.00 183.00,136.00 H164.00 C158.48,136.00 154.00,131.52 154.00,126.00 V45.00 C154.00,39.48 158.48,35.00 164.00,35.00 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M203.00,52.00 H204.00 C208.97,52.00 213.00,56.03 213.00,61.00 V109.00 C213.00,113.97 208.97,118.00 204.00,118.00 H203.00 C198.03,118.00 194.00,113.97 194.00,109.00 V61.00 C194.00,56.03 198.03,52.00 203.00,52.00 Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M45,184.5 H80 L93,162 L110,209 L133,184.5 H207" />
+</vector>

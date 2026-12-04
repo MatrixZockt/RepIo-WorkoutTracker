@@ -287,31 +287,39 @@ fun theStageDividerIsAHairlineAndNotACharacter() {
      */
 
     /**
-     * The pending progression compacts the pill so it can stop taking the row's
-     * whole vertical height. That must not quietly become a second way for the
-     * pill to read as un-pressable — the compactness is padding and type, never
-     * the shape or the ring, in BOTH states.
+     * The level box and the Level lock chip share ONE geometry (owner, 2026-11-13: *"make sure the
+     * level box has the same border roundness as level lock and it has the same spacing as
+     * well"*). The box used to compact while a progression was pending, which is the state the
+     * owner saw beside the lock - so the padding is pinned to the shared chip values in EVERY
+     * state, not just the resting one.
      */
     @Test
-    fun aPendingProgressionCompactsThePillWithoutFlatteningIt() {
+    fun theLevelBoxKeepsTheLockChipsSpacingInEveryState() {
         for (editing in listOf(true, false)) {
-            val roomy = levelPillStyle(editing = editing, progressionAvailable = false)
-            val compact = levelPillStyle(editing = editing, progressionAvailable = true)
-
-            assertEquals(
-                "elevation is an affordance, not a compaction knob (editing=$editing)",
-                roomy.shadowElevationDp,
-                compact.shadowElevationDp
-            )
-            assertTrue(
-                "the compact pill gives up padding (editing=$editing)",
-                compact.verticalPaddingDp < roomy.verticalPaddingDp
-            )
-            assertEquals(
-                "and the thin ring is not a compaction knob (editing=$editing)",
-                roomy.borderWidthDp,
-                compact.borderWidthDp
-            )
+            for (progressionAvailable in listOf(true, false)) {
+                val style = levelPillStyle(editing = editing, progressionAvailable = progressionAvailable)
+                assertEquals(
+                    "horizontal padding (editing=$editing, progressionAvailable=$progressionAvailable)",
+                    com.grafizum.repio.ui.screens.HEADER_CHIP_HORIZONTAL_PADDING_DP,
+                    style.horizontalPaddingDp
+                )
+                assertEquals(
+                    "vertical padding (editing=$editing, progressionAvailable=$progressionAvailable)",
+                    com.grafizum.repio.ui.screens.HEADER_CHIP_VERTICAL_PADDING_DP,
+                    style.verticalPaddingDp
+                )
+            }
         }
+        val source = java.io.File("src/main/java/com/grafizum/repio/ui/screens/WorkoutNowScreen.kt").readText()
+        assertEquals(
+            "both header chips - the level box and the lock - must read the ONE shared corner",
+            2,
+            Regex("""RoundedCornerShape\(HEADER_CHIP_CORNER_DP\.dp\)""").findAll(source).count()
+        )
+        assertEquals(
+            "both header chips must hold the ONE shared minimum height",
+            2,
+            Regex("""heightIn\(min = HEADER_CHIP_MIN_HEIGHT_DP\.dp\)""").findAll(source).count()
+        )
     }
 }

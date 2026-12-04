@@ -31,9 +31,11 @@ class LevelPickerStringsTest {
         // The level display on the card.
         "level_prescription_label",
         "tap_to_see_every_level",
-        // The stepper's arrows walk Roman stages now, not levels.
-        "stage_down_desc",
-        "stage_up_desc",
+        // BOTH stepper pairs walk LEVELS now (owner, 2026-11-21): one rung and three rungs.
+        "level_step_down_desc",
+        "level_step_up_desc",
+        "level_step_three_down_desc",
+        "level_step_three_up_desc",
         "this_set_label",
         // The per-exercise lock on the card, and the picker's locked state.
         "exercise_lock_desc",

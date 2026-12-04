@@ -118,12 +118,19 @@ object ExerciseEffectiveness {
         names: List<String>,
         slotIndex: Int,
         slotCount: Int,
-        preferred: Set<String> = emptySet()
+        preferred: Set<String> = emptySet(),
+        sexTypical: SexTypical.Leaning? = null
     ): List<String> = names.sortedWith(
         compareBy(
             // The user's own picks lead, whatever the ranking says: they are a
             // request rather than a suggestion.
             { name: String -> if (name.trim().lowercase() in preferred) 0 else 1 },
+            // THE WEEK LEANS THE WAY THE EVIDENCE DOES, WITHOUT LOSING A CANDIDATE. A movement
+            // typical of this lifter's sex ranks above a neutral one, and a neutral one above the
+            // opposite-typical; nothing is removed, so a part whose only options are neutral (most
+            // of the pool) is untouched and a slot can always be filled. Null - no sex given, or
+            // "other" - changes no order.
+            { name: String -> sexPreferenceRank(name, sexTypical) },
             { name: String -> roleRank(name, slotIndex, slotCount) },
             { name: String -> if (isCompound(name)) 0 else 1 },
             { name: String -> gearTierFor(name) },
@@ -155,10 +162,27 @@ object ExerciseEffectiveness {
         slotCount: Int,
         usedThisWeek: Set<String>,
         usedToday: Set<String> = emptySet(),
-        preferred: Set<String> = emptySet()
+        preferred: Set<String> = emptySet(),
+        sexTypical: SexTypical.Leaning? = null
     ): String? {
-        val ranked = rankedForSlot(names, slotIndex, slotCount, preferred)
+        val ranked = rankedForSlot(names, slotIndex, slotCount, preferred, sexTypical)
         return ranked.firstOrNull { it !in usedThisWeek && it !in usedToday }
             ?: ranked.firstOrNull { it !in usedToday }
+    }
+}
+
+/**
+ * Where [name] sits for a lifter whose sex makes one kind of movement typical: 0 when it is that
+ * movement, 1 when it belongs to both sexes, 2 when it is typical of the OTHER sex.
+ *
+ * Null [typical] (no sex given, or "other") returns a constant, so the sort is a no-op and the
+ * ranking is exactly the one that shipped before this rule existed.
+ */
+internal fun sexPreferenceRank(name: String, typical: SexTypical.Leaning?): Int {
+    if (typical == null) return 1
+    return when (SexTypical.leaningOf(name)) {
+        typical -> 0
+        SexTypical.Leaning.NEUTRAL -> 1
+        else -> 2
     }
 }

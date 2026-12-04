@@ -111,7 +111,7 @@ fun AppDialog(
                     if (title != null) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = brandTitleStyle(MaterialTheme.typography.titleLarge),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = if (onTitleTap == null) Modifier
