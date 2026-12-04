@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    /* Beige scheme, straight out of ComposeApp Theme.kt */
+    --primary: #8C6239;
+    --primary-container: #F0EAE2;
+    --on-primary-container: #5D4037;
+    --background: #FDFCFB;
+    --surface: #F9F7F4;
+    --surface-variant: #F4F1ED;
+    --on-surface: #2C2520;
+    --on-surface-variant: #4E443F;
+    --outline: #D7CCC8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--background);
+    color: var(--on-surface);
+    font-family: "Roboto", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    width: 411px;
+  }
+
+  .board {
+    padding: 18px 20px 16px;
+    border-bottom: 1px solid var(--outline);
+  }
+  .board.current { background: var(--surface-variant); }
+
+  /* ---- the real header row, same hierarchy as ScreenHeader + HeaderActionPill ---- */
+  .header { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .day { font-size: 27px; font-weight: 700; letter-spacing: -0.4px; color: var(--on-surface); }
+  .actions { display: flex; align-items: center; gap: 10px; }
+
+  .edit-pill {
+    display: flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 13px;
+    border-radius: 17px;
+    background: rgba(140, 98, 57, 0.10);
+    color: var(--primary);
+    font-size: 12px; font-weight: 700;
+  }
+  .edit-pill svg { width: 13px; height: 13px; fill: currentColor; }
+
+  /* ---- the help button: 34dp box, the one thing each variant changes ---- */
+  .help {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    font-size: 21px; font-weight: 800; line-height: 1;
+    font-family: "Roboto", system-ui, sans-serif;
+  }
+
+  /* A - solid circle */
+  .v-a { background: var(--primary); border: none; border-radius: 50%; color: #FFFFFF; }
+  /* B - tonal circle with a rim */
+  .v-b { background: var(--primary-container); border: 1px solid rgba(140,98,57,0.45); border-radius: 50%; color: var(--primary); }
+  /* C - soft squircle, fill only */
+  .v-c { background: rgba(140,98,57,0.12); border: none; border-radius: 12px; color: var(--primary); }
+  /* D - outline only, no fill */
+  .v-d { background: transparent; border: 1.5px solid var(--primary); border-radius: 50%; color: var(--primary); }
+  /* E - deep tonal squircle with a rim */
+  .v-e { background: #EDE3D8; border: 1px solid rgba(140,98,57,0.55); border-radius: 14px; color: var(--on-primary-container); }
+  /* current - 34dp square, 10dp corners, 12% primary, no ring */
+  .v-now { background: rgba(140,98,57,0.12); border: none; border-radius: 10px; color: var(--primary); }
+
+  /* ---- caption strip under each header ---- */
+  .meta { display: flex; gap: 12px; margin-top: 14px; align-items: flex-start; }
+  .tag {
+    flex: none; width: 26px; height: 26px; border-radius: 8px;
+    background: var(--on-surface); color: #FFFFFF;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 800;
+  }
+  .tag.now { background: var(--on-surface-variant); font-size: 9px; letter-spacing: 0.6px; }
+  .name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .spec { font-size: 11.5px; line-height: 1.55; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  .spec b { font-weight: 600; color: var(--on-surface); }
+  .swatches { display: flex; gap: 5px; margin-top: 6px; }
+  .sw { width: 22px; height: 12px; border-radius: 3px; border: 1px solid var(--outline); }
+
+  /* ---- 64 dp specimen strip: the corners have to be comparable ---- */
+  .strip { padding: 18px 20px 22px; background: var(--surface); }
+  .strip h2 { font-size: 13px; font-weight: 800; margin-bottom: 12px; }
+  .strip .row { display: flex; gap: 15px; }
+  .spec-cell { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .spec-cell span { font-size: 11px; font-weight: 700; color: var(--on-surface-variant); }
+  .big { width: 64px; height: 64px; font-size: 38px; }
+  .big.v-b { border-width: 2px; }
+  .big.v-d { border-width: 2.5px; }
+  .big.v-e { border-width: 2px; }
+
+  .title { padding: 20px 20px 8px; }
+  .title h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+  .title p { font-size: 11.5px; color: var(--on-surface-variant); margin-top: 4px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <h1>Help button — five shapes</h1>
+  <p>Same 34 dp box, same 21 sp “?”. Only fill, border and corner change. Beige scheme.</p>
+</div>
+
+<!-- NOW -->
+<section class="board current">
+  <div class="header">
+    <div class="day">Friday</div>
+    <div class="actions">
+      <div class="edit-pill"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Workout</div>
+      <div class="help v-now">?</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="tag now">NOW</div>
+    <div>
+      <div class="name">Square chip <span style="font-weight:500;color:#4E443F">— shipping today</span></div>
+      <div class="spec">
+        fill <b>#8C6239 @ 12%</b> · border <b>none</b> · radius <b>10 dp</b> · glyph <b>#8C6239</b>
+        <div class="swatches"><div class="sw" style="background:rgba(140,98,57,0.12)"></div><div class="sw" style="background:#8C6239"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A -->
+<section class="board">
+  <div class="header">
+    <div class="day">Friday</div>
+    <div class="actions">
+      <div class="edit-pill"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Workout</div>
+      <div class="help v-a">?</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="tag">A</div>
+    <div>
+      <div class="name">Solid disc</div>
+      <div class="spec">
+        fill <b>#8C6239 (solid)</b> · border <b>none</b> · radius <b>circle</b> · glyph <b>#FFFFFF</b>
+        <div class="swatches"><div class="sw" style="background:#8C6239"></div><div class="sw" style="background:#FFFFFF"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B -->
+<section class="board">
+  <div class="header">
+    <div class="day">Friday</div>
+    <div class="actions">
+      <div class="edit-pill"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Workout</div>
+      <div class="help v-b">?</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="tag">B</div>
+    <div>
+      <div class="name">Tonal disc, thin rim</div>
+      <div class="spec">
+        fill <b>#F0EAE2</b> · border <b>1 dp #8C6239 @ 45%</b> · radius <b>circle</b> · glyph <b>#8C6239</b>
+        <div class="swatches"><div class="sw" style="background:#F0EAE2"></div><div class="sw" style="background:rgba(140,98,57,0.45)"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C -->
+<section class="board">
+  <div class="header">
+    <div class="day">Friday</div>
+    <div class="actions">
+      <div class="edit-pill"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Workout</div>
+      <div class="help v-c">?</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="tag">C</div>
+    <div>
+      <div class="name">Soft squircle, fill only</div>
+      <div class="spec">
+        fill <b>#8C6239 @ 12%</b> · border <b>none</b> · radius <b>12 dp</b> · glyph <b>#8C6239</b>
+        <div class="swatches"><div class="sw" style="background:rgba(140,98,57,0.12)"></div><div class="sw" style="background:#8C6239"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- D -->
+<section class="board">
+  <div class="header">
+    <div class="day">Friday</div>
+    <div class="actions">
+      <div class="edit-pill"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Workout</div>
+      <div class="help v-d">?</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="tag">D</div>
+    <div>
+      <div class="name">Ring only, no fill</div>
+      <div class="spec">
+        fill <b>transparent</b> · border <b>1.5 dp #8C6239</b> · radius <b>circle</b> · glyph <b>#8C6239</b>
+        <div class="swatches"><div class="sw" style="background:transparent"></div><div class="sw" style="background:#8C6239"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- E -->
+<section class="board">
+  <div class="header">
+    <div class="day">Friday</div>
+    <div class="actions">
+      <div class="edit-pill"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Workout</div>
+      <div class="help v-e">?</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="tag">E</div>
+    <div>
+      <div class="name">Deep tonal squircle</div>
+      <div class="spec">
+        fill <b>#EDE3D8</b> · border <b>1 dp #8C6239 @ 55%</b> · radius <b>14 dp</b> · glyph <b>#5D4037</b>
+        <div class="swatches"><div class="sw" style="background:#EDE3D8"></div><div class="sw" style="background:rgba(140,98,57,0.55)"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <h2>Same five, at 64 dp</h2>
+  <div class="row">
+    <div class="spec-cell"><div class="help big v-a">?</div><span>A</span></div>
+    <div class="spec-cell"><div class="help big v-b">?</div><span>B</span></div>
+    <div class="spec-cell"><div class="help big v-c">?</div><span>C</span></div>
+    <div class="spec-cell"><div class="help big v-d">?</div><span>D</span></div>
+    <div class="spec-cell"><div class="help big v-e">?</div><span>E</span></div>
+  </div>
+</section>
+
+</body>
+</html>

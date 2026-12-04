@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — Option 4 with rank colours</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --accent-soft:rgba(138,106,63,.14); --fill:#EDE5D9;
+    --surface:#F8F2E7;
+    --beginner:#8A97A6; --novice:#3FA36B; --inter:#3B82D6; --adv:#8E5BD0; --elite:#D4A21A;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:18px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 9px}
+
+  .card{background:var(--surface);border-radius:18px;padding:14px}
+  .pair{display:flex;align-items:center;gap:12px}
+  .btn{width:40px;height:40px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .lvl{font-size:18px;font-weight:800}
+
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+
+  /* the two labelled blocks */
+  .blocks{display:flex;align-items:stretch;gap:10px;margin-bottom:12px}
+  .blk{flex:1;background:var(--card);border-radius:13px;padding:10px 12px}
+  .blk .k{font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .blk .val{margin-top:4px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .blk .val .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  .blk .val .u{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px}
+
+  .rank-beginner{color:var(--beginner)} .d-beginner{background:var(--beginner)}
+  .rank-novice{color:var(--novice)}     .d-novice{background:var(--novice)}
+  .rank-inter{color:var(--inter)}       .d-inter{background:var(--inter)}
+  .rank-adv{color:var(--adv)}           .d-adv{background:var(--adv)}
+  .rank-elite{color:var(--elite)}       .d-elite{background:var(--elite)}
+
+  /* stage boxes */
+  .strip{display:flex;gap:9px}
+  .mile{flex:1 1 0;background:var(--card);border-radius:14px;padding:11px 3px;text-align:center;min-width:0}
+  .mile.on{background:var(--accent-soft)}
+  .mile .one{display:flex;align-items:center;justify-content:center;gap:4px;
+    font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .mile .one .rn{font-size:12px;letter-spacing:.3px}
+  .mile.on .one,.mile.on .one .rn{color:var(--accent)}
+
+  .drop{background:var(--card);border-radius:14px;padding:4px 7px 7px;margin-top:9px}
+  .drop .dt{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 8px 5px}
+  .row{display:flex;align-items:center;gap:14px;padding:9px 10px;border-radius:10px}
+  .row + .row{margin-top:2px}
+  .row.on{background:var(--accent-soft)}
+  .row .rn{min-width:34px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+  .row .rv{font-size:14px;font-weight:700}
+  .row.on .rn,.row.on .rv{color:var(--accent)}
+  .row .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+  .all{margin-top:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);padding:4px 0 0}
+
+  .note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .note b{color:var(--accent)}
+
+  /* palette sheet */
+  .sheet{display:flex;flex-direction:column;gap:9px}
+  .pv{background:var(--card);border-radius:13px;padding:11px 13px;display:flex;align-items:center;gap:10px}
+  .pv .dot{width:10px;height:10px;border-radius:50%}
+  .pv .nm{font-size:13.5px;font-weight:800}
+  .pv .lv{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ══ kg ══ -->
+<div class="board">
+  <p class="tagline">Option 4 — rank + weight blocks, kilograms</p>
+  <div class="card">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="blocks">
+      <div class="blk"><div class="k">Rank</div>
+        <div class="val rank-inter"><span class="dot d-inter"></span>Intermediate</div></div>
+      <div class="blk"><div class="k">Weight</div>
+        <div class="val">12 kg<span class="u">each</span></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Rank</b> carries the tier dot and tier colour from the level lists
+  (Intermediate = blue). The unit word <b>each</b> follows the equipment.</p>
+</div>
+
+<!-- ══ lbs ══ -->
+<div class="board">
+  <p class="tagline">Same card — pounds</p>
+  <div class="card">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="blocks">
+      <div class="blk"><div class="k">Rank</div>
+        <div class="val rank-inter"><span class="dot d-inter"></span>Intermediate</div></div>
+      <div class="blk"><div class="k">Weight</div>
+        <div class="val">26 lb<span class="u">each</span></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note">The block prints whatever the unit setting says — <b>kg</b> or <b>lb</b> — so nothing
+  is converted twice or shown in the wrong unit.</p>
+</div>
+
+<!-- ══ ranks ══ -->
+<div class="board">
+  <p class="tagline">The rank block, every tier</p>
+  <h2 style="font-size:19px;font-weight:800;margin:0 0 12px;letter-spacing:-.3px">Same colours as the level lists</h2>
+
+  <div class="sheet">
+    <div class="pv"><span class="dot d-beginner"></span><span class="nm rank-beginner">Beginner</span><span class="lv">slate · #8A97A6</span></div>
+    <div class="pv"><span class="dot d-novice"></span><span class="nm rank-novice">Novice</span><span class="lv">green · #3FA36B</span></div>
+    <div class="pv"><span class="dot d-inter"></span><span class="nm rank-inter">Intermediate</span><span class="lv">blue · #3B82D6</span></div>
+    <div class="pv"><span class="dot d-adv"></span><span class="nm rank-adv">Advanced</span><span class="lv">violet · #8E5BD0</span></div>
+    <div class="pv"><span class="dot d-elite"></span><span class="nm rank-elite">Elite</span><span class="lv">gold · #D4A21A</span></div>
+  </div>
+
+  <p class="note">These are the app's existing tier colours from <b>StrengthTierVisuals.kt</b>,
+  so the card and the level list can never disagree. Green is <b>Novice</b> in the current
+  palette; <b>Intermediate</b> is the blue one.</p>
+</div>
+
+</body>
+</html>

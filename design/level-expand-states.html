@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level open / closed states</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --bg:#FDFCFB;
+    --t2:#3FA36B; --t3:#3B82D6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:32px 34px 36px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.6px;margin:0 0 20px;max-width:1120px;line-height:1.5}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1240px}
+  .card{background:#fff;border:1px solid #EFEAE4;border-radius:16px;padding:14px;
+        box-shadow:0 1px 2px rgba(60,45,30,.04),0 8px 24px -18px rgba(60,45,30,.5)}
+  .tag{display:inline-block;background:#F3EDE5;color:#7A5B3B;font-size:9.5px;font-weight:800;
+       letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;margin-bottom:10px}
+  .sheet{background:var(--surface);border:1px solid #E8E1DA;border-radius:14px;padding:12px}
+
+  .lvl{display:flex;align-items:center;gap:8px;background:#EAE5E0;border-radius:12px;
+       border:1px solid #E0D8D1;padding:9px 10px}
+  .lvl.current{background:#8C62391f;border-color:var(--primary)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .lname{font-size:12.4px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .lvl.current .lname{color:var(--primary)}
+  .meter{flex:1;height:7px;border-radius:4px;background:#D9D1CA;position:relative;overflow:hidden;margin:0 2px}
+  .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#B08A66}
+  .kg{font-size:10.4px;font-weight:700;color:var(--onvar);white-space:nowrap}
+  .glyph{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center}
+
+  .rail{display:flex;gap:9px;padding:6px 2px 2px 12px}
+  .rail .line{width:2px;border-radius:1px;background:#3FA36B59;flex:none}
+  .railbody{flex:1;display:flex;flex-direction:column;gap:5px}
+
+  .range{display:flex;align-items:center;gap:6px;background:#8C62390d;border:1px solid #8C623966;
+         border-radius:8px;padding:6px 9px}
+  .range.open{background:#8C62391a;border-color:#8C6239bf}
+  .ranges{font-size:10.6px;font-weight:800;letter-spacing:0;color:var(--primary)}
+  .rsteps{font-size:9.6px;color:var(--onvar)}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .sc{background:#fff;border:1px solid #D7CCC899;border-radius:9px;padding:6px 3px;text-align:center}
+  .sc.cur{background:#8C62391f;border:1.2px solid #8C6239bf}
+  .rn{font-size:9px;font-weight:800;color:#8B8178;letter-spacing:0}
+  .sc.cur .rn{color:#8C6239e6}
+  .rp{font-size:11.4px;font-weight:800;letter-spacing:.02em;margin-top:1px}
+
+  .note{font-size:10.8px;color:var(--onvar);line-height:1.5;margin:11px 0 0}
+  .note b{color:var(--on)}
+</style>
+</head>
+<body>
+<h1>One level open, everything else a card</h1>
+<p class="sub">The two states the sheet now has. A closed level is its card and a <b>+</b> — no range box underneath, nothing borrowed from the level above. An open level draws its range box and a <b>−</b>, and the box itself carries the second <b>−</b> because its numerals are showing.</p>
+
+<div class="row">
+
+  <div class="card">
+    <span class="tag">Closed</span>
+    <div class="sheet">
+      <div class="lvl">
+        <span class="dot" style="background:#3FA36B"></span>
+        <span class="lname">Level 6</span>
+        <span class="meter"><i style="width:53%"></i></span>
+        <span class="kg">65 kg</span>
+        <span class="glyph">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M0 6h12M6 0v12" stroke="#3B82D6" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+    </div>
+    <p class="note"><b>Level 6 is closed:</b> one card, one plus. Tapping it unfolds its numerals under it — and nothing unfolds that was not tapped.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Open</span>
+    <div class="sheet">
+      <div class="lvl current">
+        <span class="dot" style="background:#8C6239"></span>
+        <span class="lname">Level 5</span>
+        <span class="meter"><i style="width:44%"></i></span>
+        <span class="kg">60 kg</span>
+        <span class="glyph">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M0 6h12" stroke="#8C6239" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="rail">
+        <span class="line"></span>
+        <div class="railbody">
+          <div class="range open">
+            <span class="ranges">I — III</span>
+            <span class="rsteps">3 steps</span>
+            <span style="flex:1"></span>
+            <span class="glyph">
+              <svg width="11" height="11" viewBox="0 0 11 11"><path d="M0 5.5h11" stroke="#8C6239" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+          <div class="cards">
+            <div class="sc cur"><div class="rn">I</div><div class="rp">10 10 8</div></div>
+            <div class="sc cur"><div class="rn">II</div><div class="rp">10 10 8</div></div>
+            <div class="sc cur"><div class="rn">III</div><div class="rp">9 9 8</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>Level 5 is open:</b> minus on the card, minus on the open range, numerals visible. Only one level and one range can be open, so a minus always sits over something you can see.</p>
+  </div>
+
+</div>
+</body>
+</html>

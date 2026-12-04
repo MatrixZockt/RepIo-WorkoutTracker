@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the final output line, shipped</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;--accent:#8a5a2b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:84ch}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin:0 0 20px}
+  .fact ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:#4a4036}
+  .fact li{margin:5px 0}
+  h2{font-size:19px;margin:26px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:84ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);display:flex;flex-direction:column;gap:7px}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+         padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .badge.rec{background:#cfe3d6;color:#1e6b3a}
+  .opt h3{font-size:14px;margin:0}
+  .opt p{font-size:12.5px;color:#4a4036;margin:0}
+  .shot{width:100%;border:1px solid var(--line);border-radius:10px;background:#faf8f4}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The final output line — option 3, re-sized</h1>
+  <p class="sub">One line under the steps that says what the level and step you are on actually asks for:
+  <b>Level 27 · 30 kg each · 8 / 8 / 8 / 8 reps</b>. It is now the real thing, not a study — the stepper prints it
+  everywhere it appears.</p>
+
+  <div class="grid">
+    <div class="opt">
+      <span class="badge rec">shipped</span>
+      <h3>411dp — where it ships</h3>
+      <img class="shot" src="output-card-2026-11-21/05-shipped-411.png" alt="The output line at 411dp">
+      <p>The level on the left, the load and reps after it, one line under the steps.</p>
+    </div>
+    <div class="opt">
+      <span class="badge">narrow</span>
+      <h3>360dp — the narrowest phone</h3>
+      <img class="shot" src="output-card-2026-11-21/06-shipped-360dp.png" alt="The output line at 360dp">
+      <p>German is the long case; the facts give up their tail rather than the row.</p>
+    </div>
+    <div class="opt">
+      <span class="badge">dark</span>
+      <h3>Dark theme</h3>
+      <img class="shot" src="output-card-2026-11-21/07-shipped-dark.png" alt="The output line in the dark theme">
+      <p>Level still in the primary colour, facts in the normal value colour.</p>
+    </div>
+  </div>
+
+  <h2>What changed from option 3</h2>
+  <p class="lead">The study drew the line at 11sp on a rule of its own, which read as a sticker under the list.</p>
+  <table>
+    <tr><th>&nbsp;</th><th>Study</th><th>Shipped</th></tr>
+    <tr><td>Level</td><td>11sp, primary, extra-bold</td><td><code>labelMedium</code> bold — the size of the "Sets" label right below it</td></tr>
+    <tr><td>Load and reps</td><td>11sp, muted</td><td><code>bodySmall</code> on the value colour — the size of every other value on the edit screen</td></tr>
+    <tr><td>Rule above</td><td>a hairline of its own</td><td>none — the last step's own separator is the rule, so there is no double line</td></tr>
+    <tr><td>Spacing</td><td>6dp under the rule</td><td>12dp under the steps, 6dp either side of the middle dot</td></tr>
+    <tr><td>Overflow</td><td>three texts, could clip</td><td>one text that ellipsises at the end</td></tr>
+  </table>
+
+  <h2>What it prints, and what it refuses to print</h2>
+  <div class="fact">
+    <ul>
+      <li>Three facts only: <b>the level</b>, <b>the load</b> (or time, for a timed rung), <b>the reps of the step you picked</b>.</li>
+      <li>One number when the step asks for one — <code>8 Reps</code> — and the per-set row only when the sets really differ (<code>9 / 8 / 8 / 8</code>).</li>
+      <li>No comparison with the level above, no percentages, no second sentence: the numbers the stepper already computed, printed once more where your eye lands after the list.</li>
+    </ul>
+  </div>
+
+  <p class="lead">Frames: <code>evidence/output-card-2026-11-21/</code>. The three original studies are still in that folder
+  (<code>01-pill</code>, <code>02-trio</code>, <code>03-inline</code>) for reference; the code for them is gone.</p>
+</div>
+</body>
+</html>

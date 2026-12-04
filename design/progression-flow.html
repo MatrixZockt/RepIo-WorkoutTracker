@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — progression flow & up-arrow</title>
+<style>
+  :root {
+    --primary: #8C6239;
+    --container: #F0EAE2;
+    --bg: #FDFCFB;
+    --surface: #FFFFFF;
+    --variant: #F4F1ED;
+    --outline: #E4DAD2;
+    --ink: #2A2521;
+    --muted: #7A6E66;
+    --danger: #B3261E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 411px; margin: 0 auto; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 20px 16px 32px;
+  }
+  h1 { font-size: 24px; line-height: 1.2; letter-spacing: -0.3px; }
+  h2 { font-size: 16px; margin: 34px 0 6px; letter-spacing: -0.1px; }
+  p.lede { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 8px; }
+  .rule {
+    background: var(--container); border-radius: 14px; padding: 12px 14px; margin-top: 14px;
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .rule b { color: var(--primary); }
+  .rule + .rule { margin-top: 8px; }
+
+  .phone {
+    width: 379px; height: 840px; background: var(--surface); border-radius: 26px;
+    box-shadow: 0 10px 30px rgba(42,37,33,.14); overflow: hidden; margin: 14px auto 0;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 18px 6px;
+  }
+  .card-head .n { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .skip {
+    font-size: 13px; font-weight: 700; color: var(--primary);
+    border: 1px solid var(--outline); border-radius: 999px; padding: 7px 14px;
+  }
+  .step { padding: 0 18px; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+  .body { flex: 1; overflow: hidden; padding: 14px 18px 0; }
+
+  .now {
+    background: var(--variant); border-radius: 14px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .now .k { font-size: 10.5px; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+  .now .v { font-size: 15px; font-weight: 800; margin-top: 3px; }
+  .tier {
+    font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+    background: var(--container); color: var(--primary); border-radius: 999px; padding: 5px 9px;
+  }
+  .tier.adv { background: #E7EFE4; color: #4A6B3F; }
+  .tier.elite { background: #EDE4F5; color: #6A4A87; }
+  .tier.low { background: #F6E9E8; color: var(--danger); }
+
+  .choice {
+    border: 1px solid var(--outline); border-radius: 16px; padding: 14px; margin-top: 12px;
+    background: var(--surface);
+  }
+  .choice.sel { border: 2px solid var(--primary); padding: 13px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .choice .name { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; }
+  .choice .why { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .nums { display: flex; gap: 18px; margin-top: 10px; }
+  .num .k { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  .num .v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .radio {
+    width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid var(--outline); flex: none;
+  }
+  .radio.on { border: 7px solid var(--primary); }
+
+  .blocked {
+    margin-top: 12px; border: 1px dashed #D8CEC6; border-radius: 14px; padding: 11px 13px;
+    color: var(--muted); font-size: 11.5px; line-height: 1.45; display: flex; gap: 10px;
+  }
+  .blocked .x { color: var(--danger); font-weight: 800; }
+
+  .footer {
+    padding: 14px 18px 18px; border-top: 1px solid var(--variant);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .btn {
+    flex: 1; border-radius: 999px; padding: 13px; text-align: center;
+    font-size: 14px; font-weight: 800;
+  }
+  .btn.ghost { border: 1px solid var(--outline); color: var(--muted); }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.dis { background: var(--container); color: #A99B8F; }
+
+  /* layout B: before -> after */
+  .split { display: flex; gap: 10px; margin-top: 12px; }
+  .side { flex: 1; border-radius: 16px; padding: 12px; background: var(--variant); }
+  .side.to { background: var(--container); }
+  .side .k { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }
+  .side .n { font-size: 12.5px; font-weight: 800; margin-top: 6px; line-height: 1.25; }
+  .side .big { font-size: 22px; font-weight: 800; margin-top: 10px; letter-spacing: -0.4px; }
+  .side .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .arrowm { align-self: center; color: var(--primary); font-size: 20px; font-weight: 800; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+  .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--outline); }
+  .dot.on { background: var(--primary); width: 18px; }
+
+  /* layout C: path */
+  .path { margin-top: 12px; display: flex; flex-direction: column; align-items: center; }
+  .node {
+    width: 100%; border: 1px solid var(--outline); border-radius: 14px; padding: 11px 13px;
+    background: var(--surface);
+  }
+  .node.here { border: 2px solid var(--primary); background: var(--variant); padding: 10px 12px; }
+  .node .n { font-size: 13.5px; font-weight: 800; }
+  .node .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .node.rec { box-shadow: 0 3px 10px rgba(140,98,57,.14); }
+  .node.rec .badge {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+    color: var(--primary); margin-bottom: 3px;
+  }
+  .stem { width: 2px; height: 16px; background: var(--outline); }
+  .branch { display: flex; gap: 10px; width: 100%; }
+  .branch .node { flex: 1; }
+
+  /* arrow variants */
+  .lvcard {
+    position: relative; background: var(--container); border-radius: 18px; padding: 14px;
+    margin-top: 12px; box-shadow: 0 2px 8px rgba(42,37,33,.06);
+  }
+  .lvtop { display: flex; align-items: center; gap: 10px; }
+  .lvname { font-size: 10.5px; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+  .lvnum { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; }
+  .stage { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .lvrow { display: flex; justify-content: space-between; margin-top: 10px; }
+  .lvsets { display: flex; gap: 6px; margin-top: 8px; }
+  .pill { background: var(--surface); border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; }
+  .pill.cur { background: var(--primary); color: #fff; }
+
+  .ademo { display: flex; align-items: flex-start; gap: 16px; margin-top: 10px; }
+  .ademo .spec { flex: 1; font-size: 11.5px; color: var(--muted); line-height: 1.45; padding-top: 6px; }
+  .ademo .spec b { color: var(--ink); }
+
+  .ring {
+    width: 34px; height: 34px; border: 1px solid var(--primary); border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; color: var(--primary);
+    font-size: 19px; font-weight: 800; flex: none;
+  }
+  .pillarrow {
+    display: flex; align-items: center; gap: 6px; background: var(--primary); color: #fff;
+    border-radius: 999px; padding: 8px 12px; font-size: 12.5px; font-weight: 800; flex: none;
+  }
+  .ghostarrow {
+    display: flex; align-items: center; gap: 6px; border: 1px solid var(--primary); color: var(--primary);
+    border-radius: 999px; padding: 7px 11px; font-size: 12.5px; font-weight: 800; flex: none;
+  }
+  .corner {
+    position: absolute; top: -9px; right: -6px; width: 30px; height: 30px; border-radius: 999px;
+    background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; box-shadow: 0 3px 8px rgba(140,98,57,.35);
+  }
+  .incard {
+    display: flex; align-items: center; gap: 8px; background: var(--surface);
+    border-radius: 10px; padding: 8px 10px; margin-top: 10px;
+  }
+  .incard .lab { font-size: 12px; font-weight: 800; }
+  .incard .sub { font-size: 10.5px; color: var(--muted); }
+  .incard .go { margin-left: auto; width: 26px; height: 26px; border-radius: 999px;
+    border: 1px solid var(--primary); color: var(--primary); display: flex;
+    align-items: center; justify-content: center; font-weight: 800; }
+
+  .states { display: flex; gap: 12px; margin-top: 12px; }
+  .state { flex: 1; text-align: center; }
+  .state .cap { font-size: 10.5px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+  .jump { animation: none; }
+  .jumpmark { position: absolute; font-size: 10px; color: var(--primary); letter-spacing: .5px; }
+
+  .legend { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+  .section-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .kv { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .kv span { font-size: 11px; background: var(--variant); border-radius: 999px; padding: 5px 9px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>End-of-exercise progression</h1>
+<p class="lede">Full-screen, forced once, skippable — and an up-arrow that stays behind when he skips. Three layouts for the screen, five treatments for the arrow.</p>
+
+<div class="rule">
+  <b>The rule these screens show:</b> a target is offered only when it is <b>strictly harder</b> than the
+  exercise he just finished — same movement, a tier up on the strength-standards axis. Diamond Push-Ups
+  can never offer a Push-Up: it would be a downgrade, so it is not listed at all (see the struck-through
+  card). The offer also stops being a "you finished everything" reward: it fires at
+  <b>Intermediate / Advanced</b>, while there is still ladder above his feet.
+</div>
+<div class="rule">
+  <b>The exit rule:</b> first time in a workout the screen is full-and-forced. One <b>Not now</b> retires it
+  for the rest of that workout — and leaves a small <b>↑</b> beside the level card instead, so the offer is
+  never shown twice but never lost either.
+</div>
+
+<h2>Layout A — stacked choices</h2>
+<p class="section-note">One card per target, radio-select, numbers readable without tapping. Scales to three or four options without scrolling.</p>
+<div class="phone" style="height:640px">
+  <div class="card-head">
+    <div class="n">Progression</div>
+    <div class="skip">Not now</div>
+  </div>
+  <div class="step">After Diamond Push-Ups · 9 sets done</div>
+  <div class="body">
+    <div class="now">
+      <div>
+        <div class="k">You just finished</div>
+        <div class="v">Diamond Push-Ups · Lv 7</div>
+        <div class="k" style="margin-top:6px;text-transform:none;letter-spacing:0">11 / 11 / 11 reps · Intermediate</div>
+      </div>
+      <div class="tier">Intermediate</div>
+    </div>
+
+    <div class="choice sel">
+      <div class="row">
+        <div>
+          <div class="name">Pike Push-Up</div>
+          <div class="why">Same push, shoulders take over · one tier up</div>
+        </div>
+        <div class="radio on"></div>
+      </div>
+      <div class="nums">
+        <div class="num"><div class="k">starts at</div><div class="v">Lv 1</div></div>
+        <div class="num"><div class="k">sets</div><div class="v">8 / 8 / 8</div></div>
+        <div class="num"><div class="k">tier</div><div class="v">Advanced</div></div>
+      </div>
+    </div>
+
+    <div class="choice">
+      <div class="row">
+        <div>
+          <div class="name">Decline Push-Up</div>
+          <div class="why">Feet up, more load through the chest</div>
+        </div>
+        <div class="radio"></div>
+      </div>
+      <div class="nums">
+        <div class="num"><div class="k">starts at</div><div class="v">Lv 1</div></div>
+        <div class="num"><div class="k">sets</div><div class="v">8 / 8 / 8</div></div>
+        <div class="num"><div class="k">tier</div><div class="v">Intermediate +</div></div>
+      </div>
+    </div>
+
+    <div class="blocked">
+      <div class="x">×</div>
+      <div><b style="color:var(--ink)">Push-Up</b> — a tier <b>below</b> you. Filtered out by the data, not by the coach.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="btn ghost">Not now</div>
+    <div class="btn primary">Progress</div>
+  </div>
+</div>
+
+<h2>Layout B — before → after</h2>
+<p class="section-note">The choice as a comparison, one target at a time. Best when the two ladders have wildly different numbers; weakest when there are three targets, because two of them are hidden behind a swipe.</p>
+<div class="phone" style="height:660px">
+  <div class="card-head">
+    <div class="n">Progression</div>
+    <div class="skip">Not now</div>
+  </div>
+  <div class="step">1 of 2 targets · same movement, harder</div>
+  <div class="body">
+    <div class="split">
+      <div class="side">
+        <div class="k">You are here</div>
+        <div class="n">Diamond Push-Ups</div>
+        <div class="big">Lv 7</div>
+        <div class="sub">11 / 11 / 11 reps</div>
+        <div class="sub" style="margin-top:8px"><span class="tier">Intermediate</span></div>
+      </div>
+      <div class="arrowm">→</div>
+      <div class="side to">
+        <div class="k">You would be</div>
+        <div class="n">Pike Push-Up</div>
+        <div class="big">Lv 1</div>
+        <div class="sub">8 / 8 / 8 reps</div>
+        <div class="sub" style="margin-top:8px"><span class="tier adv">Advanced</span></div>
+      </div>
+    </div>
+    <div class="dots"><div class="dot on"></div><div class="dot"></div></div>
+
+    <div class="choice" style="margin-top:16px">
+      <div class="name" style="font-size:13px">Why this is a progression</div>
+      <div class="why" style="font-size:11.5px">
+        Pike Push-Ups start where Diamond Push-Ups peak: the same press, with the shoulders carrying
+        the load. The ladder restarts at 1 <b>and</b> the tier moves up, which is the only combination
+        accepted as a progression.
+      </div>
+    </div>
+
+    <div class="blocked">
+      <div class="x">×</div>
+      <div>Swipe left: <b style="color:var(--ink)">Decline Push-Up</b>. Swipe again: nothing — <b>Push-Up</b> was rejected as a regression.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="btn ghost">Not now</div>
+    <div class="btn primary">Choose Pike</div>
+  </div>
+</div>
+
+<h2>Layout C — the path</h2>
+<p class="section-note">Shows where he stands and that the ladder continues upward, not sideways. The recommended branch is pre-lit; the alternatives are honest siblings rather than equal-weight buttons.</p>
+<div class="phone" style="height:620px">
+  <div class="card-head">
+    <div class="n">Progression</div>
+    <div class="skip">Not now</div>
+  </div>
+  <div class="step">Diamond Push-Ups finished · pick the next rung</div>
+  <div class="body">
+    <div class="path">
+      <div class="branch">
+        <div class="node rec">
+          <div class="badge">Recommended</div>
+          <div class="n">Pike Push-Up</div>
+          <div class="s">Advanced · Lv 1 · 8/8/8</div>
+        </div>
+        <div class="node">
+          <div class="n">Decline Push-Up</div>
+          <div class="s">Intermediate + · Lv 1</div>
+        </div>
+      </div>
+      <div class="stem"></div>
+      <div class="node here">
+        <div class="n">Diamond Push-Ups — Lv 7</div>
+        <div class="s">11 / 11 / 11 · Intermediate · you are here</div>
+      </div>
+      <div class="stem"></div>
+      <div class="node" style="opacity:.45;border-style:dashed">
+        <div class="n">Push-Up</div>
+        <div class="s">Beginner · below you, never offered</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      Two rungs up, not one card that happens to be named differently: the tier gate is what decides
+      which nodes appear above the line, and the arrow only ever points up.
+    </div>
+  </div>
+  <div class="footer">
+    <div class="btn ghost">Not now</div>
+    <div class="btn primary">Take it</div>
+  </div>
+</div>
+
+<h2>What happens after “Not now”</h2>
+<div class="phone" style="height:620px">
+  <div class="card-head">
+    <div class="n">Monday</div>
+    <div class="ghostarrow" style="padding:6px 10px">↑</div>
+  </div>
+  <div class="step">Exercise 6 of 9 · set 1/3</div>
+  <div class="body">
+    <div class="lvcard">
+      <div class="lvtop">
+        <div style="flex:1">
+          <div class="lvname">Level</div>
+          <div class="row" style="justify-content:flex-start;gap:8px">
+            <div class="lvnum">7</div><div class="stage">III</div>
+          </div>
+        </div>
+        <div class="ring">↑</div>
+      </div>
+      <div class="lvsets"><div class="pill cur">11</div><div class="pill">11</div><div class="pill">11</div></div>
+      <div class="lvrow"><div class="lvname">Reps · bodyweight</div><div class="lvname">Pike Push-Up waiting</div></div>
+    </div>
+    <div class="section-note">
+      The screen is gone for this workout — the arrow is the offer now. Tap it and the same progression
+      sheet opens on top of the workout, this time as a dialog rather than a forced screen.
+    </div>
+    <div class="choice sel" style="margin-top:14px">
+      <div class="row">
+        <div>
+          <div class="name">Pike Push-Up</div>
+          <div class="why">Recommended · Advanced · starts Lv 1</div>
+        </div>
+        <div class="radio on"></div>
+      </div>
+    </div>
+    <div class="choice">
+      <div class="row">
+        <div>
+          <div class="name">Decline Push-Up</div>
+          <div class="why">Alternative · Intermediate +</div>
+        </div>
+        <div class="radio"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>The up-arrow on the level card — five treatments</h2>
+<p class="section-note">Same 34 dp footprint as the help ring, so the two never disagree about how a control looks. Shown on the real card, not in isolation.</p>
+
+<div class="ademo">
+  <div class="lvcard" style="flex:1;margin-top:0">
+    <div class="lvtop">
+      <div style="flex:1">
+        <div class="lvname">Level</div>
+        <div class="row" style="justify-content:flex-start;gap:8px"><div class="lvnum">7</div><div class="stage">III</div></div>
+      </div>
+      <div class="ring">↑</div>
+    </div>
+    <div class="lvsets"><div class="pill cur">11</div><div class="pill">11</div><div class="pill">11</div></div>
+  </div>
+  <div class="spec"><b>1 · Hairline ring arrow</b><br>1 dp primary ring, 34 dp, the ↑ at 19 sp. Pairs with the new help ring exactly, so the header's two marks and this one read as one family.</div>
+</div>
+
+<div class="ademo">
+  <div class="lvcard" style="flex:1;margin-top:0">
+    <div class="lvtop">
+      <div style="flex:1">
+        <div class="lvname">Level</div>
+        <div class="row" style="justify-content:flex-start;gap:8px"><div class="lvnum">7</div><div class="stage">III</div></div>
+      </div>
+      <div class="pillarrow">↑ Progress</div>
+    </div>
+    <div class="lvsets"><div class="pill cur">11</div><div class="pill">11</div><div class="pill">11</div></div>
+  </div>
+  <div class="spec"><b>2 · Filled pill</b><br>“↑ Progress” in the primary. Impossible to miss, but it is the loudest thing on a card he reads every set — and the only filled control on the screen.</div>
+</div>
+
+<div class="ademo">
+  <div class="lvcard" style="flex:1;margin-top:0">
+    <div class="lvtop">
+      <div style="flex:1">
+        <div class="lvname">Level</div>
+        <div class="row" style="justify-content:flex-start;gap:8px"><div class="lvnum">7</div><div class="stage">III</div></div>
+      </div>
+      <div style="text-align:center">
+        <div class="ring" style="margin:0 auto">↑</div>
+        <div style="font-size:9px;letter-spacing:.5px;color:var(--primary);font-weight:800;margin-top:3px">PROGRESS</div>
+      </div>
+    </div>
+    <div class="lvsets"><div class="pill cur">11</div><div class="pill">11</div><div class="pill">11</div></div>
+  </div>
+  <div class="spec"><b>3 · Ring + caption</b><br>Says the word once, under the mark. Slightly taller card; the caption survives a small font scale because it is 9 sp worn as a label, not body copy.</div>
+</div>
+
+<div class="ademo">
+  <div class="lvcard" style="flex:1;margin-top:0">
+    <div class="corner">↑</div>
+    <div class="lvtop">
+      <div style="flex:1">
+        <div class="lvname">Level</div>
+        <div class="row" style="justify-content:flex-start;gap:8px"><div class="lvnum">7</div><div class="stage">III</div></div>
+      </div>
+    </div>
+    <div class="lvsets"><div class="pill cur">11</div><div class="pill">11</div><div class="pill">11</div></div>
+  </div>
+  <div class="spec"><b>4 · Corner badge</b><br>Sits on the card's rim like a notification. Cheapest in space, but a filled badge reads as “unread” rather than “you can move up”.</div>
+</div>
+
+<div class="ademo">
+  <div class="lvcard" style="flex:1;margin-top:0">
+    <div class="lvtop">
+      <div style="flex:1">
+        <div class="lvname">Level</div>
+        <div class="row" style="justify-content:flex-start;gap:8px"><div class="lvnum">7</div><div class="stage">III</div></div>
+      </div>
+    </div>
+    <div class="lvsets"><div class="pill cur">11</div><div class="pill">11</div><div class="pill">11</div></div>
+    <div class="incard">
+      <div style="font-size:15px;color:var(--primary);font-weight:800">↑</div>
+      <div>
+        <div class="lab">Ready to progress</div>
+        <div class="sub">Pike Push-Up · Advanced</div>
+      </div>
+      <div class="go">›</div>
+    </div>
+  </div>
+  <div class="spec"><b>5 · In-card row</b><br>Not an icon at all: a full row inside the level card naming the target. Most informative, but it adds a line to the card that the level itself then competes with.</div>
+</div>
+
+<h2>The three states</h2>
+<div class="states">
+  <div class="state">
+    <div style="position:relative;display:flex;justify-content:center;padding-top:16px">
+      <div class="ring" style="border-width:1px">↑</div>
+      <div class="jumpmark" style="top:-1px;opacity:.75;font-size:9px;letter-spacing:0">⌃</div>
+      <div class="jumpmark" style="top:8px;opacity:.35;font-size:7px;letter-spacing:0">⌃</div>
+    </div>
+    <div class="cap"><b>1 · Jumping</b><br>First time, and only until touched: 6 dp hop, 1.2 s, and it stops on the first tap even if he then closes the sheet.</div>
+  </div>
+  <div class="state">
+    <div style="display:flex;justify-content:center;padding-top:16px"><div class="ring">↑</div></div>
+    <div class="cap"><b>2 · Resting</b><br>After one tap: same mark, no motion, forever. It stays for the whole week so the offer is never lost.</div>
+  </div>
+  <div class="state">
+    <div style="display:flex;justify-content:center;padding-top:16px"><div class="ring" style="background:var(--container);border-color:transparent">↑</div></div>
+    <div class="cap"><b>3 · Open</b><br>While the sheet is up, the ring holds the container tint so the two never look like two separate buttons.</div>
+  </div>
+</div>
+
+<div class="kv">
+  <span>ring 1 dp</span><span>34 dp</span><span>↑ 19 sp</span><span>no fill</span><span>hop 6 dp / 1.2 s</span>
+</div>
+
+<p class="legend" style="margin-top:16px">
+  All three layouts keep the same bottom bar: a ghost “Not now” on the left and one primary action on the
+  right, so skipping is always as easy as choosing. The primary is disabled until a target is selected —
+  the screen forces a decision about the <i>offer</i>, never about the exercise he already finished.
+</p>
+
+</body>
+</html>

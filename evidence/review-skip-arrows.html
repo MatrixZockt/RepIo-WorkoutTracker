@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the level-jump arrow, four ways</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;--accent:#8a5a2b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:34px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  h2{font-size:19px;margin:26px 0 6px}
+  .sub{color:var(--muted);margin:0 0 18px;max-width:84ch}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin:0 0 20px}
+  .fact ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:#4a4036}
+  .fact li{margin:5px 0}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:84ch}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);cursor:pointer;
+       display:flex;flex-direction:column;gap:7px;transition:border-color .15s,box-shadow .15s}
+  .opt:hover{border-color:#b9a88f}
+  .opt.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.12)}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+         padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .badge.rec{background:#cfe3d6;color:#1e6b3a}
+  .opt h3{font-size:14px;margin:0}
+  .opt p{font-size:12.5px;color:#4a4036;margin:0}
+  .shot{width:100%;border:1px solid var(--line);border-radius:10px;background:#faf8f4}
+  .zoom{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .zoomcap{font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .pickbar{position:sticky;bottom:0;margin-top:24px;background:#241d16;color:#fff;border-radius:14px;
+    padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .pickbar b{font-size:15px}
+  .pickbar .hint{color:#c9bfb1;font-size:12.5px}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+  .live{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:820px){.live{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The level-jump arrow, four ways</h1>
+  <p class="sub">Two Material chevrons have their gap baked into the icon, so last round's 2dp never showed. These
+  replace the pair with a shape whose spacing I set. Every frame is the real stepper card at 411dp; the strip under
+  each card is a 5&times; magnification of the left-hand tiles.</p>
+
+  <div class="fact">
+    <b>What actually differs</b>
+    <ul>
+      <li><b>1 · today</b> — two 14dp Material chevrons, no gap. The air between the strokes is the icon's padding.</li>
+      <li><b>2 · overlapped</b> — the same glyphs at 13dp, pulled 6dp into each other. As close as the stock icon gets.</li>
+      <li><b>3 · drawn pair</b> — both chevrons are one 16dp path, tips 1.3dp apart. Spacing is a number, not an inheritance.</li>
+      <li><b>4 · chevron + bar</b> — one chevron and a bar: the skip-to-end mark, so the pair cannot drift at all.</li>
+    </ul>
+  </div>
+
+  <h2>Pick one</h2>
+  <p class="lead">Click a card; the bar at the bottom prints your number. The inner ±1 arrow is untouched in all four.</p>
+  <div class="grid">
+    <div class="opt" data-pick="1">
+      <span class="badge">today</span>
+      <h3>1 · two chevrons, no gap</h3>
+      <img class="shot" src="skip-arrows-2026-11-21/01-today.png" alt="Option 1">
+      <span class="zoomcap">5&times; zoom</span>
+      <img class="zoom" src="skip-arrows-2026-11-21/zoom-01-today.png" alt="Option 1 zoom">
+      <p>What ships now — the gap you flagged.</p>
+    </div>
+    <div class="opt" data-pick="2">
+      <span class="badge">option</span>
+      <h3>2 · overlapped glyphs</h3>
+      <img class="shot" src="skip-arrows-2026-11-21/02-overlap.png" alt="Option 2">
+      <span class="zoomcap">5&times; zoom</span>
+      <img class="zoom" src="skip-arrows-2026-11-21/zoom-02-overlap.png" alt="Option 2 zoom">
+      <p>Closer, but the strokes still lean apart and the pair looks slightly squashed.</p>
+    </div>
+    <div class="opt" data-pick="3">
+      <span class="badge rec">recommended</span>
+      <h3>3 · drawn pair</h3>
+      <img class="shot" src="skip-arrows-2026-11-21/03-drawn-pair.png" alt="Option 3">
+      <span class="zoomcap">5&times; zoom</span>
+      <img class="zoom" src="skip-arrows-2026-11-21/zoom-03-drawn-pair.png" alt="Option 3 zoom">
+      <p>Strokes sit a hair apart, weight matches the inner arrow, and it still reads “two”.</p>
+    </div>
+    <div class="opt" data-pick="4">
+      <span class="badge">option</span>
+      <h3>4 · chevron + bar</h3>
+      <img class="shot" src="skip-arrows-2026-11-21/04-bar.png" alt="Option 4">
+      <span class="zoomcap">5&times; zoom</span>
+      <img class="zoom" src="skip-arrows-2026-11-21/zoom-04-bar.png" alt="Option 4 zoom">
+      <p>The skip-to-end mark. Zero ambiguity, but it no longer looks like “two chevrons”.</p>
+    </div>
+  </div>
+
+  <div class="pickbar">
+    <b id="picked">Nothing picked yet</b>
+    <span class="hint">click one card above, then tell me the number</span>
+  </div>
+
+  <h2>The progression label — already live</h2>
+  <p class="lead">Your other request is implemented: <code>progression</code> now sits in the row's middle in exactly
+  the same stamp as <code>current</code>, and where a rung is both, only <code>PROGRESSION</code> shows — the line
+  stays outside the card because it follows the rung, not the word.</p>
+  <div class="live">
+    <div class="fact">
+      <b>What the frame shows</b>
+      <ul>
+        <li>Level 7 — current only: <b>CURRENT</b> in the middle.</li>
+        <li>Level 8 — current <i>and</i> progression offer: <b>PROGRESSION</b> only, rail kept on the left.</li>
+        <li>Level 11 — progression offer: <b>PROGRESSION</b>, no rail.</li>
+        <li>Level 12 — the top: <b>max</b> stays a chip beside the numeral.</li>
+        <li>The old “progression” chip beside the numeral is gone — the word would otherwise appear twice.</li>
+      </ul>
+    </div>
+    <img class="shot" src="levels-progression-label-2026-11-21/01-both-states.png" alt="The progression label in the list">
+  </div>
+  <p class="lead" style="margin-top:14px">Also checked at 360dp (narrowest supported width) so the longer word cannot
+  collide with the band chip, and in the dark theme.</p>
+
+  <p class="lead">Frames: <code>evidence/skip-arrows-2026-11-21/</code> and
+  <code>evidence/levels-progression-label-2026-11-21/</code>. <b>Arrow designs are preview only</b> — the app still
+  draws option 1 until you pick.</p>
+</div>
+<script>
+  document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === el));
+    document.getElementById('picked').textContent = 'Your pick: ' + el.dataset.pick;
+  }));
+</script>
+</body>
+</html>

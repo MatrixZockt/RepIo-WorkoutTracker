@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — full level card</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --accent-soft:rgba(138,106,63,.14); --fill:#EDE5D9;
+    --surface:#F8F2E7;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:18px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+
+  /* ── the card ── */
+  .card{background:var(--surface);border-radius:18px;padding:14px 14px 12px}
+
+  /* 1. arrows + level */
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .pair{display:flex;align-items:center;gap:12px}
+  .btn{width:40px;height:40px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .center{text-align:center;line-height:1.12}
+  .center .lvl{font-size:18px;font-weight:800}
+  .center .tier{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:2px 7px;letter-spacing:.3px}
+
+  /* 2. the weight this level chooses */
+  .load{text-align:center;font-size:15px;font-weight:800;color:var(--accent);
+    padding:7px 0 12px;letter-spacing:-.2px}
+  .load .u{font-size:12px;font-weight:700;color:var(--muted);margin-left:3px}
+
+  /* 3. milestone boxes */
+  .strip{display:flex;gap:9px}
+  .mile{flex:1 1 0;background:var(--card);border-radius:14px;padding:10px 4px 11px;text-align:center}
+  .mile.on{background:var(--accent-soft)}
+  .mile .num{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.6px}
+  .mile .rv{margin-top:5px;font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+  .mile.on .num,.mile.on .rv{color:var(--accent)}
+
+  /* 4. the open box's own steps */
+  .drop{background:var(--card);border-radius:14px;padding:4px 7px 7px;margin-top:9px}
+  .drop .dt{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 8px 5px}
+  .row{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px}
+  .row + .row{margin-top:2px}
+  .row.on{background:var(--accent-soft)}
+  .row .rn{min-width:22px;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .row .rv{font-size:14px;font-weight:700}
+  .row.on .rn,.row.on .rv{color:var(--accent)}
+  .row .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+
+  /* 5. the way out to the whole ladder */
+  .all{margin-top:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);padding:6px 0 2px}
+
+  .note{margin-top:14px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .note b{color:var(--accent)}
+  .stack{display:flex;gap:9px;margin-top:12px}
+  .side{flex:1;font-size:11.5px;line-height:1.45;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ───────── open ───────── -->
+<div class="board">
+  <p class="tagline">Level card — box open</p>
+
+  <div class="card">
+    <div class="head">
+      <div class="pair">
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+      </div>
+      <div class="center"><div class="lvl">Level 9</div><div class="tier">INTERMEDIATE</div></div>
+      <div class="pair">
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+
+    <div class="load">12 kg<span class="u">this level</span></div>
+
+    <div class="strip">
+      <div class="mile"><div class="num">1</div><div class="rv">8/8/8</div></div>
+      <div class="mile on"><div class="num">4</div><div class="rv">9/9/9</div></div>
+      <div class="mile"><div class="num">8</div><div class="rv">10/10/10</div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">4</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">5</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">6</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">7</span><span class="rv">10/10/10</span></div>
+    </div>
+
+    <div class="all">All levels ›</div>
+  </div>
+
+  <p class="note"><b>Order:</b> arrows and level on top, the weight the level picks right under it,
+  then the three milestone boxes, then only the open box's steps.</p>
+</div>
+
+<!-- ───────── closed ───────── -->
+<div class="board">
+  <p class="tagline">Level card — nothing open</p>
+
+  <div class="card">
+    <div class="head">
+      <div class="pair">
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+      </div>
+      <div class="center"><div class="lvl">Level 9</div><div class="tier">INTERMEDIATE</div></div>
+      <div class="pair">
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+
+    <div class="load">12 kg<span class="u">this level</span></div>
+
+    <div class="strip">
+      <div class="mile"><div class="num">1</div><div class="rv">8/8/8</div></div>
+      <div class="mile on"><div class="num">4</div><div class="rv">9/9/9</div></div>
+      <div class="mile"><div class="num">8</div><div class="rv">10/10/10</div></div>
+    </div>
+
+    <div class="all">All levels ›</div>
+  </div>
+
+  <p class="note"><b>Closed:</b> the card is just arrows, level, weight and the three boxes —
+  no step list until a box is tapped.</p>
+</div>
+
+</body>
+</html>

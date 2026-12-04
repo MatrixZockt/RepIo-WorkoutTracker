@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — level editing: arrow grouping and stage display</title>
+<style>
+/* Real Beige palette, straight out of Theme.kt's BeigeColorScheme. */
+:root{
+  --primary:#8C6239; --onPrimary:#fff;
+  --primaryContainer:#F0EAE2; --onPrimaryContainer:#5D4037;
+  --background:#FDFCFB; --onBackground:#2C2520;
+  --surface:#F9F7F4; --onSurface:#2C2520;
+  --surfaceVariant:#F4F1ED; --onSurfaceVariant:#4E443F;
+  --outline:#D7CCC8;
+  --radius:18px;
+  --shadow:rgba(44,37,32,.10);
+  --novice:#3FA36B;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--onSurface);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header.page{padding:24px 20px 8px;max-width:1480px;margin:0 auto}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+header.page p{margin:0;color:var(--onSurfaceVariant);font-size:13.5px;line-height:1.55;max-width:960px}
+section{max-width:1480px;margin:0 auto;padding:14px 20px 6px}
+section>h2{font-size:15px;margin:0 0 2px;letter-spacing:-.01em}
+section>.lead{margin:0 0 12px;font-size:12.5px;color:var(--onSurfaceVariant);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(320px,1fr));gap:18px}
+.opt{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.opt .head{padding:13px 15px 9px}
+.opt h3{font-size:14px;margin:0 0 3px;letter-spacing:-.01em}
+.opt .sub{margin:0;font-size:12px;color:var(--onSurfaceVariant);line-height:1.5}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--onPrimaryContainer);background:var(--primaryContainer);padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.stage{background:var(--background);border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);
+  padding:16px;display:flex;justify-content:center}
+.notes{padding:10px 15px 13px;font-size:11.5px;color:var(--onSurfaceVariant);line-height:1.55;margin:0}
+.notes b{color:var(--onSurface)}
+.phone{width:318px;height:420px;border:9px solid #2C2520;border-radius:34px;background:var(--background);
+  overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 26px var(--shadow)}
+.scrim{position:absolute;inset:0;background:rgba(44,37,32,.26)}
+.sheet{position:relative;margin-top:auto;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:13px;border:1px solid rgba(215,204,200,.6)}
+
+/* ---- the stepper card itself (surfaceVariant .45 + hairline, like the app) ---- */
+.card{border:1px solid rgba(215,204,200,.6);background:rgba(244,241,237,.55);border-radius:14px;padding:10px}
+.top{display:flex;align-items:center}
+.centre{margin:0 auto;text-align:center}
+.lvl{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.tier{display:inline-block;margin-top:3px;font-size:9px;font-weight:800;color:var(--novice);
+  background:rgba(63,163,107,.16);border:1px solid rgba(63,163,107,.55);border-radius:6px;padding:1px 6px}
+.stagetxt{margin-top:4px;font-size:10.5px;font-weight:800;color:var(--primary)}
+.load{text-align:center;font-size:12px;font-weight:800;color:var(--primary);margin:7px 0 8px}
+
+/* arrows — shared shapes */
+.arw{display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;cursor:pointer;
+  color:var(--primary);user-select:none}
+.arw.off{color:rgba(78,68,63,.30)}
+
+/* V1 — labelled pairs: one pill, two halves, hairline between */
+.pair{display:flex;align-items:center;border:1px solid rgba(215,204,200,.9);border-radius:10px;overflow:hidden;background:#fff}
+.pair .arw{width:33px;height:33px}
+.pair .arw+.arw{border-left:1px solid rgba(215,204,200,.9)}
+.pairwrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.caps{display:flex;font-size:7.5px;letter-spacing:.08em;font-weight:800;color:var(--onSurfaceVariant)}
+.caps span{width:33px;text-align:center}
+
+/* V2 — two weights: filled = level, outline circle = stage, plus a legend line */
+.solid{width:33px;height:33px;border-radius:9px;background:var(--primary);color:#fff}
+.ghost{width:29px;height:29px;border-radius:999px;border:1.5px solid var(--primary);color:var(--primary)}
+.gap6{width:6px}
+.legend{display:flex;justify-content:center;gap:12px;font-size:9px;color:var(--onSurfaceVariant);margin:6px 0 0}
+.legend b{color:var(--primary)}
+
+/* V3 — the steps belong to the number, levels live at the edges */
+.inner{display:flex;align-items:center;border:1px solid rgba(215,204,200,.9);border-radius:11px;background:#fff;padding:1px}
+.inner .arw{width:28px;height:30px}
+.edge{display:flex;flex-direction:column;align-items:center;gap:2px}
+.edge .arw{width:30px;height:26px;border-radius:8px;border:1px dashed rgba(140,98,57,.5)}
+.edge .tag{font-size:7px;letter-spacing:.09em;font-weight:800;color:var(--onSurfaceVariant)}
+
+/* ---- stage displays ---- */
+.segs{display:flex;gap:4px}
+.seg{flex:1;border:1px solid rgba(215,204,200,.55);background:#fff;border-radius:8px;padding:5px 2px;text-align:center}
+.seg .n{font-size:9.5px;font-weight:800;color:var(--onSurfaceVariant)}
+.seg .r{font-size:11px;font-weight:800;color:var(--onSurface)}
+.seg.on{border-color:rgba(140,98,57,.7);background:rgba(140,98,57,.12)}
+.seg.on .n,.seg.on .r{color:var(--primary)}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tile{display:flex;align-items:center;gap:5px;border:1px solid rgba(215,204,200,.55);background:#fff;border-radius:8px;padding:6px 7px}
+.tile .n{font-size:10px;font-weight:800;color:var(--onSurfaceVariant);min-width:15px}
+.tile .r{font-size:10.5px;font-weight:700}
+.tile.on{border-color:rgba(140,98,57,.7);background:rgba(140,98,57,.12)}
+.tile.on .n,.tile.on .r{color:var(--primary)}
+
+.dots{display:flex;align-items:center;gap:5px;justify-content:center;margin-bottom:6px}
+.dot{width:7px;height:7px;border-radius:999px;background:rgba(140,98,57,.22)}
+.dot.on{background:var(--primary);width:16px;border-radius:999px}
+.curline{text-align:center;font-size:11.5px;font-weight:700}
+.curline span{color:var(--primary)}
+.hintrow{text-align:center;font-size:9.5px;color:var(--onSurfaceVariant);margin-top:5px}
+.link{display:block;text-align:center;font-size:10.5px;font-weight:700;color:var(--primary);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Editing a level — arrow grouping and stage display</h1>
+  <p>Everything below is the level card that appears when you open a level in the editor. Section 1 is only about the
+     four arrows: making it obvious that one button moves a stage and the other moves a whole level. Section 2 is only
+     about how the steps inside a level are drawn, so a level with five stages stops reading as a list.</p>
+</header>
+
+<!-- =================== SECTION 1 =================== -->
+<section data-id="arrows">
+  <h2>1. The arrows — two buttons, not one long strip</h2>
+  <p class="lead">Today the four chevrons float in one row with equal spacing, so they read as decoration rather than two
+     different controls. Three ways to separate them; the level and its stages stay where they are in all three.</p>
+  <div class="grid">
+
+    <div class="opt">
+      <div class="head">
+        <span class="badge">Arrows 1</span>
+        <h3>One pill, two halves</h3>
+        <p class="sub">Each side is a single bordered pill split by a hairline, with LEVEL and STAGE written under their own half.</p>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="card">
+              <div class="top">
+                <div class="pairwrap">
+                  <div class="pair"><div class="arw">‹‹</div><div class="arw">‹</div></div>
+                  <div class="caps"><span>LEVEL</span><span>STAGE</span></div>
+                </div>
+                <div class="centre">
+                  <div class="lvl">Level 5</div>
+                  <div class="tier">Novice</div>
+                  <div class="stagetxt">Stage III</div>
+                </div>
+                <div class="pairwrap">
+                  <div class="pair"><div class="arw">›</div><div class="arw">››</div></div>
+                  <div class="caps"><span>STAGE</span><span>LEVEL</span></div>
+                </div>
+              </div>
+              <div class="load">60 kg</div>
+              <div class="segs">
+                <div class="seg"><div class="n">I</div><div class="r">10</div></div>
+                <div class="seg"><div class="n">II</div><div class="r">10</div></div>
+                <div class="seg on"><div class="n">III</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">IV</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">V</div><div class="r">6</div></div>
+              </div>
+            </div>
+            <div class="link">See every level</div>
+          </div>
+        </div>
+      </div>
+      <p class="notes"><b>Why it works:</b> the labels do the explaining, once, and never move. <b>Cost:</b> two extra
+        rows of tiny text inside the card.</p>
+    </div>
+
+    <div class="opt">
+      <div class="head">
+        <span class="badge">Arrows 2</span>
+        <h3>Solid vs outline</h3>
+        <p class="sub">The level jump is a filled brown button, the stage step is a small outlined circle. Different
+           shape, different weight — no text needed.</p>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="card">
+              <div class="top">
+                <div style="display:flex;align-items:center">
+                  <div class="arw solid">‹‹</div><div class="gap6"></div><div class="arw ghost">‹</div>
+                </div>
+                <div class="centre">
+                  <div class="lvl">Level 5</div>
+                  <div class="tier">Novice</div>
+                  <div class="stagetxt">Stage III</div>
+                </div>
+                <div style="display:flex;align-items:center">
+                  <div class="arw ghost">›</div><div class="gap6"></div><div class="arw solid">››</div>
+                </div>
+              </div>
+              <div class="load">60 kg</div>
+              <div class="segs">
+                <div class="seg"><div class="n">I</div><div class="r">10</div></div>
+                <div class="seg"><div class="n">II</div><div class="r">10</div></div>
+                <div class="seg on"><div class="n">III</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">IV</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">V</div><div class="r">6</div></div>
+              </div>
+              <div class="legend"><span><b>■ ‹‹</b> level</span><span><b>○ ‹</b> stage</span></div>
+            </div>
+            <div class="link">See every level</div>
+          </div>
+        </div>
+      </div>
+      <p class="notes"><b>Why it works:</b> shape alone separates them, so the row stays clean at any font size.
+        <b>Cost:</b> the legend line explains it the first few times.</p>
+    </div>
+
+    <div class="opt">
+      <div class="head">
+        <span class="badge">Arrows 3</span>
+        <h3>Steps belong to the number</h3>
+        <p class="sub">Stage arrows sit inside a group with the level number; level arrows sit at the far edges, boxed
+           in a dashed outline marked LEVEL.</p>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="card">
+              <div class="top">
+                <div class="edge"><div class="arw">‹‹</div><div class="tag">LEVEL</div></div>
+                <div class="inner" style="margin-left:6px"><div class="arw">‹</div></div>
+                <div class="centre">
+                  <div class="lvl">Level 5</div>
+                  <div class="tier">Novice</div>
+                  <div class="stagetxt">Stage III</div>
+                </div>
+                <div class="inner" style="margin-right:6px"><div class="arw">›</div></div>
+                <div class="edge"><div class="arw">››</div><div class="tag">LEVEL</div></div>
+              </div>
+              <div class="load">60 kg</div>
+              <div class="segs">
+                <div class="seg"><div class="n">I</div><div class="r">10</div></div>
+                <div class="seg"><div class="n">II</div><div class="r">10</div></div>
+                <div class="seg on"><div class="n">III</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">IV</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">V</div><div class="r">6</div></div>
+              </div>
+            </div>
+            <div class="link">See every level</div>
+          </div>
+        </div>
+      </div>
+      <p class="notes"><b>Why it works:</b> the grouping says it structurally — the stage arrows are part of the level,
+        the level arrows leave it. <b>Cost:</b> the level arrows lose a bit of tap comfort at the screen edge.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- =================== SECTION 2 =================== -->
+<section data-id="stages">
+  <h2>2. The steps inside a level — three compact shapes instead of a list</h2>
+  <p class="lead">Same level (5 stages, you are on III). Right now each stage is a full-width boxed row, so five stages
+     are five rows. These show the same information in one or two rows, and every one still lets you tap a stage.</p>
+  <div class="grid">
+
+    <div class="opt">
+      <div class="head">
+        <span class="badge">Steps 1</span>
+        <h3>One strip of segments</h3>
+        <p class="sub">Every stage is one segment of a single bar: numeral on top, reps under it, current one lit.</p>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="card">
+              <div class="top">
+                <div class="arw solid" style="width:30px;height:30px">‹‹</div>
+                <div class="centre">
+                  <div class="lvl">Level 5</div>
+                  <div class="tier">Novice</div>
+                  <div class="stagetxt">Stage III</div>
+                </div>
+                <div class="arw solid" style="width:30px;height:30px">››</div>
+              </div>
+              <div class="load">60 kg</div>
+              <div class="segs">
+                <div class="seg"><div class="n">I</div><div class="r">10</div></div>
+                <div class="seg"><div class="n">II</div><div class="r">10</div></div>
+                <div class="seg on"><div class="n">III</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">IV</div><div class="r">8</div></div>
+                <div class="seg"><div class="n">V</div><div class="r">6</div></div>
+              </div>
+            </div>
+            <div class="link">See every level</div>
+          </div>
+        </div>
+      </div>
+      <p class="notes"><b>Best for:</b> three to five stages on a phone — everything visible, nothing to scroll.
+        <b>Limit:</b> past six stages the segments get narrow, so they'd need to scroll sideways.</p>
+    </div>
+
+    <div class="opt">
+      <div class="head">
+        <span class="badge">Steps 2</span>
+        <h3>Tiles, two rows</h3>
+        <p class="sub">Stages wrap into a small grid, three per row, each tile reading "III · 8 reps".</p>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="card">
+              <div class="top">
+                <div class="arw solid" style="width:30px;height:30px">‹‹</div>
+                <div class="centre">
+                  <div class="lvl">Level 5</div>
+                  <div class="tier">Novice</div>
+                  <div class="stagetxt">Stage III</div>
+                </div>
+                <div class="arw solid" style="width:30px;height:30px">››</div>
+              </div>
+              <div class="load">60 kg</div>
+              <div class="tiles">
+                <div class="tile"><span class="n">I</span><span class="r">10 reps</span></div>
+                <div class="tile"><span class="n">II</span><span class="r">10 reps</span></div>
+                <div class="tile on"><span class="n">III</span><span class="r">8 reps</span></div>
+                <div class="tile"><span class="n">IV</span><span class="r">8 reps</span></div>
+                <div class="tile"><span class="n">V</span><span class="r">6 reps</span></div>
+              </div>
+            </div>
+            <div class="link">See every level</div>
+          </div>
+        </div>
+      </div>
+      <p class="notes"><b>Best for:</b> wording that needs to be read, not glanced at (reps, seconds, "each side").
+        <b>Limit:</b> taller than the strip — two rows already, three with long ladders.</p>
+    </div>
+
+    <div class="opt">
+      <div class="head">
+        <span class="badge">Steps 3</span>
+        <h3>One stage at a time</h3>
+        <p class="sub">A dot rail shows how many stages there are; only the current stage's work is written out.</p>
+      </div>
+      <div class="stage">
+        <div class="phone">
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="card">
+              <div class="top">
+                <div class="arw solid" style="width:30px;height:30px">‹‹</div>
+                <div class="centre">
+                  <div class="lvl">Level 5</div>
+                  <div class="tier">Novice</div>
+                  <div class="stagetxt">Stage III</div>
+                </div>
+                <div class="arw solid" style="width:30px;height:30px">››</div>
+              </div>
+              <div class="load">60 kg</div>
+              <div class="dots">
+                <div class="dot"></div><div class="dot"></div><div class="dot on"></div>
+                <div class="dot"></div><div class="dot"></div>
+              </div>
+              <div class="curline">Stage <span>III</span> · 3 sets of <span>8</span> reps</div>
+              <div class="hintrow">Swipe or tap a dot to see the other stages</div>
+            </div>
+            <div class="link">See every level</div>
+          </div>
+        </div>
+      </div>
+      <p class="notes"><b>Best for:</b> the shortest possible card — one line of work at a time, matching the
+        one-stage-at-a-time arrows. <b>Limit:</b> the other stages' reps are a tap away rather than visible.</p>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  // Lets one page render a single section: level-stepper-options.html#arrows / #stages
+  var only = location.hash.replace('#', '');
+  if (only) {
+    document.querySelectorAll('section[data-id]').forEach(function (s) {
+      if (s.getAttribute('data-id') !== only) s.remove();
+    });
+  }
+</script>
+</body>
+</html>

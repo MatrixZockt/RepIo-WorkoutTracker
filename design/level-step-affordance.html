@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Making each step look pressable</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+    --t1:#8A97A6; --t2:#3FA36B; --t3:#3B82D6; --t4:#8E5BD0; --t5:#D4A21A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:32px 34px 38px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.6px;margin:0 0 20px;max-width:1180px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:#fff;border:1px solid #EFEAE4;border-radius:16px;padding:13px;
+        box-shadow:0 1px 2px rgba(60,45,30,.04),0 8px 24px -18px rgba(60,45,30,.5);display:flex;flex-direction:column}
+  .tag{display:inline-block;align-self:flex-start;background:#F3EDE5;color:#7A5B3B;font-size:9.5px;font-weight:800;
+       letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+  .name{font-size:14.5px;font-weight:800;margin:8px 0 3px;letter-spacing:-.2px}
+  .desc{font-size:11.2px;color:var(--onvar);line-height:1.45;margin:0 0 10px;min-height:60px}
+  .cap{font-size:8.6px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#A79E96;margin:0 0 5px}
+
+  .sheet{background:var(--surface);border:1px solid #E8E1DA;border-radius:12px;padding:9px 9px 7px;margin-bottom:10px}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:end}
+
+  .step{display:flex;flex-direction:column;align-items:center;padding:4px 2px 4px;border-radius:8px;position:relative}
+  .mark{height:18px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}
+  .bar{width:100%;border-radius:4px 4px 2px 2px;background:var(--svar);border:1px solid var(--outlinevar);position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;right:0;top:0;height:3.4px;border-radius:3px}
+  .rng{font-size:8.6px;font-weight:800;margin-top:3px;color:var(--on)}
+  .band{font-size:7.6px;font-weight:800;letter-spacing:-.1px;margin-top:1px;white-space:nowrap}
+
+  /* ---- option 1: raised chip ---- */
+  .o1 .step{background:#fff;border:1px solid #EFEAE4;box-shadow:0 1px 2px rgba(60,45,30,.06);
+            padding:5px 3px 5px}
+  .o1 .pressed .step:nth-child(3){background:#F3EDE5;border-color:#E3D9CE;box-shadow:none;transform:scale(.96)}
+
+  /* ---- option 2: segmented thumb ---- */
+  .o2 .scale{background:#EFE9E3;border-radius:10px;padding:3px;gap:3px}
+  .o2 .step{background:transparent}
+  .o2 .rest .step:nth-child(3),
+  .o2 .pressed .step:nth-child(3){background:#FDFCFB;box-shadow:0 1px 3px rgba(60,45,30,.16);border-radius:8px}
+  .o2 .pressed .step:nth-child(3){background:#8C62391f;box-shadow:inset 0 0 0 1px #8C623966}
+
+  /* ---- option 3: wash + label lift ---- */
+  .o3 .rest .step:nth-child(3){background:#8C623910}
+  .o3 .rest .step:nth-child(3) .band{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+  .o3 .pressed .step:nth-child(3){background:#8C623924}
+  .o3 .pressed .step:nth-child(3) .band{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+
+  /* ---- option 4: visible hit area ---- */
+  .o4 .step{border:1px dashed #D7CCC8;background:transparent}
+  .o4 .rest .step:nth-child(3){border:1.2px solid #8C623980;background:#8C62390d}
+  .o4 .pressed .step:nth-child(3){border:1.4px solid #8C6239;background:#8C62391f}
+
+  .foot{font-size:10.4px;color:var(--onvar);line-height:1.5;border-top:1px solid #EFEAE4;margin-top:auto;padding-top:8px}
+  .foot b{color:var(--on)}
+</style>
+</head>
+<body>
+
+<h1>Making the steps look pressable</h1>
+<p class="sub">Four ways to say "this bar is a button" without an arrow. Each column shows the scale at rest and the same scale mid-press on Intermediate — the pressed state is the half most designs forget, and it is the half the thumb actually sees.</p>
+
+<div class="grid">
+
+  <div class="card o1">
+    <span class="tag">Option 1</span>
+    <p class="name">Raised chip</p>
+    <p class="desc">Every step sits in its own white chip with a hairline and a 1px shadow. They read as five small buttons on a shelf.</p>
+    <p class="cap">Rest</p>
+    <div class="sheet"><div class="scale rest" data-scale></div></div>
+    <p class="cap">Pressed</p>
+    <div class="sheet"><div class="scale pressed" data-scale></div></div>
+    <p class="foot"><b>Clearest</b> that these are tappable. <b>Cost:</b> the staircase becomes five cards, so the rising bars matter less and the sheet gets busier.</p>
+  </div>
+
+  <div class="card o2">
+    <span class="tag">Option 2</span>
+    <p class="name">Segmented thumb</p>
+    <p class="desc">The five steps share one track, and the active band is a raised white thumb inside it — the iOS segmented control everyone already knows how to press.</p>
+    <p class="cap">Rest</p>
+    <div class="sheet"><div class="scale rest" data-scale data-seg></div></div>
+    <p class="cap">Pressed</p>
+    <div class="sheet"><div class="scale pressed" data-scale data-seg></div></div>
+    <p class="foot"><b>Most familiar</b> to press, and it makes "one band at a time" obvious. <b>Cost:</b> the track flattens the staircase into equal segments.</p>
+  </div>
+
+  <div class="card o3">
+    <span class="tag">Option 3</span>
+    <p class="name">Wash + label lift</p>
+    <p class="desc">No containers. The active step gets a soft primary wash and its name goes primary and underlined; pressing deepens the wash.</p>
+    <p class="cap">Rest</p>
+    <div class="sheet"><div class="scale rest" data-scale></div></div>
+    <p class="cap">Pressed</p>
+    <div class="sheet"><div class="scale pressed" data-scale></div></div>
+    <p class="foot"><b>Quietest</b>, keeps the staircase a staircase. <b>Cost:</b> the other four steps still look like plain labels — the affordance is only shown on the one you already are.</p>
+  </div>
+
+  <div class="card o4">
+    <span class="tag">Option 4</span>
+    <p class="name">Visible hit area</p>
+    <p class="desc">Each step carries a dashed hairline for its whole touch target; the active one is solid primary, and pressing fills it.</p>
+    <p class="cap">Rest</p>
+    <div class="sheet"><div class="scale rest" data-scale></div></div>
+    <p class="cap">Pressed</p>
+    <div class="sheet"><div class="scale pressed" data-scale></div></div>
+    <p class="foot"><b>Says "target"</b> literally, and the hit area is the drawn shape. <b>Cost:</b> dashed lines read as "empty slot" or "disabled" in most apps.</p>
+  </div>
+
+</div>
+
+<script>
+const TIERS = [
+  {c:'#8A97A6', n:'Beginner',     h:13, r:'1–2'},
+  {c:'#3FA36B', n:'Novice',       h:18, r:'3–5'},
+  {c:'#3B82D6', n:'Intermediate', h:23, r:'6–7'},
+  {c:'#8E5BD0', n:'Advanced',     h:28, r:'8–10'},
+  {c:'#D4A21A', n:'Elite',        h:33, r:'11–12'},
+];
+const SEL = 2;
+
+function chevrons(c, rank){
+  let out='';
+  for(let k=0;k<rank;k++){
+    const y=16.6-k*3.1;
+    const a=0.4+0.6*(k+1)/rank;
+    out+=`<path d="M3 ${y} 8 ${y-2.4} 13 ${y}" fill="none" stroke="${c}" stroke-opacity="${a}"
+          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return `<svg width="16" height="18" viewBox="0 0 16 18">${out}</svg>`;
+}
+
+document.querySelectorAll('[data-scale]').forEach(host=>{
+  host.innerHTML = TIERS.map((t,i)=>`
+    <div class="step">
+      <div class="mark">${chevrons(t.c, i+1)}</div>
+      <div class="bar" style="height:${t.h}px"><i style="background:${t.c};opacity:${i===SEL?1:0.55}"></i></div>
+      <div class="rng">${t.r}</div>
+      <div class="band" style="color:${t.c}">${t.n}</div>
+    </div>`).join('');
+});
+</script>
+</body>
+</html>

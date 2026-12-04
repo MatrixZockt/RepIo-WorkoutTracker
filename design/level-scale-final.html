@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scale — three selections</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:32px 34px 38px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.6px;margin:0 0 20px;max-width:1150px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1160px}
+  .card{background:#fff;border:1px solid #EFEAE4;border-radius:16px;padding:13px;
+        box-shadow:0 1px 2px rgba(60,45,30,.04),0 8px 24px -18px rgba(60,45,30,.5)}
+  .tag{display:inline-block;background:#F3EDE5;color:#7A5B3B;font-size:9.5px;font-weight:800;
+       letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;margin-bottom:9px}
+  .sheet{background:var(--surface);border:1px solid #E8E1DA;border-radius:12px;padding:11px 11px 9px}
+  .title{font-size:13px;font-weight:800;letter-spacing:-.2px;margin:0 0 1px}
+  .muted{font-size:9.6px;color:var(--onvar);line-height:1.35;margin:0 0 10px}
+
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:end}
+  .step{display:flex;flex-direction:column;align-items:center}
+  .mark{height:18px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}
+  .hit{padding:2px;border-radius:6px;width:100%;border:1px dashed #D7CCC8}
+  .hit.sel{border:1.4px solid var(--primary);background:#8C623912}
+  .hit.press{border:1.4px solid var(--primary);background:#8C623929}
+  .bar{width:100%;border-radius:4px 4px 2px 2px;background:var(--svar);position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;right:0;top:0;height:3.4px;border-radius:3px}
+
+  .caption{display:flex;justify-content:center;align-items:baseline;gap:4px;margin-top:8px;font-size:11px}
+  .caption b{font-weight:800;letter-spacing:-.1px}
+  .caption span{color:var(--onvar);font-weight:700}
+
+  .note{font-size:10.6px;color:var(--onvar);line-height:1.5;margin:10px 0 0}
+  .note b{color:var(--on)}
+</style>
+</head>
+<body>
+
+<h1>The scale, three selections</h1>
+<p class="sub">Bars only — no labels under them. The dashed hairline is the touch target, the solid primary frame marks the band you are in, and the centred caption under the scale names that band in its own colour with its level range. Nothing about the maximum is printed.</p>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag">Beginner · 1–2</span>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more.</p>
+      <div class="scale" id="s0"></div>
+      <div class="caption"><b style="color:#8A97A6">Beginner</b><span>· 1–2</span></div>
+    </div>
+    <p class="note"><b>Beginner tapped.</b> One chevron above the first step, the caption turns grey-blue and says 1–2.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Intermediate · pressed</span>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more.</p>
+      <div class="scale" id="s1"></div>
+      <div class="caption"><b style="color:#3B82D6">Intermediate</b><span>· 6–7</span></div>
+    </div>
+    <p class="note"><b>Mid-press on Intermediate.</b> The target fills while the thumb is down and the caption is already blue: 6–7.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">Elite · 11–12</span>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more.</p>
+      <div class="scale" id="s2"></div>
+      <div class="caption"><b style="color:#D4A21A">Elite</b><span>· 11–12</span></div>
+    </div>
+    <p class="note"><b>Elite tapped.</b> Five chevrons, gold caption, 11–12. The mark, the cap and the caption always agree.</p>
+  </div>
+</div>
+
+<script>
+const TIERS = [
+  {c:'#8A97A6', h:13},
+  {c:'#3FA36B', h:18},
+  {c:'#3B82D6', h:23},
+  {c:'#8E5BD0', h:28},
+  {c:'#D4A21A', h:33},
+];
+
+function chevrons(c, rank, alpha){
+  let out='';
+  for(let k=0;k<rank;k++){
+    const y=16.2-k*3.1;
+    const a=alpha*(0.4+0.6*(k+1)/rank);
+    out+=`<path d="M3 ${y} 8 ${y-2.4} 13 ${y}" fill="none" stroke="${c}" stroke-opacity="${a}"
+          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return `<svg width="16" height="18" viewBox="0 0 16 18">${out}</svg>`;
+}
+
+function render(hostId, sel, press){
+  const host = document.getElementById(hostId);
+  host.innerHTML = TIERS.map((t,i)=>{
+    const isSel = i===sel;
+    const cls = isSel ? (i===press ? 'hit press' : 'hit sel') : 'hit';
+    return `<div class="step">
+      <div class="mark">${chevrons(t.c, i+1, isSel||i===press?1:0.8)}</div>
+      <div class="${cls}"><div class="bar" style="height:${t.h}px">
+        <i style="background:${t.c};opacity:${isSel?1:0.55}"></i>
+      </div></div>
+    </div>`;
+  }).join('');
+}
+
+render('s0', 0, -1);
+render('s1', 2, 2);
+render('s2', 4, -1);
+</script>
+</body>
+</html>

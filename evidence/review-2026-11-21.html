@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — two things to pick: level ladder · rest notice</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;
+    --accent:#8a5a2b;--pick:#1e6b3a;--pickbg:#eef5f0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 70px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:74ch}
+  .toc{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 26px}
+  .toc a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;
+    font-size:13px;color:var(--ink);text-decoration:none}
+  .toc a:hover{border-color:var(--accent);color:var(--accent)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0}
+  h2{font-size:20px;margin:0 0 6px}
+  h3{font-size:15px;margin:0 0 4px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:82ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+  .opt.current{border:2px solid var(--pick);background:var(--pickbg)}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+    padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .opt.current .badge{background:#cfe3d6;color:var(--pick)}
+  .opt p{font-size:13.5px;color:#4a4036;margin:0}
+  .shot{width:100%;border:1px solid var(--line);border-radius:9px;background:#faf8f4}
+  .note{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+  .verdict{margin-top:16px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;
+    font-size:14px;background:#fffdf7;color:#4a4036}
+  .verdict b{color:var(--ink)}
+  /* rest-notice mockups */
+  .mockstage{background:#efe9df;border:1px solid var(--line);border-radius:12px;padding:22px 16px;
+    display:flex;flex-direction:column;gap:12px;min-height:180px;justify-content:flex-end}
+  .mnav{height:32px;border-radius:8px;background:#e3dbcf;display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:#8a7f6f;letter-spacing:.08em}
+  .mstrip{background:#fffdfa;border:1px solid #e6dfd3;border-radius:12px;padding:9px 12px;display:flex;
+    align-items:center;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.04);font-size:13px;color:#3c342b}
+  .mstrip .seg{color:#8a5a2b;font-weight:700;font-size:11px;letter-spacing:.08em}
+  .mstrip .t{font-weight:700}
+  .mstrip .skip{margin-left:auto;background:#f0e6d8;color:#8a5a2b;border-radius:7px;padding:4px 9px;
+    font-size:11px;font-weight:700}
+  .mpill{align-self:center;background:#8a5a2b;color:#fff;border-radius:999px;padding:9px 16px;font-size:12.5px;
+    font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.16);display:flex;gap:10px;align-items:center}
+  .mpill .skip{background:rgba(255,255,255,.22);border-radius:999px;padding:3px 9px;font-size:11px}
+  .mcard{background:#fffdfa;border:1px solid #e6dfd3;border-radius:12px;padding:12px;font-size:13px;color:#3c342b}
+  .mcard .row{display:flex;gap:10px;align-items:center}
+  .mcard .big{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .mcard .btnrow{display:flex;gap:8px;margin-top:10px}
+  .mcard .btn{border:1px solid #8a5a2b;color:#8a5a2b;border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:700}
+  .mcard .btn.solid{background:#8a5a2b;color:#fff;border-color:#8a5a2b}
+  ol.steps{margin:0 0 0 20px;padding:0;font-size:14px;color:#4a4036}
+  ol.steps li{margin:6px 0}
+  footer{color:var(--muted);font-size:12.5px;margin-top:24px}
+  .opt{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .opt:hover{border-color:#b9a88f}
+  .opt.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.12)}
+  .pickbar{position:sticky;bottom:0;margin-top:26px;background:#241d16;color:#fff;border-radius:14px;
+    padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .pickbar b{font-size:15px}
+  .pickbar code{background:rgba(255,255,255,.14);color:#fff}
+  .pickbar .hint{color:#c9bfb1;font-size:12.5px}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Two things to pick — level ladder &amp; rest notice</h1>
+  <p class="sub">Both are real renders from the app's own composables, except the two rest-notice mockups
+  marked <b>sketch</b> (those two shapes are not built yet — they exist only here so you can choose).</p>
+  <div class="toc">
+    <a href="#ladder">1 · Level ladder design</a>
+    <a href="#rest">2 · Rest pause notice</a>
+    <a href="#todo">What I need from you</a>
+  </div>
+
+  <section id="ladder">
+    <h2>1 · Level ladder — where the rank colour lives</h2>
+    <p class="lead">Same rank colours in all three; what changes is <b>how much of the row wears it</b>.
+    Rank colours are fixed (Beginner grey, Novice green, Intermediate blue, Advanced purple, Elite gold) —
+    your instruction was that they stay identical and only the display changes.</p>
+    <div class="grid">
+      <div class="opt current">
+        <span class="badge">built now · recommend</span>
+        <h3>D6 — box + rank label + band name</h3>
+        <img class="shot" src="ladder-rank-2026-11-21/45-rank-box-and-name.png" alt="D6: tinted card, solid rank-name chip">
+        <p>Tinted card in the band colour, a solid chip with the band name (“Beginner”, “Elite”), numeral in the
+        rank ink. The chip is the only place the name appears, and it is readable on every theme because the
+        label colour is chosen by the chip's own luminance (black on gold, white on purple).</p>
+        <p class="note">Strongest reading: you can name the tier without knowing the palette.</p>
+      </div>
+      <div class="opt">
+        <span class="badge">alternative</span>
+        <h3>D2 — box only</h3>
+        <img class="shot" src="ladder-rank-2026-11-21/41-rank-box.png" alt="D2: tinted card, no band name">
+        <p>Tinted card and rank-coloured numeral, no name. Quietest of the three — the tier is implied by hue
+        alone, so a user has to learn that gold means Elite.</p>
+        <p class="note">Old render: it still shows the dot + meter, which are gone from the shipped row.</p>
+      </div>
+      <div class="opt">
+        <span class="badge">alternative</span>
+        <h3>D3 — label only</h3>
+        <img class="shot" src="ladder-rank-2026-11-21/42-rank-label.png" alt="D3: rank-coloured numeral on a plain card">
+        <p>Plain card, only the numeral takes the rank colour. Lightest on the eye and the least "colourful",
+        but at a glance six rows read almost the same.</p>
+        <p class="note">Old render: grey progress bars, from before the meter was removed.</p>
+      </div>
+    </div>
+    <div class="verdict"><b>What I'd keep:</b> D6. It is the one that survives a theme change and a colour-blind
+    user, because the tier is spelled out as well as coloured. Say <b>D6</b>, <b>D2</b> or <b>D3</b> and I'll lock it —
+    D6 is already what ships, so "D6" means no code change at all.</div>
+  </section>
+
+  <section id="rest">
+    <h2>2 · Rest pause notice — how big should it be</h2>
+    <p class="lead">The complaint was that the rest notice was too large. (a) is built and on the phone below;
+    (b) and (c) are sketches only.</p>
+    <div class="grid">
+      <div class="opt current">
+        <span class="badge">built · applied</span>
+        <h3>(a) compact strip</h3>
+        <img class="shot" src="my-workout-rest-2026-11-21/02-my-workout-rest-label.png" alt="Compact rest strip above the exercise card">
+        <p>One line: <code>SET REST · 60s remaining</code>, with a Skip pill on the right. Capped at 380 dp, 9 dp
+        padding, 28 dp icon — it sits in the flow above the exercise card and takes one line of height.</p>
+        <p class="note">Real screen, 2026-11-21. Nothing covers the card you are working on.</p>
+      </div>
+      <div class="opt">
+        <span class="badge">sketch · not built</span>
+        <h3>(b) floating pill above the nav bar</h3>
+        <div class="mockstage">
+          <div class="mpill"><span>Rest 60s</span><span class="skip">Skip</span></div>
+          <div class="mnav">SAVE SET 3 &amp; NEXT</div>
+        </div>
+        <p>Smallest footprint: a filled accent pill pinned just above the bottom action, floating over the content.
+        Takes no layout height at all, but it overlaps whatever is under it and is a thumb's width from the button
+        you press next.</p>
+      </div>
+      <div class="opt">
+        <span class="badge">sketch · not built</span>
+        <h3>(c) two-line card with a visible Skip</h3>
+        <div class="mockstage">
+          <div class="mcard">
+            <div class="row"><span class="big">0:60</span><span>Rest before set 3 of 4</span></div>
+            <div class="btnrow"><span class="btn">+15s</span><span class="btn">Skip</span><span class="btn solid">Start now</span></div>
+          </div>
+          <div class="mnav">SAVE SET 3 &amp; NEXT</div>
+        </div>
+        <p>The most useful one, and the biggest: the countdown as the biggest number on screen, plus +15s / Skip /
+        Start now in one row. Costs about three lines of height.</p>
+      </div>
+    </div>
+    <div class="verdict"><b>What I'd keep:</b> (a) for a normal session. Pick <b>b</b> if you want the card to keep
+    every pixel, <b>c</b> if you want the timer to be an obvious control rather than a label. Say one letter.</div>
+  </section>
+
+  <section id="todo">
+    <h2>What I need from you — two answers</h2>
+    <ol class="steps">
+      <li><b>Ladder:</b> <code>D6</code> (built) / <code>D2</code> / <code>D3</code>.</li>
+      <li><b>Rest notice:</b> <code>a</code> (built) / <code>b</code> / <code>c</code>.</li>
+    </ol>
+    <p class="lead" style="margin-top:12px">Two more that are waiting in the same review queue, in one line each:
+    the <b>in-app review</b> prompt after the third finished workout needs your approve/amend — it can only be
+    exercised from a Play-installed build; and the <b>progression offer</b> fix needs <b>A</b> (one point per exercise,
+    decline locks it) or <b>B</b> (keep re-asking at each checkpoint, hide the extra chips).</p>
+  </section>
+
+  <footer><div class="pickbar" id="bar">
+    <b id="picked">Nothing picked yet</b>
+    <span class="hint">click one card in each section, then tell me the line above</span>
+  </div>
+  Renders: <code>evidence/ladder-rank-2026-11-21/</code> and <code>evidence/my-workout-rest-2026-11-21/</code>.
+  The two rest sketches are HTML, not Compose. Nothing in the app changed for this page.</footer>
+</div>
+<script>
+  const picks={ladder:null,rest:null};
+  function render(){
+    const a=picks.ladder?('ladder '+picks.ladder):'ladder —?', b=picks.rest?('rest ('+picks.rest+')'):'rest —?';
+    document.getElementById('picked').textContent = (picks.ladder||picks.rest)
+      ? 'Your pick: '+a+'  ·  '+b : 'Nothing picked yet';
+  }
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const sec=el.closest('section').id; if(sec!=='ladder'&&sec!=='rest')return;
+      const val=el.dataset.pick; picks[sec]=val;
+      el.closest('section').querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===el));
+      render();
+    });
+  });
+</script>
+</body>
+</html>

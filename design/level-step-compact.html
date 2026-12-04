@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compact pressable steps</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:32px 34px 38px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.6px;margin:0 0 20px;max-width:1180px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:#fff;border:1px solid #EFEAE4;border-radius:16px;padding:13px;
+        box-shadow:0 1px 2px rgba(60,45,30,.04),0 8px 24px -18px rgba(60,45,30,.5);display:flex;flex-direction:column}
+  .tag{display:inline-block;align-self:flex-start;background:#F3EDE5;color:#7A5B3B;font-size:9.5px;font-weight:800;
+       letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+  .name{font-size:14.5px;font-weight:800;margin:8px 0 3px;letter-spacing:-.2px}
+  .desc{font-size:11.2px;color:var(--onvar);line-height:1.45;margin:0 0 10px;min-height:70px}
+  .cap{font-size:8.6px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#A79E96;
+       margin:0 0 5px;display:flex;justify-content:space-between}
+  .cap .h{color:#8C6239;letter-spacing:0;text-transform:none;font-weight:700}
+
+  .sheet{background:var(--surface);border:1px solid #E8E1DA;border-radius:12px;padding:9px 9px 8px;margin-bottom:9px}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:end}
+
+  .step{display:flex;flex-direction:column;align-items:center;position:relative;border-radius:8px}
+  .mark{height:17px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}
+  .bar{width:100%;border-radius:4px 4px 2px 2px;background:var(--svar);position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;right:0;top:0;height:3.4px;border-radius:3px}
+  .rng{font-size:8.6px;font-weight:800;margin-top:3px;color:var(--on)}
+  .band{font-size:7.6px;font-weight:800;letter-spacing:-.1px;margin-top:1px;white-space:nowrap}
+  .caption{font-size:9.4px;font-weight:800;color:var(--primary);margin-top:6px;text-align:center}
+  .caption .m{color:var(--onvar);font-weight:700}
+
+  /* A: only the bar is a target; labels sit outside the outline */
+  .a .hit{border:1px dashed #D7CCC8;border-radius:6px;padding:2px;width:100%}
+  .a .rest .step:nth-child(3) .hit{border:1.2px solid #8C623980;background:#8C62390d}
+  .a .pressed .step:nth-child(3) .hit{border:1.4px solid #8C6239;background:#8C62391f}
+
+  /* B: no band names; bar + range number are the target */
+  .b .hit{border:1px dashed #D7CCC8;border-radius:6px;padding:2px 2px 1px;width:100%}
+  .b .rest .step:nth-child(3) .hit{border:1.2px solid #8C623980;background:#8C62390d}
+  .b .pressed .step:nth-child(3) .hit{border:1.4px solid #8C6239;background:#8C62391f}
+
+  /* C: no level ranges; bar + band name are the target */
+  .c .hit{border:1px dashed #D7CCC8;border-radius:6px;padding:2px 2px 1px;width:100%}
+  .c .rest .step:nth-child(3) .hit{border:1.2px solid #8C623980;background:#8C62390d}
+  .c .pressed .step:nth-child(3) .hit{border:1.4px solid #8C6239;background:#8C62391f}
+
+  /* D: bars only, one caption for the selected band */
+  .d .hit{border:1px dashed #D7CCC8;border-radius:6px;padding:2px;width:100%}
+  .d .rest .step:nth-child(3) .hit{border:1.2px solid #8C623980;background:#8C62390d}
+  .d .pressed .step:nth-child(3) .hit{border:1.4px solid #8C6239;background:#8C62391f}
+
+  .foot{font-size:10.4px;color:var(--onvar);line-height:1.5;border-top:1px solid #EFEAE4;margin-top:auto;padding-top:8px}
+  .foot b{color:var(--on)}
+</style>
+</head>
+<body>
+
+<h1>Compact pressable steps</h1>
+<p class="sub">Option 4's dashed target, made smaller. Each column shows the same scale at rest and mid-press, and prints the measured height of that scale block — the "before" number is the current sheet.</p>
+
+<div class="grid">
+
+  <div class="card a">
+    <span class="tag">Option A</span>
+    <p class="name">Bar is the target</p>
+    <p class="desc">Keep both labels, but outline only the bar. The dashed box hugs the rectangle you actually press, so it adds no height at all.</p>
+    <p class="cap"><span>Rest</span><span class="h" data-h="rest"></span></p>
+    <div class="sheet"><div class="scale rest" data-scale="a"></div></div>
+    <p class="cap"><span>Pressed</span><span class="h" data-h="pressed"></span></p>
+    <div class="sheet"><div class="scale pressed" data-scale="a"></div></div>
+    <p class="foot"><b>Saves no height</b>, saves the bulk: one dashed line instead of a full-height frame. Labels stay readable.</p>
+  </div>
+
+  <div class="card b">
+    <span class="tag">Option B</span>
+    <p class="name">Drop band names</p>
+    <p class="desc">Bar plus its level range inside the target; no Beginner/Novice/… line. The name of the open band is stated once, below the scale.</p>
+    <p class="cap"><span>Rest</span><span class="h" data-h="rest"></span></p>
+    <div class="sheet"><div class="scale rest" data-scale="b"></div><div class="caption">Intermediate <span class="m">· levels 6–7</span></div></div>
+    <p class="cap"><span>Pressed</span><span class="h" data-h="pressed"></span></p>
+    <div class="sheet"><div class="scale pressed" data-scale="b"></div><div class="caption">Intermediate <span class="m">· levels 6–7</span></div></div>
+    <p class="foot"><b>One line shorter</b> per step, and the five labels no longer squeeze at font scale. The band colours stay as caps + marks.</p>
+  </div>
+
+  <div class="card c">
+    <span class="tag">Option C</span>
+    <p class="name">Drop level ranges</p>
+    <p class="desc">Bar plus band name inside the target; no "6–7" numbers. The open band's range moves into the "Max level" line.</p>
+    <p class="cap"><span>Rest</span><span class="h" data-h="rest"></span></p>
+    <div class="sheet"><div class="scale rest" data-scale="c"></div><div class="caption">Levels 6–7 <span class="m">· max level 12</span></div></div>
+    <p class="cap"><span>Pressed</span><span class="h" data-h="pressed"></span></p>
+    <div class="sheet"><div class="scale pressed" data-scale="c"></div><div class="caption">Levels 6–7 <span class="m">· max level 12</span></div></div>
+    <p class="foot"><b>One line shorter</b>, and the range is still said — just once, for the band you picked, instead of five times.</p>
+  </div>
+
+  <div class="card d">
+    <span class="tag">Option D</span>
+    <p class="name">Bars only</p>
+    <p class="desc">Nothing under the bars at all: the target is the bar. Rank marks stay; the selected band is named in the caption line.</p>
+    <p class="cap"><span>Rest</span><span class="h" data-h="rest"></span></p>
+    <div class="sheet"><div class="scale rest" data-scale="d"></div><div class="caption">Intermediate <span class="m">· levels 6–7 · max 12</span></div></div>
+    <p class="cap"><span>Pressed</span><span class="h" data-h="pressed"></span></p>
+    <div class="sheet"><div class="scale pressed" data-scale="d"></div><div class="caption">Intermediate <span class="m">· levels 6–7 · max 12</span></div></div>
+    <p class="foot"><b>Shortest</b> of the four — the staircase becomes a pure five-bar control. Cost: you cannot read a band's range without selecting it.</p>
+  </div>
+
+</div>
+
+<script>
+const TIERS = [
+  {c:'#8A97A6', n:'Beginner',     h:13, r:'1–2'},
+  {c:'#3FA36B', n:'Novice',       h:18, r:'3–5'},
+  {c:'#3B82D6', n:'Intermediate', h:23, r:'6–7'},
+  {c:'#8E5BD0', n:'Advanced',     h:28, r:'8–10'},
+  {c:'#D4A21A', n:'Elite',        h:33, r:'11–12'},
+];
+const SEL = 2;
+
+function chevrons(c, rank){
+  let out='';
+  for(let k=0;k<rank;k++){
+    const y=16.2-k*3.1;
+    const a=0.4+0.6*(k+1)/rank;
+    out+=`<path d="M3 ${y} 8 ${y-2.4} 13 ${y}" fill="none" stroke="${c}" stroke-opacity="${a}"
+          stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return `<svg width="16" height="18" viewBox="0 0 16 18">${out}</svg>`;
+}
+
+function stepHTML(t, i, mode){
+  const mark = `<div class="mark">${chevrons(t.c, i+1)}</div>`;
+  const bar  = `<div class="bar" style="height:${t.h}px"><i style="background:${t.c};opacity:${i===SEL?1:0.55}"></i></div>`;
+  const rng  = `<div class="rng">${t.r}</div>`;
+  const band = `<div class="band" style="color:${t.c}">${t.n}</div>`;
+  if (mode==='a') return `<div class="step">${mark}<div class="hit">${bar}</div>${rng}${band}</div>`;
+  if (mode==='b') return `<div class="step">${mark}<div class="hit">${bar}${rng}</div></div>`;
+  if (mode==='c') return `<div class="step">${mark}<div class="hit">${bar}${band}</div></div>`;
+  return `<div class="step">${mark}<div class="hit">${bar}</div></div>`;
+}
+
+document.querySelectorAll('[data-scale]').forEach(host=>{
+  const mode = host.dataset.scale;
+  host.innerHTML = TIERS.map((t,i)=>stepHTML(t,i,mode)).join('');
+});
+
+// Measured heights: this sheet vs. the full option-4 treatment, per column.
+document.querySelectorAll('.sheet').forEach(sheet=>{
+  const h = Math.round(sheet.getBoundingClientRect().height);
+  const cap = sheet.parentElement.querySelector(`[data-h="${sheet.parentElement.querySelector('.scale').classList.contains('rest')?'rest':'pressed'}"]`);
+  if (cap) cap.textContent = h + ' px';
+});
+</script>
+</body>
+</html>

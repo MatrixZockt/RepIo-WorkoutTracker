@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — Roman steps as boxes (3 variants)</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --accent-soft:rgba(138,106,63,.14); --fill:#EDE5D9;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:20px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+  h2{font-size:21px;font-weight:800;letter-spacing:-.3px;margin:0 0 3px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+
+  .arrows{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
+  .pair{display:flex;align-items:center;gap:12px}
+  .btn{width:40px;height:40px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .center{text-align:center;line-height:1.1}
+  .center .lvl{font-size:18px;font-weight:800}
+  .center .tier{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:2px 7px;letter-spacing:.3px}
+
+  /* roman step boxes, side by side */
+  .steps{display:flex;gap:9px}
+  .steps.wrap{flex-wrap:wrap}
+  .step{
+    flex:1 1 0;background:var(--card);border-radius:14px;padding:12px 6px 13px;text-align:center;
+  }
+  .step.now{background:var(--accent-soft)}
+  .step .rn{font-size:15px;font-weight:800;color:var(--muted);letter-spacing:.5px}
+  .step .rv{margin-top:6px;font-size:14.5px;font-weight:700;letter-spacing:-.2px}
+  .step.now .rn,.step.now .rv{color:var(--accent)}
+
+  /* level cards */
+  .cards{display:flex;flex-direction:column;gap:9px}
+  .card{background:var(--card);border-radius:15px;overflow:hidden}
+  .card.open{background:#F8F2E7;box-shadow:0 6px 18px rgba(90,66,34,.10)}
+  .head{display:flex;align-items:center;gap:14px;padding:13px 15px}
+  .head .name{font-size:15px;font-weight:800;color:var(--muted);min-width:70px}
+  .head .big{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .head .unit{font-size:12px;font-weight:700;color:var(--muted)}
+  .head .spacer{flex:1}
+  .head svg{width:20px;height:20px;stroke:var(--muted);stroke-width:2.2;fill:none;transition:.2s}
+  .card.open .head .name,.card.open .head .unit,.card.open .head .big{color:var(--accent)}
+  .card.open .head svg{transform:rotate(180deg);stroke:var(--accent)}
+  .inside{padding:0 11px 12px}
+
+  .cap{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .cap b{color:var(--accent)}
+  .hint{color:var(--muted);font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- ─────────── A ─────────── -->
+<div class="board">
+  <p class="tagline">Variant A</p>
+  <h2>One level, Roman steps as boxes</h2>
+  <p class="sub">No level list. The arrows swap the whole row.</p>
+
+  <div class="arrows">
+    <div class="pair">
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+    <div class="center"><div class="lvl">Level 9</div><div class="tier">INTERMEDIATE</div></div>
+    <div class="pair">
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="rn">I</div><div class="rv">8/8/8</div></div>
+    <div class="step now"><div class="rn">II</div><div class="rv">9/8/8</div></div>
+    <div class="step"><div class="rn">III</div><div class="rv">9/9/9</div></div>
+  </div>
+
+  <p class="cap">Tap a box = jump to that step. Arrow to Level 10 and the same row becomes
+  <b>9/9/9 · 9/9/10 · 10/10/10</b>.</p>
+</div>
+
+<!-- ─────────── B ─────────── -->
+<div class="board">
+  <p class="tagline">Variant B</p>
+  <h2>Level cards, Roman boxes inside</h2>
+  <p class="sub">Only the open card shows steps; the others are one line.</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="head"><span class="name">Level 8</span><span class="big">7</span><span class="unit">reps</span>
+        <span class="spacer"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+    </div>
+
+    <div class="card open">
+      <div class="head"><span class="name">Level 9</span><span class="big">8</span><span class="unit">reps</span>
+        <span class="spacer"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="inside">
+        <div class="steps">
+          <div class="step"><div class="rn">I</div><div class="rv">8/8/8</div></div>
+          <div class="step now"><div class="rn">II</div><div class="rv">9/8/8</div></div>
+          <div class="step"><div class="rn">III</div><div class="rv">9/9/9</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="name">Level 10</span><span class="big">9</span><span class="unit">reps</span>
+        <span class="spacer"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+    </div>
+
+    <div class="card">
+      <div class="head"><span class="name">Level 11</span><span class="big">10</span><span class="unit">reps</span>
+        <span class="spacer"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+    </div>
+  </div>
+
+  <p class="cap">Opening Level 10 closes Level 9 and shows <b>9/9/9 · 9/9/10 · 10/10/10</b>.</p>
+</div>
+
+<!-- ─────────── C ─────────── -->
+<div class="board">
+  <p class="tagline">Variant C</p>
+  <h2>Levels as boxes in a row</h2>
+  <p class="sub">Pick a level sideways, its Roman boxes sit underneath.</p>
+
+  <div class="steps" style="margin-bottom:12px">
+    <div class="step"><div class="rn">L 8</div><div class="rv">7</div></div>
+    <div class="step now"><div class="rn">L 9</div><div class="rv">8</div></div>
+    <div class="step"><div class="rn">L 10</div><div class="rv">9</div></div>
+    <div class="step"><div class="rn">L 11</div><div class="rv">10</div></div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="rn">I</div><div class="rv">8/8/8</div></div>
+    <div class="step now"><div class="rn">II</div><div class="rv">9/8/8</div></div>
+    <div class="step"><div class="rn">III</div><div class="rv">9/9/9</div></div>
+  </div>
+
+  <p class="cap">Level row on top, its steps below — nothing else opens or closes.</p>
+
+  <p class="hint">4-set rows have five steps: the box row wraps to a second line.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding — three lighter designs</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:30px 34px 34px}
+  h1{font-size:20px;margin:0 0 3px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.4px;margin:0 0 18px;max-width:1000px;line-height:1.5}
+  .row{display:flex;gap:26px;align-items:flex-start}
+  .col{width:330px;flex:none}
+  .col h2{font-size:13px;margin:0 0 2px;letter-spacing:-.1px}
+  .col .why{font-size:10.6px;color:var(--onvar);line-height:1.5;margin:0 0 10px}
+  .col ul{margin:8px 0 0;padding-left:14px;font-size:10.6px;line-height:1.55;color:var(--onvar)}
+  .col li{margin-bottom:3px}
+  .col b{color:var(--on)}
+
+  /* phone frame */
+  .phone{width:330px;height:690px;background:var(--bg);border:1px solid var(--outline);border-radius:26px;
+         overflow:hidden;position:relative;display:flex;flex-direction:column;
+         box-shadow:0 2px 4px rgba(60,45,30,.05),0 22px 44px -34px rgba(60,45,30,.7)}
+  .status{height:20px;display:flex;align-items:center;justify-content:space-between;
+          padding:0 14px;font-size:8px;color:var(--onvar)}
+
+  /* --- A: framed snapshot --- */
+  .a-top{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 0;font-size:8.6px;color:var(--onvar)}
+  .frame-wrap{display:flex;justify-content:center;padding:14px 22px 0;margin-top:auto}
+  .frame{width:250px;border-radius:16px;overflow:hidden;border:1px solid var(--outlinevar);
+         box-shadow:0 10px 26px -18px rgba(60,45,30,.6)}
+  .a-copy{padding:18px 22px 0}
+  .a-copy h3{font-size:17px;margin:0 0 6px;letter-spacing:-.3px}
+  .a-copy p{font-size:10.6px;line-height:1.55;color:var(--onvar);margin:0}
+  .a-foot{margin-top:auto;padding:0 22px 18px;display:flex;align-items:center;justify-content:space-between}
+  .dots{display:flex;gap:5px;align-items:center}
+  .dots i{width:5px;height:5px;border-radius:50%;background:#8C623938;display:block}
+  .dots i.on{background:var(--primary);width:6px;height:6px}
+  .btn{background:var(--primary);color:#fff;border-radius:11px;padding:9px 18px;font-size:10.6px;font-weight:800}
+
+  /* --- B: edge-to-edge --- */
+  .bleed{height:352px;background:var(--surface);border-bottom:1px solid var(--outlinevar);
+         display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .bleed .inner{transform:translateY(6px)}
+  .b-copy{padding:18px 22px 0;margin-top:auto}
+  .b-copy h3{font-size:17px;margin:0 0 6px;letter-spacing:-.3px}
+  .b-copy p{font-size:10.6px;line-height:1.55;color:var(--onvar);margin:0}
+  .b-foot{margin-top:auto;padding:0 20px 18px;display:flex;align-items:center;gap:10px}
+  .ghost{font-size:10px;font-weight:800;color:var(--primary)}
+  .arrowbtn{width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;
+            display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+  .counter{font-size:8.4px;font-weight:800;letter-spacing:.08em;color:var(--onvar)}
+
+  /* --- C: split card --- */
+  .c-top{padding:6px 18px 0;display:flex;justify-content:space-between;align-items:center}
+  .bar{height:3px;border-radius:2px;background:#8C623926;flex:1;margin:0 12px}
+  .bar i{display:block;height:3px;border-radius:2px;background:var(--primary);width:14%}
+  .c-shot{margin:8px 18px 0;border-radius:14px;overflow:hidden;border:1px solid var(--outlinevar);position:relative}
+  .srclabel{font-size:7.4px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8B8178;margin:12px 18px 0}
+  .c-copy{padding:16px 18px 0;margin-top:auto}
+  .c-copy h3{font-size:16.5px;margin:0 0 6px;letter-spacing:-.3px}
+  .c-copy p{font-size:10.4px;line-height:1.55;color:var(--onvar);margin:0}
+  .c-copy ul{margin:7px 0 0;padding-left:12px;font-size:10px;line-height:1.5;color:var(--onvar)}
+  .c-foot{margin-top:auto;padding:0 18px 18px}
+  .c-foot .btn{display:block;text-align:center}
+
+  /* ---------- the app snapshots drawn inside the phones ---------- */
+  .shot{background:var(--bg);padding:11px 10px;width:100%}
+  .shot .hdr{font-size:7px;letter-spacing:.12em;font-weight:800;color:var(--onvar);margin-bottom:6px}
+  .card{background:var(--surface);border:1px solid var(--outlinevar);border-radius:11px;padding:9px}
+  .card .name{font-size:9px;font-weight:800;margin-bottom:6px}
+  .lvlpill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--primary);border-radius:6px;
+           padding:2px 6px;font-size:7.4px;font-weight:800;color:var(--primary)}
+  .lvlpill span{opacity:.75}
+  .big{font-size:18px;font-weight:800;margin:6px 0 1px}
+  .small{font-size:7px;color:var(--onvar)}
+  .sdots{display:flex;gap:3px;margin-top:5px}
+  .sdots i{width:4px;height:4px;border-radius:50%;background:#8C623933;display:block}
+  .sdots i.on{background:var(--primary)}
+  .start{margin-top:8px;background:var(--primary);color:#fff;text-align:center;border-radius:8px;
+         padding:6px;font-size:7.6px;font-weight:800;letter-spacing:.04em}
+
+  .sheet{background:var(--surface);border:1px solid var(--outlinevar);border-radius:11px;padding:9px}
+  .sheet .t{font-size:8.6px;font-weight:800;margin-bottom:6px}
+  .scale{display:flex;align-items:flex-end;gap:4px;height:34px}
+  .scale div{flex:1;background:var(--svar);border-radius:3px 3px 1px 1px;position:relative}
+  .scale div i{position:absolute;left:0;right:0;top:0;height:2px;border-radius:2px}
+  .cap{display:flex;justify-content:space-between;align-items:center;margin:5px 0 7px;font-size:6.6px;color:var(--onvar)}
+  .cap b{color:#3B82D6;font-weight:800}
+  .lrow{display:flex;align-items:center;gap:4px;background:var(--svar);border:1px solid #D7CCC866;
+        border-radius:6px;padding:4px 6px;margin-bottom:3px;font-size:7px;font-weight:700}
+  .lrow.cur{background:#8C62391f;border-color:var(--primary);color:var(--primary)}
+  .lrow .m{flex:1;height:3px;border-radius:2px;background:#D9D1CA;position:relative}
+  .lrow .m i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#B08A66}
+  .rail{display:flex;gap:6px;margin-top:6px}
+  .rail .line{width:1.5px;background:#8C62394d;border-radius:1px}
+  .rail .body{flex:1;display:flex;flex-direction:column;gap:3px}
+  .rbox{display:flex;align-items:center;gap:4px;background:#8C62390d;border:1px solid #8C623966;
+        border-radius:5px;padding:3px 5px;font-size:6.4px}
+  .rbox b{color:var(--primary);font-weight:800}
+  .rbox .rhs{margin-left:auto;color:#8C6239aa}
+  .scards{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .scard{background:#fff;border:1px solid var(--outlinevar);border-radius:5px;text-align:center;
+         padding:4px 0;font-size:6.4px;font-weight:800;color:#8B8178}
+  .scard.cur{background:#8C62391f;border-color:#8C6239bf;color:var(--primary)}
+</style>
+</head>
+<body>
+<h1>Onboarding — three lighter designs</h1>
+<p class="sub">All three are smaller than what is on the phone now: tighter type, tighter margins, and a real snapshot of the app
+instead of a drawn diagram. Same seven subjects, same one-idea-per-swipe structure.</p>
+
+<div class="row">
+
+  <!-- A -->
+  <div class="col">
+    <h2>A · Frame + copy</h2>
+    <p class="why">The snapshot sits in a soft frame, the words sit under it. Title 17, body 10.6, 48dp button.</p>
+    <div class="phone">
+      <div class="status"><span>13:38</span><span>80%</span></div>
+      <div class="a-top"><span>01 / 07</span><span>Skip</span></div>
+      <div class="frame-wrap">
+        <div class="frame">
+          <div class="shot">
+            <div class="hdr">MY WORKOUT</div>
+            <div class="card">
+              <div class="name">Bench Press</div>
+              <span class="lvlpill">Level 5 <span>III</span></span>
+              <div class="big">60 kg</div>
+              <div class="small">8 / 8 / 8 reps</div>
+              <div class="sdots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="start">START SET 3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="a-copy">
+        <h3>Train at your level</h3>
+        <p>Every exercise has its own ladder. RepIo picks the load and the reps for the rung you are on.</p>
+      </div>
+      <div class="a-foot">
+        <span class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="btn">Next</span>
+      </div>
+    </div>
+    <ul>
+      <li>Real screen, real numbers — the user has already seen this card before page 1 finishes.</li>
+      <li>Nothing is larger than it needs to be: the snapshot is 250 of 330 px, the copy is two short lines.</li>
+    </ul>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <h2>B · Edge-to-edge snapshot</h2>
+    <p class="why">The snapshot bleeds to the sides and top, the words live under it. Title 17, body 10.6, round arrow.</p>
+    <div class="phone" style="display:flex;flex-direction:column">
+      <div class="status"><span>13:38</span><span>80%</span></div>
+      <div class="bleed">
+        <div class="inner">
+          <div class="shot" style="padding:0">
+            <div class="sheet" style="width:262px">
+              <div class="t">Bench Press — levels</div>
+              <div class="scale">
+                <div style="height:12px"><i style="background:#8A97A6"></i></div>
+                <div style="height:17px"><i style="background:#3FA36B"></i></div>
+                <div style="height:22px"><i style="background:#3B82D6"></i></div>
+                <div style="height:27px"><i style="background:#8E5BD0"></i></div>
+                <div style="height:33px"><i style="background:#D4A21A"></i></div>
+              </div>
+              <div class="cap"><span><b>Intermediate</b> · Levels 6–7</span><span>60 kg</span></div>
+              <div class="lrow"><span>Level 4</span><span class="m"><i style="width:38%"></i></span><span>9/9/9</span></div>
+              <div class="lrow cur"><span>Level 5</span><span class="m"><i style="width:50%"></i></span><span>Current</span></div>
+              <div class="rail">
+                <span class="line"></span>
+                <div class="body">
+                  <div class="rbox"><b>I — III</b><span>60 kg · 8–10</span><span class="rhs">−</span></div>
+                  <div class="scards"><span class="scard">I</span><span class="scard">II</span><span class="scard cur">III</span></div>
+                  <div class="rbox"><b>IV — VI</b><span>60 kg · 9–11</span><span class="rhs">+</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="b-copy">
+        <h3>Five strength bands</h3>
+        <p>Every ladder runs from Beginner to Elite. The colour and the chevrons say where a level sits.</p>
+      </div>
+      <div class="b-foot">
+        <span class="ghost">Back</span>
+        <span class="counter">02 / 07</span>
+        <span class="dots" style="margin-left:auto"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="arrowbtn">›</span>
+      </div>
+    </div>
+    <ul>
+      <li>The lightest of the three: no card chrome, no dots row above the button, a 38dp circular Next.</li>
+      <li>The image is the page — the screenshot is the thing being explained, not an illustration of it.</li>
+    </ul>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <h2>C · Split card</h2>
+    <p class="why">A thin progress bar at the top instead of a counter, one tagged snapshot, two one-line notes.</p>
+    <div class="phone" style="display:flex;flex-direction:column">
+      <div class="status"><span>13:38</span><span>80%</span></div>
+      <div class="c-top"><span class="counter">03 / 07</span><span class="bar"><i style="width:43%"></i></span><span class="ghost" style="font-size:8.4px">Skip</span></div>
+      <div class="srclabel">From the app</div>
+      <div class="c-shot">
+        <div class="shot" style="padding:0">
+          <div class="sheet" style="border:0;border-radius:0">
+            <div class="t">Bench Press — level 5</div>
+            <div class="rail" style="margin-top:0">
+              <span class="line"></span>
+              <div class="body">
+                <div class="rbox"><b>I — III</b><span>60 kg · 8–10 reps</span><span class="rhs">−</span></div>
+                <div class="scards"><span class="scard">I</span><span class="scard">II</span><span class="scard cur">III</span></div>
+                <div class="rbox"><b>IV — VI</b><span>60 kg · 9–11 reps</span><span class="rhs">+</span></div>
+                <div class="rbox"><b>VII — VIII</b><span>60 kg · 10–12 reps</span><span class="rhs">+</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="c-copy">
+        <h3>A level is made of steps</h3>
+        <p>Each level is a few blocks, and each block is a few steps in Roman numerals.</p>
+        <ul>
+          <li>Start at I, finish VII — the level moves up on its own.</li>
+          <li>Tap a block to see the steps inside it.</li>
+        </ul>
+      </div>
+      <div class="c-foot"><span class="btn">Continue</span></div>
+    </div>
+    <ul>
+      <li>The most “explained” of the three: the two notes answer what the snapshot does not show.</li>
+      <li>The progress bar costs one line and keeps the subject visible while the user reads.</li>
+    </ul>
+  </div>
+
+</div>
+
+</body>
+</html>

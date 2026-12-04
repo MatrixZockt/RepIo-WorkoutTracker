@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — rank-tinted level card (4 treatments)</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --fill:#EDE5D9; --surface:#F8F2E7;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:18px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 9px}
+
+  /* base card, tier colour comes in through --t */
+  .card{position:relative;border-radius:18px;padding:14px;background:var(--surface)}
+  .card .pair{display:flex;align-items:center;gap:12px}
+  .btn{width:40px;height:40px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .lvl{font-size:18px;font-weight:800}
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+
+  .blocks{display:flex;align-items:stretch;gap:10px;margin-bottom:12px}
+  .blk{flex:1;background:var(--card);border-radius:13px;padding:10px 12px}
+  .blk .k{font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .blk .val{margin-top:4px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .blk .val .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:rgb(var(--t))}
+  .blk .val .u{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px}
+  .rankname{color:rgb(var(--t))}
+
+  .strip{display:flex;gap:9px}
+  .mile{flex:1 1 0;background:var(--card);border-radius:14px;padding:11px 3px;text-align:center;min-width:0}
+  .mile .one{display:flex;align-items:center;justify-content:center;gap:4px;
+    font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .mile .one .rn{font-size:12px;letter-spacing:.3px}
+
+  .drop{background:var(--card);border-radius:14px;padding:4px 7px 7px;margin-top:9px}
+  .drop .dt{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 8px 5px}
+  .row{display:flex;align-items:center;gap:14px;padding:9px 10px;border-radius:10px}
+  .row + .row{margin-top:2px}
+  .row .rn{min-width:34px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+  .row .rv{font-size:14px;font-weight:700}
+  .row .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .all{margin-top:8px;text-align:center;font-size:12.5px;font-weight:700;padding:4px 0 0;color:var(--accent)}
+
+  /* ── R1: tinted surface ── */
+  .r1{background:rgba(var(--t),.07)}
+  .r1 .mile.on{background:rgba(var(--t),.13)}
+  .r1 .mile.on .one,.r1 .mile.on .one .rn{color:rgb(var(--t))}
+  .r1 .row.on{background:rgba(var(--t),.13)}
+  .r1 .row.on .rn,.r1 .row.on .rv,.r1 .row.on .tag{color:rgb(var(--t))}
+
+  /* ── R2: gradient wash + tinted blocks ── */
+  .r2{background:linear-gradient(180deg,rgba(var(--t),.16) 0%,rgba(var(--t),.06) 55%,rgba(var(--t),.03) 100%)}
+  .r2 .blk{background:rgba(var(--t),.12)}
+  .r2 .blk .k{color:rgba(var(--t),.85)}
+  .r2 .mile.on{background:rgba(var(--t),.16)}
+  .r2 .mile.on .one,.r2 .mile.on .one .rn{color:rgb(var(--t))}
+  .r2 .row.on{background:rgba(var(--t),.14)}
+  .r2 .row.on .rn,.r2 .row.on .rv,.r2 .row.on .tag{color:rgb(var(--t))}
+  .r2 .all{color:rgb(var(--t))}
+
+  /* ── R3: edge bar, card stays calm ── */
+  .r3::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;
+    border-radius:0 4px 4px 0;background:rgb(var(--t))}
+  .r3 .blk:first-child{background:rgba(var(--t),.10)}
+  .r3 .mile.on{background:rgba(var(--t),.13)}
+  .r3 .mile.on .one,.r3 .mile.on .one .rn{color:rgb(var(--t))}
+  .r3 .row.on{background:rgba(var(--t),.13)}
+  .r3 .row.on .rn,.r3 .row.on .rv,.r3 .row.on .tag{color:rgb(var(--t))}
+
+  /* ── R4: full rank skin ── */
+  .r4{background:rgba(var(--t),.09)}
+  .r4 .btn{background:rgba(var(--t),.14)}
+  .r4 .btn svg{stroke:rgb(var(--t))}
+  .r4 .blk{background:rgba(var(--t),.12)}
+  .r4 .blk .k{color:rgba(var(--t),.9)}
+  .r4 .mile{background:var(--card)}
+  .r4 .mile.on{background:rgb(var(--t))}
+  .r4 .mile.on .one,.r4 .mile.on .one .rn{color:#FFFDF8}
+  .r4 .row.on{background:rgba(var(--t),.16)}
+  .r4 .row.on .rn,.r4 .row.on .rv,.r4 .row.on .tag{color:rgb(var(--t))}
+  .r4 .all{color:rgb(var(--t))}
+  .r4 .lvl{color:rgb(var(--t))}
+
+  .note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .note b{color:var(--accent)}
+  .mini{transform-origin:top left}
+  .cap{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+</style>
+</head>
+<body>
+
+<!-- R1 · Intermediate -->
+<div class="board">
+  <p class="tagline">1 — tinted card, nothing else</p>
+  <div class="card r1" style="--t:59,130,214">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div class="blocks">
+      <div class="blk"><div class="k">Rank</div><div class="val"><span class="dot"></span><span class="rankname">Intermediate</span></div></div>
+      <div class="blk"><div class="k">Weight</div><div class="val">12 kg<span class="u">each</span></div></div>
+    </div>
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Calm.</b> The card takes a 7 % wash of the rank colour, so the whole tile reads blue
+  without shouting. Cheapest to build: one background colour.</p>
+</div>
+
+<!-- R2 · Advanced -->
+<div class="board">
+  <p class="tagline">2 — gradient wash, tinted blocks</p>
+  <div class="card r2" style="--t:142,91,208">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div class="blocks">
+      <div class="blk"><div class="k">Rank</div><div class="val"><span class="dot"></span><span class="rankname">Advanced</span></div></div>
+      <div class="blk"><div class="k">Weight</div><div class="val">12 kg<span class="u">each</span></div></div>
+    </div>
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Depth.</b> The colour is strongest at the top (where the rank is declared) and fades
+  to nothing at the steps, so the card looks lit from the rank downward.</p>
+</div>
+
+<!-- R3 · Novice -->
+<div class="board">
+  <p class="tagline">3 — edge bar, card stays neutral</p>
+  <div class="card r3" style="--t:63,163,107">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div class="blocks">
+      <div class="blk"><div class="k">Rank</div><div class="val"><span class="dot"></span><span class="rankname">Novice</span></div></div>
+      <div class="blk"><div class="k">Weight</div><div class="val">12 kg<span class="u">each</span></div></div>
+    </div>
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>A stripe, not a border.</b> A 4 dp rank-coloured bar down the left edge marks the
+  card and stacks visibly when several cards sit on screen.</p>
+</div>
+
+<!-- R4 · Elite -->
+<div class="board">
+  <p class="tagline">4 — full rank skin</p>
+  <div class="card r4" style="--t:212,162,26">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div class="blocks">
+      <div class="blk"><div class="k">Rank</div><div class="val"><span class="dot"></span><span class="rankname">Elite</span></div></div>
+      <div class="blk"><div class="k">Weight</div><div class="val">12 kg<span class="u">each</span></div></div>
+    </div>
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Loudest.</b> Level number, arrows, blocks, the open stage and the current step all
+  take the rank colour. The filled stage box is the "you are here" mark.</p>
+</div>
+
+<!-- comparison -->
+<div class="board">
+  <p class="tagline">Same card, two ranks</p>
+
+  <p class="cap" style="color:rgb(63,163,107)">Novice — level 5</p>
+  <div class="card r4" style="--t:63,163,107;padding:11px">
+    <div class="head" style="margin-bottom:8px">
+      <div class="pair"><div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl" style="font-size:16px">Level 5</div>
+      <div class="pair"><div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div class="blocks" style="margin-bottom:9px">
+      <div class="blk" style="padding:8px 11px"><div class="k">Rank</div><div class="val" style="font-size:13px"><span class="dot"></span><span class="rankname">Novice</span></div></div>
+      <div class="blk" style="padding:8px 11px"><div class="k">Weight</div><div class="val" style="font-size:13px">8 kg<span class="u">each</span></div></div>
+    </div>
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">XII</span></div></div>
+    </div>
+  </div>
+
+  <p class="cap" style="color:rgb(212,162,26);margin-top:16px">Elite — level 31</p>
+  <div class="card r4" style="--t:212,162,26;padding:11px">
+    <div class="head" style="margin-bottom:8px">
+      <div class="pair"><div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl" style="font-size:16px">Level 31</div>
+      <div class="pair"><div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+    <div class="blocks" style="margin-bottom:9px">
+      <div class="blk" style="padding:8px 11px"><div class="k">Rank</div><div class="val" style="font-size:13px"><span class="dot"></span><span class="rankname">Elite</span></div></div>
+      <div class="blk" style="padding:8px 11px"><div class="k">Weight</div><div class="val" style="font-size:13px">40 kg<span class="u">each</span></div></div>
+    </div>
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">XII</span></div></div>
+    </div>
+  </div>
+
+  <p class="note"><b>The upgrade reads without a word:</b> the same layout, a different colour, so a user
+  who levels from Novice into Intermediate sees the card change temperature.</p>
+</div>
+
+</body>
+</html>

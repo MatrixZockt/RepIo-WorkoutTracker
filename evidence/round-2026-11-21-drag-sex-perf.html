@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — drag · sex picks · performance — before / after</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;
+    --before:#b3261e;--after:#1e6b3a;--code:#f1ece3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 20px 70px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:76ch}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px}
+  .b{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
+  .b b{color:var(--ink)}
+  .b.ok{border-color:#bfd8c6;color:var(--after)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+  h2{font-size:18px;margin:0 0 4px}
+  .what{color:var(--muted);margin:0 0 16px;max-width:80ch;font-size:14px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:780px){.cols{grid-template-columns:1fr}}
+  .col{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fff}
+  .col.before{border-color:#f0d3ce;background:#fffafa}
+  .col.after{border-color:#cfe3d6;background:#fbfefc}
+  .label{font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}
+  .col.before .label{color:var(--before)}
+  .col.after .label{color:var(--after)}
+  .col p,.col ul{font-size:14px;color:#4a4036;margin:0 0 9px}
+  .col ul{padding-left:18px}
+  code{background:var(--code);border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+  pre{background:#2a241e;color:#f3ece2;border-radius:9px;padding:11px 12px;overflow:auto;
+    font:12.5px/1.5 ui-monospace,Menlo,monospace;margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px}
+  th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  td.n{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+  .res{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+  .ok{color:var(--after);font-weight:700}
+  .no{color:var(--before);font-weight:700}
+  .shot{width:100%;max-width:300px;border:1px solid var(--line);border-radius:9px;display:block;margin:0 0 6px}
+  footer{color:var(--muted);font-size:12.5px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Drag · sex-typical picks · performance — before / after</h1>
+  <p class="sub">One block per change, with the numbers each test actually produced. Nothing here is a mock-up:
+  the “after” side is what the code does now, the “before” side is the shipped formula or the device's own screen.</p>
+  <div class="bar">
+    <span class="b ok">BUILD SUCCESSFUL</span>
+    <span class="b"><b>1090</b> tests · 0 failures</span>
+    <span class="b">compileDebugSources · testDebugUnitTest · assembleDebug</span>
+    <span class="b">uncommitted</span>
+  </div>
+
+  <!-- 1 -->
+  <section>
+    <h2>1 · Dragging a card UP (Edit list)</h2>
+    <p class="what">Owner: <i>“reordering those doesn't move the list upward … it works for downwards, it moves and
+    scrolls downwards while dragging an exercise but not the opposite.”</i> Two defects, both only visible upwards.</p>
+    <div class="cols">
+      <div class="col before">
+        <div class="label">Before</div>
+        <p><b>a) The finger's position was wrong.</b> The card is painted at its layout top <b>plus</b> the drag
+        offset; the code read only the layout top:</p>
+        <pre>draggingFingerY = item.offset + change.position.y</pre>
+        <table>
+          <tr><th>card top</th><th>grabbed at</th><th>painted</th><th>real finger</th><th>reading</th></tr>
+          <tr><td class="n">400</td><td class="n">60</td><td class="n">−320</td><td class="n">140</td><td class="n">460</td></tr>
+        </table>
+        <p>Top band starts at 200 px. The real finger (140) is inside it; the reading (460) is 260 px away —
+        so the list never glided up. Downwards the same error lands <i>inside</i> the bottom band early, which is
+        exactly why that direction felt fine.</p>
+        <p><b>b) A step needed a composed neighbour.</b> Dragging up out of the window leaves the card above
+        uncomposed, so <code>prevSize</code> was null and the step was refused outright.</p>
+      </div>
+      <div class="col after">
+        <div class="label">After</div>
+        <p><b>a)</b> One shared rule, offset included:</p>
+        <pre>draggedFingerYInViewport(itemTop, fingerYInItem, dragOffsetY)
+= itemTop + paintedOffsetY + fingerYInItem   // 140</pre>
+        <p>The band now sees the finger that is actually there: <code>exerciseDragAutoScrollDelta(140, …) &lt; 0</code>
+        — it asks for an upward glide. The old reading gives exactly <code>0</code>.</p>
+        <p><b>b)</b> The step falls back to the held card's own measured height:</p>
+        <pre>nextSize = nextSize ?: ownSize
+prevSize = prevSize ?: ownSize</pre>
+        <p>Only a drag with nothing measured at all is refused now.</p>
+      </div>
+    </div>
+    <figure style="margin:14px 0 0">
+      <img class="shot" src="device-2026-11-21b/04-edit-list.png" alt="The Edit list on the phone">
+      <figcaption style="font-size:12.5px;color:var(--muted)">The list the gesture acts on (phone, 2026-11-21). The drag itself was
+      <b>not</b> exercised on the device this round — the other agent's app kept taking the foreground mid-gesture.</figcaption>
+    </figure>
+    <div class="res"><span class="ok">PASS</span> <code>ExerciseDragTravelTest</code> — new case
+    <code>anUpwardDragReachesTheTopBandButTheReadingThatOmittedTheOffsetDidNot</code> proves the old formula asks for
+    0 px while the finger is in the band; <code>theGesturePassesThePaintedOffsetAndASizeToStepWith</code> pins the wiring.
+    <span class="no">Not interaction-tested.</span></div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2>2 · Sex-typical picks — a lean, not a filter</h2>
+    <p class="what">Owner, second pass: <i>“I don't want it to be so strict … only propose for the week when creating it,
+    exercises that mostly females would do … It shouldn't force the exercise to be only for male but if there would be an
+    exercise for female usually that a male gender sees then would be covered to be a male exercise not a female one.”</i>
+    So the rule changed from <b>filtering the pool</b> to a <b>ranking key</b>: nothing is removed, the week just leans.</p>
+    <div class="cols">
+      <div class="col before">
+        <div class="label">Before — strict filter (first attempt)</div>
+        <ul>
+          <li>female-typical movements <b>deleted</b> from the generator's pool for a male</li>
+          <li>could empty a part, and forced the swap rather than proposing one</li>
+          <li>coverage and week shape could change</li>
+        </ul>
+        <p>Example of the over-correction: an all-barbell 45-slot week, because everything else had been filtered out.</p>
+      </div>
+      <div class="col after">
+        <div class="label">After — one ranking key inside <code>bestUnused</code></div>
+        <pre>{ name -> sexPreferenceRank(name, activeSexTypical()) }
+0 = typical of this lifter  1 = neutral  2 = opposite-typical</pre>
+        <p>Inserted straight after the user's own picks, ahead of role/compound/gear/popularity. Every candidate survives,
+        so the week keeps its length and every body part still trains. “Other” / no sex given returns a constant — a
+        no-op, byte-identical to before.</p>
+      </div>
+    </div>
+    <table style="margin-top:14px">
+      <tr><th>measured on the pool and on real builds</th><th>value</th></tr>
+      <tr><td>movements classified female-typical</td><td class="n">49 / 601</td></tr>
+      <tr><td>movements classified male-typical</td><td class="n">46 / 601</td></tr>
+      <tr><td>female-typical inside a male 5-day build</td><td class="n">0 of 45</td></tr>
+      <tr><td>male-typical inside a female 5-day build</td><td class="n">0 of 45</td></tr>
+      <tr><td>week length, neutral vs male vs female</td><td class="n">45 · 45 · 45</td></tr>
+      <tr><td>exercises a male week reaches that the neutral week does not</td><td class="n">9</td></tr>
+    </table>
+    <p class="what" style="margin-top:12px"><b>Where the two lists come from</b> (researched, not assumed): the 2023 JSCR
+    review of sex differences in muscle strengthening (Table 4) — men prefer strength training 50.0% vs 20.9%, yoga 2% vs
+    16%, dance 4% vs 14%; EMD UK / YouGov 2022 — 3.43M of 4.8M regular group-exercise participants are women, yoga the top
+    activity, Pilates just behind; Penn State 2020 — women report more cardio and group exercise, fewer
+    muscle-strengthening sessions. Hence: heavy deadlift/squat/Olympic/carry work on one side; yoga, Pilates, barre,
+    glute-toning and Bench Dips on the other; <b>everything else neutral</b> — a bench press, a row, a push-up and a curl
+    belong to both and were deliberately taken back out of the male list after a first pass tagged them (that pass made a
+    woman's week look 48% “male” when it was just ordinary pressing).</p>
+    <div class="res"><span class="ok">PASS</span> <code>SexTypicalGeneratorTest</code> — 6 cases: both lists non-empty and
+    discriminating; the preference reorders but drops nothing; a male week and a female week keep the week's length and
+    lean their own way; “other” leaves the build identical. A tricep kickback is pinned neutral (the first glute regex
+    caught it and would have deleted arm work from every male plan).</div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2>3 · Performance checkup</h2>
+    <p class="what">A look over the two hot screens for work that runs more often than its inputs change.</p>
+    <div class="cols">
+      <div class="col before">
+        <div class="label">Before</div>
+        <pre>val focus = dayExercisesList
+  .map { effectiveMuscleGroup(...) }   // catalog lookup each
+  .map { translateMuscleGroup(it) }
+  .distinct().joinToString(", ")</pre>
+        <p>Ran on <b>every</b> recomposition of the Edit screen — including each frame a drag produces, since the drag
+        rewrites <code>reorderedList</code> and <code>dragOffsetY</code>.</p>
+      </div>
+      <div class="col after">
+        <div class="label">After</div>
+        <pre>val muscleKeys = remember(dayExercisesList) {
+  dayExercisesList.map { effectiveMuscleGroup(...) }.distinct()
+}</pre>
+        <p>Keyed on the only input. Checked and left alone: no <code>animateItem()</code> while a card is held (already
+        correct), and the infinite transitions live only on the progression arrow and onboarding, where they are the
+        design.</p>
+      </div>
+    </div>
+    <div class="res"><span class="ok">CHANGED</span> one real recomposition-path waste.
+    <span class="no">No timing measured</span> — so no speed-up figure is claimed; this is a removal of repeated work,
+    not a benchmark.</div>
+  </section>
+
+  <footer>
+    Gate: <code>:composeApp:compileDebugSources :composeApp:testDebugUnitTest :composeApp:assembleDebug
+    -Proborazzi.test.record=true</code> → BUILD SUCCESSFUL, 1090 tests, 0 failures, APK rebuilt.
+    Nothing committed or pushed. Not verified: the drag gesture on the phone (device busy with another agent).
+  </footer>
+</div>
+</body>
+</html>

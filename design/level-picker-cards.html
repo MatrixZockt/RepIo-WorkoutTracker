@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — level cards in the edit screen</title>
+<style>
+  :root{
+    --bg:#F3EDE3;          /* beige theme background */
+    --card:#FBF7F0;
+    --ink:#2F2A24;
+    --muted:#7A7066;
+    --accent:#8A6A3F;
+    --accent-soft:rgba(138,106,63,.12);
+    --fill:#EDE5D9;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif;
+    padding:22px 18px 30px;
+  }
+  h1{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:0 0 2px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+  .editrow{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--fill);border-radius:16px;padding:10px 12px;margin-bottom:14px;
+  }
+  .editrow .label{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.4px;text-transform:uppercase}
+
+  /* ---- the two arrow pairs, visibly two buttons each ---- */
+  .arrows{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 14px}
+  .pair{display:flex;align-items:center;gap:12px}
+  .btn{
+    width:40px;height:40px;border-radius:11px;background:var(--fill);
+    display:flex;align-items:center;justify-content:center;gap:1px;
+  }
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .center{text-align:center;line-height:1.15}
+  .center .lvl{font-size:17px;font-weight:800}
+  .center .tier{
+    display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:2px 7px;letter-spacing:.3px;
+  }
+  .center .stage{margin-top:5px;font-size:12px;font-weight:700;color:var(--accent)}
+
+  /* ---- the level range cards ---- */
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  .card.open{background:#F7F1E6;box-shadow:0 6px 18px rgba(90,66,34,.10)}
+  .head{display:flex;align-items:center;gap:14px;padding:14px 16px}
+  .head .name{font-size:15px;font-weight:700;color:var(--muted);min-width:72px}
+  .head .big{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .head .unit{font-size:12.5px;font-weight:700;color:var(--muted);margin-left:4px}
+  .head .spacer{flex:1}
+  .head .chev{width:22px;height:22px;stroke:var(--muted);stroke-width:2.2;fill:none;transition:transform .2s}
+  .card.open .head .chev{transform:rotate(180deg);stroke:var(--accent)}
+  .card.open .head .name,.card.open .head .unit{color:var(--accent)}
+  .card.open .head .big{color:var(--accent)}
+
+  /* ---- the roman dropdown ---- */
+  .steps{padding:0 10px 12px}
+  .step{
+    display:flex;align-items:center;gap:14px;
+    padding:11px 12px;border-radius:11px;
+  }
+  .step + .step{margin-top:4px}
+  .step .rn{min-width:40px;font-size:13px;font-weight:800;color:var(--muted)}
+  .step .rv{font-size:14px;font-weight:600;color:var(--ink)}
+  .step .tag{margin-left:auto;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.4px;text-transform:uppercase}
+  .step.now{background:var(--accent-soft)}
+  .step.now .rn,.step.now .rv{color:var(--accent)}
+
+  .hint{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .legend{margin-top:18px;background:var(--fill);border-radius:14px;padding:14px 16px;font-size:12.5px;line-height:1.6;color:#4A4138}
+  .legend b{color:var(--accent)}
+</style>
+</head>
+<body>
+
+  <h1>Change level</h1>
+  <p class="sub">Deadlift · 4 sets · level system on</p>
+
+  <div class="editrow">
+    <span class="label">Level</span>
+    <span class="label">Edit</span>
+  </div>
+
+  <div class="arrows">
+    <div class="pair">
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+    <div class="center">
+      <div class="lvl">Level 9</div>
+      <div class="tier">INTERMEDIATE</div>
+      <div class="stage">Stage II</div>
+    </div>
+    <div class="pair">
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="head">
+        <span class="name">Level 8</span>
+        <span class="big">7</span><span class="unit">reps</span>
+        <span class="spacer"></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="card open">
+      <div class="head">
+        <span class="name">Level 9</span>
+        <span class="big">8</span><span class="unit">reps</span>
+        <span class="spacer"></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="rn">I</span><span class="rv">8 / 8 / 8 / 8 reps</span></div>
+        <div class="step now"><span class="rn">II</span><span class="rv">9 / 8 / 8 / 8 reps</span><span class="tag">current</span></div>
+        <div class="step"><span class="rn">III</span><span class="rv">9 / 9 / 8 / 8 reps</span></div>
+        <div class="step"><span class="rn">IV</span><span class="rv">9 / 9 / 9 / 8 reps</span></div>
+        <div class="step"><span class="rn">V</span><span class="rv">9 / 9 / 9 / 9 reps</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <span class="name">Level 10</span>
+        <span class="big">9</span><span class="unit">reps</span>
+        <span class="spacer"></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <span class="name">Level 11</span>
+        <span class="big">10</span><span class="unit">reps</span>
+        <span class="spacer"></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <b>Two separate buttons.</b> Inner = one Roman step. Outer, double chevron = three levels at once.
+    The 12 px gap is what tells them apart.<br>
+    <b>Collapsed card</b> = one level, one number. <b>Open card</b> = that level's Roman steps, each with its own reps.
+  </div>
+
+</body>
+</html>

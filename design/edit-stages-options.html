@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit Exercise — how the Roman steps could be shown</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:30px 34px 34px}
+  h1{font-size:20px;margin:0 0 3px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.4px;margin:0 0 20px;max-width:900px;line-height:1.5}
+  .opt{display:flex;gap:30px;align-items:flex-start;margin-bottom:26px}
+  .opt.before{opacity:.96}
+
+  /* the editor's own level container, 396px = the 411dp phone minus the form inset */
+  .phone{width:396px;flex:none;background:var(--surface);border:1px solid var(--outlinevar);
+         border-radius:16px;padding:12px;box-shadow:0 2px 4px rgba(60,45,30,.05),0 18px 40px -34px rgba(60,45,30,.7)}
+  .ebox{background:#8C62390f;border:1px solid #8C623959;border-radius:12px;padding:12px}
+  .ebhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .ebhead b{font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--primary)}
+  .ebhead span{font-size:9.6px;font-weight:700;color:var(--primary)}
+  .lvlrow{display:flex;align-items:center;gap:7px;background:#8C62391f;border:1px solid var(--primary);
+          border-radius:10px;padding:8px 10px;margin-bottom:7px}
+  .lvlrow b{font-size:12.4px;font-weight:800;color:var(--primary)}
+  .lvlrow .cur{font-size:8.8px;font-weight:800;color:var(--primary)}
+  .lvlrow .load{font-size:10.6px;font-weight:800;color:var(--primary);margin-left:auto}
+  .chev{font-size:10px;color:#8C6239bf}
+
+  /* other levels, closed, for context */
+  .lvlclosed{background:var(--svar);border:1px solid #D7CCC866;border-radius:10px;padding:8px 10px;
+             display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  .lvlclosed b{font-size:12.4px;font-weight:800;color:var(--onvar)}
+  .lvlclosed .load{font-size:10.6px;font-weight:700;color:var(--onvar);margin-left:auto}
+  .lvlclosed .max{font-size:8.2px;font-weight:800;color:var(--primary);background:#8C623926;
+                  border:1px solid #8C623980;border-radius:5px;padding:1px 5px}
+
+  /* --- the shared "steps" language: rail + range box + stage cards --- */
+  .railwrap{display:flex;gap:9px;padding:2px 0 0 6px}
+  .railwrap .line{width:2px;border-radius:1px;background:#8C62394d;flex:none}
+  .railbody{flex:1;display:flex;flex-direction:column;gap:5px}
+  .range{display:flex;align-items:center;gap:6px;background:#8C62390d;border:1px solid #8C623966;
+         border-radius:8px;padding:6px 9px}
+  .range.open{background:#8C62391a;border-color:#8C6239bf}
+  .ranges{font-size:10.8px;font-weight:800;color:var(--primary)}
+  .rsteps{font-size:9.4px;color:var(--onvar)}
+  .plus{font-size:11px;color:#8C6239bf;margin-left:auto}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .sc{background:#fff;border:1px solid var(--outlinevar);border-radius:9px;padding:6px 3px;text-align:center}
+  .sc.cur{background:#8C62391f;border:1.2px solid #8C6239bf}
+  .rn{font-size:9px;font-weight:800;color:#8B8178}
+  .sc.cur .rn{color:#8C6239e6}
+  .rp{font-size:11px;font-weight:800;color:var(--on);margin-top:1px;letter-spacing:.02em}
+  .sc.cur .rp{color:var(--primary)}
+  .tap{font-size:7.4px;font-weight:800;letter-spacing:.08em;color:#8C623999;text-transform:uppercase;margin-top:2px}
+
+  /* option B: chips instead of cards */
+  .chips{display:flex;gap:5px;padding:1px 0 2px}
+  .chip{flex:1;text-align:center;background:#fff;border:1px solid var(--outlinevar);border-radius:7px;
+        padding:5px 0;font-size:10px;font-weight:800;color:#8B8178}
+  .chip.cur{background:var(--primary);border-color:var(--primary);color:#fff}
+
+  /* option C: one grid of steps, no ranges */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .tile{background:#fff;border:1px solid var(--outlinevar);border-radius:8px;padding:5px 2px;text-align:center}
+  .tile.cur{background:#8C62391f;border:1.2px solid #8C6239bf}
+  .tile .tn{font-size:8.6px;font-weight:800;color:#8B8178}
+  .tile.cur .tn{color:#8C6239e6}
+  .tile .tp{font-size:9.6px;font-weight:800;color:var(--on);margin-top:1px}
+  .tile.cur .tp{color:var(--primary)}
+
+  /* the CURRENT shipped list, for comparison */
+  .flatrow{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E6DFD966;
+           border-radius:8px;padding:8px 10px;margin-bottom:4px}
+  .flatrow b{font-size:12px;font-weight:800;color:var(--primary)}
+  .flatrow span{font-size:10.2px;color:var(--onvar);margin-left:4px}
+  .flatrow .tick{margin-left:auto;font-size:9px;color:var(--primary);font-weight:800}
+  .flatrow .dr{font-size:9.6px;color:#8C6239bf;margin-left:auto}
+
+  .notes{flex:1;max-width:430px;font-size:11.8px;line-height:1.6;color:var(--onvar)}
+  .notes h2{font-size:13px;color:var(--on);margin:0 0 5px;letter-spacing:-.1px}
+  .notes ul{margin:0;padding-left:15px}
+  .notes li{margin-bottom:4px}
+  .notes b{color:var(--on)}
+  .chip0{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+        background:#F3EDE5;color:#7A5B3B;padding:3px 7px;border-radius:999px;margin-bottom:7px}
+</style>
+</head>
+<body>
+<h1>Edit Exercise — the Roman steps</h1>
+<p class="sub">Three ways to replace the flat list of Roman numerals in the editor with the sheet's own language.
+All three stay <b>tappable</b>: choosing a step is the whole point of this screen, unlike the overview.</p>
+
+<!-- BEFORE -->
+<div class="opt before">
+  <div class="phone">
+    <div class="ebox">
+      <div class="ebhead"><b>LEVEL</b><span>Open ladder ▾</span></div>
+      <div class="lvlrow"><b>Level 5</b><span class="cur">Current</span><span class="load">60 kg</span><span class="chev">▴</span></div>
+      <div class="flatrow"><b>I</b><span>8 / 8 / 8 Reps</span><span class="tick">✓</span></div>
+      <div class="flatrow"><b>II</b><span>9 / 8 / 8 Reps</span></div>
+      <div class="flatrow"><b>III</b><span>9 / 9 / 8 Reps</span><span class="dr">⌄</span></div>
+      <div class="flatrow"><b>IV</b><span>9 / 9 / 9 Reps</span></div>
+      <div class="flatrow"><b>V</b><span>10 / 9 / 9 Reps</span></div>
+      <div class="flatrow"><b>VI</b><span>10 / 10 / 9 Reps</span></div>
+      <div class="lvlclosed"><b>Level 6</b><span class="load">62 kg</span></div>
+      <div class="lvlclosed"><b>Level 7</b><span class="load">66 kg</span><span class="max">MAX</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Before — shipped today</span>
+    <h2>The flat list</h2>
+    <ul>
+      <li>One bordered row per numeral, six of them for a level with eight steps, all the same weight.</li>
+      <li>The row does say the reps (<b>9 / 9 / 8</b>), but nothing groups them, so the list reads as more levels rather than one level's climb.</li>
+      <li>It is the only place in the app that draws numerals this way — the overview already uses the rail and the range box.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- A -->
+<div class="opt">
+  <div class="phone">
+    <div class="ebox">
+      <div class="ebhead"><b>LEVEL</b><span>Open ladder ▾</span></div>
+      <div class="lvlrow"><b>Level 5</b><span class="cur">Current</span><span class="load">60 kg</span><span class="chev">▴</span></div>
+      <div class="railwrap">
+        <span class="line"></span>
+        <div class="railbody">
+          <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+          <div class="cards">
+            <div class="sc"><div class="rn">I</div><div class="rp">8 8 8</div><div class="tap">tap</div></div>
+            <div class="sc"><div class="rn">II</div><div class="rp">9 8 8</div><div class="tap">tap</div></div>
+            <div class="sc cur"><div class="rn">III</div><div class="rp">9 9 8</div><div class="tap">you are here</div></div>
+          </div>
+          <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–10 reps</span><span class="plus">+</span></div>
+          <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–11 reps</span><span class="plus">+</span></div>
+        </div>
+      </div>
+      <div class="lvlclosed"><b>Level 6</b><span class="load">62 kg</span></div>
+      <div class="lvlclosed"><b>Level 7</b><span class="load">66 kg</span><span class="max">MAX</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Option A</span>
+    <h2>The overview's own language</h2>
+    <ul>
+      <li>Rail on the left, one range box per three steps (<b>I — III</b> with the block's load and rep span), one card per stage inside the open range.</li>
+      <li>One range open at a time, exactly like the overview, so eight steps cost three rows instead of eight.</li>
+      <li><b>A card is the tap target</b> — tapping I, II or III applies that stage. The open card is the stage you are on.</li>
+      <li>Cost: two taps to reach a step that is not in the open range (open range, then card). Worth it: the list stops reading as levels.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- B -->
+<div class="opt">
+  <div class="phone">
+    <div class="ebox">
+      <div class="ebhead"><b>LEVEL</b><span>Open ladder ▾</span></div>
+      <div class="lvlrow"><b>Level 5</b><span class="cur">Current</span><span class="load">60 kg</span><span class="chev">▴</span></div>
+      <div class="railwrap">
+        <span class="line"></span>
+        <div class="railbody">
+          <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+          <div class="chips"><span class="chip">I</span><span class="chip">II</span><span class="chip cur">III</span></div>
+          <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–10 reps</span><span class="plus">+</span></div>
+          <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–11 reps</span><span class="plus">+</span></div>
+        </div>
+      </div>
+      <div class="lvlclosed"><b>Level 6</b><span class="load">62 kg</span></div>
+      <div class="lvlclosed"><b>Level 7</b><span class="load">66 kg</span><span class="max">MAX</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Option B</span>
+    <h2>Ranges, then a row of numerals</h2>
+    <ul>
+      <li>Same rail and range boxes as A, but the open range shows <b>three small numerals</b> instead of three cards — the numbers are always the same width, so a level with thirteen steps still fits.</li>
+      <li>The filled numeral is the stage you are on; the others are one tap away.</li>
+      <li>The reps of the chosen step show on the level's own row (<b>9 / 9 / 8 Reps</b>), so no card has to repeat them.</li>
+      <li>The tightest option vertically: three ranges + one chip row.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- C -->
+<div class="opt">
+  <div class="phone">
+    <div class="ebox">
+      <div class="ebhead"><b>LEVEL</b><span>Open ladder ▾</span></div>
+      <div class="lvlrow"><b>Level 5</b><span class="cur">Current</span><span class="load">60 kg</span><span class="chev">▴</span></div>
+      <div class="railwrap">
+        <span class="line"></span>
+        <div class="railbody">
+          <div class="tiles">
+            <div class="tile"><div class="tn">I</div><div class="tp">8 8 8</div></div>
+            <div class="tile"><div class="tn">II</div><div class="tp">9 8 8</div></div>
+            <div class="tile cur"><div class="tn">III</div><div class="tp">9 9 8</div></div>
+            <div class="tile"><div class="tn">IV</div><div class="tp">9 9 9</div></div>
+            <div class="tile"><div class="tn">V</div><div class="tp">10 9 9</div></div>
+            <div class="tile"><div class="tn">VI</div><div class="tp">10 10 9</div></div>
+            <div class="tile"><div class="tn">VII</div><div class="tp">11 10 10</div></div>
+            <div class="tile"><div class="tn">VIII</div><div class="tp">11 11 10</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="lvlclosed"><b>Level 6</b><span class="load">62 kg</span></div>
+      <div class="lvlclosed"><b>Level 7</b><span class="load">66 kg</span><span class="max">MAX</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Option C</span>
+    <h2>One grid, every step at once</h2>
+    <ul>
+      <li>No ranges: the eight steps are a <b>4 × 2 grid of tiles</b>, each with its numeral and its per-set reps.</li>
+      <li>Every step is one tap away — the fastest of the three when the user knows which numeral they want.</li>
+      <li>It is a grid of small boxes rather than a climb, though: it does not say "the reps go up" the way the ranges do.</li>
+      <li>Cost: at a large font size eight tiles at 396dp get tight, and a thirteen-step level would be four rows.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

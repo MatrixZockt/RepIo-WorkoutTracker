@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the shorter line, and where the word goes</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;--accent:#8a5a2b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:80ch}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin:0 0 20px}
+  .fact ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:#4a4036}
+  .fact li{margin:5px 0}
+  h2{font-size:19px;margin:22px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:80ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer;
+       display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+  .opt:hover{border-color:#b9a88f}
+  .opt.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.12)}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+         padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .badge.rec{background:#cfe3d6;color:#1e6b3a}
+  .opt h3{font-size:14.5px;margin:0}
+  .opt p{font-size:13px;color:#4a4036;margin:0}
+  .opt .note{font-size:12px;color:var(--muted)}
+  .shot{width:100%;border:1px solid var(--line);border-radius:10px;background:#faf8f4}
+  .crop{width:100%;border:1px solid var(--line);border-radius:10px}
+  .pickbar{position:sticky;bottom:0;margin-top:24px;background:#241d16;color:#fff;border-radius:14px;
+    padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .pickbar b{font-size:15px}
+  .pickbar .hint{color:#c9bfb1;font-size:12.5px}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The shorter line — and where “current” should sit</h1>
+  <p class="sub">Same line in all five frames, only the word moves. Rendered from the shipped row
+  composable at 411dp, level 8 of 12.</p>
+
+  <div class="fact">
+    <b>The line, as you asked:</b>
+    <ul>
+      <li>Shortened from the card’s full height to <b>26dp</b>, centred on the card — a marker now, not a bracket.</li>
+      <li>Still 2.5dp wide, still <b>outside</b> the card, still sitting on the border line of the cards above and below.</li>
+      <li>The band’s own colour, so the line, the chip and the word are one mark.</li>
+    </ul>
+  </div>
+
+  <div class="fact">
+    <b>Where the word is allowed to go:</b> not the right side, not beside the level numeral. That leaves
+    the row’s middle — the empty stretch between the band chip and the numbers — so the label takes that
+    space and centres itself in it. Five ways to write it there:
+  </div>
+
+  <h2>Pick one</h2>
+  <p class="lead">Click a card; the bar at the bottom prints your letter.</p>
+  <div class="grid">
+    <div class="opt" data-pick="A">
+      <span class="badge">option</span>
+      <h3>A · the bare word, spaced out</h3>
+      <img class="shot" src="levels-label-2026-11-21/01-caps.png" alt="A: CURRENT in the band colour, no container">
+      <p><b>CURRENT</b> in the band’s colour with wide tracking. No container at all.</p>
+      <p class="note">Quietest of the five; relies entirely on the line and the colour to say “here”.</p>
+    </div>
+    <div class="opt" data-pick="B">
+      <span class="badge">option</span>
+      <h3>B · a soft pill</h3>
+      <img class="shot" src="levels-label-2026-11-21/02-pill.png" alt="B: the word in a soft band-tinted pill">
+      <p>The word in the band’s wash with its ink darkened for 8sp type. Reads as a tag rather than a caption.</p>
+      <p class="note">Most like the band chip it sits next to — same family of shape, same ink.</p>
+    </div>
+    <div class="opt" data-pick="C">
+      <span class="badge">option</span>
+      <h3>C · a dot, then the word</h3>
+      <img class="shot" src="levels-label-2026-11-21/03-dot.png" alt="C: a small dot before the word">
+      <p>A 4dp dot in the band colour, then “current”.</p>
+      <p class="note">Smallest lead-in of the five; a second dot in a row where a dot already meant something.</p>
+    </div>
+    <div class="opt" data-pick="D">
+      <span class="badge rec">recommended</span>
+      <h3>D · a short dash, then the word</h3>
+      <img class="shot" src="levels-label-2026-11-21/04-dash.png" alt="D: a short dash before the word">
+      <p>A 10dp rule in the band colour points back at the line beside the card, then the word.</p>
+      <p class="note">The dash echoes the mark outside the card, so the two halves read as one gesture.</p>
+    </div>
+    <div class="opt" data-pick="E">
+      <span class="badge">option</span>
+      <h3>E · the word ruled on both sides</h3>
+      <img class="shot" src="levels-label-2026-11-21/05-rule.png" alt="E: CURRENT between two hairlines">
+      <p>Hairline, CURRENT, hairline — set like a wide label in a table.</p>
+      <p class="note">Most deliberate, and the widest: it fills the middle instead of floating in it.</p>
+    </div>
+  </div>
+
+  <div class="pickbar" id="bar">
+    <b id="picked">Nothing picked yet</b>
+    <span class="hint">click one card above, then tell me the letter</span>
+  </div>
+
+  <p class="lead" style="margin-top:22px">Frames: <code>evidence/levels-label-2026-11-21/</code>, drawn by
+  <code>CurrentLabelVariantsTest</code>. Nothing is wired to a choice yet: <code>CurrentLabel</code> defaults to
+  <b>NONE</b>, so the phone shows the shorter line with no word until you pick.</p>
+</div>
+<script>
+  document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === el));
+    document.getElementById('picked').textContent = 'Your pick: ' + el.dataset.pick;
+  }));
+</script>
+</body>
+</html>

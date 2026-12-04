@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progression — three middles between minimal and heavy</title>
+<style>
+  :root{
+    --canvas:#FDFCFB; --card:#F4F1ED; --hero:#F3EFEA; --well:#E6DFD6;
+    --rim:#D9CFC3; --hair:#E4DCD1; --ink:#2C2520; --muted:#6B5F55; --primary:#866440;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);padding:28px 32px 44px;
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:12.4px;line-height:1.55;margin:0 0 24px;max-width:1080px}
+  .sub b{color:var(--ink)}
+  .row{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+  .col{width:390px}
+  .head{display:flex;align-items:baseline;gap:9px;margin-bottom:2px}
+  .tag{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--primary)}
+  .name{font-size:13.4px;font-weight:800;letter-spacing:-.1px}
+  .why{font-size:11.4px;line-height:1.55;color:var(--muted);margin:4px 0 12px;min-height:52px}
+  .why b{color:var(--ink);font-weight:700}
+
+  /* the phone */
+  .phone{width:390px;height:788px;background:var(--canvas);border:1px solid var(--hair);
+         border-radius:26px;overflow:hidden;padding:0 22px;display:flex;flex-direction:column;
+         box-shadow:0 1px 2px rgba(60,45,30,.05),0 18px 40px -34px rgba(60,45,30,.75)}
+  .bar{height:54px;display:flex;align-items:center;gap:10px;flex:none}
+  .bar h2{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:0;flex:1}
+  .notnow{font-size:12.4px;color:var(--primary);font-weight:600}
+
+  /* finished */
+  .fin{display:flex;align-items:center;gap:12px}
+  .tick{width:22px;height:22px;border-radius:50%;background:#8664401f;color:var(--primary);
+        display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+  .fin .t{font-size:15px;font-weight:600;letter-spacing:-.1px}
+  .fin .m{font-size:11.6px;color:var(--muted);margin-top:1px}
+
+  /* next */
+  .eyebrow{font-size:9.6px;font-weight:800;letter-spacing:.11em;color:var(--primary);text-transform:uppercase}
+  .nextname{display:flex;align-items:flex-end;gap:10px;margin-top:5px}
+  .nextname .n{font-size:21px;font-weight:600;letter-spacing:-.5px;flex:1;line-height:1.15}
+  .nextname .lv{font-size:15px;color:var(--muted)}
+  .meta{font-size:11.6px;color:var(--muted);margin-top:3px}
+  .desc{font-size:11.8px;line-height:1.55;color:#6B5F55E0;margin-top:11px}
+
+  /* facts — three treatments */
+  .facts-line{font-size:11.4px;color:var(--muted);margin-top:10px}
+  .facts-line b{color:var(--ink);font-weight:600}
+  .facts-two{display:flex;margin-top:13px;border-top:1px solid var(--hair);padding-top:9px}
+  .facts-two>div{flex:1}
+  .facts-two>div+div{border-left:1px solid var(--hair);padding-left:12px}
+  .facts-two .v{font-size:12.6px;font-weight:600}
+  .facts-two .k{font-size:9.2px;letter-spacing:.1em;text-transform:uppercase;color:#8B8178;font-weight:700;margin-top:3px}
+  .facts-two .was{font-size:10.6px;color:var(--muted)}
+
+  /* wheel */
+  .sc{margin-top:22px;display:flex;align-items:baseline}
+  .sc .l{font-size:9.6px;font-weight:800;letter-spacing:.12em;color:var(--muted);flex:1}
+  .sc .c{font-size:10.6px;color:var(--muted)}
+  .wheel{margin-top:24px;height:232px;position:relative}
+  .band{position:absolute;left:0;right:0;top:89px;height:54px}
+  .row-item{position:absolute;left:0;right:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 14px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--primary);flex:none}
+  .row-item .t{font-size:14px}
+  .row-item .lv{margin-left:auto;font-size:11.6px;color:var(--muted)}
+  .r0{top:89px} .r-1{top:35px;opacity:.55} .r1{top:143px;opacity:.5}
+
+  /* option-specific */
+  /* B */
+  .cardB{border:1px solid var(--hair);border-radius:16px;padding:13px 14px;background:#FFFDFB}
+  .cardB.accent{border-color:#86644073;background:#8664400a;margin-top:12px}
+  .cardB+.cardB{margin-top:12px}
+  /* C */
+  .cardC{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:14px}
+  .cardC .toprow{display:flex;align-items:baseline}
+  .cardC .toprow .lv{margin-left:auto;font-size:15px;color:var(--muted)}
+  /* D */
+  .splitD{border-radius:16px;overflow:hidden;margin-top:14px;background:#8664400A}
+  .splitD .bandtop{background:#86644014;padding:10px 14px;display:flex;align-items:baseline}
+  .splitD .bandtop .lv{margin-left:auto;font-size:14.6px;color:var(--muted)}
+  .splitD .body{padding:12px 14px 13px}
+
+  .hair{height:1px;background:#2C252014;margin:18px 0}
+
+  /* cta */
+  .spacer{flex:1}
+  .cta{background:var(--primary);color:#FDFCFB;border-radius:28px;text-align:center;
+       padding:16px 18px;font-size:15px;font-weight:700;letter-spacing:-.1px;flex:none}
+  .decline{text-align:center;font-size:11.4px;color:var(--muted);padding:12px 0 10px;flex:none}
+</style>
+</head>
+<body>
+<h1>Progression — three middles</h1>
+<p class="sub">All three keep the quiet type, the single dot instead of a star, no muscle chips and the short description of what the exercise becomes. They differ in <b>how much structure</b> comes back around that: a hairline frame (B), one soft card for the choice only (C), or no frames at all with the facts folded into one line (D). Same real data in each: Push-Up finished at Lv 6, becoming Barbell Bench Press at Lv 16, 8 · 8 · 8 reps.</p>
+
+<div class="row">
+
+  <!-- B -->
+  <div class="col">
+    <div class="head"><span class="tag">OPTION B</span><span class="name">Hairline cards</span></div>
+    <div class="why">Structure is back, weight is not: two 1 px frames, the choice’s in the accent. The facts sit on <b>one muted line</b> under the description — no columns, no labels.</div>
+    <div class="phone">
+      <div class="bar"><h2>Progression</h2><span class="notnow">Not now</span></div>
+      <div class="cardB">
+        <div class="fin">
+          <div class="tick">✓</div>
+          <div><div class="t">Push-Up</div><div class="m">Lv 6 · 22 · 22 · 22 Reps · Novice</div></div>
+        </div>
+      </div>
+      <div class="cardB accent">
+        <div class="eyebrow">Next · recommended</div>
+        <div class="nextname"><div class="n">Barbell Bench Press</div><div class="lv">Lv 16</div></div>
+        <div class="meta">8 · 8 · 8 Reps · Novice</div>
+        <div class="desc">The bench press is a compound exercise that builds strength and muscle in the chest and triceps.</div>
+        <div class="facts-line"><b>Same muscle</b> · 24 reps, was 66 · <b>harder</b></div>
+      </div>
+      <div class="sc"><span class="l">SCROLL TO COMPARE</span><span class="c">2 of 3</span></div>
+      <div class="wheel">
+        <div class="band" style="background:#2C252009;border-radius:12px"></div>
+        <div class="row-item r-1"><span class="t" style="color:#6B5F55">Incline Dumbbell Press</span><span class="lv">Lv 14</span></div>
+        <div class="row-item r0"><span class="dot"></span><span class="t" style="font-weight:600">Barbell Bench Press</span><span class="lv">Lv 16</span></div>
+        <div class="row-item r1"><span class="t" style="color:#6B5F55">EZ-Bar Bench Press</span><span class="lv">Lv 16</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="cta">↑ Start Barbell Bench Press</div>
+      <div class="decline">Keep this exercise, lock it here</div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <div class="head"><span class="tag">OPTION C</span><span class="name">One soft card</span></div>
+    <div class="why">Only the choice gets a card — a tinted block, no border, level on the eyebrow line. The facts survive as <b>two items</b> along its bottom, no chips, no third column.</div>
+    <div class="phone">
+      <div class="bar"><h2>Progression</h2><span class="notnow">Not now</span></div>
+      <div class="fin">
+        <div class="tick">✓</div>
+        <div><div class="t">Push-Up</div><div class="m">Lv 6 · 22 · 22 · 22 Reps · Novice</div></div>
+      </div>
+      <div class="cardC">
+        <div class="toprow"><span class="eyebrow">Next · recommended</span><span class="lv">Lv 16</span></div>
+        <div class="nextname"><div class="n">Barbell Bench Press</div></div>
+        <div class="meta">8 · 8 · 8 Reps · Novice</div>
+        <div class="desc">The bench press is a compound exercise that builds strength and muscle in the chest and triceps.</div>
+        <div class="facts-two">
+          <div><div class="v">24 reps</div><div class="was">was 66</div><div class="k">Per session</div></div>
+          <div><div class="v">Harder</div><div class="was">same muscle</div><div class="k">Difficulty</div></div>
+        </div>
+      </div>
+      <div class="sc"><span class="l">SCROLL TO COMPARE</span><span class="c">2 of 3</span></div>
+      <div class="wheel">
+        <div class="band" style="border-bottom:2px solid #866440"></div>
+        <div class="row-item r-1"><span class="t" style="color:#6B5F55">Incline Dumbbell Press</span><span class="lv">Lv 14</span></div>
+        <div class="row-item r0"><span class="dot"></span><span class="t" style="font-weight:600">Barbell Bench Press</span><span class="lv">Lv 16</span></div>
+        <div class="row-item r1"><span class="t" style="color:#6B5F55">EZ-Bar Bench Press</span><span class="lv">Lv 16</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="cta">↑ Start Barbell Bench Press</div>
+      <div class="decline">Keep this exercise, lock it here</div>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="col">
+    <div class="head"><span class="tag">OPTION D</span><span class="name">Tinted header band</span></div>
+    <div class="why">Colour instead of lines: the choice opens on a soft accent band carrying its eyebrow and level, the body stays on the page. Facts stay <b>one sentence</b>; the wheel is plain.</div>
+    <div class="phone">
+      <div class="bar"><h2>Progression</h2><span class="notnow">Not now</span></div>
+      <div class="fin">
+        <div class="tick">✓</div>
+        <div><div class="t">Push-Up</div><div class="m">Lv 6 · 22 · 22 · 22 Reps · Novice</div></div>
+      </div>
+      <div class="splitD">
+        <div class="bandtop"><span class="eyebrow">Next · recommended</span><span class="lv">Lv 16</span></div>
+        <div class="body">
+          <div class="nextname"><div class="n">Barbell Bench Press</div></div>
+          <div class="meta">8 · 8 · 8 Reps · Novice</div>
+          <div class="desc">The bench press is a compound exercise that builds strength and muscle in the chest and triceps. When many people think of listing, it is the first exercise that comes to mind.</div>
+          <div class="facts-line"><b>Same muscle</b> · 24 reps, was 66 · <b>harder</b></div>
+        </div>
+      </div>
+      <div class="sc"><span class="l">SCROLL TO COMPARE</span><span class="c">2 of 3</span></div>
+      <div class="wheel">
+        <div class="band" style="background:#2C252009;border-radius:12px"></div>
+        <div class="row-item r-1"><span class="t" style="color:#6B5F55">Incline Dumbbell Press</span></div>
+        <div class="row-item r0"><span class="dot"></span><span class="t" style="font-weight:600">Barbell Bench Press</span></div>
+        <div class="row-item r1"><span class="t" style="color:#6B5F55">EZ-Bar Bench Press</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="cta">↑ Start Barbell Bench Press</div>
+      <div class="decline">Keep this exercise, lock it here</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

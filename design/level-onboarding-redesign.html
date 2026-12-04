@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level onboarding redesign</title>
+<style>
+@font-face {
+  font-family: "Manrope";
+  src: url("level-onboarding-redesign/manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: block;
+}
+@property --n { syntax: "<integer>"; initial-value: 25; inherits: true; }
+
+:root {
+  /* Warm Beige, sampled from the 1080x2340 captures in repio.grafizum.com/public/assets/screens/beige */
+  --canvas: #FDFCFB;
+  --card: #F3F0EB;
+  --well: #E6DFD6;
+  --rim: #DCD2C6;
+  --ink: #322C28;
+  --muted: #6E6156;
+  --faint: #A99C8F;
+  --primary: #866440;
+  --primary-tint: rgba(134,100,64,.10);
+  --primary-soft: rgba(134,100,64,.22);
+  /* STRENGTH_TIERS, WorkoutComponents.kt */
+  --t0: #8A97A6; --t1: #3FA36B; --t2: #3B82D6; --t3: #8E5BD0; --t4: #D4A21A;
+  --page: #E8E3DB;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Manrope", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- page chrome ---------------- */
+.doc-head { max-width: 1180px; padding: 40px 32px 8px; }
+.doc-head h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.4px; margin: 0 0 8px; }
+.doc-head p { margin: 0 0 6px; max-width: 72ch; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.controls { display: flex; gap: 12px; align-items: center; padding: 18px 32px 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: #DCD5CB; border-radius: 12px; padding: 3px; }
+.seg button {
+  font: inherit; font-size: 14px; font-weight: 700; border: 0; background: transparent; color: var(--muted);
+  padding: 8px 16px; border-radius: 9px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--canvas); color: var(--ink); box-shadow: 0 1px 2px rgba(50,44,40,.12); }
+.btn-ghost {
+  font: inherit; font-size: 14px; font-weight: 700; border: 1px solid #CFC6BA; background: transparent; color: var(--primary);
+  padding: 8px 14px; border-radius: 12px; cursor: pointer;
+}
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.strip-wrap { overflow-x: auto; padding: 18px 32px 40px; }
+.strip { display: grid; grid-template-columns: repeat(7, 360px); gap: 28px; width: max-content; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------------- phone frame ---------------- */
+.phone {
+  position: relative; width: 360px; height: 780px; border-radius: 34px; overflow: hidden;
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px rgba(50,44,40,.10), 0 24px 48px -24px rgba(50,44,40,.28);
+  cursor: pointer;
+}
+.phone .before-img { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+body.show-before .phone .before-img { display: block; }
+body.show-before .phone .after { visibility: hidden; }
+.after { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 0 20px; }
+.sbar { height: 30px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink); padding: 4px 4px 0; }
+.sbar i { display: inline-block; width: 22px; height: 11px; border-radius: 4px; background: var(--ink); opacity: .8; }
+.toprow { height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
+.toprow span:last-child { padding: 8px 4px; }
+.stage { height: 410px; position: relative; display: flex; flex-direction: column; justify-content: center; }
+.title { margin: 18px 0 0; text-align: center; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.2px; color: var(--ink); }
+.sub { margin: 8px 4px 0; text-align: center; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--muted); }
+.spacer { flex: 1; }
+.dots { display: flex; gap: 6px; justify-content: center; padding-bottom: 14px; }
+.dots b { width: 6px; height: 6px; border-radius: 50%; background: var(--primary-soft); }
+.dots b.on { width: 18px; border-radius: 3px; background: var(--primary); }
+.nav { height: 64px; display: flex; align-items: flex-start; justify-content: space-between; }
+.nav .back { font-size: 14px; font-weight: 700; color: var(--primary); padding: 12px 4px; }
+.nav .next { background: var(--primary); color: #fff; font-size: 14px; font-weight: 700; height: 44px; padding: 0 22px; border-radius: 12px; display: flex; align-items: center; }
+
+/* ---------------- app components (built from the real ones) ---------------- */
+svg.i { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.card { background: var(--card); border: 1px solid var(--rim); border-radius: 20px; padding: 14px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px;
+  border: 1.5px solid var(--primary); border-radius: 12px; color: var(--primary); font-weight: 700; font-size: 15px; white-space: nowrap;
+  background: transparent;
+}
+.pill .bar { width: 1px; height: 15px; background: var(--primary); opacity: .55; }
+.pill.solid { background: var(--primary-tint); }
+.pill.muted { border-color: var(--rim); color: var(--muted); }
+.pill.muted .bar { background: var(--muted); }
+.lockchip {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px;
+  border: 1px solid var(--rim); border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;
+}
+.lockchip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.well { background: var(--well); border: 1px solid #D8CEC2; border-radius: 16px; padding: 12px 14px; }
+.musclechip { display: inline-block; font-size: 12px; font-weight: 600; color: #C2453E; background: #F6DEDB; border-radius: 8px; padding: 3px 8px; }
+.rowx { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; }
+.check { width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #fff; display: inline-grid; place-items: center; font-size: 12px; flex: none; }
+.check svg.i { stroke-width: 3; }
+
+/* cue tags: the coach's annotations, deliberately NOT app chrome */
+.cue {
+  position: absolute; display: inline-flex; align-items: center; gap: 5px;
+  background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+  padding: 6px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(134,100,64,.8);
+}
+.cue::after { content: ""; position: absolute; width: 8px; height: 8px; background: var(--primary); transform: rotate(45deg); }
+.cue.down::after { bottom: -3px; left: 18px; }
+.cue.up::after { top: -3px; left: 18px; }
+.cue.up.r::after { left: auto; right: 18px; }
+.cue.nopoint::after { display: none; }
+.cue.inline { position: static; }
+
+/* ---------------- motion ---------------- */
+/* Base styles ARE the end state; every animation runs FROM an earlier state with fill-mode both,
+   so reduced motion (animation: none) simply shows the finished picture. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(134,100,64,.55); } 100% { box-shadow: 0 0 0 12px rgba(134,100,64,0); } }
+@keyframes draw { from { stroke-dashoffset: var(--len, 200); } to { stroke-dashoffset: 0; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes count { from { --n: 0; } to { --n: 25; } }
+@keyframes knob { from { transform: translateX(18px); background: #fff; } }
+@keyframes trackOn { from { background: var(--primary); border-color: var(--primary); } }
+@keyframes ungrey { from { opacity: .4; filter: grayscale(1); } }
+@keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes lift { from { transform: translateY(18px); opacity: 0; } }
+
+.play .a { animation-duration: .7s; animation-timing-function: var(--ease); animation-fill-mode: both; }
+.play .a-rise { animation-name: rise; }
+.play .a-pop { animation-name: pop; animation-duration: .5s; }
+.play .a-fade { animation-name: fade; }
+.play .a-ring { animation-name: ring; animation-duration: 1.1s; animation-iteration-count: 2; animation-timing-function: ease-out; }
+.play .a-draw { animation-name: draw; animation-duration: .9s; }
+.play .a-fill { animation-name: fill; animation-duration: 1s; transform-origin: left; }
+.play .a-count { animation-name: count; animation-duration: 1s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+.play .a-out { animation-name: fadeout; animation-duration: .35s; }
+.play .a-lift { animation-name: lift; }
+.play .a-ungrey { animation-name: ungrey; animation-duration: .6s; }
+.play .a-wiggle { animation-name: wiggle; animation-duration: .5s; animation-iteration-count: 2; animation-timing-function: ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone *, .phone *::after { animation: none !important; }
+}
+.no-motion .phone *, .no-motion .phone *::after { animation: none !important; }
+
+/* ---------------- screen-specific ---------------- */
+/* 1 */
+.s1-ghost { position: absolute; left: 50%; margin-left: 0; height: 56px; border-radius: 18px; background: var(--card); border: 1px solid var(--rim); display: flex; align-items: flex-start; padding: 5px 14px; font-size: 11.5px; font-weight: 700; color: var(--muted); gap: 8px; }
+.s1-ghost .pill { height: 22px; font-size: 11px; padding: 0 8px; border-width: 1px; border-radius: 8px; gap: 5px; }
+.s1-ghost .pill .bar { height: 10px; }
+.s1-name { font-size: 21px; font-weight: 700; letter-spacing: -0.2px; margin: 8px 0 12px; }
+.setdots { display: flex; gap: 5px; justify-content: flex-end; }
+.setdots b { width: 8px; height: 8px; border-radius: 50%; background: #CEC4B8; }
+.setdots b.on { width: 20px; border-radius: 4px; background: var(--primary); }
+.bigreps { font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+.bigreps small { font-size: 17px; font-weight: 600; letter-spacing: 0; margin-left: 2px; }
+.eyebrow { font-size: 11.5px; font-weight: 700; color: var(--primary); letter-spacing: .6px; }
+
+/* 2 */
+.tier { position: relative; height: 54px; border-radius: 14px; border: 1.5px solid; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.tier .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tier .nm { font-size: 16px; font-weight: 700; line-height: 1.15; }
+.tier .rg { font-size: 12px; font-weight: 500; color: var(--muted); }
+.mark { font-size: 11.5px; font-weight: 700; color: var(--primary); background: #EAE0D3; border: 1px solid #CDB89F; border-radius: 999px; padding: 2px 9px; }
+
+/* 3 */
+.stair { display: flex; align-items: center; gap: 8px; height: 42px; }
+.roman { width: 44px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--muted); border: 1px solid var(--rim); background: var(--card); flex: none; }
+.roman.cur { background: var(--primary); color: #fff; border-color: var(--primary); }
+.rep { position: relative; width: 42px; height: 34px; border-radius: 10px; background: var(--card); border: 1px solid var(--rim); display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--ink); flex: none; }
+.rep.new { background: var(--primary-tint); border: 1.5px solid var(--primary); color: var(--primary); }
+.rep.new::before { content: "+1"; position: absolute; top: -9px; right: -8px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 4px; border-radius: 6px; line-height: 1; }
+.stair.dim .rep, .stair.dim .roman { opacity: .45; }
+.stair.cur .rep { background: #fff; }
+.stair.cur .rep.new { background: var(--primary-tint); }
+.nexttag { font-size: 12px; font-weight: 800; color: var(--primary); margin-left: 2px; }
+
+/* 4 */
+.setbox { flex: 1; height: 40px; border-radius: 12px; background: var(--well); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; font-weight: 700; }
+.delta { font-size: 12px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 8px; padding: 4px 7px; }
+
+/* 5 */
+.done-token { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--canvas); border: 1px dashed #CDBFAF; border-radius: 999px; padding: 4px 10px 4px 5px; }
+.swap { position: relative; display: inline-grid; }
+.swap > * { grid-area: 1 / 1; }
+.outcome { font-size: 12.5px; font-weight: 700; }
+
+/* 6 */
+.switch { width: 48px; height: 28px; border-radius: 14px; border: 2px solid #9C9086; background: var(--well); position: relative; flex: none; }
+.switch i { position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: #8B7F75; }
+.play .switch { animation: trackOn .45s var(--ease) 1.1s both; }
+.play .switch i { animation: knob .45s var(--ease) 1.1s both; }
+.field { display: flex; align-items: center; height: 44px; border: 1px solid var(--rim); border-radius: 12px; padding: 0 14px; background: var(--canvas); }
+.field label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.field .v { margin-left: auto; font-size: 16px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 4px; }
+.field.focus { border: 2px solid var(--primary); }
+.caret { display: inline-block; width: 2px; height: 18px; background: var(--primary); animation: blink 1s steps(1) infinite; }
+
+/* 7 */
+.ex { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+.ex .n { font-size: 13.5px; font-weight: 700; }
+.ex .l { font-size: 12px; font-weight: 600; color: var(--muted); }
+.track { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--well); overflow: hidden; }
+.track b { display: block; height: 100%; border-radius: 4px; }
+.rankbadge { width: 54px; height: 54px; border-radius: 14px; background: var(--well); display: grid; place-items: center; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 30px; color: var(--primary); flex: none; }
+.lvl { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.1; }
+.lvl .num::after { counter-reset: n var(--n); content: counter(n); }
+.ranks { display: flex; gap: 4px; justify-content: center; }
+.ranks b { min-width: 30px; height: 24px; padding: 0 5px; border-radius: 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; color: var(--faint); background: var(--card); border: 1px solid var(--rim); }
+.ranks b.on { color: #fff; background: var(--primary); border-color: var(--primary); }
+
+/* ---------------- notes ---------------- */
+.note { background: rgba(253,252,251,.65); border-radius: 16px; padding: 14px 16px; font-size: 13px; line-height: 1.5; color: var(--ink); }
+.note h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
+.note p { margin: 0 0 8px; }
+.note p:last-child { margin-bottom: 0; }
+.note code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 11.5px; background: #EDE6DC; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.note .k { font-weight: 700; color: var(--primary); }
+.note table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 4px 0 8px; }
+.note td { padding: 3px 4px; vertical-align: top; border-top: 1px solid #E2DACF; }
+.note td:first-child { color: var(--muted); width: 26px; font-weight: 700; }
+
+.global { max-width: 1180px; margin: 0 32px 56px; background: rgba(253,252,251,.7); border-radius: 20px; padding: 22px 26px; font-size: 14px; line-height: 1.6; }
+.global h2 { margin: 0 0 10px; font-size: 18px; font-weight: 800; }
+.global ul { margin: 0; padding-left: 20px; }
+.global li { margin-bottom: 6px; max-width: 95ch; }
+.global code { font-family: ui-monospace, monospace; font-size: 12.5px; background: #EDE6DC; padding: 1px 4px; border-radius: 4px; }
+
+@media (max-width: 768px) {
+  .doc-head, .controls { padding-left: 16px; padding-right: 16px; }
+  .strip-wrap { padding-left: 16px; padding-right: 16px; }
+  .global { margin: 0 16px 40px; padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="lockopen" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="equals" viewBox="0 0 24 24"><path d="M6 9h12M6 15h12"/></symbol>
+</svg>
+
+<header class="doc-head">
+  <h1>Level onboarding, redesigned</h1>
+  <p>The seven swipe pages of <code>OnboardingPagerScreen</code>, rebuilt so the picture carries the idea. Each page shows one real moment of the app at near real size (the level card, the Levels sheet's tier rows, the Roman stage rows, the Level lock chip, the Level system switch, the Home Overall Level card) plus one cue: an arrow, a before/after or a highlighted number.</p>
+  <p>Click a phone to replay its animation. The frame (counter, Skip, dots, Back/Next) is unchanged.</p>
+</header>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Show">
+    <button id="bAfter" aria-pressed="true">Redesign</button>
+    <button id="bBefore" aria-pressed="false">Current</button>
+  </div>
+  <button class="btn-ghost" id="replay">Replay all</button>
+  <span class="hint">Animations are skipped when the system asks for reduced motion.</span>
+</div>
+
+<div class="strip-wrap">
+<div class="strip" id="strip">
+
+<!-- ======================= 1 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 1 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/01-train-at-your-level.png" alt="Current page 1: a small workout card in a large empty frame, titled Train at your level">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>1 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div style="position:relative;height:338px">
+        <!-- other exercises, each with its own level -->
+        <div class="s1-ghost a a-fade" style="top:0;width:272px;margin-left:-136px;animation-delay:.05s"><span>Plank</span><span class="grow"></span><span class="pill">Level 3<span class="bar"></span>II</span></div>
+        <div class="s1-ghost a a-fade" style="top:22px;width:296px;margin-left:-148px;animation-delay:.12s"><span>Dumbbell Floor Press</span><span class="grow"></span><span class="pill">Level 29<span class="bar"></span>I</span></div>
+        <div class="card a a-rise" style="position:absolute;top:46px;left:0;right:0;box-shadow:0 10px 24px -16px rgba(50,44,40,.35);animation-delay:.2s">
+          <div class="rowx"><span class="musclechip">Chest</span><span style="font-size:12.5px;color:var(--muted)">Pectorals</span></div>
+          <div class="s1-name">Dumbbell Pullover</div>
+          <div class="rowx" style="margin-bottom:42px">
+            <span class="pill a a-ring" style="animation-delay:.9s">Level 7<span class="bar"></span>VII</span>
+            <span class="grow"></span>
+            <svg class="i" style="color:var(--primary);font-size:18px"><use href="#pencil"/></svg>
+            <span class="lockchip"><svg class="i"><use href="#lockopen"/></svg>Level lock</span>
+          </div>
+          <div class="well" style="display:flex;align-items:flex-end;outline:2px solid var(--primary);outline-offset:3px">
+            <div>
+              <div class="eyebrow">SET 1 OF 3</div>
+              <div class="bigreps" style="margin-top:4px">10<small>Reps</small></div>
+            </div>
+            <span class="grow"></span>
+            <div style="text-align:right">
+              <div class="setdots"><b class="on"></b><b></b><b></b></div>
+              <div style="font-size:16px;font-weight:800;color:var(--primary);margin-top:8px">10 kg</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">10 / 10 / 10 Reps</div>
+            </div>
+          </div>
+        </div>
+        <span class="cue up a a-pop" style="left:16px;top:170px;animation-delay:.8s">Your level</span>
+        <span class="cue up r a a-pop" style="right:10px;top:310px;animation-delay:1.9s">Picked for you</span>
+      </div>
+    </div>
+    <h2 class="title">Every exercise has a level</h2>
+    <p class="sub">It picks the weight and reps for every set.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b class="on"></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="nav"><span></span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>1 · The level card, with what it controls</h3>
+  <p><span class="k">Picture:</span> the real <code>LevelPrescriptionCard</code> (pill "Level 7 | VII", pencil, Level lock chip, SET 1 OF 3 well) at 1:1, with two other exercises fanned behind it at their own levels. Cues: "Your level" under the pill, the well outlined and tagged "Picked for you".</p>
+  <p><span class="k">Motion:</span> cards rise, the pill pulses twice, then the well's tag pops.</p>
+  <p><span class="k">Code:</span> <code>SnapshotWorkoutCard</code> becomes a full-size card. Drop the invented <code>StageDots(3, 8)</code> row and the "Start training" bar: the real level card has neither. Reuse <code>adjust_levels_n</code>, <code>level_lock_short</code>, <code>set_progress_format</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_welcome_title</code> / <code>…_body</code> (new values)</td></tr>
+    <tr><td>en</td><td>Every exercise has a level / It picks the weight and reps for every set.</td></tr>
+    <tr><td>de</td><td>Jede Übung hat ein Level / Es wählt Gewicht und Wiederholungen jedes Satzes.</td></tr>
+    <tr><td>it</td><td>Ogni esercizio ha un livello / Sceglie peso e ripetizioni di ogni serie.</td></tr>
+    <tr><td></td><td>new <code>onboarding_cue_your_level</code>, <code>onboarding_cue_picked_for_you</code></td></tr>
+    <tr><td>en</td><td>Your level · Picked for you</td></tr>
+    <tr><td>de</td><td>Dein Level · Für dich gewählt</td></tr>
+    <tr><td>it</td><td>Il tuo livello · Scelti per te</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none (Icons Edit, LockOpen).</p>
+</div>
+</div>
+
+<!-- ======================= 2 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 2 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/02-five-strength-bands.png" alt="Current page 2: five small grey bars, titled Five strength bands">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>2 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div style="font-size:13px;font-weight:700;margin:0 0 10px 30px;color:var(--muted)" class="a a-fade">Levels — Dumbbell Floor Press</div>
+      <div style="position:relative;padding-left:30px">
+        <svg width="22" height="318" viewBox="0 0 22 318" style="position:absolute;left:0;top:0" aria-hidden="true">
+          <defs><linearGradient id="sp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8A97A6"/><stop offset=".25" stop-color="#3FA36B"/><stop offset=".5" stop-color="#3B82D6"/><stop offset=".75" stop-color="#8E5BD0"/><stop offset="1" stop-color="#D4A21A"/></linearGradient></defs>
+          <path class="a a-draw" style="--len:310;stroke-dasharray:310;animation-delay:.1s;animation-duration:1.6s" d="M11 312 V 8" stroke="url(#sp)" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path class="a a-fade" style="animation-delay:1.5s" d="M4 14 L11 5 L18 14" stroke="#D4A21A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div class="tier a a-rise" style="border-color:rgba(212,162,26,.6);background:rgba(212,162,26,.08);animation-delay:1.3s"><span class="dot" style="background:var(--t4)"></span><div class="grow"><div class="nm" style="color:#B8890F">Elite</div><div class="rg">Level 31 · 37 kg each</div></div><span class="mark">max</span></div>
+          <div class="tier a a-rise" style="border-color:rgba(142,91,208,.55);background:rgba(142,91,208,.07);animation-delay:1.05s"><span class="dot" style="background:var(--t3)"></span><div class="grow"><div class="nm" style="color:var(--t3)">Advanced</div><div class="rg">Levels 28–30 · 31–35 kg each</div></div></div>
+          <div class="tier a a-rise" style="border-color:rgba(59,130,214,.5);background:rgba(59,130,214,.06);animation-delay:.8s"><span class="dot" style="background:var(--t2)"></span><div class="grow"><div class="nm" style="color:var(--t2)">Intermediate</div><div class="rg">Levels 21–27 · 24–30 kg each</div></div></div>
+          <div class="tier a a-rise" style="border-color:rgba(63,163,107,.5);background:rgba(63,163,107,.06);animation-delay:.55s"><span class="dot" style="background:var(--t1)"></span><div class="grow"><div class="nm" style="color:#2F8F59">Novice</div><div class="rg">Levels 14–20 · 17–23 kg each</div></div></div>
+          <div class="tier a a-rise" style="border-color:rgba(138,151,166,.6);background:rgba(138,151,166,.08);animation-delay:.3s"><span class="dot" style="background:var(--t0)"></span><div class="grow"><div class="nm" style="color:#6F7C8B">Beginner</div><div class="rg">Levels 1–13 · 4–16 kg each</div></div><span class="pill solid a a-pop" style="height:30px;font-size:13.5px;animation-delay:1.9s">Level 5</span></div>
+        </div>
+        <span class="cue up r a a-pop" style="right:4px;top:326px;animation-delay:2.1s">You are here</span>
+      </div>
+    </div>
+    <h2 class="title">Five bands, Beginner to Elite</h2>
+    <p class="sub">The colour shows how strong a level is.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>2 · The Levels sheet's tier rows, as a climb</h3>
+  <p><span class="k">Picture:</span> the five collapsed tier headers from <code>LevelDetailsDialog</code> (dot, coloured name, level and load range), stacked Elite on top so "up" means stronger, a spine in the tier colours, "max" on Elite, and the user's "Level 5" pill in Beginner. Ranges are the real Dumbbell Floor Press ladder from <code>levels.png</code>.</p>
+  <p><span class="k">Motion:</span> the spine draws upward and the rows rise Beginner → Elite with it; then the pill and its tag pop.</p>
+  <p><span class="k">Code:</span> replace <code>SnapshotScale</code>. Read <code>STRENGTH_TIERS</code> and <code>strength_tier_*</code>; reuse <code>level_tier_range</code>, <code>level_max</code>. The sheet lists Beginner first; the onboarding reverses the order on purpose.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_tiers_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Five bands, Beginner to Elite / The colour shows how strong a level is.</td></tr>
+    <tr><td>de</td><td>Von Anfänger bis Elite / Die Farbe zeigt, wie stark ein Level ist.</td></tr>
+    <tr><td>it</td><td>Da Principiante a Elite / Il colore mostra quanto è forte un livello.</td></tr>
+    <tr><td></td><td>new <code>onboarding_cue_you_are_here</code>: You are here · Du bist hier · Sei qui</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none.</p>
+</div>
+</div>
+
+<!-- ======================= 3 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 3 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/03-a-level-is-made-of-steps.png" alt="Current page 3: three small Roman numeral boxes, titled A level is made of steps">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>3 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="rowx a a-fade" style="margin-bottom:22px">
+        <span class="pill">Level 7</span>
+        <span style="font-size:17px;font-weight:800;color:var(--primary)">10 kg</span>
+        <span class="grow"></span>
+        <span style="font-size:12.5px;font-weight:600;color:var(--muted)">3 sets</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="stair dim a a-rise" style="padding-left:72px;animation-delay:2.1s"><span class="roman">XIII</span><span class="rep">12</span><span class="rep">12</span><span class="rep">12</span></div>
+        <div class="a a-fade" style="padding-left:88px;height:12px;color:var(--faint);font-weight:800;font-size:16px;line-height:10px;animation-delay:2s">⋮</div>
+        <div class="stair dim a a-rise" style="padding-left:54px;animation-delay:1.7s"><span class="roman">IV</span><span class="rep">9</span><span class="rep">9</span><span class="rep new">9</span></div>
+        <div class="stair cur a a-rise" style="padding-left:36px;animation-delay:1.2s"><span class="roman cur">III</span><span class="rep">9</span><span class="rep new a a-pop" style="animation-delay:1.5s">9</span><span class="rep">8</span><span class="nexttag">next</span></div>
+        <div class="stair a a-rise" style="padding-left:18px;animation-delay:.7s"><span class="roman">II</span><span class="rep new a a-pop" style="animation-delay:1s">9</span><span class="rep">8</span><span class="rep">8</span><span class="check"><svg class="i"><use href="#check"/></svg></span></div>
+        <div class="stair a a-rise" style="animation-delay:.3s"><span class="roman">I</span><span class="rep">8</span><span class="rep">8</span><span class="rep">8</span><span class="check"><svg class="i"><use href="#check"/></svg></span></div>
+      </div>
+      <div style="margin-top:20px"><span class="cue inline nopoint a a-pop" style="animation-delay:2.4s">+1 rep each step</span></div>
+    </div>
+    <h2 class="title">One step, one more rep</h2>
+    <p class="sub">Hit all your sets and the next step adds one rep.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>3 · The Roman stages, as a staircase</h3>
+  <p><span class="k">Picture:</span> one level at one weight (Level 7 · 10 kg), its stage rows climbing like stairs: I 8/8/8 ✓, II 9/8/8 ✓, III 9/9/8 (next), IV 9/9/9, then XIII 12/12/12. The rep each step adds is outlined with "+1". Same shape as the engine's pattern (<code>levelUp</code>: I [8,8,8] → II [9,8,8] …).</p>
+  <p><span class="k">Motion:</span> rows rise from I upward; each new rep pops as its row lands.</p>
+  <p><span class="k">Code:</span> replace <code>SnapshotSteps</code> (its "I — III" range blocks are the editor's grouping, not what a step is). Build the rows from <code>ProgressionEngine.prescribedReps</code> of a fixed demo entry so the numbers cannot drift from the engine. Reuse <code>adjust_levels_n</code>, <code>progression_load_kg</code>/<code>_lb</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_steps_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>One step, one more rep / Hit all your sets and the next step adds one rep.</td></tr>
+    <tr><td>de</td><td>Jede Stufe, eine Wdh. mehr / Schaffst du alle Sätze, bringt die nächste Stufe eine Wiederholung mehr.</td></tr>
+    <tr><td>it</td><td>Ogni stadio, una ripetizione in più / Completa tutte le serie e lo stadio dopo aggiunge una ripetizione.</td></tr>
+    <tr><td></td><td>new <code>onboarding_cue_plus_one_rep</code>, <code>onboarding_cue_next</code>, <code>onboarding_sets_n</code> (%1$d)</td></tr>
+    <tr><td>en</td><td>+1 rep each step · next · %1$d sets</td></tr>
+    <tr><td>de</td><td>+1 Wdh. pro Stufe · als Nächstes · %1$d Sätze</td></tr>
+    <tr><td>it</td><td>+1 rip. per stadio · prossimo · %1$d serie</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none.</p>
+</div>
+</div>
+
+<!-- ======================= 4 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 4 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/04-finish-the-steps-move-up.png" alt="Current page 4: Level 5, an arrow, Level 6, titled Finish the steps, move up">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>4 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="card a a-rise" style="animation-delay:.1s">
+        <div class="rowx" style="margin-bottom:12px"><span class="pill">Level 7<span class="bar"></span>XIII</span><span class="grow"></span><span style="font-size:16px;font-weight:800;color:var(--primary)">10 kg</span></div>
+        <div class="rowx" style="gap:8px">
+          <span class="setbox">12 <span class="check a a-pop" style="animation-delay:.6s"><svg class="i"><use href="#check"/></svg></span></span>
+          <span class="setbox">12 <span class="check a a-pop" style="animation-delay:.85s"><svg class="i"><use href="#check"/></svg></span></span>
+          <span class="setbox">12 <span class="check a a-pop" style="animation-delay:1.1s"><svg class="i"><use href="#check"/></svg></span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;height:78px">
+        <svg width="20" height="54" viewBox="0 0 20 54" aria-hidden="true"><path class="a a-draw" style="--len:50;stroke-dasharray:50;animation-delay:1.35s;animation-duration:.5s" d="M10 3 V 50" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/><path class="a a-fade" style="animation-delay:1.75s" d="M3 43 L10 51 L17 43" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="cue inline nopoint a a-pop" style="animation-delay:1.6s"><svg class="i"><use href="#up"/></svg>level up</span>
+      </div>
+      <div class="card a a-lift" style="border:2px solid var(--primary);background:#fff;box-shadow:0 14px 28px -18px rgba(134,100,64,.6);animation-delay:1.9s">
+        <div class="rowx" style="margin-bottom:12px"><span class="pill solid">Level 8<span class="bar"></span>I</span><span class="grow"></span><span class="delta a a-pop" style="animation-delay:2.5s">+2 kg</span><span style="font-size:20px;font-weight:800;color:var(--primary)">12 kg</span></div>
+        <div class="rowx" style="gap:8px">
+          <span class="setbox">8</span><span class="setbox">8</span><span class="setbox">8</span>
+        </div>
+      </div>
+    </div>
+    <h2 class="title">Last step? Weight goes up</h2>
+    <p class="sub">You move up a level and the reps start low again.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>4 · Before and after the last step</h3>
+  <p><span class="k">Picture:</span> Level 7 at its last stage XIII, 12/12/12 at 10 kg, all three sets ticked; an arrow tagged "level up"; then the raised Level 8 · I card, 8/8/8 at 12 kg with "+2 kg". That is <code>levelUp</code>'s top-stage branch.</p>
+  <p><span class="k">Motion:</span> one tick per set, the arrow drops, the new card lifts in, "+2 kg" pops.</p>
+  <p><span class="k">Code:</span> replace <code>SnapshotProgression</code>. Reuse <code>level_details_auto_arrow</code> ("level up") and the check style of <code>LevelAutoAdvanceBlock</code>. Format the delta through <code>progression_load_kg</code>/<code>_lb</code> so pound users see "+5 lb".</p>
+  <table>
+    <tr><td></td><td><code>onboarding_progression_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Last step? Weight goes up / You move up a level and the reps start low again.</td></tr>
+    <tr><td>de</td><td>Letzte Stufe? Mehr Gewicht / Du steigst ein Level auf, die Wiederholungen beginnen wieder niedrig.</td></tr>
+    <tr><td>it</td><td>Ultimo stadio? Più peso / Sali di livello e le ripetizioni ripartono dal basso.</td></tr>
+    <tr><td></td><td>new <code>onboarding_cue_load_delta</code> = "+%1$s" (same in all three)</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none (Icons Check, ArrowUpward).</p>
+</div>
+</div>
+
+<!-- ======================= 5 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 5 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/05-pin-a-level-you-like.png" alt="Current page 5: two tiny unlocked and locked cards, titled Pin a level you like">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>5 of 7</span><span>Skip</span></div>
+    <div class="stage" style="gap:16px">
+      <div class="card a a-rise" style="animation-delay:.1s">
+        <div class="rowx"><span class="pill">Level 7<span class="bar"></span>XIII</span><span class="grow"></span><span class="lockchip"><svg class="i"><use href="#lockopen"/></svg>Level lock</span></div>
+        <div style="display:flex;justify-content:center;margin:14px 0 12px"><span class="done-token a a-fade" style="animation-delay:.7s"><span class="check"><svg class="i"><use href="#check"/></svg></span>Workout done</span></div>
+        <div class="rowx">
+          <svg class="i a a-pop" style="color:var(--primary);font-size:22px;stroke-width:2.4;animation-delay:1.4s"><use href="#up"/></svg>
+          <span class="swap">
+            <span class="pill muted a a-out" style="animation-delay:1.2s;opacity:0">Level 7<span class="bar"></span>XIII</span>
+            <span class="pill solid a a-pop" style="animation-delay:1.3s">Level 8<span class="bar"></span>I</span>
+          </span>
+          <span class="grow"></span>
+          <span class="outcome" style="color:var(--primary)">moves up</span>
+        </div>
+      </div>
+      <div class="card a a-rise" style="animation-delay:.25s">
+        <div class="rowx"><span class="pill">Level 7<span class="bar"></span>XIII</span><span class="grow"></span><span class="lockchip on"><svg class="i a a-wiggle" style="animation-delay:1.6s"><use href="#lock"/></svg>Locked</span></div>
+        <div style="display:flex;justify-content:center;margin:14px 0 12px"><span class="done-token a a-fade" style="animation-delay:.7s"><span class="check"><svg class="i"><use href="#check"/></svg></span>Workout done</span></div>
+        <div class="rowx">
+          <svg class="i" style="color:var(--muted);font-size:22px;stroke-width:2.4"><use href="#equals"/></svg>
+          <span class="pill">Level 7<span class="bar"></span>XIII</span>
+          <span class="grow"></span>
+          <span class="outcome" style="color:var(--muted)">stays</span>
+        </div>
+      </div>
+    </div>
+    <h2 class="title">Lock a level in place</h2>
+    <p class="sub">A locked exercise stays on its level.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b></b><b class="on"></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>5 · Same workout, two outcomes</h3>
+  <p><span class="k">Picture:</span> two copies of the card header at Level 7 · XIII. Top: the real "Level lock" chip (open padlock); after "Workout done" it reads Level 8 · I. Bottom: the chip in its "Locked" state; after the same workout it still reads Level 7 · XIII. The chip shown is the control the user will tap.</p>
+  <p><span class="k">Motion:</span> "Workout done" lands in both lanes at once; the top pill swaps to Level 8, the bottom padlock wiggles.</p>
+  <p><span class="k">Code:</span> replace <code>SnapshotLocked</code>; use the chip's own <code>level_lock_short</code> / <code>level_locked_short</code> and retire <code>onboarding_locked</code> / <code>onboarding_unlocked</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_lock_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Lock a level in place / A locked exercise stays on its level.</td></tr>
+    <tr><td>de</td><td>Ein Level festhalten / Eine gesperrte Übung bleibt auf ihrem Level.</td></tr>
+    <tr><td>it</td><td>Blocca un livello / Un esercizio bloccato resta al suo livello.</td></tr>
+    <tr><td></td><td>new <code>onboarding_cue_workout_done</code>, <code>onboarding_cue_moves_up</code>, <code>onboarding_cue_stays</code></td></tr>
+    <tr><td>en</td><td>Workout done · moves up · stays</td></tr>
+    <tr><td>de</td><td>Training fertig · steigt auf · bleibt</td></tr>
+    <tr><td>it</td><td>Allenamento finito · sale · resta</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none (Icons Lock, LockOpen, Check, ArrowUpward; "=" as text).</p>
+</div>
+</div>
+
+<!-- ======================= 6 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 6 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/06-or-write-it-yourself.png" alt="Current page 6: three plain fields, titled Or write it yourself">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>6 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div style="position:relative">
+        <div class="card a a-rise" style="display:flex;align-items:center;gap:12px;animation-delay:.1s">
+          <span style="width:38px;height:38px;border-radius:11px;background:var(--well);display:grid;place-items:center;color:var(--primary);font-size:20px;flex:none"><svg class="i"><use href="#tune"/></svg></span>
+          <div class="grow">
+            <div style="font-size:15px;font-weight:700">Level system</div>
+            <div class="swap" style="font-size:12px;line-height:16px;color:var(--muted);margin-top:2px">
+              <span class="a a-out" style="opacity:0;animation-delay:1.25s">Reps and weight are prescribed for you.</span>
+              <span class="a a-fade" style="animation-delay:1.45s">Custom mode: you choose sets, reps and weight yourself.</span>
+            </div>
+          </div>
+          <span class="switch"><i></i></span>
+        </div>
+        <span class="cue up r a a-pop" style="right:0;top:96px;animation-delay:1.7s">For every exercise</span>
+      </div>
+      <div style="display:flex;justify-content:center;height:66px;align-items:flex-end;padding-bottom:6px">
+        <svg width="20" height="40" viewBox="0 0 20 40" aria-hidden="true"><path class="a a-draw" style="--len:36;stroke-dasharray:36;animation-delay:1.8s;animation-duration:.45s" d="M10 2 V 36" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/><path class="a a-fade" style="animation-delay:2.1s" d="M3 29 L10 37 L17 29" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="card a a-ungrey" style="background:#fff;animation-delay:2.1s">
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px">Dumbbell Pullover</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="field"><label>Sets</label><span class="v">3</span></div>
+          <div class="field"><label>Reps</label><span class="v">10</span></div>
+          <div class="field focus"><label>Weight</label><span class="v"><span class="swap"><span class="a a-out" style="opacity:0;animation-delay:2.7s">10</span><span class="a a-fade" style="animation-delay:2.85s">12</span></span>kg<span class="caret"></span></span></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="title">Prefer your own numbers?</h2>
+    <p class="sub">Turn the level system off to type your own.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b></b><b></b><b class="on"></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>6 · The switch, then the fields it frees</h3>
+  <p><span class="k">Picture:</span> the Settings "Level system" row switching off, its line changing to the real Custom-mode text, an arrow, and the exercise editor's Sets / Reps / Weight fields becoming editable with a caret in Weight. "For every exercise" says the one thing a user must know: Custom is global, not per exercise.</p>
+  <p><span class="k">Motion:</span> the switch slides off, the line crossfades, the fields un-grey, 10 becomes 12 under a blinking caret.</p>
+  <p><span class="k">Code:</span> replace <code>SnapshotCustom</code>. Reuse <code>level_system_toggle_title</code>, <code>level_system_toggle_desc_off</code>, <code>sets</code> / <code>reps</code> / <code>weight</code>. The "on" line needs a SHORT new key: <code>level_system_toggle_desc_on</code> is too long for this card.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_custom_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Prefer your own numbers? / Turn the level system off to type your own.</td></tr>
+    <tr><td>de</td><td>Lieber eigene Werte? / Schalte das Level-System aus und tippe selbst.</td></tr>
+    <tr><td>it</td><td>Preferisci i tuoi numeri? / Disattiva i livelli e scrivi i tuoi valori.</td></tr>
+    <tr><td></td><td>new <code>onboarding_cue_every_exercise</code>, <code>onboarding_level_system_on_short</code></td></tr>
+    <tr><td>en</td><td>For every exercise · Reps and weight are prescribed for you.</td></tr>
+    <tr><td>de</td><td>Für alle Übungen · Wiederholungen und Gewicht werden für dich festgelegt.</td></tr>
+    <tr><td>it</td><td>Per tutti gli esercizi · Ripetizioni e peso sono decisi per te.</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none (Icons Tune).</p>
+</div>
+</div>
+
+<!-- ======================= 7 ======================= -->
+<div class="col">
+<div class="phone play" aria-label="Page 7 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/07-your-overall-level.png" alt="Current page 7: a large 5 and three tiny exercise lines, titled Your overall level">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>7 of 7</span><span></span></div>
+    <div class="stage">
+      <div class="card a a-rise" style="display:flex;flex-direction:column;gap:12px;animation-delay:.1s">
+        <div class="ex"><span class="n">Plank</span><span class="l">Level 3</span><span class="track"><b class="a a-fill" style="width:12%;background:var(--t0);animation-delay:.4s"></b></span></div>
+        <div class="ex"><span class="n">Dumbbell Pullover</span><span class="l">Level 7</span><span class="track"><b class="a a-fill" style="width:25%;background:var(--t1);animation-delay:.55s"></b></span></div>
+        <div class="ex"><span class="n">Dumbbell Floor Press</span><span class="l">Level 29</span><span class="track"><b class="a a-fill" style="width:78%;background:var(--t3);animation-delay:.7s"></b></span></div>
+      </div>
+      <svg width="320" height="62" viewBox="0 0 320 62" style="display:block" aria-hidden="true">
+        <path class="a a-draw" style="--len:140;stroke-dasharray:140;animation-delay:1.5s" d="M40 2 C 40 34, 150 30, 156 58" fill="none" stroke="var(--primary)" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+        <path class="a a-draw" style="--len:60;stroke-dasharray:60;animation-delay:1.6s" d="M160 2 V 58" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>
+        <path class="a a-draw" style="--len:140;stroke-dasharray:140;animation-delay:1.7s" d="M280 2 C 280 34, 170 30, 164 58" fill="none" stroke="var(--primary)" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="card a a-lift" style="display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--primary);box-shadow:0 14px 28px -18px rgba(134,100,64,.6);animation-delay:2s">
+        <span class="rankbadge a a-pop" style="animation-delay:2.9s">D</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--muted)">Overall Level</div>
+          <div class="lvl">Lvl. <span class="num a a-count" style="animation-delay:2.1s"></span></div>
+        </div>
+      </div>
+      <div class="ranks a a-fade" style="margin-top:16px;animation-delay:3s">
+        <b>E</b><b class="on">D</b><b>C</b><b>B</b><b>A</b><b>S</b><b>SS</b><b>SS+</b>
+      </div>
+    </div>
+    <h2 class="title">All levels, one number</h2>
+    <p class="sub">Level and rank rise as your exercises climb.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b class="on"></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Start training</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>7 · Three ladders flow into one number</h3>
+  <p><span class="k">Picture:</span> three exercises, each with a bar for how far up its OWN ladder it is (coloured by the tier it sits in), flowing into the Home "Overall Level" card: rank tile D, "Lvl. 25". The middle line is solid because the level is the middle exercise (weighted median): the Pullover sits a quarter of the way up, so Lvl. 25, rank D. Under it, the rank scale E … SS+.</p>
+  <p><span class="k">Motion:</span> bars fill, lines draw, the number counts 0 → 25, the D tile pops, the scale fades in.</p>
+  <p><span class="k">Code:</span> replace <code>SnapshotOverall</code> with the real <code>RankBadge</code>, <code>overall_level_label</code>, <code>overall_level_value_format</code>; letters from <code>OverallLevelRank.ORDERED</code>. The bars carry no numbers, so the 0–100 figure stays backend-only.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_progress_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>All levels, one number / Level and rank rise as your exercises climb.</td></tr>
+    <tr><td>de</td><td>Alle Level, eine Zahl / Level und Rang steigen mit deinen Übungen.</td></tr>
+    <tr><td>it</td><td>Tutti i livelli, un numero / Livello complessivo e rango salgono con i tuoi esercizi.</td></tr>
+  </table>
+  <p><span class="k">Drawable:</span> none.</p>
+</div>
+</div>
+
+</div>
+</div>
+
+<section class="global">
+  <h2>Applies to every page</h2>
+  <ul>
+    <li><b>File:</b> the 7-page walkthrough is <code>ui/screens/OnboardingPagerScreen.kt</code> (main checkout, branch <code>demo-animation</code>), not <code>LevelGuideOnboardingScreen.kt</code>, which is the older one-page guide. Only the <code>Snapshot*</code> composables, <code>OnboardingPageView</code> and the strings change; the counter, Skip, dots and Back/Next stay.</li>
+    <li><b>Frame:</b> drop the 232dp bordered <code>Surface</code> around the art. The art gets a fixed ~410dp slot (the page scrolls on short windows, per the definite-height rule), draws real components near 1:1, and the title stays 20sp ExtraBold over a 13–14sp body, the sizes the owner already approved after "too big and too thick".</li>
+    <li><b>Cues:</b> one shared <code>OnboardingCue</code> composable (filled primary capsule, 12sp bold, optional pointer). It is the only new visual element and deliberately does not look like app chrome.</li>
+    <li><b>Motion:</b> start a page's timeline when <code>pager.settledPage == index</code> (one <code>Animatable</code> per step, 0.5–0.9s, the same easing), replay on revisit, and jump to the end state when the system animator scale is 0.</li>
+    <li><b>Strings:</b> every body is one line in English (≤ 46 characters at 13sp on a 360dp phone); German and Italian may wrap to two, so keep <code>maxLines = 2</code>. 7 titles and 7 bodies get new values in en/de/it, plus the new cue keys listed under each page. <code>onboarding_locked</code> and <code>onboarding_unlocked</code> can be retired. No new drawables.</li>
+    <li><b>Demo data:</b> real values from the beige captures (Dumbbell Pullover, the Dumbbell Floor Press tier ranges, Lvl. 25 / D). Every page uses 3 sets, so stages I–XIII read 8/8/8 to 12/12/12 as on the Levels sheet.</li>
+  </ul>
+</section>
+
+<script>
+  const body = document.body;
+  const bA = document.getElementById('bAfter'), bB = document.getElementById('bBefore');
+  function replay(phone) {
+    phone.classList.remove('play');
+    void phone.offsetWidth;
+    phone.classList.add('play');
+  }
+  function show(before) {
+    body.classList.toggle('show-before', before);
+    bA.setAttribute('aria-pressed', String(!before));
+    bB.setAttribute('aria-pressed', String(before));
+    if (!before) document.querySelectorAll('.phone').forEach(replay);
+  }
+  bA.addEventListener('click', () => show(false));
+  bB.addEventListener('click', () => show(true));
+  document.getElementById('replay').addEventListener('click', () => document.querySelectorAll('.phone').forEach(replay));
+  document.querySelectorAll('.phone').forEach(p => p.addEventListener('click', () => replay(p)));
+  if (new URLSearchParams(location.search).has('static')) body.classList.add('no-motion');
+</script>
+</body>
+</html>

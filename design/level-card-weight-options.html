@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — where the weight goes (4 options)</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --accent-soft:rgba(138,106,63,.14); --fill:#EDE5D9;
+    --surface:#F8F2E7;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:18px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 9px}
+
+  .card{background:var(--surface);border-radius:18px;padding:14px}
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+  .pair{display:flex;align-items:center;gap:12px}
+  .btn{width:40px;height:40px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .center{text-align:center;line-height:1.15}
+
+  /* ── header type scale, shared ── */
+  .lvl{font-size:18px;font-weight:800}
+  .dot{color:var(--muted);font-weight:800;margin:0 6px}
+  .wt{font-size:14px;font-weight:700;color:var(--accent)}
+  .tier{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:2px 7px;letter-spacing:.3px}
+  .tierline{font-size:11px;font-weight:700;color:var(--muted);margin-top:5px}
+  .tierline b{color:var(--accent);font-weight:800}
+
+  /* option B: weight as its own pill */
+  .wtpill{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:800;color:var(--accent);
+    background:var(--accent-soft);border-radius:8px;padding:3px 8px;vertical-align:2px}
+
+  /* ── stage boxes: label and numeral on ONE line ── */
+  .strip{display:flex;gap:9px}
+  .mile{flex:1 1 0;background:var(--card);border-radius:14px;padding:11px 4px;text-align:center}
+  .mile.on{background:var(--accent-soft)}
+  .mile .one{display:flex;align-items:center;justify-content:center;gap:5px;
+    font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+  .mile .one .rn{font-size:12px;letter-spacing:.5px}
+  .mile.on .one,.mile.on .one .rn{color:var(--accent)}
+
+  /* option D: the weight as a last cell in the stage row */
+  .wtcell{flex:0 0 74px;background:transparent;border-radius:14px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .wtcell .v{font-size:14px;font-weight:800;color:var(--accent)}
+  .wtcell .u{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.4px}
+
+  /* dropdown */
+  .drop{background:var(--card);border-radius:14px;padding:4px 7px 7px;margin-top:9px}
+  .drop .dt{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 8px 5px}
+  .row{display:flex;align-items:center;gap:14px;padding:9px 10px;border-radius:10px}
+  .row + .row{margin-top:2px}
+  .row.on{background:var(--accent-soft)}
+  .row .rn{min-width:34px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+  .row .rv{font-size:14px;font-weight:700}
+  .row.on .rn,.row.on .rv{color:var(--accent)}
+  .row .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+
+  .all{margin-top:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);padding:4px 0 0}
+  .note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .note b{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ══ A ══ -->
+<div class="board">
+  <p class="tagline">Design A — level · weight, one line</p>
+  <div class="card">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="center">
+        <div><span class="lvl">Level 9</span><span class="dot">·</span><span class="wt">12 kg each</span></div>
+        <div class="tier">INTERMEDIATE</div>
+      </div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>No weight row.</b> The dot reads "Level 9, 12 kg each" in one glance.</p>
+</div>
+
+<!-- ══ B ══ -->
+<div class="board">
+  <p class="tagline">Design B — weight as a pill beside the level</p>
+  <div class="card">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="center">
+        <div><span class="lvl">Level 9</span><span class="wtpill">12 kg each</span></div>
+        <div class="tier">INTERMEDIATE</div>
+      </div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>The pill</b> separates the two facts by shape instead of a dot.</p>
+</div>
+
+<!-- ══ C ══ -->
+<div class="board">
+  <p class="tagline">Design C — weight on the tier line</p>
+  <div class="card">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="center">
+        <div class="lvl">Level 9</div>
+        <div class="tierline">Intermediate <span class="dot">·</span> <b>12 kg each</b></div>
+      </div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Quietest.</b> The weight shares the line the band name already used.</p>
+</div>
+
+<!-- ══ D ══ -->
+<div class="board">
+  <p class="tagline">Design D — weight sits in the stage row</p>
+  <div class="card">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="center"><div class="lvl">Level 9</div><div class="tier">INTERMEDIATE</div></div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+      <div class="wtcell"><div class="v">12 kg</div><div class="u">each</div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Zero extra rows.</b> The weight closes the row as a fourth cell.</p>
+</div>
+
+</body>
+</html>

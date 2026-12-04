@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The ? button — four ways</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --bg:#FDFCFB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);padding:30px 34px 40px;
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.4px;line-height:1.55;margin:0 0 22px;max-width:1000px}
+  .sub b{color:var(--on)}
+
+  .opt{margin-bottom:20px}
+  .opt-head{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+  .tag{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7A5B3B}
+  .name{font-size:13px;font-weight:800;letter-spacing:-.1px}
+  .spec{font-size:11px;color:var(--onvar)}
+  .row{display:flex;align-items:stretch;gap:16px}
+
+  /* a phone-width header strip */
+  .strip{width:411px;background:var(--surface);border:1px solid var(--outlinevar);border-radius:16px;
+         padding:14px 16px;display:flex;align-items:center;gap:10px;
+         box-shadow:0 1px 2px rgba(60,45,30,.04),0 14px 30px -26px rgba(60,45,30,.7)}
+  .disc{width:38px;height:38px;border-radius:50%;background:#8C623926;display:flex;
+        align-items:center;justify-content:center;flex:none}
+  .title{font-size:22px;font-weight:800;letter-spacing:-.6px;flex:1;white-space:nowrap;overflow:hidden}
+  .actions{display:flex;align-items:center;gap:8px;flex:none}
+
+  .pill{height:40px;border:1px solid var(--primary);border-radius:10px;background:#8C62390d;
+        color:var(--primary);display:inline-flex;align-items:center;justify-content:center;gap:6px;
+        padding:0 12px;font-size:12.4px;font-weight:800;letter-spacing:-.1px;white-space:nowrap}
+  .qbtn{color:var(--primary);font-weight:800;display:inline-flex;align-items:center;
+        justify-content:center;line-height:1;font-family:'Inter',system-ui,sans-serif}
+
+  /* zoom plate */
+  .zoom{flex:1;border:1px dashed var(--outline);border-radius:16px;padding:12px 16px;
+        display:flex;align-items:center;gap:22px;background:#FFFDFB}
+  .sample{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .sample .lbl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#8B8178;font-weight:700}
+  .note{font-size:11.2px;line-height:1.6;color:var(--onvar);max-width:330px}
+  .note b{color:var(--on)}
+  .pressed{transform:scale(.98)}
+</style>
+</head>
+<body>
+<h1>The question-mark button, four ways</h1>
+<p class="sub">In every option the <b>?</b> now sits to the <b>right</b> of <b>Workout</b> (it was left, and 88dp wide), the box is smaller than the 40dp pill beside it, the circle around the glyph is gone — the box is the shape now — and the mark itself is bigger. Each strip is a real 411dp phone header.</p>
+
+<div id="out"></div>
+
+<script>
+const P = '#8C6239';
+
+/* the reference: today, before any of this */
+const today = `
+<div class="opt">
+  <div class="opt-head"><span class="tag">Before</span><span class="name">The pill the label left behind</span>
+    <span class="spec">88 × 40dp · 1dp ring · 16dp Material glyph (circle inside) · left of Workout</span></div>
+  <div class="row">
+    <div class="strip">
+      <div class="disc">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${P}" stroke-width="2" stroke-linecap="round">
+          <path d="M4 8v8M20 8v8M7 6v12M17 6v12M7 12h10"/>
+        </svg>
+      </div>
+      <div class="title">Thursday</div>
+      <div class="actions">
+        <div class="pill" style="min-width:88px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${P}" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 1 1 3.9 2.7c-.8.35-1.1 1-1.1 1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="17.1" r=".9" fill="${P}" stroke="none"/>
+          </svg>
+        </div>
+        <div class="pill">Workout</div>
+      </div>
+    </div>
+    <div class="zoom">
+      <div class="sample">
+        <div class="pill" style="min-width:88px;transform:scale(1.9);transform-origin:center;margin:14px 16px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${P}" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 1 1 3.9 2.7c-.8.35-1.1 1-1.1 1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="17.1" r=".9" fill="${P}" stroke="none"/>
+          </svg>
+        </div>
+        <div class="lbl">glyph carries its own circle</div>
+      </div>
+      <div class="note">A 16dp Material <b>HelpOutline</b> is a circle with a question mark inside it, sitting in an 88dp pill — a shape inside a shape, and the mark itself is the smallest thing on the row. Everything below drops the circle and hands its job to the box.</div>
+    </div>
+  </div>
+</div>`;
+
+const options = [
+  {
+    tag:'Option A', name:'Bare square', spec:'36 × 36dp · 10dp corners · 1dp ring · ? 18sp',
+    box:{w:36,h:36,r:10,ring:'1px solid '+P+'',bg:'#8C62390d',fs:18},
+    note:'Same corner, ring and tint as the Workout pill, shrunk to a square. It reads as the same family at a smaller size. The ? fills roughly half the box — bigger than today, still calm.'
+  },
+  {
+    tag:'Option B', name:'Compact, bigger mark', spec:'34 × 34dp · 8dp corners · 1dp ring at 55% · ? 19sp',
+    box:{w:34,h:34,r:8,ring:'1px solid rgba(140,98,57,.55)',bg:'#8C623908',fs:19},
+    note:'The smallest box with the quietest ring, so the mark is the loudest thing in it. Best if the ? should be discoverable but never compete with Workout. Tightest to the right edge.'
+  },
+  {
+    tag:'Option C', name:'Filled, no rim', spec:'34 × 34dp · 10dp corners · no ring · 12% primary fill · ? 21sp',
+    box:{w:34,h:34,r:10,ring:'none',bg:'#8C62391f',fs:21},
+    note:'The ring goes entirely: the box is a soft primary square and the glyph is its only edge. The biggest ? of the four with no outline to crowd it. Quietest on screen until you look at it, then unmistakable.'
+  },
+  {
+    tag:'Option D', name:'Roomy square', spec:'38 × 38dp · 12dp corners · 1dp ring · ? 21sp',
+    box:{w:38,h:38,r:12,ring:'1px solid '+P+'',bg:'#8C62390d',fs:21},
+    note:'Nearly the height of the Workout pill, so the row still looks level, but narrow — the header keeps its rhythm and the ? finally has room to be big. Safest with a 1.8 font scale.'
+  },
+];
+
+function btn(b, extra=''){
+  return `<div class="qbtn" style="width:${b.w}px;height:${b.h}px;border-radius:${b.r}px;
+    border:${b.ring};background:${b.bg};font-size:${b.fs}px;${extra}">?</div>`;
+}
+
+document.getElementById('out').innerHTML = today + options.map((o,i)=>{
+  const pressed = {...o.box, bg:'#8C623929'};
+  const big = {...o.box};
+  return `<div class="opt">
+    <div class="opt-head"><span class="tag">${o.tag}</span><span class="name">${o.name}</span>
+      <span class="spec">${o.spec}</span></div>
+    <div class="row">
+      <div class="strip">
+        <div class="disc">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${P}" stroke-width="2" stroke-linecap="round">
+            <path d="M4 8v8M20 8v8M7 6v12M17 6v12M7 12h10"/>
+          </svg>
+        </div>
+        <div class="title">Thursday</div>
+        <div class="actions">
+          <div class="pill">Workout</div>
+          ${btn(o.box)}
+        </div>
+      </div>
+      <div class="zoom">
+        <div class="sample">${btn(big,'transform:scale(2.2);margin:18px 20px')}<div class="lbl">rest</div></div>
+        <div class="sample">${btn(pressed,'transform:scale(2.2);margin:18px 20px')}<div class="lbl">pressed</div></div>
+        <div class="note"><b>${o.name}.</b> ${o.note}</div>
+      </div>
+    </div>
+  </div>`;
+}).join('');
+</script>
+</body>
+</html>

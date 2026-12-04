@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the level list: level first, Roman steps inside</title>
+<style>
+:root{
+  --primary:#8C6239; --onPrimary:#fff;
+  --primaryContainer:#F0EAE2; --onPrimaryContainer:#5D4037;
+  --background:#FDFCFB; --onSurface:#2C2520;
+  --surface:#F9F7F4; --onSurfaceVariant:#4E443F;
+  --surfaceVariant:#F4F1ED; --outline:#D7CCC8;
+  --radius:18px; --shadow:rgba(44,37,32,.10);
+  --beginner:#8A97A6; --novice:#3FA36B; --intermediate:#3B82D6; --advanced:#8E5BD0; --elite:#D4A21A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--onSurface);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header.page{padding:24px 20px 8px;max-width:1480px;margin:0 auto}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+header.page p{margin:0;color:var(--onSurfaceVariant);font-size:13.5px;line-height:1.55;max-width:980px}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(320px,1fr));gap:18px}
+.opt{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.opt .head{padding:13px 15px 9px}
+.opt h2{font-size:14px;margin:0 0 3px;letter-spacing:-.01em}
+.opt .sub{margin:0;font-size:12px;color:var(--onSurfaceVariant);line-height:1.5}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--onPrimaryContainer);background:var(--primaryContainer);padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.stage{background:var(--background);border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);
+  padding:16px;display:flex;justify-content:center}
+.notes{padding:10px 15px 13px;font-size:11.5px;color:var(--onSurfaceVariant);line-height:1.55;margin:0}
+.notes b{color:var(--onSurface)}
+
+.phone{width:318px;height:640px;border:9px solid #2C2520;border-radius:34px;background:var(--background);
+  overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 26px var(--shadow)}
+.scrim{position:absolute;inset:0;background:rgba(44,37,32,.26)}
+.sheet{position:relative;margin-top:auto;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:13px;border:1px solid rgba(215,204,200,.6)}
+.h{font-size:14.5px;font-weight:800;letter-spacing:-.01em;margin:0 0 2px}
+.sub2{font-size:11px;color:var(--onSurfaceVariant);margin:0 0 10px;line-height:1.45}
+
+/* the staircase of strength bands */
+.scale{display:flex;align-items:flex-end;gap:5px;margin-bottom:4px}
+.band{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar{width:100%;border-radius:6px 6px 0 0;display:flex;align-items:flex-end;justify-content:center;
+  font-size:8.5px;font-weight:800;padding-bottom:2px}
+.bar span{opacity:.95}
+.band .nm{font-size:7px;font-weight:800;letter-spacing:.02em;color:var(--onSurfaceVariant);white-space:nowrap}
+.cap{font-size:9px;color:var(--onSurfaceVariant);opacity:.8;margin:0 0 10px}
+
+/* level rows */
+.lvl{border:1px solid rgba(215,204,200,.5);background:rgba(244,241,237,.55);border-radius:10px;
+  padding:8px 10px;margin-bottom:5px}
+.lvl.cur{border-color:rgba(140,98,57,.75);background:rgba(140,98,57,.10)}
+.head-row{display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:999px;flex:none}
+.lvname{font-size:12.5px;font-weight:800}
+.lvl.cur .lvname{color:var(--primary)}
+.meter{flex:1;height:7px;border-radius:4px;background:rgba(215,204,200,.45);overflow:hidden;margin:0 6px}
+.meter i{display:block;height:100%;background:rgba(140,98,57,.42);border-radius:4px}
+.lvl.cur .meter i{background:var(--primary)}
+.val{font-size:10.5px;color:var(--onSurfaceVariant);white-space:nowrap}
+.lvl.cur .val{color:var(--primary);font-weight:700}
+.chev{font-size:9px;color:var(--onSurfaceVariant);margin-left:5px}
+
+/* 1 · the Roman range box under the level */
+.rangebox{border:1px solid rgba(140,98,57,.45);background:rgba(140,98,57,.06);border-radius:9px;
+  padding:7px 10px;margin:5px 0 5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.rangebox .rng{font-size:11.5px;font-weight:800;color:var(--primary);letter-spacing:.02em}
+.rangebox .hint{font-size:9px;color:var(--onSurfaceVariant)}
+
+/* 2 · the range written in the row itself */
+.inline-range{font-size:10px;font-weight:800;color:var(--primary);border:1px solid rgba(140,98,57,.35);
+  background:rgba(140,98,57,.07);border-radius:6px;padding:1px 5px;margin-left:6px}
+
+/* the Roman stage boxes */
+.stages{display:flex;gap:5px;margin:5px 0 7px}
+.stg{flex:1;text-align:center;border:1px solid rgba(140,98,57,.5);background:rgba(140,98,57,.10);
+  border-radius:9px;padding:6px 3px}
+.stg .n{font-size:9px;font-weight:800;color:var(--primary);letter-spacing:.04em}
+.stg .r{font-size:12px;font-weight:800;color:var(--primary)}
+
+/* 3 · the range as chips */
+.chips{display:flex;gap:5px;margin:5px 0}
+.chip{flex:1;text-align:center;border:1px solid rgba(215,204,200,.7);background:#fff;border-radius:8px;
+  padding:5px 3px;font-size:10.5px;font-weight:800;color:var(--onSurfaceVariant)}
+.chip.on{border-color:rgba(140,98,57,.7);background:rgba(140,98,57,.12);color:var(--primary)}
+.link{display:block;text-align:center;font-size:10.5px;font-weight:700;color:var(--primary);margin-top:8px}
+.done{display:flex;justify-content:flex-end;color:var(--primary);font-weight:700;font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>The list — level on top, Roman steps inside</h1>
+  <p>Same sheet, same strength staircase. What changes is the row itself: the tier name is replaced by the
+     <b>level</b>, the level's weight row is replaced by the <b>Roman range</b> of that level, and opening the range
+     lists the single Roman numbers as spaced, centred buttons with their reps. Three ways to draw that range.</p>
+</header>
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============== 1 ============== -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Preview 1</span>
+      <h2>A range box under the level</h2>
+      <p class="sub">The level row keeps its weight bar and weight. Beneath it sits one full-width box reading
+         I — III; tapping it opens the single Roman boxes.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:14px;background:rgba(138,151,166,.16);border:1px solid rgba(138,151,166,.55);color:#8A97A6"><span>1–2</span></div><div class="nm" style="color:#8A97A6">Beg</div></div>
+            <div class="band"><div class="bar" style="height:20px;background:rgba(63,163,107,.28);border:1.5px solid #3FA36B;color:#3FA36B"><span>3–5</span></div><div class="nm" style="color:#3FA36B">Nov</div></div>
+            <div class="band"><div class="bar" style="height:26px;background:rgba(59,130,214,.12);border:1px solid rgba(59,130,214,.55);color:#3B82D6"><span>6–7</span></div><div class="nm" style="color:#4E443F">Int</div></div>
+            <div class="band"><div class="bar" style="height:32px;background:rgba(142,91,208,.12);border:1px solid rgba(142,91,208,.55);color:#8E5BD0"><span>8–10</span></div><div class="nm" style="color:#4E443F">Adv</div></div>
+            <div class="band"><div class="bar" style="height:38px;background:rgba(212,162,26,.12);border:1px solid rgba(212,162,26,.55);color:#D4A21A"><span>11–12</span></div><div class="nm" style="color:#4E443F">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="rangebox"><span class="rng">I — III</span><span class="hint">3 steps</span></div>
+          <div class="stages">
+            <div class="stg"><div class="n">I</div><div class="r">10</div></div>
+            <div class="stg"><div class="n">II</div><div class="r">10</div></div>
+            <div class="stg"><div class="n">III</div><div class="r">8</div></div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="rangebox"><span class="rng">I — III</span></div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="rangebox"><span class="rng">I — III</span></div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Reads as:</b> level → its Roman range → the single Roman numbers. <b>Cost:</b> two rows per
+      level even when closed.</p>
+  </div>
+
+  <!-- ============== 2 ============== -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Preview 2</span>
+      <h2>The range inside the level row</h2>
+      <p class="sub">No second box: the Roman range rides at the end of the level row, and opening the row lists the
+         Roman boxes directly. The shortest version.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:14px;background:rgba(138,151,166,.16);border:1px solid rgba(138,151,166,.55);color:#8A97A6"><span>1–2</span></div><div class="nm" style="color:#8A97A6">Beg</div></div>
+            <div class="band"><div class="bar" style="height:20px;background:rgba(63,163,107,.28);border:1.5px solid #3FA36B;color:#3FA36B"><span>3–5</span></div><div class="nm" style="color:#3FA36B">Nov</div></div>
+            <div class="band"><div class="bar" style="height:26px;background:rgba(59,130,214,.12);border:1px solid rgba(59,130,214,.55);color:#3B82D6"><span>6–7</span></div><div class="nm" style="color:#4E443F">Int</div></div>
+            <div class="band"><div class="bar" style="height:32px;background:rgba(142,91,208,.12);border:1px solid rgba(142,91,208,.55);color:#8E5BD0"><span>8–10</span></div><div class="nm" style="color:#4E443F">Adv</div></div>
+            <div class="band"><div class="bar" style="height:38px;background:rgba(212,162,26,.12);border:1px solid rgba(212,162,26,.55);color:#D4A21A"><span>11–12</span></div><div class="nm" style="color:#4E443F">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="inline-range">I–III</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="stages">
+            <div class="stg"><div class="n">I</div><div class="r">10</div></div>
+            <div class="stg"><div class="n">II</div><div class="r">10</div></div>
+            <div class="stg"><div class="n">III</div><div class="r">8</div></div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="inline-range">I–III</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="inline-range">I–III</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--advanced)"></span>
+              <span class="lvname">Level 8</span>
+              <span class="meter"><i style="width:80%"></i></span>
+              <span class="val">75 kg</span>
+              <span class="inline-range">I–III</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Reads as:</b> one row per level, the Roman range right there, the numbers unfold underneath.
+      <b>Cost:</b> the row is busier — three numbers plus a range badge.</p>
+  </div>
+
+  <!-- ============== 3 ============== -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Preview 3</span>
+      <h2>The range as centred chips</h2>
+      <p class="sub">The Roman numbers are listed as spaced chips from the start; opening the level turns them into
+         the rep boxes. Nothing is hidden, only detailed.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:14px;background:rgba(138,151,166,.16);border:1px solid rgba(138,151,166,.55);color:#8A97A6"><span>1–2</span></div><div class="nm" style="color:#8A97A6">Beg</div></div>
+            <div class="band"><div class="bar" style="height:20px;background:rgba(63,163,107,.28);border:1.5px solid #3FA36B;color:#3FA36B"><span>3–5</span></div><div class="nm" style="color:#3FA36B">Nov</div></div>
+            <div class="band"><div class="bar" style="height:26px;background:rgba(59,130,214,.12);border:1px solid rgba(59,130,214,.55);color:#3B82D6"><span>6–7</span></div><div class="nm" style="color:#4E443F">Int</div></div>
+            <div class="band"><div class="bar" style="height:32px;background:rgba(142,91,208,.12);border:1px solid rgba(142,91,208,.55);color:#8E5BD0"><span>8–10</span></div><div class="nm" style="color:#4E443F">Adv</div></div>
+            <div class="band"><div class="bar" style="height:38px;background:rgba(212,162,26,.12);border:1px solid rgba(212,162,26,.55);color:#D4A21A"><span>11–12</span></div><div class="nm" style="color:#4E443F">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+            <div class="chips">
+              <div class="chip on">I</div><div class="chip on">II</div><div class="chip on">III</div>
+            </div>
+          </div>
+          <div class="stages">
+            <div class="stg"><div class="n">I</div><div class="r">10</div></div>
+            <div class="stg"><div class="n">II</div><div class="r">10</div></div>
+            <div class="stg"><div class="n">III</div><div class="r">8</div></div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+            <div class="chips">
+              <div class="chip">I</div><div class="chip">II</div><div class="chip">III</div>
+            </div>
+          </div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="chev">▸</span>
+            </div>
+            <div class="chips">
+              <div class="chip">I</div><div class="chip">II</div><div class="chip">III</div>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Reads as:</b> every level shows its Roman numbers immediately, spaced and centred, and the
+      reps appear when it opens. <b>Cost:</b> the tallest closed row of the three.</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

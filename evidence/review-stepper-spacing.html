@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — how close the two chevrons sit</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;--accent:#8a5a2b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:34px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:84ch}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin:0 0 20px}
+  .fact ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:#4a4036}
+  .fact li{margin:5px 0}
+  h2{font-size:19px;margin:22px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:84ch}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);cursor:pointer;
+       display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+  .opt:hover{border-color:#b9a88f}
+  .opt.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.12)}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+         padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .badge.rec{background:#cfe3d6;color:#1e6b3a}
+  .opt h3{font-size:14px;margin:0}
+  .opt p{font-size:12.5px;color:#4a4036;margin:0}
+  .shot{width:100%;border:1px solid var(--line);border-radius:10px;background:#faf8f4}
+  /* A zoom of just the arrow tiles, so the difference is not a squint. */
+  .zoom{display:flex;gap:10px;justify-content:center;padding:10px 0 2px;background:#fff;border:1px solid var(--line);border-radius:10px}
+  .zoom img{height:60px;border:1px solid var(--line);border-radius:8px;background:#faf8f4}
+  .pickbar{position:sticky;bottom:0;margin-top:24px;background:#241d16;color:#fff;border-radius:14px;
+    padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .pickbar b{font-size:15px}
+  .pickbar .hint{color:#c9bfb1;font-size:12.5px}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The two chevrons, closer together</h1>
+  <p class="sub">The real stepper card at 411dp — every frame is the same card, only the gap between the two
+  strokes inside the outer tile changes. Zoom of the tiles sits under each option.</p>
+
+  <div class="fact">
+    <b>Why they were far apart:</b> a Material chevron carries padding of its own inside its 24dp viewport.
+    Two 14dp glyphs drawn edge to edge (gap 0 — that is what ships) still leave air between the strokes, and
+    the tile is 34dp, so the pair looked like two separate arrows rather than one double arrow.
+    <ul>
+      <li>The only lever that closes that air is a <b>negative gap</b> between the glyphs, optionally with a
+      slightly smaller glyph so the pair keeps room inside its tile.</li>
+      <li>Nothing else changes: same tile, same ring, same 34dp tap target.</li>
+    </ul>
+  </div>
+
+  <h2>Pick one</h2>
+  <p class="lead">Click a card; the bar at the bottom prints your number.</p>
+  <div class="grid">
+    <div class="opt" data-pick="1">
+      <span class="badge">today</span>
+      <h3>1 · edge to edge</h3>
+      <img class="shot" src="stepper-spacing-2026-11-21/01-today.png" alt="Option 1: today">
+      <p>14dp glyph, no gap. What the phone draws now.</p>
+    </div>
+    <div class="opt" data-pick="2">
+      <span class="badge rec">recommended</span>
+      <h3>2 · tight (−2dp)</h3>
+      <img class="shot" src="stepper-spacing-2026-11-21/02-tight.png" alt="Option 2: tight">
+      <p>14dp glyph, 2dp overlap. Strokes nearly meet, arrows still separate enough to read as two.</p>
+    </div>
+    <div class="opt" data-pick="3">
+      <span class="badge">option</span>
+      <h3>3 · tighter (13dp, −3dp)</h3>
+      <img class="shot" src="stepper-spacing-2026-11-21/03-tighter.png" alt="Option 3: tighter">
+      <p>A shade smaller so the strokes close and the pair still breathes inside the tile.</p>
+    </div>
+    <div class="opt" data-pick="4">
+      <span class="badge">option</span>
+      <h3>4 · tightest (12dp, −4dp)</h3>
+      <img class="shot" src="stepper-spacing-2026-11-21/04-tightest.png" alt="Option 4: tightest">
+      <p>One double stroke; the tile now has clear air around it.</p>
+    </div>
+  </div>
+
+  <div class="pickbar" id="bar">
+    <b id="picked">Nothing picked yet</b>
+    <span class="hint">click one card above, then tell me the number</span>
+  </div>
+
+  <p class="lead" style="margin-top:22px">Frames: <code>evidence/stepper-spacing-2026-11-21/</code>, drawn by
+  <code>StepperArrowSpacingVariantsTest</code>. <b>Nothing is implemented</b>: the card's defaults are still option 1,
+  so the phone looks exactly as it does today.</p>
+</div>
+<script>
+  document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === el));
+    document.getElementById('picked').textContent = 'Your pick: ' + el.dataset.pick;
+  }));
+</script>
+</body>
+</html>

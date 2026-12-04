@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the level card, colour moved off the fill</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;--accent:#8a5a2b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:82ch}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin:0 0 20px}
+  .fact ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:#4a4036}
+  .fact li{margin:5px 0}
+  h2{font-size:19px;margin:22px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:82ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer;
+       display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+  .opt:hover{border-color:#b9a88f}
+  .opt.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.12)}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+         padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .badge.rec{background:#cfe3d6;color:#1e6b3a}
+  .opt h3{font-size:14.5px;margin:0}
+  .opt p{font-size:13px;color:#4a4036;margin:0}
+  .opt .note{font-size:12px;color:var(--muted)}
+  .shot{width:100%;border:1px solid var(--line);border-radius:10px;background:#faf8f4}
+  .pickbar{position:sticky;bottom:0;margin-top:24px;background:#241d16;color:#fff;border-radius:14px;
+    padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .pickbar b{font-size:15px}
+  .pickbar .hint{color:#c9bfb1;font-size:12.5px}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The level card with the fill taken out</h1>
+  <p class="sub">Same rows in every frame — a plain rung, the current one, the current one open, and the top — drawn by the
+  real row composable at 411dp in the beige theme.</p>
+
+  <div class="fact">
+    <b>What changed in all three:</b>
+    <ul>
+      <li><b>No coloured background.</b> The card sits on the screen's own paper; the band colour comes from the border and the ink.</li>
+      <li><b>Every label in the band's colour</b> — the numeral, the band name, <code>CURRENT</code>, the load, the plus. Not the raw band hex: the ink is the band colour darkened until it clears 4.5:1 on that paper (Beginner's grey is only ~2.6:1 otherwise), so the hue stays and the words stay readable.</li>
+      <li><b>The border keeps the true band colour</b> at full strength — it is the one place the colour can be exact.</li>
+      <li>The current rung still carries its line outside the card, and the open rung still shows its <code>STAGES / REPS / SETS</code> block.</li>
+    </ul>
+  </div>
+
+  <h2>Pick one</h2>
+  <p class="lead">Click a card; the bar at the bottom prints your letter.</p>
+  <div class="grid">
+    <div class="opt" data-pick="A">
+      <span class="badge">option</span>
+      <h3>A · outline on every rung</h3>
+      <img class="shot" src="levels-outline-2026-11-21/01-outline-all.png" alt="A: every rung outlined in its band colour">
+      <p>Every rung gets the full-strength border, and the band chip becomes an outline too (its solid fill was a background in the colour).</p>
+      <p class="note">Most colour, and the strongest band reading — a 15-rung list is fifteen coloured frames.</p>
+    </div>
+    <div class="opt" data-pick="B">
+      <span class="badge rec">recommended</span>
+      <h3>B · full border only where it matters</h3>
+      <img class="shot" src="levels-outline-2026-11-21/02-outline-soft.png" alt="B: muted borders, strong on current and open">
+      <p>Same ink everywhere, but only the current and the open rung carry a full-strength border; the rest sit at half.</p>
+      <p class="note">Keeps the list calm while still colour-coding it, and the current rung is unmistakable next to its line.</p>
+    </div>
+    <div class="opt" data-pick="C">
+      <span class="badge">today</span>
+      <h3>C · the filled card, for comparison</h3>
+      <img class="shot" src="levels-outline-2026-11-21/03-tinted-today.png" alt="C: the current tinted card">
+      <p>The band colour as a 12% wash under every label — what the app draws right now.</p>
+      <p class="note">Here only so the two can be seen side by side.</p>
+    </div>
+  </div>
+
+  <div class="pickbar" id="bar">
+    <b id="picked">Nothing picked yet</b>
+    <span class="hint">click one card above, then tell me the letter</span>
+  </div>
+
+  <p class="lead" style="margin-top:22px">Frames: <code>evidence/levels-outline-2026-11-21/</code>, drawn by
+  <code>LevelCardOutlineVariantsTest</code>. <b>Nothing is implemented yet</b> — the sheet still draws the filled card;
+  these are rendered from a style switch whose default is today's design.</p>
+
+  <div class="fact" style="margin-top:18px">
+    <b>The second half of your message, waiting on the same answer:</b>
+    <ul>
+      <li><b>Press the card, it expands.</b> Today only the plus/minus glyph opens a rung — the card itself is the "switch to this level" tap. The plan: tapping the body opens (and closes) the rung, and switching level moves to the level's own label or a dedicated control, so one screen has one meaning per gesture. I will spell out exactly which surface keeps "switch" before I change it, since that tap is what writes the level today.</li>
+    </ul>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === el));
+    document.getElementById('picked').textContent = 'Your pick: ' + el.dataset.pick;
+  }));
+</script>
+</body>
+</html>

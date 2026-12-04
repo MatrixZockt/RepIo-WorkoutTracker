@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit Exercise — the level header, four ways</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+    --t3:#3B82D6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:30px 34px 34px}
+  h1{font-size:20px;margin:0 0 3px;letter-spacing:-.3px}
+  h2.sec{font-size:15px;margin:26px 0 12px;letter-spacing:-.2px}
+  .sub{color:var(--onvar);font-size:12.4px;margin:0 0 18px;max-width:900px;line-height:1.5}
+  .opt{display:flex;gap:30px;align-items:flex-start;margin-bottom:22px}
+
+  .stepper{width:396px;flex:none;background:#EDE7E173;border:1px solid #E6DFD999;border-radius:14px;padding:10px}
+  .arrows{display:flex;align-items:center}
+  .arw{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+       font-size:14px;color:var(--primary);letter-spacing:-2px}
+  .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .lvl{font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .tier{font-size:8.8px;font-weight:700;color:var(--t3);background:#3B82D626;border:1px solid #3B82D68c;
+        border-radius:6px;padding:1px 7px}
+  .load{font-size:11.4px;font-weight:700;color:var(--primary)}
+  .lvlring{border:1.2px solid #3B82D68c;border-radius:9px;padding:2px 9px;background:#3B82D60f}
+
+  /* dots */
+  .dots{display:flex;gap:4px;align-items:center}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#D9D1CA;display:block}
+  .dots i.on{background:var(--primary)}
+  .dotlab{font-size:9px;font-weight:700;color:var(--onvar)}
+
+  /* range rail, as shipped */
+  .railwrap{display:flex;gap:9px;margin-top:9px;padding-left:2px}
+  .railwrap .line{width:2px;border-radius:1px;background:#8C62394d;flex:none}
+  .railbody{flex:1;display:flex;flex-direction:column;gap:5px}
+  .range{display:flex;align-items:center;gap:6px;background:#8C62390d;border:1px solid #8C623966;
+         border-radius:8px;padding:6px 9px}
+  .range.open{background:#8C62391a;border-color:#8C6239bf}
+  .ranges{font-size:10.4px;font-weight:800;color:var(--primary)}
+  .rsteps{font-size:9.2px;color:var(--onvar)}
+  .plus{font-size:11px;color:#8C6239bf;margin-left:auto}
+  .here{font-size:7.4px;font-weight:800;letter-spacing:.07em;color:#8C623999;text-transform:uppercase}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .sc{background:#fff;border:1px solid var(--outlinevar);border-radius:9px;padding:6px 3px;text-align:center}
+  .sc.cur{background:#8C62391f;border:1.2px solid #8C6239bf}
+  .rn{font-size:9px;font-weight:800;color:#8B8178}
+  .sc.cur .rn{color:#8C6239e6}
+
+  /* numbered blocks (S2) */
+  .bno{font-size:9px;font-weight:800;color:#fff;background:var(--primary);border-radius:5px;
+       width:13px;height:13px;display:flex;align-items:center;justify-content:center;flex:none;opacity:.55}
+  .range.open .bno{opacity:1}
+
+  /* helper lines */
+  .helper{font-size:9.6px;color:var(--onvar);text-align:center;margin-top:7px;line-height:1.4}
+  .helper b{color:var(--primary)}
+  .legend{font-size:8.6px;color:#8B8178;margin-top:8px;line-height:1.45}
+
+  .notes{flex:1;max-width:420px;font-size:11.8px;line-height:1.6;color:var(--onvar)}
+  .notes h3{font-size:12.6px;color:var(--on);margin:0 0 5px;letter-spacing:-.1px}
+  .notes ul{margin:0;padding-left:15px}
+  .notes li{margin-bottom:4px}
+  .notes b{color:var(--on)}
+  .chip0{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+        background:#F3EDE5;color:#7A5B3B;padding:3px 7px;border-radius:999px;margin-bottom:7px}
+  .rule{background:#fff;border:1px solid var(--outlinevar);border-radius:12px;padding:11px 13px;
+        font-size:11.4px;line-height:1.55;color:var(--onvar);margin-bottom:20px;max-width:960px}
+  .rule b{color:var(--on)}
+</style>
+</head>
+<body>
+<h1>Edit Exercise — the level header, and making the block easier to read</h1>
+<p class="sub">Four ways to stop the header reading as a list of four things, then three ways to explain the block to someone
+who has never seen it. Every sample shows the same level: 5 of 7, Intermediate, stage III of VIII, 60 kg.</p>
+
+<div class="rule"><b>Your rule, built into every sample:</b> the block holding the current step is always open
+(<b>I — III</b> here, because the stage is III), and changing the level opens that level's first block — the one that starts
+at <b>8 8 8</b> — so a fresh level never arrives with everything collapsed.</div>
+
+<h2 class="sec">1 · The header</h2>
+
+<!-- A -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span class="lvl">Level 5 <span class="tier">Intermediate</span></span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+          <span class="dotlab" style="margin-left:5px">60 kg</span></span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">A</span>
+    <h3>Dots instead of “Stage III”</h3>
+    <ul>
+      <li>The word line goes away and the stage becomes the row of eight dots it already is on the workout card — the third is filled.</li>
+      <li>Four lines become two: <b>Level 5 · Intermediate</b>, then dots + load.</li>
+      <li>Costs nothing in information: the dots also say how many steps there are, which “Stage III” never did.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- B -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span class="lvl">Level 5 <span class="tier">Intermediate</span></span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">B</span>
+    <h3>Load only in the blocks</h3>
+    <ul>
+      <li>The <b>60 kg</b> line is deleted from the header: every block below already prints the load it trains at, three times over.</li>
+      <li>What is left is exactly three things — level, strength, position — and the load where it is actually used.</li>
+      <li>The clearest of the four if the goal is “one idea per line”. The level's own load still exists on the workout card.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- C -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span style="display:flex;align-items:center;gap:6px">
+          <span class="lvl lvlring">Level 5</span>
+          <span style="font-size:10px;font-weight:700;color:var(--onvar)">of 7</span></span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+          <span class="dotlab" style="margin-left:5px">60 kg</span></span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">C</span>
+    <h3>Level “5 of 7”, strength by colour</h3>
+    <ul>
+      <li>The tier chip becomes a <b>coloured ring on the level itself</b> (Intermediate blue) plus the ladder's size: “Level 5 of 7”.</li>
+      <li>Where in the ladder, how far in the level, what it weighs — three facts, two lines, no tag.</li>
+      <li>Costs the WORD “Intermediate” on this screen; the same colour and word still appear on the workout card and the scale.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- D -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span class="lvl">Level 5</span>
+        <span class="tier">Intermediate</span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span>
+        <span class="here">you are here</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">D</span>
+    <h3>Level + strength only, position marked in the blocks</h3>
+    <ul>
+      <li>Two things in the header, nothing else. The stage is said once, by the <b>“you are here”</b> tag on the open block instead of by dots <em>and</em> a word.</li>
+      <li>The simplest header of the four — and the only one where the position is stated exactly once.</li>
+      <li>Cost: the dots are gone, so “how many steps are left in this level” is read from the blocks rather than at a glance.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="sec">2 · Making the block easier for a first-timer</h2>
+
+<!-- S1 -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span class="lvl">Level 5 <span class="tier">Intermediate</span></span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+          <span class="dotlab" style="margin-left:5px">60 kg</span></span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+    <div class="helper">3 blocks, 8 steps. Finish every step and <b>Level 6</b> unlocks by itself.</div>
+  </div>
+  <div class="notes">
+    <span class="chip0">S1</span>
+    <h3>One sentence under the block</h3>
+    <ul>
+      <li>Says what the picture means in words a newcomer already has: how many blocks, how many steps, and that finishing them moves the level without any tap.</li>
+      <li>One line of text — cheaper than every other idea here, and it answers the question the sheet exists for.</li>
+      <li>It has to be written per exercise because the counts change; everything else on the screen is already dynamic.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- S2 -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span class="lvl">Level 5 <span class="tier">Intermediate</span></span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+          <span class="dotlab" style="margin-left:5px">60 kg</span></span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="bno">1</span><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="bno">2</span><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="bno">3</span><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">S2</span>
+    <h3>Numbered blocks</h3>
+    <ul>
+      <li>Each block is <b>1, 2, 3</b> — the grouping stops being something to infer from the numerals and becomes something you can count.</li>
+      <li>Fixes the most common misreading of this screen: that I, II, III are levels of their own.</li>
+      <li>Keeps the Roman numerals inside each block, where they are only steps.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="opt">
+  <div class="stepper">
+    <div class="arrows">
+      <span class="arw">«</span><span class="arw">‹</span>
+      <div class="mid">
+        <span class="lvl">Level 5 <span class="tier">Intermediate</span></span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+          <span class="dotlab" style="margin-left:5px">60 kg</span></span>
+      </div>
+      <span class="arw">›</span><span class="arw">»</span>
+    </div>
+    <div class="railwrap"><span class="line"></span><div class="railbody">
+      <div class="range open"><span class="bno">1</span><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span><span class="plus">−</span></div>
+      <div class="cards"><div class="sc rn">I</div><div class="sc rn">II</div><div class="sc cur"><div class="rn">III</div></div></div>
+      <div class="range"><span class="bno">2</span><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span><span class="plus">+</span></div>
+      <div class="range"><span class="bno">3</span><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 10–12 reps</span><span class="plus">+</span></div>
+    </div></div>
+    <div class="legend">A block is a group of steps. The dots above show which step you are on; finish all of them to move up a level.</div>
+  </div>
+  <div class="notes">
+    <span class="chip0">S3</span>
+    <h3>Numbered blocks + a one-time legend</h3>
+    <ul>
+      <li>S2 plus a single small explainer at the bottom of the card, the way the app already explains the auto-level-up elsewhere.</li>
+      <li>A legend costs the most space of the three and only pays off the first time; after that it is furniture.</li>
+      <li>Could be shown once and then collapsed to nothing, which is the version I would build if you pick this.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

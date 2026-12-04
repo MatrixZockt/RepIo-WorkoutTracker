@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — strength scale: softer colour, range underneath</title>
+<style>
+:root{
+  --primary:#8C6239; --onPrimary:#fff;
+  --primaryContainer:#F0EAE2; --onPrimaryContainer:#5D4037;
+  --background:#FDFCFB; --onSurface:#2C2520;
+  --surface:#F9F7F4; --onSurfaceVariant:#4E443F;
+  --outline:#D7CCC8;
+  --radius:18px; --shadow:rgba(44,37,32,.10);
+  --beginner:#8A97A6; --novice:#3FA36B; --intermediate:#3B82D6; --advanced:#8E5BD0; --elite:#D4A21A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--onSurface);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header.page{padding:24px 20px 8px;max-width:1480px;margin:0 auto}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+header.page p{margin:0;color:var(--onSurfaceVariant);font-size:13.5px;line-height:1.55;max-width:1000px}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(320px,1fr));gap:18px}
+.opt{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.opt .head{padding:13px 15px 9px}
+.opt h2{font-size:14px;margin:0 0 3px;letter-spacing:-.01em}
+.opt .sub{margin:0;font-size:12px;color:var(--onSurfaceVariant);line-height:1.5}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--onPrimaryContainer);background:var(--primaryContainer);padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.stage{background:var(--background);border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);
+  padding:16px;display:flex;justify-content:center}
+.notes{padding:10px 15px 13px;font-size:11.5px;color:var(--onSurfaceVariant);line-height:1.55;margin:0}
+.notes b{color:var(--onSurface)}
+
+.phone{width:318px;height:640px;border:9px solid #2C2520;border-radius:34px;background:var(--background);
+  overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 26px var(--shadow)}
+.scrim{position:absolute;inset:0;background:rgba(44,37,32,.26)}
+.sheet{position:relative;margin-top:auto;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:13px;border:1px solid rgba(215,204,200,.6)}
+.h{font-size:14.5px;font-weight:800;letter-spacing:-.01em;margin:0 0 2px}
+.sub2{font-size:11px;color:var(--onSurfaceVariant);margin:0 0 10px;line-height:1.45}
+
+/* the scale: bar, then its range UNDER it, then the band name */
+.scale{display:flex;align-items:flex-end;gap:6px;margin-bottom:6px}
+.band{flex:1;display:flex;flex-direction:column;align-items:center}
+.bar{width:100%;border-radius:5px 5px 0 0}
+.rng{font-size:9.5px;font-weight:800;color:var(--onSurface);margin-top:4px;letter-spacing:.01em}
+.nm{font-size:7.5px;font-weight:800;margin-top:1px;white-space:nowrap}
+.cap{font-size:9px;color:var(--onSurfaceVariant);opacity:.8;margin:2px 0 10px}
+
+/* V1 — hairline only */
+.v1 .bar{border:1px solid;background:rgba(0,0,0,0.02)}
+/* V2 — colour cap on a neutral bar */
+.v2 .bar{background:rgba(78,68,63,.07);border:1px solid rgba(215,204,200,.75);position:relative;overflow:hidden}
+.v2 .bar i{position:absolute;top:0;left:0;right:0;height:4px;display:block}
+/* V3 — neutral bar with a colour dot under it */
+.v3 .bar{background:rgba(78,68,63,.06);border:1px solid rgba(215,204,200,.7)}
+.v3 .dot{width:6px;height:6px;border-radius:999px;margin-top:4px}
+.v3 .rng{margin-top:3px}
+
+/* level card + rail, unchanged from the chosen design */
+.lvl{border:1.5px solid rgba(140,98,57,.8);background:rgba(140,98,57,.08);border-radius:12px;padding:9px 11px}
+.head-row{display:flex;align-items:center;gap:7px}
+.dot2{width:8px;height:8px;border-radius:999px;flex:none;background:var(--novice)}
+.lvname{font-size:12.5px;font-weight:800;color:var(--primary)}
+.meter{flex:1;height:7px;border-radius:4px;background:rgba(215,204,200,.45);overflow:hidden;margin:0 6px}
+.meter i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.val{font-size:10.5px;color:var(--primary);font-weight:700;white-space:nowrap}
+.chev{font-size:9px;color:var(--onSurfaceVariant);margin-left:5px}
+.rail{display:flex;margin:4px 0 8px 15px;padding-left:9px;border-left:2px solid rgba(140,98,57,.25)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;padding:2px 0}
+.cardc{border:1px solid rgba(140,98,57,.5);background:rgba(140,98,57,.07);border-radius:9px;text-align:center;padding:5px 3px}
+.cardc .n{font-size:8.5px;font-weight:800;color:rgba(140,98,57,.8)}
+.cardc .r{font-size:13px;font-weight:800;color:var(--primary)}
+.done{display:flex;justify-content:flex-end;color:var(--primary);font-weight:700;font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>The strength scale — softer colour, range underneath</h1>
+  <p>Same five rising bars, same order. Two changes to look at: the colour no longer floods the bar (three ways to keep
+     it quiet), and the level range moves <b>under</b> the bar instead of sitting inside it, so the numerals have room
+     and the spacing is even.</p>
+</header>
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============ V1 ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Scale 1</span>
+      <h2>Hairline only</h2>
+      <p class="sub">Each bar is almost empty — a 1px border in the band's colour and a 2% wash. The selected band gets
+         a slightly stronger edge, nothing more.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale v1">
+            <div class="band"><div class="bar" style="height:13px;border-color:rgba(138,151,166,.45)"></div><div class="rng">1–2</div><div class="nm" style="color:#8A97A6">Beginner</div></div>
+            <div class="band"><div class="bar" style="height:19px;border-color:rgba(63,163,107,.9)"></div><div class="rng">3–5</div><div class="nm" style="color:#3FA36B">Novice</div></div>
+            <div class="band"><div class="bar" style="height:25px;border-color:rgba(59,130,214,.45)"></div><div class="rng">6–7</div><div class="nm" style="color:var(--onSurfaceVariant)">Intermediate</div></div>
+            <div class="band"><div class="bar" style="height:32px;border-color:rgba(142,91,208,.45)"></div><div class="rng">8–10</div><div class="nm" style="color:var(--onSurfaceVariant)">Advanced</div></div>
+            <div class="band"><div class="bar" style="height:39px;border-color:rgba(212,162,26,.45)"></div><div class="rng">11–12</div><div class="nm" style="color:var(--onSurfaceVariant)">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+          <div class="lvl">
+            <div class="head-row"><span class="dot2"></span><span class="lvname">Level 5</span><span class="meter"><i style="width:44%"></i></span><span class="val">60 kg</span><span class="chev">▾</span></div>
+          </div>
+          <div class="rail">
+            <div class="cards">
+              <div class="cardc"><div class="n">I</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">II</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">III</div><div class="r">8</div></div>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Quietest:</b> the colour is a line, not a fill. <b>Cost:</b> at a glance the bands are only
+      distinguishable by hue — fine on a phone, weaker for colour-blind users.</p>
+  </div>
+
+  <!-- ============ V2 ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Scale 2</span>
+      <h2>Colour cap</h2>
+      <p class="sub">The bar is neutral with one 4px strip of the band's colour along its top edge. Selected band's strip
+         goes full strength, the rest stay muted.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale v2">
+            <div class="band"><div class="bar" style="height:13px"><i style="background:rgba(138,151,166,.55)"></i></div><div class="rng">1–2</div><div class="nm" style="color:#8A97A6">Beginner</div></div>
+            <div class="band"><div class="bar" style="height:19px"><i style="background:#3FA36B"></i></div><div class="rng">3–5</div><div class="nm" style="color:#3FA36B">Novice</div></div>
+            <div class="band"><div class="bar" style="height:25px"><i style="background:rgba(59,130,214,.55)"></i></div><div class="rng">6–7</div><div class="nm" style="color:var(--onSurfaceVariant)">Intermediate</div></div>
+            <div class="band"><div class="bar" style="height:32px"><i style="background:rgba(142,91,208,.55)"></i></div><div class="rng">8–10</div><div class="nm" style="color:var(--onSurfaceVariant)">Advanced</div></div>
+            <div class="band"><div class="bar" style="height:39px"><i style="background:rgba(212,162,26,.55)"></i></div><div class="rng">11–12</div><div class="nm" style="color:var(--onSurfaceVariant)">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+          <div class="lvl">
+            <div class="head-row"><span class="dot2"></span><span class="lvname">Level 5</span><span class="meter"><i style="width:44%"></i></span><span class="val">60 kg</span><span class="chev">▾</span></div>
+          </div>
+          <div class="rail">
+            <div class="cards">
+              <div class="cardc"><div class="n">I</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">II</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">III</div><div class="r">8</div></div>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Best balance:</b> the colour still leads the eye but covers a sliver instead of a block.
+      <b>Cost:</b> the strip is thin at small heights — the shortest bar carries only 4px of colour.</p>
+  </div>
+
+  <!-- ============ V3 ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Scale 3</span>
+      <h2>Dot under a neutral bar</h2>
+      <p class="sub">The bars stay grey; the band's colour is one small dot sitting between the bar and its range.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale v3">
+            <div class="band"><div class="bar" style="height:13px"></div><div class="dot" style="background:rgba(138,151,166,.7)"></div><div class="rng">1–2</div><div class="nm" style="color:var(--onSurfaceVariant)">Beginner</div></div>
+            <div class="band"><div class="bar" style="height:19px"></div><div class="dot" style="background:#3FA36B;width:8px;height:8px"></div><div class="rng" style="color:#3FA36B">3–5</div><div class="nm" style="color:#3FA36B">Novice</div></div>
+            <div class="band"><div class="bar" style="height:25px"></div><div class="dot" style="background:rgba(59,130,214,.7)"></div><div class="rng">6–7</div><div class="nm" style="color:var(--onSurfaceVariant)">Intermediate</div></div>
+            <div class="band"><div class="bar" style="height:32px"></div><div class="dot" style="background:rgba(142,91,208,.7)"></div><div class="rng">8–10</div><div class="nm" style="color:var(--onSurfaceVariant)">Advanced</div></div>
+            <div class="band"><div class="bar" style="height:39px"></div><div class="dot" style="background:rgba(212,162,26,.7)"></div><div class="rng">11–12</div><div class="nm" style="color:var(--onSurfaceVariant)">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+          <div class="lvl">
+            <div class="head-row"><span class="dot2"></span><span class="lvname">Level 5</span><span class="meter"><i style="width:44%"></i></span><span class="val">60 kg</span><span class="chev">▾</span></div>
+          </div>
+          <div class="rail">
+            <div class="cards">
+              <div class="cardc"><div class="n">I</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">II</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">III</div><div class="r">8</div></div>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Most neutral:</b> the staircase is just a shape and the colour is a single marker you can move.
+      <b>Cost:</b> each band grows one line taller, so the scale takes more height than the level list.</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

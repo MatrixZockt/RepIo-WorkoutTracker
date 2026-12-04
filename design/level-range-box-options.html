@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — level card, range box, Roman cards</title>
+<style>
+:root{
+  --primary:#8C6239; --onPrimary:#fff;
+  --primaryContainer:#F0EAE2; --onPrimaryContainer:#5D4037;
+  --background:#FDFCFB; --onSurface:#2C2520;
+  --surface:#F9F7F4; --onSurfaceVariant:#4E443F;
+  --outline:#D7CCC8;
+  --radius:18px; --shadow:rgba(44,37,32,.10);
+  --beginner:#8A97A6; --novice:#3FA36B; --intermediate:#3B82D6; --advanced:#8E5BD0; --elite:#D4A21A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--onSurface);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header.page{padding:24px 20px 8px;max-width:1120px;margin:0 auto}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+header.page p{margin:0;color:var(--onSurfaceVariant);font-size:13.5px;line-height:1.55;max-width:960px}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(340px,1fr));gap:18px}
+.opt{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.opt .head{padding:13px 15px 9px}
+.opt h2{font-size:14px;margin:0 0 3px;letter-spacing:-.01em}
+.opt .sub{margin:0;font-size:12px;color:var(--onSurfaceVariant);line-height:1.5}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--onPrimaryContainer);background:var(--primaryContainer);padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.stage{background:var(--background);border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);
+  padding:16px;display:flex;justify-content:center}
+.notes{padding:10px 15px 13px;font-size:11.5px;color:var(--onSurfaceVariant);line-height:1.55;margin:0}
+.notes b{color:var(--onSurface)}
+
+.phone{width:318px;height:680px;border:9px solid #2C2520;border-radius:34px;background:var(--background);
+  overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 26px var(--shadow)}
+.scrim{position:absolute;inset:0;background:rgba(44,37,32,.26)}
+.sheet{position:relative;margin-top:auto;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:13px;border:1px solid rgba(215,204,200,.6)}
+.h{font-size:14.5px;font-weight:800;letter-spacing:-.01em;margin:0 0 2px}
+.sub2{font-size:11px;color:var(--onSurfaceVariant);margin:0 0 10px;line-height:1.45}
+
+/* scale 2: neutral bars, colour cap, range under */
+.scale{display:flex;align-items:flex-end;gap:6px;margin-bottom:5px}
+.band{flex:1;display:flex;flex-direction:column;align-items:center}
+.bar{width:100%;border-radius:5px 5px 0 0;background:rgba(244,241,237,.9);
+  border:1px solid rgba(215,204,200,.75);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;left:0;right:0;height:4px;display:block}
+.rng2{font-size:9.5px;font-weight:800;color:var(--onSurface);margin-top:4px}
+.nm{font-size:7.5px;font-weight:800;color:var(--onSurfaceVariant);margin-top:1px;white-space:nowrap}
+.cap{font-size:9px;color:var(--onSurfaceVariant);opacity:.8;margin:2px 0 10px}
+
+/* level card — border untouched */
+.lvl{border:1px solid rgba(215,204,200,.55);background:rgba(244,241,237,.55);border-radius:12px;padding:9px 11px}
+.lvl.cur{border-color:rgba(140,98,57,.85);background:rgba(140,98,57,.08)}
+.head-row{display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:999px;flex:none}
+.lvname{font-size:12.5px;font-weight:800}
+.lvl.cur .lvname{color:var(--primary)}
+.meter{flex:1;height:7px;border-radius:4px;background:rgba(215,204,200,.45);overflow:hidden;margin:0 6px}
+.meter i{display:block;height:100%;background:rgba(140,98,57,.42);border-radius:4px}
+.lvl.cur .meter i{background:var(--primary)}
+.val{font-size:10.5px;color:var(--onSurfaceVariant);white-space:nowrap}
+.lvl.cur .val{color:var(--primary);font-weight:700}
+.chev{font-size:9px;color:var(--onSurfaceVariant);margin-left:5px}
+
+/* the rail + the RANGE BOX (sub box, extendable) */
+.rail{margin:0 0 8px 15px;padding-left:9px;border-left:2px solid rgba(140,98,57,.25)}
+.rangebox{border:1px solid rgba(140,98,57,.4);background:rgba(140,98,57,.05);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 9px;margin:4px 0}
+.rangebox .rng{font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.03em}
+.rangebox .cnt{font-size:8.5px;font-weight:700;color:var(--onSurfaceVariant);letter-spacing:.02em}
+.rangebox .car{margin-left:auto;font-size:8.5px;color:var(--primary)}
+.rangebox.open{border-color:rgba(140,98,57,.75);background:rgba(140,98,57,.10)}
+
+/* the Roman cards: one per numeral, EXACT reps per set */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 5px}
+.cardc{border:1px solid rgba(140,98,57,.5);background:rgba(140,98,57,.08);border-radius:9px;
+  text-align:center;padding:5px 2px}
+.cardc .n{font-size:8.5px;font-weight:800;color:rgba(140,98,57,.85);letter-spacing:.05em}
+.cardc .r{font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.03em;white-space:nowrap}
+.gap{height:6px}
+.done{display:flex;justify-content:flex-end;color:var(--primary);font-weight:700;font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>The whole sheet, with the range box back in</h1>
+  <p>Level card keeps its border. Under it on the rail there is now a <b>range box</b> — the level's Roman range,
+     extendable. Opening it lists one card per Roman numeral with the <b>exact reps of each set</b> (10&nbsp;10&nbsp;8,
+     not a flat "10 reps"). One level open at a time, one range open at a time.</p>
+</header>
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============ A: real data, 3 steps ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">As it ships</span>
+      <h2>One range: I — III</h2>
+      <p class="sub">Bench Press on level 5. The level is open, its range box is open, and the three steps show their
+         own set pattern.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:13px"><i style="background:rgba(138,151,166,.55)"></i></div><div class="rng2">1–2</div><div class="nm">Beginner</div></div>
+            <div class="band"><div class="bar" style="height:19px"><i style="background:#3FA36B"></i></div><div class="rng2">3–5</div><div class="nm" style="color:#3FA36B">Novice</div></div>
+            <div class="band"><div class="bar" style="height:25px"><i style="background:rgba(59,130,214,.55)"></i></div><div class="rng2">6–7</div><div class="nm">Intermediate</div></div>
+            <div class="band"><div class="bar" style="height:31px"><i style="background:rgba(142,91,208,.55)"></i></div><div class="rng2">8–10</div><div class="nm">Advanced</div></div>
+            <div class="band"><div class="bar" style="height:37px"><i style="background:rgba(212,162,26,.55)"></i></div><div class="rng2">11–12</div><div class="nm">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="rail">
+            <div class="rangebox open"><span class="rng">I — III</span><span class="cnt">3 steps</span><span class="car">▾</span></div>
+            <div class="cards">
+              <div class="cardc"><div class="n">I</div><div class="r">10 10 8</div></div>
+              <div class="cardc"><div class="n">II</div><div class="r">10 10 8</div></div>
+              <div class="cardc"><div class="n">III</div><div class="r">9 9 8</div></div>
+            </div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="rail"><div class="rangebox"><span class="rng">I — III</span><span class="car">▸</span></div></div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Shape:</b> card → rail → range box → cards. The range box is the level's one child and it is
+      what extends; the cards are its contents. Level 6's box is drawn collapsed, sitting on the same rail.</p>
+  </div>
+
+  <!-- ============ B: long pattern, several ranges ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Long pattern</span>
+      <h2>Several ranges: I–III · IV–VI · VII–IX</h2>
+      <p class="sub">How it behaves when a level has more than three steps: the range boxes stack on the rail, one open
+         at a time, and the open one shows its numerals with their exact reps.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:13px"><i style="background:rgba(138,151,166,.55)"></i></div><div class="rng2">1–2</div><div class="nm">Beginner</div></div>
+            <div class="band"><div class="bar" style="height:19px"><i style="background:#3FA36B"></i></div><div class="rng2">3–5</div><div class="nm" style="color:#3FA36B">Novice</div></div>
+            <div class="band"><div class="bar" style="height:25px"><i style="background:rgba(59,130,214,.55)"></i></div><div class="rng2">6–7</div><div class="nm">Intermediate</div></div>
+            <div class="band"><div class="bar" style="height:31px"><i style="background:rgba(142,91,208,.55)"></i></div><div class="rng2">8–10</div><div class="nm">Advanced</div></div>
+            <div class="band"><div class="bar" style="height:37px"><i style="background:rgba(212,162,26,.55)"></i></div><div class="rng2">11–12</div><div class="nm">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="rail">
+            <div class="rangebox open"><span class="rng">I — III</span><span class="cnt">3 steps</span><span class="car">▾</span></div>
+            <div class="cards">
+              <div class="cardc"><div class="n">I</div><div class="r">10 10 9</div></div>
+              <div class="cardc"><div class="n">II</div><div class="r">10 10 10</div></div>
+              <div class="cardc"><div class="n">III</div><div class="r">9 9 9</div></div>
+            </div>
+            <div class="rangebox"><span class="rng">IV — VI</span><span class="cnt">3 steps</span><span class="car">▸</span></div>
+            <div class="rangebox"><span class="rng">VII — IX</span><span class="cnt">3 steps</span><span class="car">▸</span></div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="rail"><div class="rangebox"><span class="rng">I — IX</span><span class="car">▸</span></div></div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Behaviour:</b> opening <b>IV — VI</b> closes <b>I — III</b>; opening <b>Level 6</b> closes
+      Level 5 altogether. Each card carries the real pattern of its step — 10&nbsp;10&nbsp;9, 10&nbsp;10&nbsp;10,
+      9&nbsp;9&nbsp;9 — never a single "10 reps".</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

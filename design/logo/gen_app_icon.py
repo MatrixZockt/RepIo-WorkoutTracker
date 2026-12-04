@@ -1,0 +1,174 @@
+"""Recreates the RepIo app icon (the artwork shipped in
+composeApp/src/main/res/drawable-xxxhdpi/ic_launcher_fg_beige_light.png) as code.
+
+Measured off that 432px layer on the 108-unit canvas. The numbers below are the FACE
+rectangles (brown pixels only); the cream rim sits OUTSIDE them, so the faces keep their
+full size and adjacent pieces touch instead of leaving white seams:
+  plates   x 38.00..45.75 / 61.00..68.50, y 32.75..55.50, r 2.0
+  collars  x 33.75..36.95 / 69.60..72.60, y 36.75..55.00, r 1.5
+  bar      x 46.00..60.50, y 41.90..46.20, r 0.8
+  pulse    flat 33.5..43.6, up to 46.2/60.7, down to 49.9/74.8, up to 53.3/67.2, flat to 73.4
+  faces    #805A34 plates, #795530 collars, #755130 bar, #785636 pulse, lighter towards the top
+  edges    warm cream rim outside the silhouette, thin dark seam between pieces
+  shadow   cool #1C2C3E at ~22%, offset down-right, wider across than down
+
+Outputs (108x108 unless noted):
+  app-icon.svg / app-icon-512.png / app-icon-192.png    full icon: plate, mark, shadow
+  ic_logo_beige_light.svg + preview-*.png               the mark alone, transparent
+  composeApp/src/main/res/drawable-*/ic_logo_beige_light.png   Android bitmaps (108dp)
+"""
+import os
+import subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+RES = os.path.join(ROOT, "composeApp", "src", "main", "res")
+
+PLATE = (6.75, 7.30, 93.40, 92.80, 16.90)
+PLATE_FILL = "#FDFDFD"
+PLATE_EDGE = "#EAEAEA"
+
+BAR = (46.00, 41.90, 14.50, 4.30, 0.80)
+COLLAR_L = (33.75, 36.75, 3.20, 18.00, 1.50)
+COLLAR_R = (69.60, 36.75, 3.00, 18.00, 1.50)
+PLATE_L = (38.00, 32.75, 7.75, 22.75, 2.00)
+PLATE_R = (61.00, 32.75, 7.50, 22.75, 2.00)
+PULSE = [(33.5, 67.2), (43.6, 67.2), (46.2, 60.7), (49.9, 74.8), (53.3, 67.2), (73.4, 67.2)]
+PULSE_W = 1.25
+
+FACE_PLATE = ("#8A6139", "#805A34", "#7A5732", "#6D4B29")
+FACE_COLLAR = ("#835D37", "#7A5530", "#734F2C", "#68472A")
+FACE_BAR = ("#7E5A37", "#755130", "#69482B", "#5C4026")
+FACE_PULSE = "#785636"
+
+CREAM = "#F6D8AE"
+SEAM = "#4E3722"
+SHADOW = "#33302C"
+
+CREAM_GROW = 0.95   # cream rim outside the silhouette
+SEAM_GROW = 0.55    # dark union that closes the gaps between pieces
+
+
+def f(v):
+    return f"{v:.3f}".rstrip("0").rstrip(".")
+
+
+def grow(shape, d):
+    x, y, w, h, r = shape
+    return (x - d, y - d, w + 2 * d, h + 2 * d, max(r + d, 0.01))
+
+
+def rect(shape, **attrs):
+    x, y, w, h, r = shape
+    a = " ".join(f'{k.replace("_", "-")}="{v}"' for k, v in attrs.items())
+    return f'<rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" rx="{f(r)}" {a}/>'
+
+
+def pulse(stroke, width, extra="", dx=0.0, dy=0.0):
+    d = "M" + " L".join(f"{f(a + dx)},{f(b + dy)}" for a, b in PULSE)
+    return (f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="{f(width)}" '
+            f'stroke-linecap="round" stroke-linejoin="round" {extra}/>')
+
+
+# name, shape, face gradient
+PARTS = [
+    ("bar", BAR, FACE_BAR),
+    ("collar-l", COLLAR_L, FACE_COLLAR),
+    ("collar-r", COLLAR_R, FACE_COLLAR),
+    ("plate-l", PLATE_L, FACE_PLATE),
+    ("plate-r", PLATE_R, FACE_PLATE),
+]
+
+
+def cream_layer():
+    """One cream rim around the whole mark, so it never draws a line between pieces."""
+    shapes = "".join(rect(grow(s, CREAM_GROW), fill=CREAM) for _, s, _ in PARTS)
+    return shapes + pulse(CREAM, 2.65)
+
+
+def seam_layer():
+    shapes = "".join(rect(grow(s, SEAM_GROW), fill=SEAM) for _, s, _ in PARTS)
+    return shapes + pulse(SEAM, 2.00)
+
+
+def face_layer():
+    shapes = "".join(rect(s, fill=f"url(#{name})") for name, s, _ in PARTS)
+    return shapes + pulse(FACE_PULSE, PULSE_W)
+
+
+def silhouette(fill=SHADOW):
+    shapes = "".join(rect(grow(s, SEAM_GROW), fill=fill) for _, s, _ in PARTS)
+    return shapes + pulse(fill, 2.00)
+
+
+def icon_svg(with_plate):
+    face_grads = "".join(
+        f'<linearGradient id="{name}" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{c0}"/>'
+        f'<stop offset="0.22" stop-color="{c1}"/>'
+        f'<stop offset="0.72" stop-color="{c2}"/>'
+        f'<stop offset="1" stop-color="{c3}"/></linearGradient>'
+        for name, _, (c0, c1, c2, c3) in PARTS)
+    defs = f'''  <defs>
+    {face_grads}
+    <filter id="shadow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="2.6 1.4"/>
+    </filter>
+    <filter id="shadow-contact" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="0.55"/>
+    </filter>
+  </defs>'''
+    plate = rect(PLATE, fill=PLATE_FILL, stroke=PLATE_EDGE, stroke_width="1") if with_plate else ""
+    return f'''<?xml version="1.0" encoding="utf-8"?>
+<!--
+  RepIo app icon, recreated from the shipped launcher artwork
+  (drawable-xxxhdpi/ic_launcher_fg_beige_light.png, measured on the 108-unit canvas):
+  a warm cream rim outside the silhouette, a thin dark seam between pieces, faces that keep
+  their full measured size and darken towards the bottom, a darker recessed bar, and a cool
+  soft shadow thrown down-right. Generated by design/logo/gen_app_icon.py.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+{defs}
+  {plate}
+  <g id="shadow">
+    <g filter="url(#shadow)" opacity="0.24" transform="translate(2.0 2.0)">{silhouette()}</g>
+    <g filter="url(#shadow-contact)" opacity="0.05" transform="translate(0.8 0.7)">{silhouette()}</g>
+  </g>
+  <g id="mark">
+    {cream_layer()}
+    {seam_layer()}
+    {face_layer()}
+  </g>
+</svg>
+'''
+
+
+def write_svg(text, name):
+    path = os.path.join(HERE, name)
+    with open(path, "w") as fh:
+        fh.write(text)
+
+
+write_svg(icon_svg(True), "app-icon.svg")
+write_svg(icon_svg(False), "ic_logo_beige_light.svg")
+
+for px, name in ((512, "app-icon-512.png"), (192, "app-icon-192.png")):
+    subprocess.run(["rsvg-convert", "-w", str(px), "-h", str(px),
+                    os.path.join(HERE, "app-icon.svg"), "-o", os.path.join(HERE, name)], check=True)
+
+for px in (1024, 192, 48):
+    tmp = os.path.join(HERE, f".render-{px}.png")
+    subprocess.run(["rsvg-convert", "-w", str(px), "-h", str(px),
+                    os.path.join(HERE, "ic_logo_beige_light.svg"), "-o", tmp], check=True)
+    subprocess.run(["magick", "-size", f"{px}x{px}", "xc:#F7F4EE", tmp, "-composite",
+                    os.path.join(HERE, f"preview-{px}.png")], check=True)
+    os.remove(tmp)
+
+for bucket, px in (("mdpi", 108), ("hdpi", 162), ("xhdpi", 216), ("xxhdpi", 324), ("xxxhdpi", 432)):
+    out_dir = os.path.join(RES, f"drawable-{bucket}")
+    os.makedirs(out_dir, exist_ok=True)
+    subprocess.run(["rsvg-convert", "-w", str(px), "-h", str(px),
+                    os.path.join(HERE, "ic_logo_beige_light.svg"), "-o",
+                    os.path.join(out_dir, "ic_logo_beige_light.png")], check=True)
+
+print("wrote app-icon.svg, ic_logo_beige_light.svg and bitmaps")

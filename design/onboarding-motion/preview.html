@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo onboarding — motion preview</title>
+<style>
+  /* Tokens read from the app: Theme.kt's BeigeColorScheme + WorkoutNowScreen's workoutCardFill / Rim / WellFill. */
+  @font-face{font-family:"Manrope";src:url("fonts/manrope.ttf") format("truetype");font-weight:200 800;font-display:swap}
+  @font-face{font-family:"Brand";src:url("fonts/bricolage-wordmark.ttf") format("truetype");font-display:swap}
+  :root{
+    --bg:#FDFCFB;            /* background */
+    --surface:#F9F7F4;       /* surface */
+    --sv:#F4F1ED;            /* surfaceVariant */
+    --primary:#8C6239;       /* primary */
+    --on:#2C2520;            /* onSurface */
+    --onv:#4E443F;           /* onSurfaceVariant */
+    --outline:#D7CCC8;       /* outline */
+    --card:rgba(140,98,57,.08);
+    --cardrim:rgba(140,98,57,.35);
+    --well:rgba(140,98,57,.12);
+    --wellrim:rgba(140,98,57,.25);
+    --spring:cubic-bezier(.34,1.56,.64,1);
+    --settle:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);font-family:"Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  header{max-width:1140px;margin:0 auto;padding:52px 28px 8px}
+  h1{font-family:"Brand",Manrope,sans-serif;font-size:clamp(26px,3vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+  header p{margin:0;max-width:66ch;line-height:1.6;color:var(--onv);font-size:14.5px}
+  .hint{margin-top:14px;font-size:12.5px;color:var(--onv);opacity:.85}
+  main{max-width:1140px;margin:0 auto;padding:12px 28px 96px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:34px;align-items:center;padding:38px 0;border-top:1px solid #EFEAE3}
+  @media(max-width:900px){.row{grid-template-columns:1fr}}
+  .tag{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--primary);font-weight:700}
+  h2{font-size:20px;letter-spacing:-.01em;margin:6px 0 8px}
+  .meta p{color:var(--onv);line-height:1.6;font-size:14px;margin:0 0 14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tabs button{font:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;border:1px solid #E7E0D6;background:#fff;color:var(--on);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+  .tabs button:hover{border-color:#D8CCBC}
+  .tabs button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+  .tabs button.replay{margin-left:auto;border-style:dashed;color:var(--primary);font-weight:700}
+  .tabs button.replay:hover{background:#F5EEE4}
+  .stage{min-height:330px;display:flex;align-items:center;justify-content:center;padding:24px;border-radius:28px;background:var(--surface);border:1px solid #F1ECE5}
+  /* ---------- card 1: LevelPrescriptionCard, level mode ---------- */
+  .lvlcard{width:100%;border-radius:20px;background:var(--card);border:1px solid var(--cardrim);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .hdrow{display:flex;align-items:center;gap:8px}
+  .lvlpill{display:flex;align-items:center;gap:8px;border:1.5px solid var(--primary);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13.5px;color:var(--primary);min-height:36px}
+  .lvlpill i{display:block;width:1px;height:14px;background:var(--primary);opacity:.55}
+  .spacer{flex:1}
+  /* The app's own pencil: Material "Edit", the vector LevelPrescriptionCard draws. It used to be a text glyph
+     here, which rendered in whatever pen the font had - not the icon the card shows. */
+  .pencil{color:var(--primary);opacity:.9;display:grid;place-items:center;flex:none}
+  .pencil svg{width:16px;height:16px;display:block}
+  .lockchip{display:flex;align-items:center;gap:6px;border:1px solid var(--outline);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;color:var(--on)}
+  .lockchip.locked{border-color:var(--primary);border-width:1.5px;color:var(--primary)}
+  .well{border-radius:14px;background:var(--well);border:1px solid var(--wellrim);padding:11px 13px}
+  .welltop{display:flex;align-items:center;justify-content:space-between}
+  .setlabel{font-size:10.5px;letter-spacing:.09em;color:#7A5C3B;font-weight:700}
+  .dots{display:flex;gap:5px}
+  .dots i{width:11px;height:5px;border-radius:99px;background:rgba(140,98,57,.22)}
+  .dots i.on{background:var(--primary)}
+  .wellmain{display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px}
+  .reps{display:flex;align-items:baseline;gap:7px}
+  .reps b{font-size:34px;font-weight:800;letter-spacing:-.03em}
+  .reps small{font-size:12px;color:var(--onv);font-weight:600}
+  .right{text-align:right}
+  .kg{font-size:15px;font-weight:700}
+  .targets{font-size:12px;color:var(--onv);margin-top:2px}
+  /* look B: flat */
+  .lvlcard.flat{background:#FFFDFA;border-color:#E7E0D6}
+  .lvlcard.flat .well{background:#F6F4F1;border-color:#ECE7E1}
+  /* look C: accent rail */
+  .lvlcard.rail{background:#FFFDFA;border-color:#E7E0D6}
+  .lvlcard.rail .well{background:transparent;border:none;border-left:3px solid var(--primary);border-radius:0;padding-left:12px}
+  /* ---------- shared rows (levels sheet / steps / ladder) ---------- */
+  .sheet{width:100%;background:var(--sv);border:1px solid #EFEAE3;border-radius:24px;padding:14px}
+  .sheet h3{font-size:15px;margin:2px 0 10px;font-weight:700}
+  .sheet h3 span{font-size:11.5px;color:var(--onv);font-weight:600;margin-left:8px}
+  .lrow{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid #EDE7DF;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:13.5px}
+  .lrow:last-child{margin-bottom:0}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .range{margin-left:auto;font-size:11px;color:var(--onv)}
+  .chev{width:8px;height:8px;border-right:1.5px solid #C4B29B;border-bottom:1.5px solid #C4B29B;transform:rotate(45deg);flex:none}
+  .roman{font-weight:800;color:var(--primary);width:24px}
+  .tick{margin-left:auto;color:var(--primary);opacity:0;font-weight:800}
+  .kgcell{margin-left:auto;font-weight:700}
+  .sub{font-size:11.5px;color:var(--onv)}
+  /* ---------- lock card ---------- */
+  .lockcard{width:100%;background:var(--card);border:1px solid var(--cardrim);border-radius:22px;padding:14px}
+  .lockrow{display:flex;align-items:center;gap:8px}
+  .arrow{text-align:center;color:rgba(140,98,57,.55);font-size:17px;line-height:1;margin:9px 0}
+  /* ---------- fields (the app's Edit exercise card) ---------- */
+  .editcard{width:100%;background:var(--sv);border:1px solid #EFEAE3;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .edithead{display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:700}
+  .edithead span{font-size:11.5px;color:var(--onv);font-weight:600}
+  .editrow{display:flex;gap:10px}
+  .editrow .field{flex:1}
+  .field{position:relative;border:1px solid var(--outline);border-radius:8px;padding:12px 13px;font-size:14px;background:transparent;min-height:52px;display:flex;align-items:center}
+  .field.focus{border:2px solid var(--primary);padding:11px 12px}
+  .field .lab{position:absolute;top:-7px;left:9px;font-size:11px;background:var(--surface);padding:0 4px;color:var(--onv)}
+  .field.focus .lab{color:var(--primary)}
+  .field .suffix{margin-left:6px;color:var(--onv);font-size:13px}
+  .caret{display:inline-block;width:1.5px;height:15px;background:var(--primary);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  /* ---------- card 3: the three lift designs, side by side ---------- */
+  .liftgrid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media(max-width:760px){.liftgrid{grid-template-columns:1fr}}
+  .liftpanel{background:var(--sv);border:1px solid #EFEAE3;border-radius:18px;padding:11px 10px;min-height:206px}
+  .lifthead{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+  .lifthead b{width:17px;height:17px;border-radius:50%;background:var(--primary);color:#fff;font-size:10.5px;display:grid;place-items:center}
+  .lifthead span{font-size:11px;font-weight:700;color:var(--onv);letter-spacing:.04em;text-transform:uppercase}
+  .liftrow{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid #EDE7DF;border-radius:9px;
+           padding:8px 9px;margin-bottom:6px;font-size:11.5px;font-weight:600}
+  .liftrow .kgcell{font-size:11px}
+  .plates{display:flex;flex-direction:column-reverse;gap:5px;justify-content:flex-end;height:170px}
+  .plate{display:flex;align-items:center;gap:6px}
+  .plate i{display:block;flex:1;height:8px;border-radius:5px;background:rgba(140,98,57,.14)}
+  .plate span{font-size:10.5px;color:var(--onv);font-weight:700;width:30px;text-align:right}
+  .steps{position:relative;height:170px}
+  .step{position:absolute;left:0;width:74%;display:flex;align-items:center;gap:6px;background:var(--surface);
+        border:1px solid #EDE7DF;border-radius:9px;padding:7px 9px;font-size:11px;font-weight:600}
+  /* ---------- stat card ---------- */
+  .stat{width:100%;background:var(--sv);border:1px solid #EFEAE3;border-radius:22px;padding:16px;display:flex;align-items:center;gap:12px}
+  .badge{width:40px;height:40px;border-radius:50%;background:#EBE2D8;display:grid;place-items:center;font-family:"Brand",serif;font-weight:700;color:var(--primary);font-size:18px;flex:none}
+  .stat .t{font-size:11px;color:var(--onv);font-weight:600}
+  .stat .v{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .spark{position:absolute;right:16px;top:14px;font-size:11px;font-weight:800;color:var(--primary);opacity:0}
+  .wrap{position:relative;width:100%}
+  .look{display:flex;gap:6px;font-size:12px;color:var(--onv);flex-wrap:wrap}
+  .look button{font:inherit;font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid #E7E0D6;background:#fff;cursor:pointer;color:var(--on);font-weight:600}
+  .look button[aria-pressed="true"]{background:#FFFDFA;border:1.5px solid var(--primary);color:var(--primary);font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">RepIo · onboarding motion</div>
+  <h1>Motion, on the app's own cards</h1>
+  <p>Everything below is drawn from the app's own definitions: the BeigeColorScheme tokens from <code>Theme.kt</code>, the
+     card fill/rim from <code>workoutCardFill</code> / <code>workoutCardRim</code>, and the copy, values and structure of the
+     real cards. Each card moves for the reason it exists — a rep landing, a rank being climbed, a lock clicking.</p>
+  <div class="hint">Every card has <b>↻ Replay</b>: it tears the stage down and rebuilds it, so the loop always restarts from frame one.</div>
+</header>
+<main id="app"></main>
+<script>
+const SLEEP = ms => new Promise(r=>setTimeout(r,ms));
+const SPRING = {duration:520, easing:"cubic-bezier(.34,1.56,.64,1)"};
+const SETTLE = {duration:420, easing:"cubic-bezier(.16,1,.3,1)"};
+const el=(t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n};
+
+function loop(host, fn){
+  // The cancellation token MUST NOT be the stage element. It used to be: `ctx` was the stage node, so a Replay set
+  // `stage.cancelled = true` and every loop built afterwards on that same node saw a cancelled token and never ran -
+  // which is exactly why the button looked dead. Each mount now owns a fresh token on the host.
+  const ctx = host.__ctx || (host.__ctx = {cancelled:false});
+  (async()=>{
+    while(!ctx.cancelled){
+      try { await fn(ctx) } catch(e){ if(ctx.cancelled) return; console.warn("stopped", e) }
+    }
+  })();
+}
+const dead = c => c && c.cancelled;
+/* The app draws its lock with a vector icon; an emoji would pick up the platform's own colours. */
+const lockSVG = locked => locked
+  ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+  : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.4-2"/></svg>';
+const pencilSVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+const lockLabel = locked => lockSVG(locked) + '<span style="margin-left:5px">' + (locked ? 'Locked' : 'Level lock') + '</span>';
+
+/* ---------------- 1 · LevelPrescriptionCard ---------------- */
+function levelCard(look){
+  return el("div","wrap",`<div class="lvlcard ${look||""}">
+    <div class="hdrow">
+      <div class="lvlpill"><span data-stage>Level 7</span><i></i><span data-roman>I</span></div>
+      <div class="spacer"></div>
+      <div class="pencil" data-pencil>${pencilSVG}</div>
+      <div class="lockchip" data-lock></div>
+    </div>
+    <div class="well">
+      <div class="welltop"><span class="setlabel" data-set>SET 1 OF 3</span>
+        <span class="dots" data-dots><i class="on"></i><i></i><i></i></span></div>
+      <div class="wellmain">
+        <div class="reps"><b data-reps>8</b><small>Reps</small></div>
+        <div class="right"><div class="kg">10 kg</div><div class="targets" data-targets>8 / 8 / 8 Reps</div></div>
+      </div>
+    </div>
+    <div class="spark" data-spark>+1 rep</div>
+  </div>`);
+}
+/* The app jumps THREE stages a beat (stages 1, 4, 7, 10), so the pill reads I -> IV -> VII -> X while all three
+   set targets move together. The preview used to step I -> II -> III -> IV, which is the "one after another" the
+   level display showed. */
+const STAGES=["I","IV","VII","X"], REPS=[8,9,10,11];
+function buildLevel(stage, look){
+  const card = levelCard(look); stage.append(card);
+  card.querySelector("[data-lock]").innerHTML = lockLabel(false);
+  const q = s => card.querySelector(s);
+  const rep = q("[data-reps]"), roman=q("[data-roman]"), targets=q("[data-targets]"), spark=q("[data-spark]");
+  loop(stage, async ctx=>{
+    for(let i=0;i<4;i++){
+      if(dead(ctx))return;
+      roman.textContent=STAGES[i]; rep.textContent=REPS[i]; targets.textContent=`${REPS[i]} / ${REPS[i]} / ${REPS[i]} Reps`;
+      card.animate([{transform:"scale(1)"},{transform:"scale(1.025)"},{transform:"scale(1)"}],SPRING);
+      spark.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"translateY(-4px)"},{opacity:0,transform:"translateY(-16px)"}],{duration:900,easing:"ease-out"});
+      await SLEEP(1150);
+    }
+  });
+}
+
+/* ---------------- 2 · the five tier rows ---------------- */
+const RANKS=[["Beginner","1–13","#7C8A96"],["Novice","14–20","#5E7B4F"],["Intermediate","21–27","#5B7FA6"],["Advanced","28–30","#7A63A8"],["Elite","31–31","#B08429"]];
+function buildRanks(stage){
+  const sheet = el("div","sheet",`<h3>Strength ranks</h3>`);
+  RANKS.forEach(([name,range,color])=>{
+    const r = el("div","lrow",`<span class="dot" style="background:${color}"></span><span>${name}</span>
+      <span class="range">Level ${range}</span><span class="chev"></span>`);
+    r.dataset.color = color; sheet.append(r);
+  });
+  stage.append(sheet);
+  const rows=[...sheet.querySelectorAll(".lrow")];
+  loop(stage, async ctx=>{
+    rows.forEach(r=>{r.style.background="";r.style.borderColor="";r.style.transform="";r.style.opacity=1});
+    for(let i=0;i<rows.length;i++){
+      if(dead(ctx))return;
+      const r=rows[i], c=r.dataset.color;
+      r.animate([{background:"#F9F7F4",borderColor:"#EDE7DF",transform:"scale(1)"},
+                 {background:c+"2E",borderColor:c,transform:"scale(1.02)"},
+                 {background:c+"14",borderColor:c,transform:"scale(1)"}],
+                {duration:620,easing:"cubic-bezier(.34,1.56,.64,1)",fill:"forwards"});
+      r.style.background=c+"14"; r.style.borderColor=c;
+      await SLEEP(950);
+    }
+    await SLEEP(900);
+  });
+}
+
+/* ---------------- 3 · weight ladder, three designs ---------------- */
+const LEVELS=[[7,"10 kg"],[8,"12 kg"],[9,"14 kg"],[10,"16 kg"]];
+function buildWeight(stage){
+  const grid = el("div","liftgrid",`
+    <div class="liftpanel" data-a>
+      <div class="lifthead"><b>A</b><span>Row lift</span></div>
+      ${LEVELS.map(([l,k],i)=>`<div class="liftrow" data-r="${i}"><span>Level ${l}</span><span class="kgcell">${k}</span></div>`).join("")}
+    </div>
+    <div class="liftpanel" data-b>
+      <div class="lifthead"><b>B</b><span>Plates</span></div>
+      <div class="plates">${LEVELS.map(([l,k],i)=>`<div class="plate" data-r="${i}"><i></i><span>${k}</span></div>`).join("")}</div>
+    </div>
+    <div class="liftpanel" data-c>
+      <div class="lifthead"><b>C</b><span>Staircase</span></div>
+      <div class="steps">${LEVELS.map(([l,k],i)=>`<div class="step" data-r="${i}" style="top:${i*32}px;left:${i*9}px;width:calc(100% - ${i*9}px)"><span>Level ${l}</span><span class="kgcell" style="margin-left:auto">${k}</span></div>`).join("")}</div>
+    </div>`);
+  stage.append(grid);
+  const a=[...grid.querySelectorAll("[data-a] [data-r]")];
+  const b=[...grid.querySelectorAll("[data-b] [data-r]")];
+  const c=[...grid.querySelectorAll("[data-c] [data-r]")];
+  loop(stage, async ctx=>{
+    for(let i=0;i<LEVELS.length;i++){
+      if(dead(ctx))return;
+      // A · the live row lifts out of the sheet: it rises on a spring with a shadow, and the ones behind it settle.
+      a.forEach((r,j)=>{
+        const on=j===i;
+        r.style.transition="transform .5s var(--spring), box-shadow .5s, background .5s, border-color .5s";
+        r.style.transform = on ? "translateY(-6px) scale(1.03)" : "translateY(0) scale(1)";
+        r.style.boxShadow = on ? "0 14px 20px -16px rgba(66,44,20,.95)" : "none";
+        r.style.borderColor = on ? "rgba(140,98,57,.7)" : "#EDE7DF";
+        r.style.background = on ? "rgba(140,98,57,.12)" : (j<i ? "rgba(140,98,57,.04)" : "#FFFDFA");
+      });
+      // B · the ladder as a barbell: every level adds a plate, the newest one snaps on and the stack grows upward.
+      b.forEach((p2,j)=>{
+        const on=j===i, done=j<i;
+        p2.style.transition="height .45s var(--spring), background .45s, opacity .45s";
+        p2.querySelector("i").style.height = (on ? 22 : done ? 13 : 7) + "px";
+        p2.querySelector("i").style.background = on ? "var(--primary)" : (done ? "rgba(140,98,57,.38)" : "rgba(140,98,57,.14)");
+        p2.style.opacity = on ? 1 : (done ? .9 : .55);
+      });
+      // C · the ladder as a staircase: each level steps up and to the right, so climbing is visible as a shape.
+      c.forEach((s2,j)=>{
+        const on=j===i, done=j<i;
+        s2.style.transition="transform .5s var(--settle), opacity .5s, background .5s, border-color .5s";
+        s2.style.transform = on ? "translateX(-6px)" : "translateX(0)";
+        s2.style.background = on ? "rgba(140,98,57,.14)" : "#FFFDFA";
+        s2.style.borderColor = on ? "var(--primary)" : "#EDE7DF";
+        s2.style.opacity = on ? 1 : (done ? .85 : .5);
+        s2.style.zIndex = String(10 - j);
+      });
+      await SLEEP(1200);
+    }
+    await SLEEP(900);
+  });
+}
+
+/* ---------------- 5 · lock ---------------- */
+function buildLock(stage){
+  const card = el("div","wrap",`<div class="lockcard">
+    <div class="lockrow"><div class="lvlpill">Level 7 <i></i> VII</div><div class="spacer"></div>
+      <div class="pencil">${pencilSVG}</div><div class="lockchip" data-first></div></div>
+    <div class="arrow" data-arrow>↓</div>
+    <div class="lockrow"><div class="lvlpill">Level 7 <i></i> VII</div><div class="spacer"></div>
+      <div class="lockchip" data-chip></div></div>
+  </div>`);
+  stage.append(card);
+  const chip=card.querySelector("[data-chip]"), arrow=card.querySelector("[data-arrow]");
+  card.querySelector("[data-first]").innerHTML = lockLabel(false);
+  chip.innerHTML = lockLabel(false);
+  loop(stage, async ctx=>{
+    chip.innerHTML=lockLabel(true); chip.classList.add("locked");
+    chip.animate([{transform:"scale(1)"},{transform:"scale(1.16)"},{transform:"scale(.98)"},{transform:"scale(1)"}],SPRING);
+    arrow.animate([{transform:"translateY(0)"},{transform:"translateY(3px)"},{transform:"translateY(0)"}],{duration:520,easing:"ease-out"});
+    await SLEEP(1700);
+    if(dead(ctx))return;
+    chip.innerHTML=lockLabel(false); chip.classList.remove("locked");
+    chip.animate([{transform:"scale(1)"},{transform:"scale(.95)"},{transform:"scale(1)"}],{duration:420,easing:"ease-out"});
+    await SLEEP(1500);
+  });
+}
+
+/* ---------------- 5 · editor fields, the app's own layout ---------------- */
+function buildFields(stage){
+  const f = el("div","editcard",`
+    <div class="edithead">Edit exercise<span>Dumbbell Pullover</span></div>
+    <div class="editrow">
+      <div class="field" data-f><span class="lab">Sets</span><span data-v></span></div>
+      <div class="field" data-f><span class="lab">Reps</span><span data-v></span></div>
+    </div>
+    <div class="field" data-f><span class="lab">Weight</span><span data-v></span><span class="suffix">kg</span></div>`);
+  stage.append(f);
+  const fields=[...f.querySelectorAll("[data-f]")], vals=[...f.querySelectorAll("[data-v]")];
+  loop(stage, async ctx=>{
+    vals.forEach(v=>v.textContent=""); fields.forEach(x=>x.classList.remove("focus"));
+    const plan=[[0,"3"],[1,"1"],[1,"0"],[2,"1"],[2,"2"]];
+    for(const [which,ch] of plan){
+      if(dead(ctx))return;
+      fields.forEach((n,i)=>n.classList.toggle("focus",i===which));
+      vals[which].innerHTML=ch+'<span class="caret"></span>';
+      await SLEEP(520);
+    }
+    await SLEEP(1800);
+  });
+}
+
+/* ---------------- 7 · overall level ---------------- */
+function buildOverall(stage){
+  const card = el("div","wrap",`<div class="stat">
+    <div class="badge">D</div>
+    <div><div class="t">Overall Level</div><div class="v" data-v>Lvl. 25</div></div>
+    <div class="spacer"></div><div class="chev"></div></div>`);
+  stage.append(card);
+  const v=card.querySelector("[data-v]");
+  loop(stage, async ctx=>{
+    for(const lvl of [25,26]){
+      if(dead(ctx))return;
+      v.textContent="Lvl. "+lvl;
+      card.animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],SPRING);
+      await SLEEP(1500);
+    }
+  });
+}
+
+/* ---------------- sections ---------------- */
+const cards = [
+  { tag:"Card 1 · Every exercise has a level", title:"The rep lands",
+    copy:"The shipped card: level pill, pencil, level lock, then the set well with the big reps, the stage dots, the load and the targets. Motion: each advance pushes the card outward like a rep landing while the pill jumps three stages - I → IV → VII → X - and all three set targets move with it in the same beat.",
+    looks:[["As shipped",""],["Flat — one surface","flat"],["Accent rail","rail"]],
+    build:(stage,look)=>buildLevel(stage,look) },
+  { tag:"Card 2 · Five strength bands", title:"Climb, and stay lit",
+    copy:"The five ranks, drawn as the Levels sheet draws them. You climb and each rank stays lit behind you, so the list fills up instead of being scanned.",
+    build:buildRanks },
+  { tag:"Card 3 · Then the weight goes up", title:"Three ways to show the lift",
+    copy:"You asked what the lifting is even meant to indicate. So here are three answers to the same question - the ladder going up - side by side: the live row lifting out of its sheet, plates being added to a bar, or the ladder drawn as a staircase. Tell me A, B or C and that is what the app gets.",
+    build:buildWeight },
+  { tag:"Card 4 · Lock a level in place", title:"The lock clicks",
+    copy:"The card's own header, twice. The second chip snaps shut on a spring and the arrow leans into it.",
+    build:buildLock },
+  { tag:"Card 5 · Or set it yourself", title:"Typed by hand",
+    copy:"Back to the editor card the app actually shows (title, exercise, Sets and Reps side by side, Weight full width) - it is not a stack of three identical list rows any more. The typing is the motion, paced so it can be read.",
+    build:buildFields },
+  { tag:"Card 6 · Your overall level", title:"One number ticks over",
+    copy:"The Home stat card with its rank badge. One number changes, so the card swells on the beat of the change.",
+    build:buildOverall }
+];
+
+const root=document.getElementById("app");
+cards.forEach(card=>{
+  const row=el("section","row");
+  const meta=el("div","meta",`<div class="tag">${card.tag}</div><h2>${card.title}</h2><p>${card.copy}</p>`);
+  const tabs=el("div","tabs");
+  const stage=el("div","stage");
+  meta.append(tabs);
+
+  let look = "";
+  if(card.looks){
+    const looks=el("div","look");
+    card.looks.forEach(([label,cls],i)=>{
+      const b=el("button",null,label); b.type="button"; b.setAttribute("aria-pressed", i===0?"true":"false");
+      b.addEventListener("click",()=>{ look=cls; [...looks.children].forEach(c=>c.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); restart(); });
+      looks.append(b);
+    });
+    tabs.append(looks);
+  }
+
+  let current=null, build=card.build;
+  const replayBtn=el("button","replay","↻ Replay"); replayBtn.type="button";
+  const restart=()=>{
+    // ONE TOKEN PER STAGE. This list used to be global, so mounting card 2 cancelled card 1 - only the last card on the
+    // page ever moved. Cancelling is now scoped to the stage being rebuilt.
+    if(stage.__ctx) stage.__ctx.cancelled=true;
+    stage.replaceChildren();
+    stage.__ctx={cancelled:false};
+    build(stage, look);
+  };
+  replayBtn.addEventListener("click",restart);
+  tabs.append(replayBtn);
+  row.append(meta, stage); root.append(row);
+  // Build NOW, not on the next paint: a requestAnimationFrame callback never runs while the tab is hidden (a
+  // backgrounded preview panel silently left every stage empty), and these builders measure nothing, so there is
+  // nothing to wait for.
+  restart();
+});
+</script>
+</body>
+</html>

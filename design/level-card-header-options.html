@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — roomier header weight (4 options) + stage label rule</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --accent-soft:rgba(138,106,63,.14); --fill:#EDE5D9;
+    --surface:#F8F2E7;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:18px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 9px}
+
+  .card{background:var(--surface);border-radius:18px;padding:14px}
+  .pair{display:flex;align-items:center;gap:12px}
+  .btn{width:40px;height:40px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+  .btn svg{width:19px;height:19px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  .lvl{font-size:18px;font-weight:800}
+  .wt{font-weight:800;color:var(--accent)}
+  .band{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.4px}
+
+  /* ── V1: stacked, band dropped ── */
+  .v1{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+  .v1 .c{text-align:center;line-height:1.25}
+  .v1 .c .wt{font-size:14px;letter-spacing:-.1px}
+
+  /* ── V2: arrows above, level left / weight right ── */
+  .v2 .arrows{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .v2 .row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .v2 .row .wt{font-size:15px}
+  .v2 .row .band{margin-top:3px}
+
+  /* ── V3: band line, weight pushed to the card edge ── */
+  .v3 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .v3 .c{text-align:center;line-height:1.2}
+  .v3 .meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;padding:0 4px}
+  .v3 .meta .wt{font-size:12.5px}
+
+  /* ── V4: two blocks side by side ── */
+  .v4 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+  .v4 .blocks{display:flex;align-items:stretch;gap:10px;margin-bottom:12px}
+  .v4 .blk{flex:1;background:var(--card);border-radius:13px;padding:10px 12px}
+  .v4 .blk .k{font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .v4 .blk .val{font-size:15px;font-weight:800;margin-top:3px}
+  .v4 .blk.hi .val{color:var(--accent)}
+  .v4 .blk .val small{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:4px}
+
+  /* ── stage boxes ── */
+  .strip{display:flex;gap:9px}
+  .mile{flex:1 1 0;background:var(--card);border-radius:14px;padding:11px 3px;text-align:center;min-width:0}
+  .mile.on{background:var(--accent-soft)}
+  .mile .one{display:flex;align-items:center;justify-content:center;gap:4px;
+    font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);
+    white-space:nowrap}
+  .mile .one .rn{font-size:12px;letter-spacing:.3px}
+  .mile.on .one,.mile.on .one .rn{color:var(--accent)}
+  .strip.dense .mile{padding:12px 2px}
+  .strip.dense .mile .one{font-size:12.5px;letter-spacing:.4px}
+
+  .drop{background:var(--card);border-radius:14px;padding:4px 7px 7px;margin-top:9px}
+  .drop .dt{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 8px 5px}
+  .row{display:flex;align-items:center;gap:14px;padding:9px 10px;border-radius:10px}
+  .row + .row{margin-top:2px}
+  .row.on{background:var(--accent-soft)}
+  .row .rn{min-width:34px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+  .row .rv{font-size:14px;font-weight:700}
+  .row.on .rn,.row.on .rv{color:var(--accent)}
+  .row .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+
+  .all{margin-top:8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);padding:4px 0 0}
+  .note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .note b{color:var(--accent)}
+  .sublab{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+</style>
+</head>
+<body>
+
+<!-- ══ V1 ══ -->
+<div class="board">
+  <p class="tagline">Option 1 — stacked, band dropped</p>
+  <div class="card">
+    <div class="v1">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="c"><div class="lvl">Level 9</div><div class="wt">12 kg each</div></div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Two lines instead of one.</b> The band name is gone from here — it is still in the guide.</p>
+</div>
+
+<!-- ══ V2 ══ -->
+<div class="board">
+  <p class="tagline">Option 2 — arrows up top, level left · weight right</p>
+  <div class="card v2">
+    <div class="arrows">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="row">
+      <div><div class="lvl">Level 9</div><div class="band">Intermediate</div></div>
+      <div class="wt">12 kg each</div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Full card width</b> for the two facts, so nothing competes for the middle 200 dp.</p>
+</div>
+
+<!-- ══ V3 ══ -->
+<div class="board">
+  <p class="tagline">Option 3 — band left, weight at the card edge</p>
+  <div class="card v3">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="c"><div class="lvl">Level 9</div></div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="meta"><span class="band">Intermediate</span><span class="wt">12 kg each</span></div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><span class="rv">10/10/9</span></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>The level stays alone</b> in the middle; the weight takes the far edge, where nothing else lives.</p>
+</div>
+
+<!-- ══ V4 ══ -->
+<div class="board">
+  <p class="tagline">Option 4 — two small blocks under the level</p>
+  <div class="card v4">
+    <div class="head">
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+      <div class="lvl">Level 9</div>
+      <div class="pair"><div class="btn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="btn"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M9 6l6 6-6 6"/></svg></div></div>
+    </div>
+
+    <div class="blocks">
+      <div class="blk"><div class="k">Band</div><div class="val" style="font-size:13px">Intermediate</div></div>
+      <div class="blk hi"><div class="k">Weight</div><div class="val">12 kg <small>each</small></div></div>
+    </div>
+
+    <div class="strip">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <div class="drop">
+      <div class="dt">Steps in this level</div>
+      <div class="row on"><span class="rn">IV</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+      <div class="row"><span class="rn">V</span><span class="rv">10/9/9</span></div>
+      <div class="row"><span class="rn">VI</span><div class="rv">10/10/9</div></div>
+      <div class="row"><span class="rn">VII</span><span class="rv">10/10/10</span></div>
+    </div>
+    <div class="all">All levels ›</div>
+  </div>
+  <p class="note"><b>Labelled blocks.</b> The weight is never mistaken for a level; the band gets a home.</p>
+</div>
+
+<!-- ══ stage label rule ══ -->
+<div class="board">
+  <p class="tagline">Stage label — when it drops</p>
+
+  <div class="card">
+    <p class="sublab">3 or 4 stages — word fits</p>
+    <div class="strip" style="margin-bottom:16px">
+      <div class="mile"><div class="one">Stage <span class="rn">I</span></div></div>
+      <div class="mile on"><div class="one">Stage <span class="rn">IV</span></div></div>
+      <div class="mile"><div class="one">Stage <span class="rn">VIII</span></div></div>
+    </div>
+
+    <p class="sublab">5 or more stages — word drops, numerals only</p>
+    <div class="strip dense">
+      <div class="mile"><div class="one">I</div></div>
+      <div class="mile on"><div class="one">IV</div></div>
+      <div class="mile"><div class="one">VIII</div></div>
+      <div class="mile"><div class="one">XII</div></div>
+      <div class="mile"><div class="one">XVI</div></div>
+    </div>
+  </div>
+
+  <p class="note"><b>Rule:</b> the card counts what fits at the current font scale and card width; if the measured row
+  would not fit, it prints the numeral alone instead of wrapping or shrinking the text.</p>
+</div>
+
+</body>
+</html>

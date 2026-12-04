@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — task grid, 2026-11-21</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;
+    --done:#1e6b3a;--donebg:#eef5f0;--todo:#8a5a2b;--todobg:#fbf3e7;
+    --ask:#8a2b2b;--askbg:#fdf0ee;--blk:#5d5d5d;--blkbg:#f0efec}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+  .b{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;
+    font-size:12px;color:var(--muted)}
+  .b b{color:var(--ink)}
+  table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    padding:11px 12px;border-bottom:1px solid var(--line);background:#faf8f4;font-weight:700}
+  td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+  tr:last-child td{border-bottom:0}
+  .st{display:inline-block;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .s-done{background:var(--donebg);color:var(--done)}
+  .s-ask{background:var(--askbg);color:var(--ask)}
+  .s-todo{background:var(--todobg);color:var(--todo)}
+  .s-blk{background:var(--blkbg);color:var(--blk)}
+  .t{font-weight:600}
+  .id{display:block;font:11px/1.4 ui-monospace,Menlo,monospace;color:#a1968a;margin-top:3px}
+  .need{color:#4a4036}
+  .need b{color:var(--ink)}
+  .who{font-size:12px;color:var(--muted);white-space:nowrap}
+  caption{caption-side:top;text-align:left;font-weight:700;font-size:13px;color:var(--muted);
+    padding:0 0 8px;letter-spacing:.06em;text-transform:uppercase}
+  .g{margin-bottom:26px}
+  footer{color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RepIo — where every task stands</h1>
+  <p class="sub">Board state 2026-11-21 · 9 open, 71 done · the “what I need from you” column is the only thing stopping each row.</p>
+  <div class="bar">
+    <span class="b"><b>9</b> open</span>
+    <span class="b">5 to do</span><span class="b">3 in review</span><span class="b">1 blocked</span>
+    <span class="b">gate: <b>1083</b> tests · 0 failures</span>
+  </div>
+
+  <div class="g">
+    <table>
+      <caption>Waiting on you — a decision or an environment</caption>
+      <thead><tr><th style="width:34%">Task</th><th style="width:13%">State</th><th>What I need from you</th><th style="width:12%">Who</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="t">Level ladder design pick</span><span class="id">task_3f530b1x4k5q0r614k1i6411</span></td>
+          <td><span class="st s-ask">your pick</span></td>
+          <td class="need">One word: <b>D6</b> (box + rank label + band name — built now), <b>D2</b> (box only) or <b>D3</b> (rank label only). The colour rule is identical for all three.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">Rest pause notice: which restyle</span><span class="id">task_3v6l39322w3v2817236r4x1m</span></td>
+          <td><span class="st s-ask">your pick</span></td>
+          <td class="need"><b>(a)</b> compact strip — already applied, needs a look; <b>(b)</b> floating pill above the nav bar; <b>(c)</b> two-line card with a visible Skip.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">2D workout animation</span><span class="id">task_3v2m0n2x5m2d1c5q1l6l1n3s</span></td>
+          <td><span class="st s-blk">blocked</span></td>
+          <td class="need">Blocked on purpose since 2026-11-11. Tell me: drop it, keep it parked, or say <b>what</b> should animate (a form demo per exercise? the rep counter?) and I will scope it.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">In-app review after 3 workouts</span><span class="id">task_306d4f5y252w312o5d5m0w6c</span></td>
+          <td><span class="st s-ask">your approval</span></td>
+          <td class="need">Approve it or say what to change. It cannot be exercised in a debug build — Play only answers a review request for a Play-installed app with your account, so the real check is yours after the next Play release.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">Device pass, Tier A levels</span><span class="id">task_0z4x142i4f1d0x0j551f6q4l</span></td>
+          <td><span class="st s-blk">no device</span></td>
+          <td class="need">Plug the SM-S906B in with USB debugging on (it is off ADB today). Two of its three findings are already fixed and gated; the pass only needs the phone.</td>
+          <td class="who">you + phone</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="g">
+    <table>
+      <caption>Still to do — mine, each one gated on a single detail</caption>
+      <thead><tr><th style="width:34%">Task</th><th style="width:13%">State</th><th>What I need from you</th><th style="width:12%">Who</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="t">Drag-to-reorder “still doesn’t work well”</span><span class="id">task_4g195i121e4w5y0u2916034n</span></td>
+          <td><span class="st s-todo">to do</span></td>
+          <td class="need">Three details: <b>which</b> list (My Workout or Edit), <b>what</b> goes wrong (row jumps back, drops one slot off, list scrolls under the finger) and <b>how often</b>. Without the symptom I would be guessing at a working gesture.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">Multiple progressions in one exercise</span><span class="id">task_2j0k5e591v6w5k664y5b1n48</span></td>
+          <td><span class="st s-todo">to do</span></td>
+          <td class="need">Investigated, numbers in. <b>82 of the 338</b> exercises with a progression show <b>2–3</b> “progression” chips: rep ladders mark every checkpoint (4 · 7 · 10/12 reps), load ladders mark one. Fix = <b>one point per exercise</b>, at its top working rung (Push-Up 10, Crunches 12, Pull-Up 4, Dumbbell Deadlift 39). Decision: <b>A</b> one point, decline locks it until reopened (recommended) or <b>B</b> keep re-asking at each checkpoint and only hide the extra chips.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">Lag on old phones</span><span class="id">task_286d2o3g5l510d605p2e1v70</span></td>
+          <td><span class="st s-todo">to do</span></td>
+          <td class="need">Either a slow device on ADB (then I profile the real thing) or your OK for the static pass instead: recomposition counts, allocations in the workout loop, lazy lists. Your call — I will not claim a speedup I cannot measure.</td>
+          <td class="who">you</td>
+        </tr>
+        <tr>
+          <td><span class="t">Sex-based exercise recs (bench dips)</span><span class="id">task_663j296l5n34486h3g4k3n33</span></td>
+          <td><span class="st s-todo">to do</span></td>
+          <td class="need">The policy, in one line: should the generator <b>prefer</b> sex-typical picks (bench dips for women, triceps extension for men) or only swap that one example? And must the user be able to override it?</td>
+          <td class="who">you</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="g">
+    <table>
+      <caption>Done this round — level sheet, all uncommitted on your machine</caption>
+      <thead><tr><th style="width:34%">Change</th><th style="width:13%">State</th><th>Proof</th><th style="width:12%">Who</th></tr></thead>
+      <tbody>
+        <tr><td><span class="t">Strength end is 3 · 2 · 1 reps</span></td><td><span class="st s-done">done</span></td>
+          <td class="need"><code>theLastThreeRungsAreThreeTwoOne</code> — every load row ends 3/2/1, not 4/4/4.</td><td class="who">verified</td></tr>
+        <tr><td><span class="t">(3RM)/(2RM)/(1RM) tag, above the working max only</span></td><td><span class="st s-done">done</span></td>
+          <td class="need"><code>isMaxEffortRung</code> sweep + two render tests; a clean’s level 1 is no longer tagged.</td><td class="who">verified</td></tr>
+        <tr><td><span class="t">Current rung keeps its numbers</span></td><td><span class="st s-done">done</span></td>
+          <td class="need">“60 kg · current” rendered from the real row; was bare “current” on the phone.</td><td class="who">verified</td></tr>
+        <tr><td><span class="t">Mute bell in a neutral colour</span></td><td><span class="st s-todo">compiled only</span></td>
+          <td class="need">One token swap (<code>primary</code> → <code>onSurfaceVariant</code>); the rest card needs a live set, so it is <b>not seen</b>.</td><td class="who">needs phone</td></tr>
+        <tr><td><span class="t">Reps gone from load rows, legend gone, four columns when weighed</span></td><td><span class="st s-done">done</span></td>
+          <td class="need">Earlier rounds, same gate; the sheet lists every level with one changing value per row.</td><td class="who">verified</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>Full gate this round: <code>:composeApp:compileDebugSources :composeApp:testDebugUnitTest :composeApp:assembleDebug</code> → BUILD SUCCESSFUL, 1083 tests, 0 failures. Nothing committed or pushed.</footer>
+</div>
+</body>
+</html>

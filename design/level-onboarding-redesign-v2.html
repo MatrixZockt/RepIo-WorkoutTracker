@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level onboarding v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Warm Beige, sampled from repio.grafizum.com/public/assets/screens/beige */
+  --canvas: #FDFCFB;
+  --card: #F3F0EB;
+  --sheet: #F6F4F0;
+  --well: #E6DFD6;
+  --rim: #D9CFC3;
+  --row: #EBE6DF;
+  --row-cur: #CABDAC;
+  --group: #DAD0C4;
+  --ink: #322C28;
+  --muted: #6B5F55;
+  --primary: #866440;
+  --t0: #8A97A6; --t1: #3FA36B; --t2: #3B82D6; --t3: #8E5BD0; --t4: #D4A21A;
+  --page: #E8E3DB;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --font: "Roboto", "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+/* page chrome */
+.doc-head { max-width: 1100px; padding: 40px 32px 6px; }
+.doc-head h1 { font-size: 26px; font-weight: 700; margin: 0 0 8px; }
+.doc-head p { margin: 0 0 6px; max-width: 72ch; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.controls { display: flex; gap: 12px; align-items: center; padding: 16px 32px 6px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: #DCD5CB; border-radius: 12px; padding: 3px; }
+.seg button { font: inherit; font-size: 14px; font-weight: 500; border: 0; background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 9px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--canvas); color: var(--ink); box-shadow: 0 1px 2px rgba(50,44,40,.12); }
+.btn-ghost { font: inherit; font-size: 14px; font-weight: 500; border: 1px solid #CFC6BA; background: transparent; color: var(--primary); padding: 8px 14px; border-radius: 12px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.hint { font-size: 13px; color: var(--muted); }
+.hint a { color: var(--primary); }
+.strip-wrap { overflow-x: auto; padding: 18px 32px 40px; }
+.strip { display: grid; grid-template-columns: repeat(7, 360px); gap: 28px; width: max-content; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+
+/* phone frame (unchanged structure: counter, Skip, dots, Back/Next) */
+.phone { position: relative; width: 360px; height: 780px; border-radius: 34px; overflow: hidden; background: var(--canvas); box-shadow: 0 0 0 1px rgba(50,44,40,.10), 0 24px 48px -24px rgba(50,44,40,.28); }
+.phone .before-img { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+body.show-before .phone .before-img { display: block; }
+body.show-before .phone .after { visibility: hidden; }
+.after { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 0 20px; }
+.sbar { height: 30px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; padding: 4px 4px 0; }
+.sbar i { width: 22px; height: 11px; border-radius: 4px; background: var(--ink); opacity: .8; }
+.toprow { height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
+.toprow span:last-child { padding: 8px 4px; }
+
+/* the soft card the snapshot sits on */
+.stage { margin-top: 10px; height: 400px; border-radius: 28px; background: #F4F0EA; border: 1px solid #ECE5DB; display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 12px; position: relative; }
+.title { margin: 26px 0 0; text-align: center; font-size: 21px; line-height: 27px; font-weight: 700; color: var(--ink); }
+.sub { margin: 8px 4px 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--muted); }
+.spacer { flex: 1; }
+.dots { display: flex; gap: 5px; justify-content: center; padding-bottom: 14px; align-items: center; }
+.dots b { width: 5px; height: 5px; border-radius: 50%; background: rgba(134,100,64,.22); }
+.dots b.on { width: 6px; height: 6px; background: var(--primary); }
+.nav { height: 64px; display: flex; align-items: flex-start; justify-content: space-between; }
+.nav .back { font-size: 14px; font-weight: 500; color: var(--primary); padding: 12px 4px; }
+.nav .next { background: var(--primary); color: #fff; font-size: 14px; font-weight: 500; height: 44px; padding: 0 22px; border-radius: 12px; display: flex; align-items: center; }
+
+/* ---------- real components, as captured ---------- */
+svg.i { width: 1em; height: 1em; display: inline-block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.rowx { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; }
+.lcard { background: var(--card); border: 1px solid var(--rim); border-radius: 22px; padding: 16px 12px; box-shadow: 0 10px 24px -18px rgba(50,44,40,.35); }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 11px; border: 1.5px solid var(--primary); border-radius: 12px; color: var(--primary); font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+.pill .bar { width: 1px; height: 17px; background: var(--primary); opacity: .5; }
+.lock { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid #CFC4B6; border-radius: 12px; font-size: 13px; color: var(--ink); white-space: nowrap; }
+.lock.on { border: 1.5px solid var(--primary); color: var(--primary); }
+.pencil { color: var(--primary); font-size: 20px; }
+.well { margin-top: 16px; background: var(--well); border: 1px solid #D6CCBF; border-radius: 16px; padding: 12px 14px 14px; display: flex; align-items: flex-end; }
+.eyebrow { font-size: 12.5px; font-weight: 500; color: var(--primary); letter-spacing: .7px; }
+.reps { font-size: 40px; font-weight: 500; line-height: 1; margin-top: 6px; }
+.reps small { font-size: 17px; margin-left: 4px; }
+.setdots { display: flex; gap: 5px; justify-content: flex-end; }
+.setdots b { width: 9px; height: 9px; border-radius: 50%; background: #CEC4B8; }
+.setdots b.on { width: 24px; border-radius: 5px; background: var(--primary); }
+
+.sheet { background: var(--sheet); border-radius: 24px; padding: 16px 10px 14px; box-shadow: 0 10px 24px -18px rgba(50,44,40,.35); }
+.sheet h4 { margin: 0 0 12px 2px; font-size: 17px; font-weight: 500; }
+.tier { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 10px; border-radius: 12px; border: 1.5px solid; margin-top: 8px; background: var(--sheet); }
+.tier .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.tier > div { min-width: 0; }
+.tier .nm { font-size: 15px; line-height: 1.15; }
+.tier .rg { font-size: 11px; color: var(--ink); opacity: .85; white-space: nowrap; }
+.tier .chev { color: currentColor; font-size: 16px; margin-left: auto; opacity: .9; }
+
+.stagehead { font-size: 16px; font-weight: 500; color: var(--primary); display: flex; gap: 12px; align-items: baseline; margin: 0 0 12px 4px; }
+.stagehead span { font-size: 14px; }
+.srow { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-radius: 12px; background: var(--row); font-size: 16px; }
+.srow .rn { color: var(--primary); font-size: 19px; font-weight: 500; min-width: 18px; }
+.srow.cur { background: var(--row-cur); border: 1.5px solid var(--primary); }
+.srow .ok { margin-left: auto; color: var(--primary); font-size: 20px; }
+.srow .chev { color: var(--primary); font-size: 16px; margin-left: 14px; }
+
+.lrow { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; border-radius: 12px; border: 1.5px solid rgba(138,151,166,.75); background: var(--sheet); font-size: 17px; }
+.lrow .w { margin-left: auto; font-size: 14px; color: var(--muted); }
+.lrow .w b { font-weight: 500; color: var(--ink); }
+
+.edit { background: var(--sheet); border-radius: 24px; padding: 18px 16px 18px; box-shadow: 0 10px 24px -18px rgba(50,44,40,.35); }
+.edit h4 { margin: 0 0 4px 2px; font-size: 20px; font-weight: 500; }
+.edit .ex { margin: 0 0 18px 2px; font-size: 14px; color: var(--muted); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+.tf { position: relative; height: 56px; border: 1px solid rgba(107,95,85,.4); border-radius: 12px; display: flex; align-items: center; padding: 0 12px 0 16px; font-size: 16px; }
+.tf label { position: absolute; top: -8px; left: 11px; padding: 0 5px; background: var(--sheet); font-size: 12px; color: var(--muted); }
+.tf .sfx { margin-left: auto; color: var(--muted); }
+.tf.focus { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.tf.focus label { color: var(--primary); }
+.caret { display: inline-block; width: 2px; height: 20px; background: var(--primary); margin-left: 1px; }
+
+.home { background: #F3F1ED; border-radius: 26px; padding: 22px 20px; display: flex; align-items: center; gap: 18px; box-shadow: 0 14px 30px -16px rgba(50,44,40,.35); }
+.rank { width: 64px; height: 64px; border-radius: 16px; background: var(--well); display: grid; place-items: center; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 34px; color: var(--primary); flex: none; }
+.home .lab { font-size: 16px; color: var(--ink); opacity: .85; }
+.home .lvl { font-size: 40px; font-weight: 500; line-height: 1.1; }
+
+.arrow { display: flex; justify-content: center; height: 46px; align-items: center; color: var(--primary); }
+
+/* ---------- motion: endless loops (owner pass 2) ----------
+   Cycles: 3 s for the climbs and the typing (4 steps of 0.75 s: ~0.15 s change + ~0.6 s hold, the last
+   step's change IS the drop back, so there is no idle gap), 2 s for the two-state toggles (0.24 s change,
+   0.76 s holds). 3 s and 2 s share a 6 s period, so the recorded loop is seamless.
+   Easing: cubic-bezier(0.32,0.72,0,1), a spring-like settle with no overshoot.
+   Base styles are the END state, so reduced motion (animation: none) shows it statically. */
+@property --lv { syntax: "<integer>"; initial-value: 25; inherits: true; }
+.phone { --T: 3s; --d: 0s; }
+.loop { animation-duration: var(--T); animation-delay: var(--d); animation-iteration-count: infinite;
+        animation-fill-mode: both; animation-timing-function: var(--ease); }
+.swap { display: inline-grid; }
+.swap > * { grid-area: 1 / 1; }
+.x4_0,.x4_1,.x4_2 { opacity: 0; }
+
+/* rows that light up in turn: ONE border, the row's own */
+.hl { border: 1.5px solid var(--offb); background-color: var(--offbg); }
+.hl.on { border-color: var(--onb); background-color: var(--onbg); }
+.chk { opacity: 0; } .chk.on { opacity: 1; }
+
+/* 1: pulse on the level box at every step */
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(134,100,64,.4); } 60%,100% { box-shadow: 0 0 0 9px rgba(134,100,64,0); } }
+.pulse { animation-name: pulse; animation-duration: calc(var(--T) / 4); animation-timing-function: ease-out; }
+
+/* 5, 7: two states. A→B 0–12 %, hold, B→A 50–62 %, hold */
+@keyframes arrowIn { 0% { stroke-dashoffset: 40; } 12%,50% { stroke-dashoffset: 0; } 62%,100% { stroke-dashoffset: 40; } }
+@keyframes rowIn { 0% { opacity: 0; transform: translateY(8px); } 12%,50% { opacity: 1; transform: none; } 62%,100% { opacity: 0; transform: translateY(8px); } }
+.arrowIn { stroke-dasharray: 40; animation-name: arrowIn; }
+.rowIn { animation-name: rowIn; }
+@keyframes lvl { 0%,6% { --lv: 24; } 12%,50% { --lv: 25; } 56%,100% { --lv: 24; } }
+@keyframes nudge { 0%,4% { transform: none; } 9% { transform: translateY(-3px); } 16%,100% { transform: none; } }
+.home .num { display: inline-block; animation-name: lvl, nudge; }
+.home .num::after { counter-reset: n var(--lv); content: counter(n); }
+
+/* 6: fields */
+.ch { display: inline-block; overflow: hidden; vertical-align: bottom; max-width: 1em; }
+.cw { display: inline-flex; }
+.cw.off { opacity: 0; }
+.tf label { transform-origin: left center; }
+.caret { animation: blink .9s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@keyframes x4_0 { 0%,20% { opacity:1;transform:none } 25%,95% { opacity:0;transform:translateY(4px) } 100% { opacity:1;transform:none } }
+.x4_0 { animation-name: x4_0; }
+@keyframes x4_1 { 0%,20% { opacity:0;transform:translateY(4px) } 25%,45% { opacity:1;transform:none } 50%,100% { opacity:0;transform:translateY(4px) } }
+.x4_1 { animation-name: x4_1; }
+@keyframes x4_2 { 0%,45% { opacity:0;transform:translateY(4px) } 50%,70% { opacity:1;transform:none } 75%,100% { opacity:0;transform:translateY(4px) } }
+.x4_2 { animation-name: x4_2; }
+@keyframes x4_3 { 0%,70% { opacity:0;transform:translateY(4px) } 75%,95% { opacity:1;transform:none } 100%,100% { opacity:0;transform:translateY(4px) } }
+.x4_3 { animation-name: x4_3; }
+@keyframes h4_0 { 0%,20% { border-color:var(--onb);background-color:var(--onbg) } 25%,95% { border-color:var(--offb);background-color:var(--offbg) } 100% { border-color:var(--onb);background-color:var(--onbg) } }
+.h4_0 { animation-name: h4_0; }
+@keyframes c4_0 { 0%,20% { opacity:1 } 25%,95% { opacity:0 } 100% { opacity:1 } }
+.c4_0 { animation-name: c4_0; }
+@keyframes h4_1 { 0%,20% { border-color:var(--offb);background-color:var(--offbg) } 25%,45% { border-color:var(--onb);background-color:var(--onbg) } 50%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h4_1 { animation-name: h4_1; }
+@keyframes c4_1 { 0%,20% { opacity:0 } 25%,45% { opacity:1 } 50%,100% { opacity:0 } }
+.c4_1 { animation-name: c4_1; }
+@keyframes h4_2 { 0%,45% { border-color:var(--offb);background-color:var(--offbg) } 50%,70% { border-color:var(--onb);background-color:var(--onbg) } 75%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h4_2 { animation-name: h4_2; }
+@keyframes c4_2 { 0%,45% { opacity:0 } 50%,70% { opacity:1 } 75%,100% { opacity:0 } }
+.c4_2 { animation-name: c4_2; }
+@keyframes h4_3 { 0%,70% { border-color:var(--offb);background-color:var(--offbg) } 75%,95% { border-color:var(--onb);background-color:var(--onbg) } 100%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h4_3 { animation-name: h4_3; }
+@keyframes c4_3 { 0%,70% { opacity:0 } 75%,95% { opacity:1 } 100%,100% { opacity:0 } }
+.c4_3 { animation-name: c4_3; }
+@keyframes h5_0 { 0%,16% { border-color:var(--onb);background-color:var(--onbg) } 20%,96% { border-color:var(--offb);background-color:var(--offbg) } 100% { border-color:var(--onb);background-color:var(--onbg) } }
+.h5_0 { animation-name: h5_0; }
+@keyframes c5_0 { 0%,16% { opacity:1 } 20%,96% { opacity:0 } 100% { opacity:1 } }
+.c5_0 { animation-name: c5_0; }
+@keyframes h5_1 { 0%,16% { border-color:var(--offb);background-color:var(--offbg) } 20%,36% { border-color:var(--onb);background-color:var(--onbg) } 40%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h5_1 { animation-name: h5_1; }
+@keyframes c5_1 { 0%,16% { opacity:0 } 20%,36% { opacity:1 } 40%,100% { opacity:0 } }
+.c5_1 { animation-name: c5_1; }
+@keyframes h5_2 { 0%,36% { border-color:var(--offb);background-color:var(--offbg) } 40%,56% { border-color:var(--onb);background-color:var(--onbg) } 60%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h5_2 { animation-name: h5_2; }
+@keyframes c5_2 { 0%,36% { opacity:0 } 40%,56% { opacity:1 } 60%,100% { opacity:0 } }
+.c5_2 { animation-name: c5_2; }
+@keyframes h5_3 { 0%,56% { border-color:var(--offb);background-color:var(--offbg) } 60%,76% { border-color:var(--onb);background-color:var(--onbg) } 80%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h5_3 { animation-name: h5_3; }
+@keyframes c5_3 { 0%,56% { opacity:0 } 60%,76% { opacity:1 } 80%,100% { opacity:0 } }
+.c5_3 { animation-name: c5_3; }
+@keyframes h5_4 { 0%,76% { border-color:var(--offb);background-color:var(--offbg) } 80%,96% { border-color:var(--onb);background-color:var(--onbg) } 100%,100% { border-color:var(--offb);background-color:var(--offbg) } }
+.h5_4 { animation-name: h5_4; }
+@keyframes c5_4 { 0%,76% { opacity:0 } 80%,96% { opacity:1 } 100%,100% { opacity:0 } }
+.c5_4 { animation-name: c5_4; }
+@keyframes k_s3 { 0%,9.29% { max-width:0; opacity:0; } 9.3%,75% { max-width:1em; opacity:1; } 78%,100% { max-width:0; opacity:0; } }
+.k_s3 { animation-name:k_s3; animation-timing-function:linear; }
+@keyframes k_r1 { 0%,23.99% { max-width:0; opacity:0; } 24%,75% { max-width:1em; opacity:1; } 78%,100% { max-width:0; opacity:0; } }
+.k_r1 { animation-name:k_r1; animation-timing-function:linear; }
+@keyframes k_r0 { 0%,28.69% { max-width:0; opacity:0; } 28.7%,75% { max-width:1em; opacity:1; } 78%,100% { max-width:0; opacity:0; } }
+.k_r0 { animation-name:k_r0; animation-timing-function:linear; }
+@keyframes k_w1 { 0%,42.29% { max-width:0; opacity:0; } 42.3%,75% { max-width:1em; opacity:1; } 78%,100% { max-width:0; opacity:0; } }
+.k_w1 { animation-name:k_w1; animation-timing-function:linear; }
+@keyframes k_w2 { 0%,46.99% { max-width:0; opacity:0; } 47%,75% { max-width:1em; opacity:1; } 78%,100% { max-width:0; opacity:0; } }
+.k_w2 { animation-name:k_w2; animation-timing-function:linear; }
+@keyframes k_kg { 0%,34.99% { opacity:0 } 35%,75% { opacity:1 } 78%,100% { opacity:0 } }
+.k_kg { animation-name:k_kg; animation-timing-function:linear; }
+@keyframes f_s { 0%,16.6% { border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary) } 16.7%,77.9% { border-color:rgba(107,95,85,.4);box-shadow:inset 0 0 0 1px transparent } 78%,100% { border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary) } }
+@keyframes f_r { 0%,16.6% { border-color:rgba(107,95,85,.4);box-shadow:inset 0 0 0 1px transparent } 16.7%,34.9% { border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary) } 35%,100% { border-color:rgba(107,95,85,.4);box-shadow:inset 0 0 0 1px transparent } }
+@keyframes f_w { 0%,34.9% { border-color:rgba(107,95,85,.4);box-shadow:inset 0 0 0 1px transparent } 35%,77.9% { border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary) } 78%,100% { border-color:rgba(107,95,85,.4);box-shadow:inset 0 0 0 1px transparent } }
+@keyframes cw_s { 0%,16.6% { opacity:1 } 16.7%,77.9% { opacity:0 } 78%,100% { opacity:1 } }
+@keyframes cw_r { 0%,16.6% { opacity:0 } 16.7%,34.9% { opacity:1 } 35%,100% { opacity:0 } }
+@keyframes cw_w { 0%,34.9% { opacity:0 } 35%,77.9% { opacity:1 } 78%,100% { opacity:0 } }
+@keyframes l_r { 0%,16.6% { transform:translate(1px,26px) scale(1.333);color:var(--muted) } 16.7%,34.9% { transform:none;color:var(--primary) } 35%,77.9% { transform:none;color:var(--muted) } 78%,100% { transform:translate(1px,26px) scale(1.333);color:var(--muted) } }
+@keyframes l_w { 0%,34.9% { transform:translate(1px,26px) scale(1.333);color:var(--muted) } 35%,77.9% { transform:none;color:var(--primary) } 78%,100% { transform:translate(1px,26px) scale(1.333);color:var(--muted) } }
+@keyframes l_s { 0%,16.6% { color:var(--primary) } 16.7%,77.9% { color:var(--muted) } 78%,100% { color:var(--primary) } }
+.f_s { animation-name:f_s; animation-timing-function:linear; }
+.f_r { animation-name:f_r; animation-timing-function:linear; }
+.f_w { animation-name:f_w; animation-timing-function:linear; }
+.cw_s { animation-name:cw_s; animation-timing-function:linear; }
+.cw_r { animation-name:cw_r; animation-timing-function:linear; }
+.cw_w { animation-name:cw_w; animation-timing-function:linear; }
+.l_r { animation-name:l_r; animation-timing-function:linear; }
+.l_w { animation-name:l_w; animation-timing-function:linear; }
+.l_s { animation-name:l_s; animation-timing-function:linear; }
+
+@media (prefers-reduced-motion: reduce) { .phone *, .phone *::after { animation: none !important; } }
+.no-motion .phone *, .no-motion .phone *::after { animation: none !important; }
+
+/* notes */
+.note { background: rgba(253,252,251,.65); border-radius: 16px; padding: 14px 16px; font-size: 13px; line-height: 1.5; }
+.note h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+.note p { margin: 0 0 7px; }
+.note p:last-child { margin: 0; }
+.note code { font-family: ui-monospace, monospace; font-size: 11.5px; background: #EDE6DC; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.note .k { font-weight: 700; color: var(--primary); }
+.note table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 2px 0 6px; }
+.note td { padding: 3px 4px; vertical-align: top; border-top: 1px solid #E2DACF; }
+.note td:first-child { color: var(--muted); width: 24px; font-weight: 700; }
+.global { max-width: 1100px; margin: 0 32px 56px; background: rgba(253,252,251,.7); border-radius: 20px; padding: 20px 24px; font-size: 14px; line-height: 1.6; }
+.global h2 { margin: 0 0 8px; font-size: 18px; }
+.global ul { margin: 0; padding-left: 20px; }
+.global li { margin-bottom: 5px; max-width: 95ch; }
+.global code { font-family: ui-monospace, monospace; font-size: 12.5px; background: #EDE6DC; padding: 1px 4px; border-radius: 4px; }
+@media (max-width: 768px) { .doc-head, .controls, .strip-wrap { padding-left: 16px; padding-right: 16px; } .global { margin: 0 16px 40px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="lockopen" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<header class="doc-head">
+  <h1>Level onboarding, v2</h1>
+  <p>The simpler middle ground. Each page shows one real element of the app, exactly as the beige captures draw it, large and centred on a soft card, with at most one cue: a ring, or a before → after joined by a single arrow. No callout tags, nothing the app does not have. System font (Roboto), as Warm Beige renders it.</p>
+  <p>Each card loops its one change endlessly, staggered. <a href="level-onboarding-redesign.html" style="color:var(--primary)">v1 is still here.</a></p>
+</header>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Show">
+    <button id="bAfter" aria-pressed="true">v2</button>
+    <button id="bBefore" aria-pressed="false">Current</button>
+  </div>
+  <button class="btn-ghost" id="replay">Restart loops</button>
+  <span class="hint">Reduced motion shows the finished state.</span>
+</div>
+
+<div class="strip-wrap"><div class="strip">
+
+<!-- 1 -->
+<div class="col">
+<div class="phone" style="--d:0.00s" aria-label="Page 1 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/01-train-at-your-level.png" alt="Current page 1">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>1 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="lcard">
+        <div class="rowx">
+          <span class="pill loop pulse">Level 7<span class="bar"></span><span class="swap"><span class="loop x4_0">I</span><span class="loop x4_1">IV</span><span class="loop x4_2">VII</span><span class="loop x4_3">X</span></span></span>
+          <span class="grow"></span>
+          <svg class="i pencil"><use href="#pencil"/></svg>
+          <span class="lock"><svg class="i"><use href="#lockopen"/></svg>Level lock</span>
+        </div>
+        <div class="well">
+          <div><div class="eyebrow">SET 1 OF 3</div><div class="reps"><span class="swap"><span class="loop x4_0">8</span><span class="loop x4_1">9</span><span class="loop x4_2">10</span><span class="loop x4_3">11</span></span><small>Reps</small></div></div>
+          <span class="grow"></span>
+          <div style="text-align:right">
+            <div class="setdots"><b class="on"></b><b></b><b></b></div>
+            <div style="font-size:16px;font-weight:500;color:var(--primary);margin-top:10px">10 kg</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap"><span class="swap" style="justify-items:end"><span class="loop x4_0">8 / 8 / 8 Reps</span><span class="loop x4_1">9 / 9 / 9 Reps</span><span class="loop x4_2">10 / 10 / 10 Reps</span><span class="loop x4_3">11 / 11 / 11 Reps</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="title">Every exercise has a level</h2>
+    <p class="sub">Your level sets the weight and reps.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b class="on"></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="nav"><span></span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>1 · The level card</h3>
+  <p><span class="k">Shows:</span> the My Workout level card as in <code>workout_monday.png</code>, set to the same exercise and 3 sets as page 3. <span class="k">Loop:</span> the box steps I → IV → VII → X while the reps go 8 → 9 → 10 → 11 (3 sets, same exercise as page 3); the box pulses on every step and the fourth step drops straight back to I.</p>
+  <p><span class="k">Code:</span> render <code>LevelPrescriptionCard</code> itself (read-only demo state) instead of <code>SnapshotWorkoutCard</code>; drop the stage dots and "Start training" bar.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_welcome_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Every exercise has a level / Your level sets the weight and reps.</td></tr>
+    <tr><td>de</td><td>Jede Übung hat ein Level / Dein Level bestimmt Gewicht und Wiederholungen.</td></tr>
+    <tr><td>it</td><td>Ogni esercizio ha un livello / Il livello decide peso e ripetizioni.</td></tr>
+  </table>
+  <p><span class="k">Compose:</span> rememberInfiniteTransition(); val t by animateFloat(0f, 4f, infiniteRepeatable(tween(3000, easing = LinearEasing), initialStartOffset = StartOffset(0))); step = t.toInt(); AnimatedContent(step) with fadeIn + slideInVertically for (stage, reps), and a ring alpha from the fraction of t.</p>
+</div>
+</div>
+
+<!-- 2 -->
+<div class="col">
+<div class="phone" style="--d:0.35s" aria-label="Page 2 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/02-five-strength-bands.png" alt="Current page 2">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>2 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="sheet">
+        <h4>Levels — Dumbbell Floor Press</h4>
+        <div class="tier hl loop h5_0" style="--offb:rgba(138,151,166,.7);--offbg:var(--sheet);--onb:var(--t0);--onbg:rgba(138,151,166,.12);color:var(--t0)"><span class="dot" style="background:var(--t0)"></span><div><div class="nm">Beginner</div><div class="rg">Levels 1–13 · 4 kg each – 16 kg each</div></div><svg class="i chev"><use href="#chev"/></svg></div>
+        <div class="tier hl loop h5_1" style="--offb:rgba(63,163,107,.6);--offbg:var(--sheet);--onb:var(--t1);--onbg:rgba(63,163,107,.12);color:var(--t1)"><span class="dot" style="background:var(--t1)"></span><div><div class="nm">Novice</div><div class="rg">Levels 14–20 · 17 kg each – 23 kg each</div></div><svg class="i chev"><use href="#chev"/></svg></div>
+        <div class="tier hl loop h5_2" style="--offb:rgba(59,130,214,.55);--offbg:var(--sheet);--onb:var(--t2);--onbg:rgba(59,130,214,.12);color:var(--t2)"><span class="dot" style="background:var(--t2)"></span><div><div class="nm">Intermediate</div><div class="rg">Levels 21–27 · 24 kg each – 30 kg each</div></div><svg class="i chev"><use href="#chev"/></svg></div>
+        <div class="tier hl loop h5_3 on" style="--offb:rgba(142,91,208,.55);--offbg:var(--sheet);--onb:var(--t3);--onbg:rgba(142,91,208,.12);color:var(--t3)"><span class="dot" style="background:var(--t3)"></span><div><div class="nm">Advanced</div><div class="rg">Levels 28–30 · 31–35 kg each · current</div></div><svg class="i chev"><use href="#chev"/></svg></div>
+        <div class="tier hl loop h5_4" style="--offb:rgba(212,162,26,.6);--offbg:var(--sheet);--onb:var(--t4);--onbg:rgba(212,162,26,.12);color:#B8890F"><span class="dot" style="background:var(--t4)"></span><div><div class="nm">Elite</div><div class="rg">Level 31 · 37 kg each</div></div><svg class="i chev"><use href="#chev"/></svg></div>
+        
+      </div>
+    </div>
+    <h2 class="title">Five strength bands</h2>
+    <p class="sub">The colour shows how strong a level is.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>2 · The Levels sheet</h3>
+  <p><span class="k">Shows:</span> the sheet's five collapsed tier rows from <code>levels.png</code>, in the app's order. <span class="k">Loop:</span> each tier row lights up in turn, Beginner → Novice → Intermediate → Advanced → Elite, then Beginner again. The highlight is the row's own border in its full tier colour plus a light tint: one border, no overlay ring.</p>
+  <p><span class="k">Code:</span> reuse the tier header row from <code>LevelDetailsDialog</code> with <code>STRENGTH_TIERS</code>, <code>level_details_title</code>, <code>level_tier_range</code>, <code>level_details_current</code>. Replaces <code>SnapshotScale</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_tiers_body</code> (title unchanged)</td></tr>
+    <tr><td>en</td><td>The colour shows how strong a level is.</td></tr>
+    <tr><td>de</td><td>Die Farbe zeigt, wie stark ein Level ist.</td></tr>
+    <tr><td>it</td><td>Il colore mostra quanto è forte un livello.</td></tr>
+  </table>
+  <p><span class="k">Compose:</span> the same clock, animateFloat(0f, 5f) over 3000 ms; each tier row reads highlight = (1 - |t - i - 0.5|·2).coerceIn(0f, 1f) and lerps its OWN BorderStroke colour and container colour with it. No overlay.</p>
+</div>
+</div>
+
+<!-- 3 -->
+<div class="col">
+<div class="phone" style="--d:0.70s" aria-label="Page 3 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/03-a-level-is-made-of-steps.png" alt="Current page 3">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>3 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="stagehead">Level 7 <span>10 kg</span></div>
+      <div class="srow hl loop h4_0" style="--offb:transparent;--offbg:var(--row);--onb:var(--primary);--onbg:var(--row-cur);margin-top:0px"><span class="rn">I</span>8 / 8 / 8 Reps<svg class="i ok chk loop c4_0"><use href="#check"/></svg></div>
+      <div class="srow hl loop h4_1" style="--offb:transparent;--offbg:var(--row);--onb:var(--primary);--onbg:var(--row-cur);margin-top:8px"><span class="rn">II</span>9 / 8 / 8 Reps<svg class="i ok chk loop c4_1"><use href="#check"/></svg></div>
+      <div class="srow hl loop h4_2" style="--offb:transparent;--offbg:var(--row);--onb:var(--primary);--onbg:var(--row-cur);margin-top:8px"><span class="rn">III</span>9 / 9 / 8 Reps<svg class="i ok chk loop c4_2"><use href="#check"/></svg></div>
+      <div class="srow hl loop h4_3 on" style="--offb:transparent;--offbg:var(--row);--onb:var(--primary);--onbg:var(--row-cur);margin-top:8px"><span class="rn">IV</span>9 / 9 / 9 Reps<svg class="i ok chk loop c4_3 on"><use href="#check"/></svg></div>
+      
+    </div>
+    <h2 class="title">Each step adds a rep</h2>
+    <p class="sub">Finish all your sets to reach the next step.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>3 · One step, before → after</h3>
+  <p><span class="k">Shows:</span> the editor's current stage row (as in <code>edit_exercise.png</code>) at I 8/8/8, then at II 9/8/8, the engine's real next stage. <span class="k">Loop:</span> the current-stage style (the editor's tan row, bronze border and tick) moves I → II → III → IV as the reps cascade 8/8/8 → 9/8/8 → 9/9/8 → 9/9/9, then back to I.</p>
+  <p><span class="k">Code:</span> reuse <code>StageCard</code> from <code>LevelDetailsDialog</code> twice (current style), reps from <code>ProgressionEngine.prescribedReps</code>. Replaces <code>SnapshotSteps</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_steps_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Each step adds a rep / Finish all your sets to reach the next step.</td></tr>
+    <tr><td>de</td><td>Jede Stufe: eine Wdh. mehr / Schaffe alle Sätze für die nächste Stufe.</td></tr>
+    <tr><td>it</td><td>Ogni stadio, una ripetizione in più / Completa tutte le serie per lo stadio dopo.</td></tr>
+  </table>
+  <p><span class="k">Compose:</span> the same as page 2 over 4 rows (StartOffset 700); the tick's alpha uses the same highlight value.</p>
+</div>
+</div>
+
+<!-- 4 -->
+<div class="col">
+<div class="phone" style="--d:1.05s" aria-label="Page 4 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/04-finish-the-steps-move-up.png" alt="Current page 4">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>4 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="lrow hl loop h4_0" style="--offb:rgba(138,151,166,.6);--offbg:var(--sheet);--onb:var(--primary);--onbg:rgba(134,100,64,.10);margin-top:0px">Level 7<span class="w"><b>10 kg</b> · 8 / 8 / 8 Reps</span></div>
+      <div class="lrow hl loop h4_1" style="--offb:rgba(138,151,166,.6);--offbg:var(--sheet);--onb:var(--primary);--onbg:rgba(134,100,64,.10);margin-top:10px">Level 8<span class="w"><b>12 kg</b> · 8 / 8 / 8 Reps</span></div>
+      <div class="lrow hl loop h4_2" style="--offb:rgba(138,151,166,.6);--offbg:var(--sheet);--onb:var(--primary);--onbg:rgba(134,100,64,.10);margin-top:10px">Level 9<span class="w"><b>14 kg</b> · 8 / 8 / 8 Reps</span></div>
+      <div class="lrow hl loop h4_3 on" style="--offb:rgba(138,151,166,.6);--offbg:var(--sheet);--onb:var(--primary);--onbg:rgba(134,100,64,.10);margin-top:10px">Level 10<span class="w"><b>16 kg</b> · 8 / 8 / 8 Reps</span></div>
+      
+    </div>
+    <h2 class="title">Then the weight goes up</h2>
+    <p class="sub">After the last step you move up a level.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>4 · One level, before → after</h3>
+  <p><span class="k">Shows:</span> two rows of the Levels sheet (as in <code>levels.png</code>): Level 7 at 10 kg, Level 8 at 12 kg, both starting at 8/8/8. <span class="k">Loop:</span> the highlight moves Level 7 → 8 → 9 → 10 as the weight rises 10 → 12 → 14 → 16 kg, then drops back to Level 7.</p>
+  <p><span class="k">Code:</span> reuse <code>LevelRowContent</code> from <code>LevelDetailsDialog</code> twice (non-current style, so both show their load). Replaces <code>SnapshotProgression</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_progression_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Then the weight goes up / After the last step you move up a level.</td></tr>
+    <tr><td>de</td><td>Dann steigt das Gewicht / Nach der letzten Stufe steigst du ein Level auf.</td></tr>
+    <tr><td>it</td><td>Poi il peso aumenta / Dopo l'ultimo stadio sali di livello.</td></tr>
+  </table>
+  <p><span class="k">Compose:</span> the same as page 3 over 4 Levels rows (StartOffset 1050).</p>
+</div>
+</div>
+
+<!-- 5 -->
+<div class="col">
+<div class="phone" style="--d:1.40s;--T:2s" aria-label="Page 5 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/05-pin-a-level-you-like.png" alt="Current page 5">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>5 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="lcard" style="padding:14px 16px">
+        <div class="rowx"><span class="pill">Level 7<span class="bar"></span>VII</span><span class="grow"></span><svg class="i pencil"><use href="#pencil"/></svg><span class="lock"><svg class="i"><use href="#lockopen"/></svg>Level lock</span></div>
+      </div>
+      <div class="arrow"><svg width="20" height="38" viewBox="0 0 20 38" aria-hidden="true"><path class="loop arrowIn" d="M10 3 V 33 M3 26 L10 34 L17 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="lcard loop rowIn" style="padding:14px 16px">
+        <div class="rowx"><span class="pill">Level 7<span class="bar"></span>VII</span><span class="grow"></span><svg class="i pencil"><use href="#pencil"/></svg><span class="lock on"><svg class="i"><use href="#lock"/></svg>Locked</span></div>
+      </div>
+    </div>
+    <h2 class="title">Lock a level in place</h2>
+    <p class="sub">A locked exercise keeps its level.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b></b><b class="on"></b><b></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>5 · The Level lock chip, off → on</h3>
+  <p><span class="k">Shows:</span> the card's header row with the chip open ("Level lock"), then closed ("Locked", accent outline), as in <code>evidence/lock-anchor-2026-10-11</code>. <span class="k">Loop:</span> the arrow draws and the Locked row slides in, holds, then goes back (2 s cycle).</p>
+  <p><span class="k">Code:</span> the header row of <code>LevelPrescriptionCard</code> with <code>locked = false / true</code>; <code>level_lock_short</code>, <code>level_locked_short</code>. Retire <code>onboarding_locked</code> / <code>_unlocked</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_lock_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Lock a level in place / A locked exercise keeps its level.</td></tr>
+    <tr><td>de</td><td>Ein Level festhalten / Eine gesperrte Übung behält ihr Level.</td></tr>
+    <tr><td>it</td><td>Blocca un livello / Un esercizio bloccato mantiene il livello.</td></tr>
+  </table>
+  <p><span class="k">Compose:</span> animateFloat(0f, 1f, infiniteRepeatable(keyframes { durationMillis = 2000; 0f at 0; 1f at 240 using CubicBezierEasing(.32f,.72f,0f,1f); 1f at 1000; 0f at 1240 })) drives the arrow's drawn fraction and the row's graphicsLayer alpha / translationY.</p>
+</div>
+</div>
+
+<!-- 6 -->
+<div class="col">
+<div class="phone" style="--d:1.75s" aria-label="Page 6 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/06-or-write-it-yourself.png" alt="Current page 6">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>6 of 7</span><span>Skip</span></div>
+    <div class="stage">
+      <div class="edit">
+        <h4>Edit Exercise</h4>
+        <div class="ex">Dumbbell Pullover</div>
+        <div class="fields">
+          <div class="tf loop f_s"><label class="loop l_s">Sets</label><span class="ch loop k_s3">3</span><span class="cw loop cw_s off"><span class="caret"></span></span></div>
+          <div class="tf loop f_r"><label class="loop l_r">Reps</label><span class="ch loop k_r1">1</span><span class="ch loop k_r0">0</span><span class="cw loop cw_r off"><span class="caret"></span></span></div>
+          <div class="tf focus loop f_w"><label class="loop l_w">Weight</label><span class="ch loop k_w1">1</span><span class="ch loop k_w2">2</span><span class="cw loop cw_w"><span class="caret"></span></span><span class="sfx loop k_kg">kg</span></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="title">Or set it yourself</h2>
+    <p class="sub">Turn the level system off to type your own.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b></b><b></b><b class="on"></b><b></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Next</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>6 · The editor's own fields</h3>
+  <p><span class="k">Shows:</span> the Edit Exercise sheet in Custom mode: Sets, Reps and Weight fields (Material outlined, 56dp, 12dp corners, label on the border, "kg" suffix). <span class="k">Loop:</span> starts with all three fields empty; the caret enters Sets and types 3, moves to Reps and types 1, 0, moves to Weight and types 1, 2 (kg appears), holds, and everything clears. Labels float and focus moves exactly as an outlined field does.</p>
+  <p><span class="k">Code:</span> reuse <code>CompactNumericField</code> / <code>RepsRangeField</code> (read-only) with <code>edit_exercise</code>, <code>sets</code>, <code>reps</code>, <code>weight</code>. The Difficulty field beside Weight is left out to keep it to three. Replaces <code>SnapshotCustom</code>.</p>
+  <table>
+    <tr><td></td><td><code>onboarding_custom_title</code> / <code>…_body</code></td></tr>
+    <tr><td>en</td><td>Or set it yourself / Turn the level system off to type your own.</td></tr>
+    <tr><td>de</td><td>Oder selbst eintragen / Schalte das Level-System aus und tippe selbst.</td></tr>
+    <tr><td>it</td><td>Oppure scrivilo tu / Disattiva i livelli e inserisci i tuoi valori.</td></tr>
+  </table>
+  <p><span class="k">Compose:</span> a LinearEasing clock over 3000 ms (StartOffset 1750); derivedStateOf maps it to focusedField and typed text ("3".take(n), "10".take(n), "12".take(n)). The real read-only OutlinedTextFields get their focus through an emitted FocusInteraction, so the label float and border come from Material itself.</p>
+</div>
+</div>
+
+<!-- 7 -->
+<div class="col">
+<div class="phone" style="--d:2.10s;--T:2s" aria-label="Page 7 of 7">
+  <img class="before-img" src="level-onboarding-redesign/before/07-your-overall-level.png" alt="Current page 7">
+  <div class="after">
+    <div class="sbar"><span>13:57</span><i></i></div>
+    <div class="toprow"><span>7 of 7</span><span></span></div>
+    <div class="stage">
+      <div class="home">
+        <span class="rank">D</span>
+        <div><div class="lab">Overall Level</div><div class="lvl">Lvl. <span class="num loop"></span></div></div>
+      </div>
+    </div>
+    <h2 class="title">Your overall level</h2>
+    <p class="sub">One number for every exercise you train.</p>
+    <div class="spacer"></div>
+    <div class="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b class="on"></b></div>
+    <div class="nav"><span class="back">Back</span><span class="next">Start training</span></div>
+  </div>
+</div>
+<div class="note">
+  <h3>7 · The Home Overall Level card</h3>
+  <p><span class="k">Shows:</span> the Home card as in <code>home.png</code>: rank tile D, "Overall Level", "Lvl. 25". <span class="k">Loop:</span> Lvl. 24 ticks to 25 (still rank D) with a small lift, holds, and goes back (2 s cycle).</p>
+  <p><span class="k">Code:</span> reuse <code>RankBadge</code> with <code>overall_level_label</code> and <code>overall_level_value_format</code>. Replaces <code>SnapshotOverall</code>. Title and body keep their current strings.</p>
+  <p><span class="k">Compose:</span> the page-5 keyframes spec; value.roundToInt() picks 24 or 25 for overall_level_value_format, plus a graphicsLayer translationY nudge.</p>
+</div>
+</div>
+
+</div></div>
+
+<section class="global">
+  <h2>Applies to every page</h2>
+  <ul>
+    <li><b>File:</b> <code>ui/screens/OnboardingPagerScreen.kt</code> (the pager), not <code>LevelGuideOnboardingScreen.kt</code>. The counter, Skip, dots and Back/Next stay as they are.</li>
+    <li><b>Frame:</b> one soft card (fixed ~400dp, 28dp corners) per page, with the app's own composable inside at real size. No mini replicas and no cue tags; the only new string values are the titles and bodies listed above.</li>
+    <li><b>Motion:</b> every page loops endlessly with no idle gap. The climbs and the typing run on a 3 s cycle (4 steps of about 0.15 s change + 0.6 s hold, where the last step's change is the drop back); the two-state toggles run on 2 s (0.24 s change, 0.76 s holds). Each page starts 0.35 s after the previous one, the easing is the spring-like <code>CubicBezierEasing(0.32f, 0.72f, 0f, 1f)</code> with no overshoot, and with the animator scale at 0 each page shows its end state statically. Animate only the settled page.</li>
+    <li><b>No new drawables, no new cue strings.</b> <code>onboarding_locked</code> / <code>onboarding_unlocked</code> can be retired.</li>
+  </ul>
+</section>
+
+<script>
+  const body = document.body, bA = document.getElementById('bAfter'), bB = document.getElementById('bBefore');
+  function restart() { document.querySelectorAll('.phone').forEach(p => { p.style.display = 'none'; void p.offsetWidth; p.style.display = ''; }); }
+  function show(before) {
+    body.classList.toggle('show-before', before);
+    bA.setAttribute('aria-pressed', String(!before)); bB.setAttribute('aria-pressed', String(before));
+  }
+  bA.onclick = () => show(false); bB.onclick = () => show(true);
+  document.getElementById('replay').onclick = restart;
+  const q = new URLSearchParams(location.search);
+  if (q.has('static')) body.classList.add('no-motion');
+</script>
+</body>
+</html>

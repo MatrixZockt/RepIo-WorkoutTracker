@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the level list: four ways to stop it bloating</title>
+<style>
+/* Real Beige palette, straight out of Theme.kt's BeigeColorScheme. */
+:root{
+  --primary:#8C6239; --onPrimary:#fff;
+  --primaryContainer:#F0EAE2; --onPrimaryContainer:#5D4037;
+  --secondary:#795548;
+  --background:#FDFCFB; --onBackground:#2C2520;
+  --surface:#F9F7F4; --onSurface:#2C2520;
+  --surfaceVariant:#F4F1ED; --onSurfaceVariant:#4E443F;
+  --outline:#D7CCC8;
+  --radius:18px;
+  --shadow:rgba(44,37,32,.10);
+  --beginner:#8A97A6; --novice:#3FA36B; --intermediate:#3B82D6; --advanced:#8E5BD0; --elite:#D4A21A;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--background); color:var(--onSurface);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+header{padding:26px 20px 10px; max-width:1500px; margin:0 auto}
+h1{font-size:20px; margin:0 0 6px; letter-spacing:-.01em}
+header p{margin:0; color:var(--onSurfaceVariant); font-size:14px; line-height:1.55; max-width:900px}
+.wrap{max-width:1500px; margin:0 auto; padding:10px 20px 60px}
+.grid{display:grid; grid-template-columns:repeat(4,minmax(330px,1fr)); gap:18px}
+.opt{background:var(--surface); border:1px solid var(--outline); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column}
+.opt .head{padding:14px 16px 10px}
+.opt h2{font-size:15px; margin:0 0 4px; letter-spacing:-.01em}
+.opt .sub{font-size:12.5px; color:var(--onSurfaceVariant); line-height:1.5; margin:0}
+.badge{display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--onPrimaryContainer); background:var(--primaryContainer); padding:3px 8px; border-radius:999px; margin-bottom:7px}
+.stage{background:var(--background); border-top:1px solid var(--outline); border-bottom:1px solid var(--outline);
+  padding:16px; display:flex; justify-content:center; align-items:flex-start}
+.notes{padding:11px 16px 14px; font-size:12px; color:var(--onSurfaceVariant); line-height:1.55; margin:0}
+.notes b{color:var(--onSurface)}
+
+/* ---- phone + sheet ---- */
+.phone{width:318px; height:720px; border:9px solid #2C2520; border-radius:36px; background:var(--background);
+  overflow:hidden; position:relative; display:flex; flex-direction:column; box-shadow:0 10px 30px var(--shadow)}
+.scrim{position:absolute; inset:0; background:rgba(44,37,32,.30)}
+.sheet{position:relative; margin-top:auto; background:var(--surface); border-radius:22px 22px 0 0;
+  padding:14px; max-height:100%; box-shadow:0 -6px 24px var(--shadow); border:1px solid rgba(215,204,200,.6)}
+.h{font-size:15px; font-weight:800; letter-spacing:-.01em; margin:0 0 3px}
+.sub2{font-size:11.5px; color:var(--onSurfaceVariant); margin:0 0 10px; line-height:1.45}
+.auto{border:1px solid rgba(215,204,200,.7); background:rgba(244,241,237,.6); border-radius:10px; padding:9px 10px; margin-bottom:10px}
+.auto .t{font-size:10.5px; font-weight:800; margin-bottom:6px}
+.auto .row{display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--onSurfaceVariant)}
+.tick{width:14px; height:14px; border-radius:999px; background:rgba(140,98,57,.16); color:var(--primary);
+  display:grid; place-items:center; font-size:9px; font-weight:800}
+.pill{border:1.5px solid var(--primary); color:var(--primary); border-radius:999px; padding:2px 8px;
+  font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; gap:3px}
+.done{display:flex; justify-content:flex-end; color:var(--primary); font-weight:700; font-size:12.5px; padding-top:8px}
+
+/* level rows (the app's own row: label, meter, prescription) */
+.row{display:flex; align-items:center; gap:8px; background:rgba(244,241,237,.55);
+  border:1px solid rgba(215,204,200,.45); border-radius:10px; padding:7px 9px; margin-bottom:5px}
+.row.cur{background:rgba(140,98,57,.12); border-color:var(--primary); color:var(--primary)}
+.row .lv{font-size:11.5px; font-weight:800; min-width:52px}
+.row .meter{flex:1; height:7px; border-radius:4px; background:rgba(215,204,200,.45); overflow:hidden}
+.row .meter i{display:block; height:100%; background:rgba(140,98,57,.42); border-radius:4px}
+.row.cur .meter i{background:var(--primary)}
+.row .val{font-size:10px; color:var(--onSurfaceVariant); white-space:nowrap}
+.row.cur .val{color:var(--primary); font-weight:700}
+.max{font-size:9px; font-weight:800; border:1px solid rgba(140,98,57,.5); background:rgba(140,98,57,.15);
+  color:var(--primary); border-radius:6px; padding:1px 5px; margin-left:4px}
+
+/* stage pills: reps of I, II, III on one line */
+.stages{display:flex; gap:4px; margin:6px 0 0}
+.stage-pill{flex:1; border:1px solid rgba(215,204,200,.6); background:#fff; border-radius:8px; padding:5px 4px; text-align:center}
+.stage-pill .n{font-size:9px; font-weight:800; color:var(--onSurfaceVariant); letter-spacing:.06em}
+.stage-pill .r{font-size:11px; font-weight:700}
+.stage-pill.on{border-color:var(--primary); background:rgba(140,98,57,.10)}
+.stage-pill.on .n,.stage-pill.on .r{color:var(--primary)}
+
+.link{display:block; text-align:center; font-size:11px; font-weight:700; color:var(--primary);
+  border:1px dashed rgba(140,98,57,.45); border-radius:9px; padding:7px; margin-top:6px}
+
+/* A — window with a tick-strip of the whole ladder */
+.strip{display:flex; gap:2px; align-items:flex-end; height:26px; margin:2px 0 9px}
+.strip i{flex:1; background:rgba(140,98,57,.18); border-radius:2px}
+.strip i.hi{background:var(--primary)}
+.strip i.far{background:rgba(140,98,57,.10)}
+.caption{font-size:10px; color:var(--onSurfaceVariant); margin:0 0 8px}
+
+/* B — level chips + one detail panel */
+.chips{display:grid; grid-template-columns:repeat(6,1fr); gap:4px}
+.chip{aspect-ratio:1/1; display:grid; place-items:center; border-radius:8px; font-size:11px; font-weight:800;
+  border:1px solid rgba(215,204,200,.6); background:#fff; color:var(--onSurfaceVariant)}
+.chip.on{border:1.5px solid var(--primary); background:rgba(140,98,57,.12); color:var(--primary)}
+.chip.dim{opacity:.45}
+.detail{margin-top:9px; border:1px solid rgba(215,204,200,.7); background:rgba(244,241,237,.6);
+  border-radius:10px; padding:9px 10px}
+.detail .top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2px}
+.detail .top b{font-size:12px}
+.detail .top span{font-size:10px; color:var(--onSurfaceVariant)}
+
+/* C — tier accordion */
+.tier{display:flex; align-items:center; gap:7px; border:1px solid rgba(215,204,200,.5); border-radius:9px;
+  padding:7px 9px; margin-bottom:4px; background:rgba(244,241,237,.5)}
+.dot{width:7px; height:7px; border-radius:999px}
+.tier .name{font-size:11.5px; font-weight:800; flex:1}
+.tier .count{font-size:10px; color:var(--onSurfaceVariant)}
+.tier.open{border-color:var(--primary); background:rgba(140,98,57,.09)}
+.tier-body{border-left:2px solid rgba(140,98,57,.35); margin:0 0 6px 8px; padding:2px 0 2px 8px}
+
+/* D — grid of level squares + stage bar */
+.lgrid{display:grid; grid-template-columns:repeat(6,1fr); gap:4px}
+.sq{aspect-ratio:1/1; display:grid; place-items:center; border-radius:8px; font-size:11px; font-weight:800;
+  color:#fff; opacity:.55}
+.sq.on{opacity:1; box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--primary)}
+.sq .n{font-size:9px; opacity:.9}
+.sbar{display:flex; gap:3px; margin-top:9px}
+.seg{flex:1; border-radius:7px; padding:6px 5px; text-align:center; border:1px solid rgba(215,204,200,.6); background:#fff}
+.seg .n{font-size:9px; font-weight:800; color:var(--onSurfaceVariant)}
+.seg .r{font-size:11px; font-weight:700}
+.sbar-note{font-size:10px; color:var(--onSurfaceVariant); margin-top:6px; text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>The level list — four ways to stop it bloating</h1>
+  <p>Same exercise (Bench Press, 12 levels, you are on 5), same sheet. Only the middle changes:
+     what the list of levels and their reps looks like. Today every level is a full row and every row
+     unfolds into its Roman stages, so the sheet turns into a long dropdown of everything.</p>
+</header>
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============ A ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Option A</span>
+      <h2>Only what's near you</h2>
+      <p class="sub">The sheet shows your level and two either side. The rest is a tick strip you can tap.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="auto">
+            <div class="t">Level up automatically</div>
+            <div class="row">
+              <div class="tick">✓</div><div class="tick">✓</div><div class="tick">✓</div>
+              <span>→</span><span class="pill">Level 6 ↑</span>
+            </div>
+          </div>
+          <div class="strip">
+            <i class="far" style="height:6px"></i><i class="far" style="height:9px"></i>
+            <i style="height:12px"></i><i style="height:15px"></i><i class="hi" style="height:19px"></i>
+            <i style="height:17px"></i><i style="height:20px"></i><i class="far" style="height:22px"></i>
+            <i class="far" style="height:24px"></i><i class="far" style="height:26px"></i>
+            <i class="far" style="height:24px"></i><i class="far" style="height:26px"></i>
+          </div>
+          <p class="caption">3 – 7 of 12 levels</p>
+          <div class="row"><span class="lv">Level 3</span><span class="meter"><i style="width:20%"></i></span><span class="val">50 kg</span></div>
+          <div class="row"><span class="lv">Level 4</span><span class="meter"><i style="width:34%"></i></span><span class="val">55 kg</span></div>
+          <div class="row cur">
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="lv">Level 5</span><span class="meter"><i style="width:48%"></i></span><span class="val">60 kg · Current</span>
+              </div>
+              <div class="stages">
+                <div class="stage-pill on"><div class="n">I</div><div class="r">10</div></div>
+                <div class="stage-pill on"><div class="n">II</div><div class="r">10</div></div>
+                <div class="stage-pill on"><div class="n">III</div><div class="r">8</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="row"><span class="lv">Level 6</span><span class="meter"><i style="width:62%"></i></span><span class="val">65 kg</span></div>
+          <div class="row"><span class="lv">Level 7</span><span class="meter"><i style="width:76%"></i></span><span class="val">70 kg</span></div>
+          <span class="link">Show all 12 levels</span>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>What changes:</b> five rows instead of twelve; the strip gives the whole ladder at a glance.
+      <b>Why:</b> the sheet stays short whatever the ladder length. <b>Cost:</b> jumping far away needs a second tap.</p>
+  </div>
+
+  <!-- ============ B ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Option B</span>
+      <h2>Chips, one detail panel</h2>
+      <p class="sub">Levels are small numbered chips. One panel below shows the stages of the chosen level.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="auto">
+            <div class="t">Level up automatically</div>
+            <div class="row">
+              <div class="tick">✓</div><div class="tick">✓</div><div class="tick">✓</div>
+              <span>→</span><span class="pill">Level 6 ↑</span>
+            </div>
+          </div>
+          <p class="caption">Choose a level</p>
+          <div class="chips">
+            <div class="chip dim">1</div><div class="chip dim">2</div><div class="chip dim">3</div>
+            <div class="chip">4</div><div class="chip on">5</div><div class="chip">6</div>
+            <div class="chip">7</div><div class="chip">8</div><div class="chip">9</div>
+            <div class="chip">10</div><div class="chip">11</div><div class="chip">12</div>
+          </div>
+          <div class="detail">
+            <div class="top"><b>Level 5</b><span>60 kg</span></div>
+            <div class="stages">
+              <div class="stage-pill on"><div class="n">I</div><div class="r">10</div></div>
+              <div class="stage-pill on"><div class="n">II</div><div class="r">10</div></div>
+              <div class="stage-pill on"><div class="n">III</div><div class="r">8</div></div>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>What changes:</b> twelve levels live in two rows of chips; the steps sit in one fixed panel,
+      never under each row. <b>Why:</b> endless by design, and the sheet height barely moves. <b>Cost:</b> weight
+      per level isn't visible until you tap.</p>
+  </div>
+
+  <!-- ============ C ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Option C</span>
+      <h2>Grouped by strength band</h2>
+      <p class="sub">The five bands you already use. Only your band is open; everything else is one quiet line.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="auto">
+            <div class="t">Level up automatically</div>
+            <div class="row">
+              <div class="tick">✓</div><div class="tick">✓</div><div class="tick">✓</div>
+              <span>→</span><span class="pill">Level 6 ↑</span>
+            </div>
+          </div>
+          <div class="tier"><span class="dot" style="background:var(--beginner)"></span><span class="name">Beginner</span><span class="count">1–4 ▸</span></div>
+          <div class="tier open"><span class="dot" style="background:var(--novice)"></span><span class="name">Novice</span><span class="count">5–8 ▾</span></div>
+          <div class="tier-body">
+            <div class="row cur"><span class="lv">Level 5</span><span class="meter"><i style="width:48%"></i></span><span class="val">60 kg</span></div>
+            <div class="stages">
+              <div class="stage-pill on"><div class="n">I</div><div class="r">10</div></div>
+              <div class="stage-pill on"><div class="n">II</div><div class="r">10</div></div>
+              <div class="stage-pill on"><div class="n">III</div><div class="r">8</div></div>
+            </div>
+            <div class="row" style="margin-top:6px"><span class="lv">Level 6</span><span class="meter"><i style="width:62%"></i></span><span class="val">65 kg</span></div>
+            <div class="row"><span class="lv">Level 7</span><span class="meter"><i style="width:76%"></i></span><span class="val">70 kg</span></div>
+            <div class="row"><span class="lv">Level 8</span><span class="meter"><i style="width:90%"></i></span><span class="val">75 kg</span><span class="max">MAX</span></div>
+          </div>
+          <div class="tier"><span class="dot" style="background:var(--intermediate)"></span><span class="name">Intermediate</span><span class="count">9–10 ▸</span></div>
+          <div class="tier"><span class="dot" style="background:var(--advanced)"></span><span class="name">Advanced</span><span class="count">11 ▸</span></div>
+          <div class="tier"><span class="dot" style="background:var(--elite)"></span><span class="name">Elite</span><span class="count">12 ▸</span></div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>What changes:</b> the ladder becomes five collapsible bands with the current one open.
+      <b>Why:</b> it matches the strength chip already on the card, and long ladders collapse to five lines.
+      <b>Cost:</b> one extra tap to look outside your band.</p>
+  </div>
+
+  <!-- ============ D ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Option D</span>
+      <h2>Colour grid + one stage bar</h2>
+      <p class="sub">Every level is a coloured square. The selected level's stages sit in one horizontal bar.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="auto">
+            <div class="t">Level up automatically</div>
+            <div class="row">
+              <div class="tick">✓</div><div class="tick">✓</div><div class="tick">✓</div>
+              <span>→</span><span class="pill">Level 6 ↑</span>
+            </div>
+          </div>
+          <p class="caption">Beginner &nbsp;·&nbsp; Novice &nbsp;·&nbsp; Intermediate &nbsp;·&nbsp; Advanced &nbsp;·&nbsp; Elite</p>
+          <div class="lgrid">
+            <div class="sq" style="background:var(--beginner)">1</div>
+            <div class="sq" style="background:var(--beginner)">2</div>
+            <div class="sq" style="background:var(--beginner)">3</div>
+            <div class="sq" style="background:var(--beginner)">4</div>
+            <div class="sq on" style="background:var(--novice)">5</div>
+            <div class="sq" style="background:var(--novice)">6</div>
+            <div class="sq" style="background:var(--novice)">7</div>
+            <div class="sq" style="background:var(--novice)">8</div>
+            <div class="sq" style="background:var(--intermediate)">9</div>
+            <div class="sq" style="background:var(--intermediate)">10</div>
+            <div class="sq" style="background:var(--advanced)">11</div>
+            <div class="sq" style="background:var(--elite)">12</div>
+          </div>
+          <div class="sbar">
+            <div class="seg"><div class="n">SET I</div><div class="r">10</div></div>
+            <div class="seg"><div class="n">SET II</div><div class="r">10</div></div>
+            <div class="seg"><div class="n">SET III</div><div class="r">8</div></div>
+          </div>
+          <div class="sbar-note">Level 5 · 60 kg · next is Level 6</div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>What changes:</b> one square per level, coloured by band; the steps of the chosen level
+      are three segments in a single row. <b>Why:</b> the whole ladder fits without scrolling, and no row ever
+      unfolds. <b>Cost:</b> weight per level needs the caption line.</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

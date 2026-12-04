@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepIo — milestone boxes + per-level steps</title>
+<style>
+  :root{
+    --bg:#F3EDE3; --card:#FBF7F0; --ink:#2F2A24; --muted:#7A7066;
+    --accent:#8A6A3F; --accent-soft:rgba(138,106,63,.14); --fill:#EDE5D9;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Inter","Roboto","Helvetica Neue",Arial,sans-serif}
+  .board{width:411px;height:900px;padding:20px 16px;border-bottom:10px solid #E2D8C8;overflow:hidden}
+  .tagline{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+  h2{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:0 0 3px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px;line-height:1.45}
+
+  /* the milestone strip */
+  .strip{display:flex;gap:9px;margin-bottom:11px}
+  .mile{
+    flex:1 1 0;background:var(--card);border-radius:14px;padding:10px 4px 11px;text-align:center;
+  }
+  .mile.on{background:var(--accent-soft)}
+  .mile .num{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.6px}
+  .mile .rv{margin-top:5px;font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+  .mile.on .num,.mile.on .rv{color:var(--accent)}
+
+  /* the dropdown under the chosen milestone */
+  .drop{background:#F8F2E7;border-radius:16px;padding:6px 8px 8px;box-shadow:0 6px 18px rgba(90,66,34,.10)}
+  .drop .dt{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 8px 6px}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:11px}
+  .row + .row{margin-top:3px}
+  .row.on{background:var(--accent-soft)}
+  .row .rn{min-width:26px;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .row .rv{font-size:14px;font-weight:700}
+  .row.on .rn,.row.on .rv{color:var(--accent)}
+  .row .tag{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+
+  .cap{margin-top:13px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .cap b{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ───────── Option 1 ───────── -->
+<div class="board">
+  <p class="tagline">Option 1</p>
+  <h2>Milestone boxes — numbered where a level starts</h2>
+  <p class="sub">Three boxes, each a level. Only the chosen one opens, and it lists that level's own steps.</p>
+
+  <div class="strip">
+    <div class="mile"><div class="num">1</div><div class="rv">8/8/8</div></div>
+    <div class="mile on"><div class="num">4</div><div class="rv">9/9/9</div></div>
+    <div class="mile"><div class="num">8</div><div class="rv">10/10/10</div></div>
+  </div>
+
+  <div class="drop">
+    <div class="dt">Steps in this level</div>
+    <div class="row on"><span class="rn">4</span><span class="rv">9/9/9</span><span class="tag">current</span></div>
+    <div class="row"><span class="rn">5</span><span class="rv">10/9/9</span></div>
+    <div class="row"><span class="rn">6</span><span class="rv">10/10/9</span></div>
+    <div class="row"><span class="rn">7</span><span class="rv">10/10/10</span></div>
+  </div>
+
+  <p class="cap">Tap a box = take that level from its start. Tap a row = that exact step.
+  The ladder above/below is <b>not</b> listed — only the four steps of the open level.</p>
+</div>
+
+<!-- ───────── Option 2 ───────── -->
+<div class="board">
+  <p class="tagline">Option 2</p>
+  <h2>Milestone boxes — numbered where a level peaks</h2>
+  <p class="sub">Same boxes, same dropdown; the number is the step where all sets reach the top.</p>
+
+  <div class="strip">
+    <div class="mile"><div class="num">3</div><div class="rv">9/9/9</div></div>
+    <div class="mile on"><div class="num">7</div><div class="rv">10/10/10</div></div>
+    <div class="mile"><div class="num">11</div><div class="rv">11/11/11</div></div>
+  </div>
+
+  <div class="drop">
+    <div class="dt">Steps in this level</div>
+    <div class="row"><span class="rn">4</span><span class="rv">9/9/9</span></div>
+    <div class="row"><span class="rn">5</span><span class="rv">10/9/9</span></div>
+    <div class="row"><span class="rn">6</span><span class="rv">10/10/9</span></div>
+    <div class="row on"><span class="rn">7</span><span class="rv">10/10/10</span><span class="tag">current</span></div>
+  </div>
+
+  <p class="cap">Identical to Option 1 apart from the number printed on each box.</p>
+</div>
+
+</body>
+</html>

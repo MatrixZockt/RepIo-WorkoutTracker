@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rank marks on the strength scale</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --bg:#FDFCFB;
+    --t1:#8A97A6; --t2:#3FA36B; --t3:#3B82D6; --t4:#8E5BD0; --t5:#D4A21A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:34px 36px 40px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:13px;margin:0 0 22px;max-width:1100px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .card{background:#fff;border:1px solid #EFEAE4;border-radius:16px;padding:14px 14px 12px;
+        box-shadow:0 1px 2px rgba(60,45,30,.04),0 8px 24px -18px rgba(60,45,30,.5)}
+  .tag{display:inline-block;background:#F3EDE5;color:#7A5B3B;font-size:9.5px;font-weight:800;
+       letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+  .name{font-size:14.5px;font-weight:800;margin:9px 0 3px;letter-spacing:-.2px}
+  .desc{font-size:11.2px;color:var(--onvar);line-height:1.45;margin:0 0 10px;min-height:46px}
+
+  /* ---- the sheet's scale, as approved ---- */
+  .sheet{background:var(--surface);border:1px solid #E8E1DA;border-radius:14px;padding:12px 12px 10px}
+  .title{font-size:13px;font-weight:800;letter-spacing:-.2px;margin:0 0 1px}
+  .muted{font-size:10px;color:var(--onvar);line-height:1.35;margin:0 0 10px}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end}
+  .step{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+  .mark{height:22px;display:flex;align-items:flex-end;justify-content:center}
+  .bar{width:100%;border-radius:4px 4px 2px 2px;background:#EDE7E1;position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;}
+  .num{font-size:9px;font-weight:700;color:#8B8178;letter-spacing:.01em;margin-top:3px;white-space:nowrap}
+  .band{font-size:8.4px;font-weight:800;letter-spacing:-.1px;display:flex;align-items:center;gap:3px;white-space:nowrap}
+  .band.sel{text-decoration:underline;text-underline-offset:2px}
+
+  /* ---- icon systems ---- */
+  svg{display:block}
+  .pips{display:flex;gap:1.5px;align-items:flex-end;height:14px}
+  .pips span{width:2.6px;border-radius:1px}
+
+  .foot{font-size:10.6px;color:var(--onvar);line-height:1.5;border-top:1px solid #EFEAE4;margin-top:10px;padding-top:8px}
+  .foot b{color:var(--on)}
+</style>
+</head>
+<body>
+
+<h1>Rank marks, above each step</h1>
+<p class="sub">The staircase with a game-style rank mark sitting <b>on top of every step</b> — not beside the label. Four systems, same palette as the bands, so a mark is legible at 22px and still reads as a rank at 3× that. Every mark climbs left to right: a higher band is a higher rank.</p>
+
+<div class="grid">
+
+  <!-- 1. SHIELD + PIPS -->
+  <div class="card">
+    <span class="tag">Mark 1</span>
+    <p class="name">Rank shield</p>
+    <p class="desc">A tiny shield with 1–5 bars inside it. The most game-like of the four: it is unmistakably a rank badge.</p>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+      <div class="scale" id="s1"></div>
+    </div>
+    <p class="foot"><b>Reads as:</b> a rank. <b>Cost:</b> the most decoration on screen; at 5 bands it is a lot of badges in a row.</p>
+  </div>
+
+  <!-- 2. STARS -->
+  <div class="card">
+    <span class="tag">Mark 2</span>
+    <p class="name">Star count</p>
+    <p class="desc">1 to 5 small stars: the oldest rank language there is, and the fastest to count.</p>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+      <div class="scale" id="s2"></div>
+    </div>
+    <p class="foot"><b>Reads as:</b> a score. <b>Cost:</b> stars are everywhere; five in a row gets noisy and it flattens the band colour.</p>
+  </div>
+
+  <!-- 3. CHEVRON STACK -->
+  <div class="card">
+    <span class="tag">Mark 3</span>
+    <p class="name">Chevron stack</p>
+    <p class="desc">One to five chevrons stacked upward, the military/game insignia. Same stroke as the sheet's plus glyph.</p>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+      <div class="scale" id="s3"></div>
+    </div>
+    <p class="foot"><b>Reads as:</b> a promotion ladder. <b>Cost:</b> at five it is a column of marks taller than the bar.</p>
+  </div>
+
+  <!-- 4. MEDAL / GEM -->
+  <div class="card">
+    <span class="tag">Mark 4</span>
+    <p class="name">Gem tier</p>
+    <p class="desc">One faceted gem whose cut gets richer per band (outline → split facets → filled → double outline → solid with halo).</p>
+    <div class="sheet">
+      <p class="title">Bench Press — levels</p>
+      <p class="muted">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+      <div class="scale" id="s4"></div>
+    </div>
+    <p class="foot"><b>Reads as:</b> a tier, without counting anything. <b>Cost:</b> the least obvious that it is a rank; it looks like a bullet.</p>
+  </div>
+
+</div>
+
+<script>
+const TIERS = [
+  {c:'#8A97A6', n:'Beginner',     h:14, r:'1–2'},
+  {c:'#3FA36B', n:'Novice',       h:20, r:'3–5'},
+  {c:'#3B82D6', n:'Intermediate', h:26, r:'6–7'},
+  {c:'#8E5BD0', n:'Advanced',     h:32, r:'8–10'},
+  {c:'#D4A21A', n:'Elite',        h:38, r:'11–12'},
+];
+const SEL = 2; // Intermediate band is the one being viewed
+
+/* --- the four mark renderers, index 0..4 --- */
+function shield(c, i){
+  const n = i+1;
+  let pips = '';
+  const w = 2.2, gap = 1.4, total = n*w + (n-1)*gap;
+  for (let k=0;k<n;k++){
+    pips += `<rect x="${9-total/2 + k*(w+gap)}" y="${13.2 - (k+1)*1.5}" width="${w}" height="${(k+1)*1.5}" rx=".6" fill="${c}"/>`;
+  }
+  return `<svg width="18" height="20" viewBox="0 0 18 20">
+    <path d="M9 1.6 15.6 3.6v6.2c0 3.9-2.7 6.6-6.6 8.4-3.9-1.8-6.6-4.5-6.6-8.4V3.6Z"
+          fill="${c}22" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>
+    ${pips}
+  </svg>`;
+}
+
+function stars(c, i){
+  const n = i+1, s = 7.0, gap = 0.4;
+  const total = n*s + (n-1)*gap;
+  let out = '';
+  for (let k=0;k<n;k++){
+    const x = 10 - total/2 + k*(s+gap);
+    out += `<g transform="translate(${x},3.2) scale(${s/10})"><path d="M5 .6 6.35 3.5 9.5 3.9 7.2 6.1 7.8 9.2 5 7.7 2.2 9.2 2.8 6.1 .5 3.9 3.65 3.5Z"
+             fill="${k===n-1?c:c+'88'}"/></g>`;
+  }
+  return `<svg width="20" height="18" viewBox="0 0 20 18">${out}</svg>`;
+}
+
+function chevrons(c, i){
+  const n = i+1;
+  let out = '';
+  for (let k=0;k<n;k++){
+    const y = 16.4 - k*3.2;
+    out += `<path d="M3 ${y} 8 ${y-3.4} 13 ${y}" fill="none" stroke="${c}" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" opacity="${0.45 + 0.55*(k+1)/n}"/>`;
+  }
+  return `<svg width="16" height="18" viewBox="0 0 16 18">${out}</svg>`;
+}
+
+function gem(c, i){
+  const stage = i+1;
+  const inner = [
+    `<path d="M8 2.4 13 10 8 16.4 3 10Z" fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
+    `<path d="M8 2.4 13 10 8 16.4 3 10Z" fill="${c}22" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/>
+     <path d="M8 2.4v14M3 10h10" stroke="${c}" stroke-width="1.1" opacity=".85"/>`,
+    `<path d="M8 2.4 13 10 8 16.4 3 10Z" fill="${c}55" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/>
+     <path d="M8 5.6 11.2 10 8 13.4 4.8 10Z" fill="${c}"/>`,
+    `<path d="M8 2.4 13 10 8 16.4 3 10Z" fill="${c}33" stroke="${c}" stroke-width="2.1" stroke-linejoin="round"/>
+     <path d="M8 5.8 11 10 8 13.4 5 10Z" fill="${c}"/>`,
+    `<circle cx="8" cy="9.4" r="6.4" fill="${c}1f"/>
+     <path d="M8 2.4 13 10 8 16.4 3 10Z" fill="${c}" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/>
+     <path d="M8 5.2 10.6 9.4 8 13 5.4 9.4Z" fill="#fff" opacity=".85"/>`,
+  ][stage-1];
+  return `<svg width="18" height="19" viewBox="0 0 16 19">${inner}</svg>`;
+}
+
+const SYSTEMS = [shield, stars, chevrons, gem];
+
+function render(hostId, fn){
+  const host = document.getElementById(hostId);
+  host.innerHTML = TIERS.map((t, i) => {
+    const bandName = t.n.length > 12 ? t.n : t.n;
+    return `
+      <div class="step">
+        <div class="mark">${fn(t.c, i)}</div>
+        <div class="bar" style="height:${t.h}px"><i style="background:${t.c}"></i></div>
+        <div class="num">${t.r}</div>
+        <div class="band ${i===SEL?'sel':''}" style="color:${t.c}">${bandName}</div>
+      </div>`;
+  }).join('');
+}
+
+SYSTEMS.forEach((fn, i) => render('s' + (i+1), fn));
+</script>
+</body>
+</html>

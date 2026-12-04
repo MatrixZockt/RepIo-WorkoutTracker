@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — the current level, five ways</title>
+<style>
+  :root{--bg:#f7f6f3;--card:#fff;--ink:#241d16;--muted:#6d6154;--line:#e3ddd2;--accent:#8a5a2b;--pick:#1e6b3a;--pickbg:#eef5f0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:34px 20px 80px}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:78ch}
+  h2{font-size:19px;margin:26px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 16px;max-width:82ch}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer;
+       display:flex;flex-direction:column;gap:8px;transition:border-color .15s, box-shadow .15s}
+  .opt:hover{border-color:#b9a88f}
+  .opt.sel{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,90,43,.12)}
+  .badge{font:700 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;
+         padding:4px 7px;border-radius:5px;background:#f1ece3;color:var(--muted);align-self:flex-start}
+  .opt.now .badge{background:#cfe3d6;color:var(--pick)}
+  .opt h3{font-size:14.5px;margin:0}
+  .opt p{font-size:13px;color:#4a4036;margin:0}
+  .opt .note{font-size:12px;color:var(--muted)}
+  .shot{width:100%;border:1px solid var(--line);border-radius:10px;background:#faf8f4}
+  .pickbar{position:sticky;bottom:0;margin-top:26px;background:#241d16;color:#fff;border-radius:14px;
+    padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  .pickbar b{font-size:15px}
+  .pickbar .hint{color:#c9bfb1;font-size:12.5px}
+  .fact{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .fact ul{margin:8px 0 0 18px;padding:0;font-size:14px;color:#4a4036}
+  .fact li{margin:5px 0}
+  code{background:#f1ece3;border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Menlo,monospace}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sw{font:700 9px/1 ui-monospace,Menlo,monospace;color:#fff;padding:5px 7px;border-radius:4px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The current level — the rail, as applied</h1>
+  <p class="sub">Rendered from the shipped row composable, not a mockup: same tinted card, same band chip, same
+  white label. Only the <b>current</b> marker changes between the frames. Level 8 is the user’s rung in all five.</p>
+
+  <div class="fact">
+    <b>Two things changed for every row, in all five frames:</b>
+    <ul>
+      <li><b>Every level now wears its band.</b> The editor’s level list drew a band header only where the engine
+      had a load to compare, so some rungs were bandless; rungs without one now fall back to the positional cut,
+      so Beginner → Novice → Intermediate → Advanced → Elite run unbroken down the list.</li>
+      <li><b>The label is white, always.</b> It used to pick black or white per band by luminance (black on
+      Beginner and Elite, white on the rest). The chip fill is now the band colour darkened just far enough for
+      white 8sp type to clear 4.5:1 — the five labels finally look like one label style.</li>
+    </ul>
+    <div class="swatches">
+      <span class="sw" style="background:#6b7784">BEGINNER</span>
+      <span class="sw" style="background:#328457">NOVICE</span>
+      <span class="sw" style="background:#3575c1">INTERMEDIATE</span>
+      <span class="sw" style="background:#8E5BD0">ADVANCED</span>
+      <span class="sw" style="background:#bf9217">ELITE</span>
+    </div>
+  </div>
+
+  <h2>Pick one</h2>
+  <p class="lead">Click a card; the bar at the bottom prints your line.</p>
+  <div class="grid">
+    <div class="opt now" data-pick="A">
+      <span class="badge">A · ships today</span>
+      <h3>The word “current”</h3>
+      <img class="shot" src="levels-current-2026-11-21/01-text.png" alt="Variant A: the word current beside the numbers">
+      <p>No shape at all: the row prints <code>8 Reps · current</code> and its border is the same as its neighbours.</p>
+      <p class="note">The weakest of the five — at a glance level 8 and level 7 are identical cards.</p>
+    </div>
+    <div class="opt now" data-pick="B">
+      <span class="badge">your pick · applied</span>
+      <h3>A line down the row’s edge</h3>
+      <img class="shot" src="levels-current-2026-11-21/02-rail.png" alt="Variant B: a rail outside the current row">
+      <p><b>Revised as you asked:</b> the line now stands <b>outside</b> the card, not inside it, and it is
+      <b>2.5dp</b> instead of 4dp — thinner, but not hairlines. Band’s own colour, as tall as the card it marks.</p>
+      <p class="note">Every row reserves the line’s slot, so the list stays flush and only the current rung grows a mark.</p>
+    </div>
+    <div class="opt" data-pick="C">
+      <span class="badge">option</span>
+      <h3>A dot before the numeral</h3>
+      <img class="shot" src="levels-current-2026-11-21/03-dot.png" alt="Variant C: a dot before the level numeral">
+      <p>A 9dp dot in the band colour before “Level 8”, and no word.</p>
+      <p class="note">Smallest of the marks; it also shifts the numeral right by 16dp on that one row.</p>
+    </div>
+    <div class="opt" data-pick="D">
+      <span class="badge">option</span>
+      <h3>The row filled in its band colour</h3>
+      <img class="shot" src="levels-current-2026-11-21/04-filled.png" alt="Variant D: the current row filled solid">
+      <p>The whole card is the band colour, text and chip inverted to white.</p>
+      <p class="note">Unmissable, and the loudest thing on the sheet — it competes with the “progression” and “max” marks.</p>
+    </div>
+    <div class="opt" data-pick="E">
+      <span class="badge">option</span>
+      <h3>Rail, and the row already open</h3>
+      <img class="shot" src="levels-current-2026-11-21/05-expanded.png" alt="Variant E: rail plus the open stage block">
+      <p>The rail, plus the current level arrives expanded so its stages are on screen.</p>
+      <p class="note">Says “where you are” and “what this level asks” at once; costs about two rows of height.</p>
+    </div>
+  </div>
+
+  <div class="pickbar" id="bar">
+    <b id="picked">Nothing picked yet</b>
+    <span class="hint">click one card above, then tell me the letter</span>
+  </div>
+
+  <p class="lead" style="margin-top:22px">Renders: <code>evidence/levels-current-2026-11-21/</code>, drawn by
+  <code>CurrentLevelVariantsTest</code>. Nothing is wired to a choice yet: <code>CurrentLevelMark</code> defaults to
+  <b>TEXT</b>, so the app still shows what it shipped with until you pick.</p>
+</div>
+<script>
+  let pick = null;
+  document.querySelectorAll('.opt').forEach(el => el.addEventListener('click', () => {
+    pick = el.dataset.pick;
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === el));
+    document.getElementById('picked').textContent = 'Your pick: ' + pick;
+  }));
+</script>
+</body>
+</html>

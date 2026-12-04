@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepIo — level card, rail, Roman cards</title>
+<style>
+:root{
+  --primary:#8C6239; --onPrimary:#fff;
+  --primaryContainer:#F0EAE2; --onPrimaryContainer:#5D4037;
+  --background:#FDFCFB; --onSurface:#2C2520;
+  --surface:#F9F7F4; --onSurfaceVariant:#4E443F;
+  --outline:#D7CCC8;
+  --radius:18px; --shadow:rgba(44,37,32,.10);
+  --beginner:#8A97A6; --novice:#3FA36B; --intermediate:#3B82D6; --advanced:#8E5BD0; --elite:#D4A21A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--onSurface);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header.page{padding:24px 20px 8px;max-width:1480px;margin:0 auto}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+header.page p{margin:0;color:var(--onSurfaceVariant);font-size:13.5px;line-height:1.55;max-width:1000px}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(320px,1fr));gap:18px}
+.opt{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.opt .head{padding:13px 15px 9px}
+.opt h2{font-size:14px;margin:0 0 3px;letter-spacing:-.01em}
+.opt .sub{margin:0;font-size:12px;color:var(--onSurfaceVariant);line-height:1.5}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--onPrimaryContainer);background:var(--primaryContainer);padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.stage{background:var(--background);border-top:1px solid var(--outline);border-bottom:1px solid var(--outline);
+  padding:16px;display:flex;justify-content:center}
+.notes{padding:10px 15px 13px;font-size:11.5px;color:var(--onSurfaceVariant);line-height:1.55;margin:0}
+.notes b{color:var(--onSurface)}
+
+.phone{width:318px;height:660px;border:9px solid #2C2520;border-radius:34px;background:var(--background);
+  overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 26px var(--shadow)}
+.scrim{position:absolute;inset:0;background:rgba(44,37,32,.26)}
+.sheet{position:relative;margin-top:auto;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:13px;border:1px solid rgba(215,204,200,.6)}
+.h{font-size:14.5px;font-weight:800;letter-spacing:-.01em;margin:0 0 2px}
+.sub2{font-size:11px;color:var(--onSurfaceVariant);margin:0 0 10px;line-height:1.45}
+
+/* strength staircase */
+.scale{display:flex;align-items:flex-end;gap:5px;margin-bottom:3px}
+.band{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar{width:100%;border-radius:6px 6px 0 0;display:flex;align-items:flex-end;justify-content:center;
+  font-size:8.5px;font-weight:800;padding-bottom:2px}
+.band .nm{font-size:7px;font-weight:800;color:var(--onSurfaceVariant);white-space:nowrap}
+.cap{font-size:9px;color:var(--onSurfaceVariant);opacity:.8;margin:0 0 9px}
+
+/* the level card — UNCHANGED border */
+.lvl{border:1px solid rgba(215,204,200,.55);background:rgba(244,241,237,.55);border-radius:12px;
+  padding:9px 11px}
+.lvl.cur{border:1.5px solid rgba(140,98,57,.8);background:rgba(140,98,57,.10)}
+.head-row{display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:999px;flex:none}
+.lvname{font-size:12.5px;font-weight:800}
+.lvl.cur .lvname{color:var(--primary)}
+.meter{flex:1;height:7px;border-radius:4px;background:rgba(215,204,200,.45);overflow:hidden;margin:0 6px}
+.meter i{display:block;height:100%;background:rgba(140,98,57,.42);border-radius:4px}
+.lvl.cur .meter i{background:var(--primary)}
+.val{font-size:10.5px;color:var(--onSurfaceVariant);white-space:nowrap}
+.lvl.cur .val{color:var(--primary);font-weight:700}
+.chev{font-size:9px;color:var(--onSurfaceVariant);margin-left:5px}
+
+/* THE RAIL: just a line, no container, no box around the steps */
+.rail{display:flex;margin:0 0 8px 15px;padding-left:9px;border-left:2px solid rgba(140,98,57,.28)}
+
+/* A — equal cards, three per row (wraps for longer patterns) */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;padding:5px 0 2px}
+.cardc{border:1px solid rgba(140,98,57,.55);background:rgba(140,98,57,.10);border-radius:9px;
+  text-align:center;padding:6px 3px}
+.cardc .n{font-size:8.5px;font-weight:800;color:rgba(140,98,57,.85);letter-spacing:.05em}
+.cardc .r{font-size:13px;font-weight:800;color:var(--primary)}
+
+/* B — compact pills, four per row */
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;padding:5px 0 2px}
+.pillc{border:1px solid rgba(140,98,57,.45);background:rgba(140,98,57,.07);border-radius:999px;
+  display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px}
+.pillc .n{font-size:8.5px;font-weight:800;color:rgba(140,98,57,.8)}
+.pillc .r{font-size:10.5px;font-weight:800;color:var(--primary)}
+
+/* C — wide two-per-row cards, numeral left, reps right */
+.wides{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;width:100%;padding:5px 0 2px}
+.widec{border:1px solid rgba(140,98,57,.45);background:rgba(140,98,57,.07);border-radius:9px;
+  display:flex;align-items:center;gap:6px;padding:6px 8px}
+.widec .n{font-size:9.5px;font-weight:800;color:rgba(140,98,57,.8);min-width:14px}
+.widec .r{font-size:11.5px;font-weight:800;color:var(--primary)}
+
+.gap{height:6px}
+.done{display:flex;justify-content:flex-end;color:var(--primary);font-weight:700;font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Level 5 keeps its card — the steps hang off a line</h1>
+  <p>The level card and its border are untouched. Under it there is only a line: the steps belong to that level and
+     nothing else. No container, no second box, no <b>I — III</b> range row. Opening the level lays its Roman cards on
+     that line, lowest numeral first, each with its reps. Three ways to draw those cards.</p>
+</header>
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============ A ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Style A</span>
+      <h2>Equal cards, three per row</h2>
+      <p class="sub">One card per Roman numeral, numeral over reps, three across. A longer pattern simply wraps to a
+         second row.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:13px;background:rgba(138,151,166,.16);border:1px solid rgba(138,151,166,.55);color:#8A97A6"><span>1–2</span></div><div class="nm" style="color:#8A97A6">Beg</div></div>
+            <div class="band"><div class="bar" style="height:18px;background:rgba(63,163,107,.28);border:1.5px solid #3FA36B;color:#3FA36B"><span>3–5</span></div><div class="nm" style="color:#3FA36B">Nov</div></div>
+            <div class="band"><div class="bar" style="height:23px;background:rgba(59,130,214,.12);border:1px solid rgba(59,130,214,.55);color:#3B82D6"><span>6–7</span></div><div class="nm" style="color:#4E443F">Int</div></div>
+            <div class="band"><div class="bar" style="height:29px;background:rgba(142,91,208,.12);border:1px solid rgba(142,91,208,.55);color:#8E5BD0"><span>8–10</span></div><div class="nm" style="color:#4E443F">Adv</div></div>
+            <div class="band"><div class="bar" style="height:35px;background:rgba(212,162,26,.12);border:1px solid rgba(212,162,26,.55);color:#D4A21A"><span>11–12</span></div><div class="nm" style="color:#4E443F">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="rail">
+            <div class="cards">
+              <div class="cardc"><div class="n">I</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">II</div><div class="r">10</div></div>
+              <div class="cardc"><div class="n">III</div><div class="r">8</div></div>
+            </div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="gap"></div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Best all-round:</b> the cards keep the picture's proportions, and nine steps would be three
+      tidy rows instead of a cramped strip.</p>
+  </div>
+
+  <!-- ============ B ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Style B</span>
+      <h2>Compact pills, four per row</h2>
+      <p class="sub">Numeral and reps on one line inside a pill. Shorter, so a long pattern still fits in two rows.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:13px;background:rgba(138,151,166,.16);border:1px solid rgba(138,151,166,.55);color:#8A97A6"><span>1–2</span></div><div class="nm" style="color:#8A97A6">Beg</div></div>
+            <div class="band"><div class="bar" style="height:18px;background:rgba(63,163,107,.28);border:1.5px solid #3FA36B;color:#3FA36B"><span>3–5</span></div><div class="nm" style="color:#3FA36B">Nov</div></div>
+            <div class="band"><div class="bar" style="height:23px;background:rgba(59,130,214,.12);border:1px solid rgba(59,130,214,.55);color:#3B82D6"><span>6–7</span></div><div class="nm" style="color:#4E443F">Int</div></div>
+            <div class="band"><div class="bar" style="height:29px;background:rgba(142,91,208,.12);border:1px solid rgba(142,91,208,.55);color:#8E5BD0"><span>8–10</span></div><div class="nm" style="color:#4E443F">Adv</div></div>
+            <div class="band"><div class="bar" style="height:35px;background:rgba(212,162,26,.12);border:1px solid rgba(212,162,26,.55);color:#D4A21A"><span>11–12</span></div><div class="nm" style="color:#4E443F">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="rail">
+            <div class="pills">
+              <div class="pillc"><span class="n">I</span><span class="r">10</span></div>
+              <div class="pillc"><span class="n">II</span><span class="r">10</span></div>
+              <div class="pillc"><span class="n">III</span><span class="r">8</span></div>
+            </div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="gap"></div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Most compact:</b> nine steps fit in three short rows and the whole sheet stays low.
+      <b>Cost:</b> the numerals get small, and the pills read as tags rather than as steps.</p>
+  </div>
+
+  <!-- ============ C ============ -->
+  <div class="opt">
+    <div class="head">
+      <span class="badge">Style C</span>
+      <h2>Two wide cards per row</h2>
+      <p class="sub">Numeral on the left, reps on the right, two across. Room for the unit, so "8 reps" or "40 sec"
+         reads in full.</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="h">Bench Press — levels</div>
+          <p class="sub2">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+          <div class="scale">
+            <div class="band"><div class="bar" style="height:13px;background:rgba(138,151,166,.16);border:1px solid rgba(138,151,166,.55);color:#8A97A6"><span>1–2</span></div><div class="nm" style="color:#8A97A6">Beg</div></div>
+            <div class="band"><div class="bar" style="height:18px;background:rgba(63,163,107,.28);border:1.5px solid #3FA36B;color:#3FA36B"><span>3–5</span></div><div class="nm" style="color:#3FA36B">Nov</div></div>
+            <div class="band"><div class="bar" style="height:23px;background:rgba(59,130,214,.12);border:1px solid rgba(59,130,214,.55);color:#3B82D6"><span>6–7</span></div><div class="nm" style="color:#4E443F">Int</div></div>
+            <div class="band"><div class="bar" style="height:29px;background:rgba(142,91,208,.12);border:1px solid rgba(142,91,208,.55);color:#8E5BD0"><span>8–10</span></div><div class="nm" style="color:#4E443F">Adv</div></div>
+            <div class="band"><div class="bar" style="height:35px;background:rgba(212,162,26,.12);border:1px solid rgba(212,162,26,.55);color:#D4A21A"><span>11–12</span></div><div class="nm" style="color:#4E443F">Elite</div></div>
+          </div>
+          <p class="cap">Max level 12</p>
+
+          <div class="lvl cur">
+            <div class="head-row">
+              <span class="dot" style="background:var(--novice)"></span>
+              <span class="lvname">Level 5</span>
+              <span class="meter"><i style="width:44%"></i></span>
+              <span class="val">60 kg</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+          <div class="rail">
+            <div class="wides">
+              <div class="widec"><span class="n">I</span><span class="r">10 reps</span></div>
+              <div class="widec"><span class="n">II</span><span class="r">10 reps</span></div>
+              <div class="widec"><span class="n">III</span><span class="r">8 reps</span></div>
+            </div>
+          </div>
+
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 6</span>
+              <span class="meter"><i style="width:56%"></i></span>
+              <span class="val">65 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="gap"></div>
+          <div class="lvl">
+            <div class="head-row">
+              <span class="dot" style="background:var(--intermediate)"></span>
+              <span class="lvname">Level 7</span>
+              <span class="meter"><i style="width:68%"></i></span>
+              <span class="val">70 kg</span>
+              <span class="chev">▸</span>
+            </div>
+          </div>
+          <div class="done">Done</div>
+        </div>
+      </div>
+    </div>
+    <p class="notes"><b>Most readable:</b> the unit fits, so reps, seconds and "each side" all read plainly.
+      <b>Cost:</b> nine steps would be five rows — the tallest of the three.</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

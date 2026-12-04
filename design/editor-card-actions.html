@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --primary: #8C6239;
+    --primary-container: #F0EAE2;
+    --background: #FDFCFB;
+    --surface: #F9F7F4;
+    --surface-variant: #F4F1ED;
+    --on-surface: #2C2520;
+    --on-surface-variant: #4E443F;
+    --outline: #D7CCC8;
+    --error: #C62828;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--background); color: var(--on-surface);
+    font-family: "Roboto", "Inter", system-ui, -apple-system, sans-serif;
+    width: 411px; padding-bottom: 18px;
+  }
+  .head { padding: 20px 20px 6px; }
+  .head h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+  .head p { font-size: 11.5px; color: var(--on-surface-variant); margin-top: 4px; line-height: 1.5; }
+
+  .board { padding: 14px 16px 0; }
+  .label { display: flex; gap: 10px; align-items: baseline; padding: 0 4px 8px; }
+  .tag { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--on-surface); color: #fff;
+         display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .label h2 { font-size: 13.5px; font-weight: 800; }
+  .label span { font-size: 11px; color: var(--on-surface-variant); }
+
+  /* the exercise card */
+  .card {
+    background: var(--surface-variant); border: 1px solid var(--outline); border-radius: 16px;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .title { display: flex; align-items: center; gap: 8px; }
+  .title b { font-size: 17px; font-weight: 700; }
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 7px; background: #F6DCDC; color: #7A2E2E; }
+  .sub { font-size: 12px; color: var(--on-surface-variant); margin-top: -8px; }
+
+  .steps { display: flex; flex-direction: column; }
+  .cap { font-size: 10.5px; font-weight: 700; color: var(--on-surface-variant); margin-bottom: 5px; }
+  .step { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13px; }
+  .step .r { font-weight: 800; width: 26px; color: var(--on-surface-variant); }
+  .step.cur { background: rgba(140,98,57,0.13); color: var(--primary); font-weight: 700; }
+  .step.cur .r { color: var(--primary); }
+  .step .cur-tag { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--primary); }
+  .rule { height: 1px; background: rgba(78,68,63,0.14); margin: 0 10px; }
+
+  /* action variants */
+  .row { display: flex; gap: 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px;
+         border-radius: 11px; font-size: 12.5px; font-weight: 600; }
+  .filled { background: var(--primary); color: #fff; }
+  .outline { border: 1px solid rgba(140,98,57,0.45); color: var(--primary); }
+  .ghost { color: var(--on-surface-variant); }
+  .danger { border: 1px solid rgba(198,40,40,0.35); color: var(--error); }
+  .square { width: 42px; flex: none; }
+  .grow { flex: 1; }
+  .menu-note { font-size: 10.5px; color: var(--on-surface-variant); margin-top: -4px; }
+  .links { display: flex; justify-content: space-around; padding-top: 2px; }
+  .link { font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+  .link.del { color: var(--error); }
+  .hair { height: 1px; background: rgba(78,68,63,0.12); }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>Card actions — four layouts</h1>
+  <p>Levels is gone: the boxes and the step list above the buttons already do that job. Every option keeps
+     Edit reachable and drops the 2×2 grid.</p>
+</div>
+
+<!-- A -->
+<div class="board">
+  <div class="label"><div class="tag">A</div><div><h2>Edit + overflow</h2><span>one primary, one menu</span></div></div>
+  <div class="card">
+    <div class="title"><b>Dumbbell Floor Press</b><div class="badge">Chest</div></div>
+    <div class="sub">3 sets × Level 6</div>
+    <div class="steps">
+      <div class="cap">Steps in this level</div>
+      <div class="step"><span class="r">I</span><span>8 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step"><span class="r">II</span><span>9 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step cur"><span class="r">III</span><span>9 / 9 / 8</span><span class="cur-tag">current</span></div>
+    </div>
+    <div class="row">
+      <div class="btn filled grow">Edit exercise</div>
+      <div class="btn outline square">⋯</div>
+    </div>
+    <div class="menu-note">⋯ holds Replace · Demo · Delete</div>
+  </div>
+</div>
+
+<!-- B -->
+<div class="board">
+  <div class="label"><div class="tag">B</div><div><h2>Edit only, menu in the header</h2><span>the card's body stays one action</span></div></div>
+  <div class="card">
+    <div class="title"><b>Dumbbell Floor Press</b><div class="badge">Chest</div><div style="margin-left:auto;color:#4E443F;font-weight:800">⋯</div></div>
+    <div class="sub">3 sets × Level 6</div>
+    <div class="steps">
+      <div class="cap">Steps in this level</div>
+      <div class="step"><span class="r">I</span><span>8 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step"><span class="r">II</span><span>9 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step cur"><span class="r">III</span><span>9 / 9 / 8</span><span class="cur-tag">current</span></div>
+    </div>
+    <div class="row"><div class="btn filled grow">Edit exercise</div></div>
+    <div class="menu-note">Replace · Demo · Delete live in the ⋯ next to the chevron</div>
+  </div>
+</div>
+
+<!-- C -->
+<div class="board">
+  <div class="label"><div class="tag">C</div><div><h2>Edit + Replace, rest in a menu</h2><span>two actions on one row</span></div></div>
+  <div class="card">
+    <div class="title"><b>Dumbbell Floor Press</b><div class="badge">Chest</div></div>
+    <div class="sub">3 sets × Level 6</div>
+    <div class="steps">
+      <div class="cap">Steps in this level</div>
+      <div class="step"><span class="r">I</span><span>8 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step"><span class="r">II</span><span>9 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step cur"><span class="r">III</span><span>9 / 9 / 8</span><span class="cur-tag">current</span></div>
+    </div>
+    <div class="row">
+      <div class="btn filled grow">Edit</div>
+      <div class="btn outline grow">Replace</div>
+      <div class="btn outline square">⋯</div>
+    </div>
+    <div class="menu-note">⋯ holds Demo · Delete</div>
+  </div>
+</div>
+
+<!-- D -->
+<div class="board">
+  <div class="label"><div class="tag">D</div><div><h2>Edit button, quiet links beneath</h2><span>nothing else competes</span></div></div>
+  <div class="card">
+    <div class="title"><b>Dumbbell Floor Press</b><div class="badge">Chest</div></div>
+    <div class="sub">3 sets × Level 6</div>
+    <div class="steps">
+      <div class="cap">Steps in this level</div>
+      <div class="step"><span class="r">I</span><span>8 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step"><span class="r">II</span><span>9 / 8 / 8</span></div><div class="rule"></div>
+      <div class="step cur"><span class="r">III</span><span>9 / 9 / 8</span><span class="cur-tag">current</span></div>
+    </div>
+    <div class="row"><div class="btn filled grow">Edit exercise</div></div>
+    <div class="hair"></div>
+    <div class="links">
+      <div class="link">Replace</div>
+      <div class="link">Demo</div>
+      <div class="link del">Delete</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

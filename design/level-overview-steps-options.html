@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level overview — the read-only steps</title>
+<style>
+  :root{
+    --primary:#8C6239; --surface:#F9F7F4; --on:#2C2520; --onvar:#6B6259;
+    --outline:#D7CCC8; --outlinevar:#E6DFD9; --svar:#EDE7E1; --bg:#FDFCFB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--on);
+       font-family:'Inter','SF Pro Text',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:30px 34px 34px}
+  h1{font-size:20px;margin:0 0 3px;letter-spacing:-.3px}
+  .sub{color:var(--onvar);font-size:12.4px;margin:0 0 20px;max-width:900px;line-height:1.5}
+  .opt{display:flex;gap:30px;align-items:flex-start;margin-bottom:26px}
+
+  .sheet{width:396px;flex:none;background:var(--surface);border:1px solid var(--outlinevar);border-radius:20px;
+         padding:14px;box-shadow:0 2px 4px rgba(60,45,30,.05),0 18px 40px -34px rgba(60,45,30,.7)}
+  .shead{font-size:13px;font-weight:800;margin:0 0 8px}
+  .lede{font-size:10px;color:var(--onvar);line-height:1.45;margin:0 0 9px}
+
+  .lvlrow{display:flex;align-items:center;gap:7px;border-radius:10px;padding:8px 10px;
+          background:var(--svar);border:1px solid #D7CCC866;margin-bottom:6px}
+  .lvlrow.current{background:#8C62391f;border-color:var(--primary)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#A79E96;flex:none}
+  .lvlrow.current .dot{background:var(--primary)}
+  .lvlrow b{font-size:11.6px;font-weight:800}
+  .lvlrow.current b{color:var(--primary)}
+  .meter{flex:1;height:6px;border-radius:3px;background:#D9D1CA;position:relative;overflow:hidden}
+  .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#B08A66}
+  .presc{font-size:9px;color:var(--onvar);white-space:nowrap}
+  .lvlrow.current .presc{color:var(--primary)}
+  .glyph{width:18px;text-align:center;font-size:10px;color:#8C6239bf}
+
+  .railwrap{display:flex;gap:9px;padding:3px 2px 1px 12px}
+  .railwrap .line{width:2px;border-radius:1px;background:#8C62394d;flex:none}
+  .railbody{flex:1;display:flex;flex-direction:column;gap:5px}
+
+  /* the CURRENT read-only expansion: rail + ranges + cards */
+  .range{display:flex;align-items:center;gap:6px;background:#8C62390d;border:1px solid #8C623966;
+         border-radius:8px;padding:5px 9px}
+  .range.open{background:#8C62391a;border-color:#8C6239bf}
+  .ranges{font-size:10.4px;font-weight:800;color:var(--primary)}
+  .rsteps{font-size:9.2px;color:var(--onvar)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .sc{background:#fff;border:1px solid var(--outlinevar);border-radius:9px;padding:5px 3px;text-align:center}
+  .sc.cur{background:#8C62391f;border:1.2px solid #8C6239bf}
+  .rn{font-size:8.6px;font-weight:800;color:#8B8178}
+  .sc.cur .rn{color:#8C6239e6}
+  .rp{font-size:10.6px;font-weight:800;margin-top:1px}
+  .sc.cur .rp{color:var(--primary)}
+
+  /* D — one summary box with a ramp inside */
+  .sum{background:#8C62390d;border:1px solid #8C623966;border-radius:9px;padding:8px 9px}
+  .sumhead{display:flex;align-items:center;gap:6px}
+  .sumhead b{font-size:10.6px;font-weight:800;color:var(--primary)}
+  .sumhead .cost{font-size:9.2px;color:var(--onvar);margin-left:auto}
+  .ramp{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:7px}
+  .ramp i{flex:1;border-radius:2px 2px 1px 1px;background:#8C6239;opacity:.28}
+  .ramp i.on{opacity:1}
+  .rampcap{display:flex;justify-content:space-between;font-size:8.4px;color:#8B8178;margin-top:3px;font-weight:700}
+
+  /* E — ends only */
+  .ends{display:flex;align-items:center;gap:6px}
+  .endcard{flex:1;background:#fff;border:1px solid var(--outlinevar);border-radius:9px;padding:5px 3px;text-align:center}
+  .endcard.cur{background:#8C62391f;border:1.2px solid #8C6239bf}
+  .arrow{font-size:11px;color:#8C6239bf;flex:none}
+  .climb{font-size:8.6px;color:var(--onvar);text-align:center;margin-top:1px}
+
+  /* F — the climb alone */
+  .bars{display:flex;align-items:flex-end;gap:4px;height:38px;padding:0 2px}
+  .bars i{flex:1;border-radius:2px 2px 1px 1px;background:#8C6239;opacity:.55}
+  .endlabel{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:var(--onvar);margin-top:4px}
+
+  .notes{flex:1;max-width:430px;font-size:11.8px;line-height:1.6;color:var(--onvar)}
+  .notes h2{font-size:13px;color:var(--on);margin:0 0 5px;letter-spacing:-.1px}
+  .notes ul{margin:0;padding-left:15px}
+  .notes li{margin-bottom:4px}
+  .notes b{color:var(--on)}
+  .chip0{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+        background:#F3EDE5;color:#7A5B3B;padding:3px 7px;border-radius:999px;margin-bottom:7px}
+</style>
+</head>
+<body>
+<h1>Level overview — the Roman steps, read only</h1>
+<p class="sub">The overview is information: nothing here can be chosen. All three options describe a rung's climb instead of
+listing every numeral, so the sheet stops asking the eye to read eight boxes it cannot press.</p>
+
+<!-- BEFORE -->
+<div class="opt">
+  <div class="sheet">
+    <p class="shead">Bench Press — levels</p>
+    <p class="lede">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+    <div class="lvlrow"><span class="dot"></span><b>Level 4</b><span class="meter"><i style="width:36%"></i></span><span class="presc">9 / 9 / 9 reps</span><span class="glyph">+</span></div>
+    <div class="lvlrow current"><span class="dot"></span><b>Level 5</b><span class="meter"><i style="width:47%"></i></span><span class="presc">Current</span><span class="glyph">−</span></div>
+    <div class="railwrap">
+      <span class="line"></span>
+      <div class="railbody">
+        <div class="range open"><span class="ranges">I — III</span><span class="rsteps">60 kg · 8–10 reps</span></div>
+        <div class="cards">
+          <div class="sc cur"><div class="rn">I</div><div class="rp">8 8 8</div></div>
+          <div class="sc cur"><div class="rn">II</div><div class="rp">9 8 8</div></div>
+          <div class="sc cur"><div class="rn">III</div><div class="rp">9 9 8</div></div>
+        </div>
+        <div class="range"><span class="ranges">IV — VI</span><span class="rsteps">60 kg · 9–11 reps</span></div>
+        <div class="range"><span class="ranges">VII — VIII</span><span class="rsteps">60 kg · 11–12 reps</span></div>
+      </div>
+    </div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 6</b><span class="meter"><i style="width:58%"></i></span><span class="presc">62 kg</span></div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 7</b><span class="meter"><i style="width:68%"></i></span><span class="presc">66 kg</span></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Before — shipped today</span>
+    <h2>Everything, for reading only</h2>
+    <ul>
+      <li>Three range boxes, and the open one draws <b>a card per stage</b> — the same controls the editor needs, in a sheet that cannot be touched.</li>
+      <li>It was built to be the editable sheet's twin before the editor got its own ladder, and it never lost the cards.</li>
+      <li>Eight numerals to read for a fact two numbers can carry: reps start low and end high.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- D -->
+<div class="opt">
+  <div class="sheet">
+    <p class="shead">Bench Press — levels</p>
+    <p class="lede">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+    <div class="lvlrow"><span class="dot"></span><b>Level 4</b><span class="meter"><i style="width:36%"></i></span><span class="presc">9 / 9 / 9 reps</span><span class="glyph">+</span></div>
+    <div class="lvlrow current"><span class="dot"></span><b>Level 5</b><span class="meter"><i style="width:47%"></i></span><span class="presc">Current</span><span class="glyph">−</span></div>
+    <div class="railwrap">
+      <span class="line"></span>
+      <div class="railbody">
+        <div class="sum">
+          <div class="sumhead"><b>8 steps</b><span class="cost">60 kg · 8–12 reps</span></div>
+          <div class="ramp">
+            <i class="on" style="height:22%"></i><i class="on" style="height:33%"></i><i class="on" style="height:45%"></i><i class="on" style="height:56%"></i>
+            <i class="on" style="height:67%"></i><i class="on" style="height:78%"></i><i class="on" style="height:89%"></i><i class="on" style="height:100%"></i>
+          </div>
+          <div class="rampcap"><span>I</span><span>VIII</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 6</b><span class="meter"><i style="width:58%"></i></span><span class="presc">62 kg</span></div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 7</b><span class="meter"><i style="width:68%"></i></span><span class="presc">66 kg</span></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Option D</span>
+    <h2>One summary, one ramp</h2>
+    <ul>
+      <li>No step numerals at all: <b>8 steps</b>, the rung's cost, and the climb drawn as a ramp.</li>
+      <li>The ramp is the honest half — it says the reps go up step by step without spending a row on each one.</li>
+      <li>The only numerals left are I and VIII under the ramp's ends, which is what makes the ramp readable as "steps".</li>
+      <li>Smallest expansion of the four: one box replaces three ranges and one card grid.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- E -->
+<div class="opt">
+  <div class="sheet">
+    <p class="shead">Bench Press — levels</p>
+    <p class="lede">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+    <div class="lvlrow"><span class="dot"></span><b>Level 4</b><span class="meter"><i style="width:36%"></i></span><span class="presc">9 / 9 / 9 reps</span><span class="glyph">+</span></div>
+    <div class="lvlrow current"><span class="dot"></span><b>Level 5</b><span class="meter"><i style="width:47%"></i></span><span class="presc">Current</span><span class="glyph">−</span></div>
+    <div class="railwrap">
+      <span class="line"></span>
+      <div class="railbody">
+        <div class="ends">
+          <div class="endcard cur"><div class="rn">I</div><div class="rp">8 8 8</div></div>
+          <span class="arrow">→</span>
+          <div class="endcard"><div class="rn">VIII</div><div class="rp">11 11 10</div></div>
+        </div>
+        <div class="climb">8 steps, 60 kg — the open of the rung and its last set</div>
+      </div>
+    </div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 6</b><span class="meter"><i style="width:58%"></i></span><span class="presc">62 kg</span></div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 7</b><span class="meter"><i style="width:68%"></i></span><span class="presc">66 kg</span></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Option E</span>
+    <h2>Only the two ends</h2>
+    <ul>
+      <li>The rung's first and last step, side by side with an arrow: where it starts and what it finishes on.</li>
+      <li>Keeps real per-set numbers (<b>8 8 8 → 11 11 10</b>), which the ramp cannot show, while still dropping the middle six.</li>
+      <li>Asks the eye to trust the gap — the six steps between them are the climb, stated as a count.</li>
+      <li>The cheapest to build: two cards, one arrow, one caption; no new diagram.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- F -->
+<div class="opt">
+  <div class="sheet">
+    <p class="shead">Bench Press — levels</p>
+    <p class="lede">Each level asks a little more. Finish the sets and the level moves up by itself.</p>
+    <div class="lvlrow"><span class="dot"></span><b>Level 4</b><span class="meter"><i style="width:36%"></i></span><span class="presc">9 / 9 / 9 reps</span><span class="glyph">+</span></div>
+    <div class="lvlrow current"><span class="dot"></span><b>Level 5</b><span class="meter"><i style="width:47%"></i></span><span class="presc">Current</span><span class="glyph">−</span></div>
+    <div class="railwrap">
+      <span class="line"></span>
+      <div class="railbody">
+        <div class="bars">
+          <i style="height:20%"></i><i style="height:32%"></i><i style="height:44%"></i><i style="height:55%"></i>
+          <i style="height:65%"></i><i style="height:76%"></i><i style="height:88%"></i><i style="height:100%"></i>
+        </div>
+        <div class="endlabel"><span>I · 8 8 8</span><span>VIII · 11 11 10</span></div>
+      </div>
+    </div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 6</b><span class="meter"><i style="width:58%"></i></span><span class="presc">62 kg</span></div>
+    <div class="lvlrow"><span class="dot"></span><b>Level 7</b><span class="meter"><i style="width:68%"></i></span><span class="presc">66 kg</span></div>
+  </div>
+  <div class="notes">
+    <span class="chip0">Option F</span>
+    <h2>The climb alone, ends labelled</h2>
+    <ul>
+      <li>A pure bar-per-step diagram — eight bars, one per step, rising — with the first and last steps' numbers captioned under it.</li>
+      <li>Fewest words of the four: the shape says "eight steps, each a little heavier" without a single range box.</li>
+      <li>Reads like a chart rather than a control, which suits a sheet that cannot be touched.</li>
+      <li>Cost: no band colour, no cap — it is the one option that leaves the sheet's visual language entirely.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

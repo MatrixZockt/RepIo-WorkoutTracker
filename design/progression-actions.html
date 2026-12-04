@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Progression — action row &amp; arrow ideas</title>
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #EFEAE2;
+    --card: #E9E2D8;
+    --ink: #1C1B17;
+    --muted: #6B5F55;
+    --accent: #8C6239;
+    --accent-ink: #FBEFE3;
+    --line: #DED5C9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 30px 40px;
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -0.2px; }
+  p.sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; max-width: 80ch; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 10px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(4, 1fr); }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 14px 16px;
+  }
+  .card h3 { font-size: 13px; margin: 0 0 2px; }
+  .card .why { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .stage {
+    background: var(--bg); border-radius: 14px; padding: 14px 12px;
+    border: 1px solid var(--line);
+  }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .notnow { color: var(--accent); font-weight: 600; font-size: 13px; }
+  .start {
+    flex: 1; text-align: center; background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; font-size: 13px; line-height: 1.2; padding: 15px 12px; border-radius: 30px;
+  }
+  .B .start { box-shadow: 0 6px 16px rgba(140,98,57,.28); }
+  .B .notnow { border: 1px solid var(--line); border-radius: 22px; padding: 12px 14px; }
+  .C .stack { display: flex; flex-direction: column; gap: 10px; }
+  .C .start { border-radius: 18px; padding: 16px; }
+  .C .notnow { text-align: center; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .D .start { display: flex; align-items: center; padding: 0; overflow: hidden; }
+  .D .start .lead { padding: 15px 14px; background: rgba(0,0,0,.16); font-weight: 800; }
+  .D .start .tail { flex: 1; padding: 15px 14px; text-align: left; font-weight: 600; }
+  .D .notnow { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; }
+
+  /* ---------- arrow motion ---------- */
+  .arrowstage { height: 170px; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .glyph { width: 68px; height: 68px; color: var(--accent); display: block; }
+  .glyph svg { width: 100%; height: 100%; display: block; }
+
+  @keyframes lift {
+    0%, 55%, 100% { transform: translateY(16px); }
+    12% { transform: translateY(-16px); }
+    34% { transform: translateY(-16px); }
+  }
+  @keyframes ghostTrail {
+    0%, 55%, 100% { transform: translateY(16px); opacity: .25; }
+    18% { transform: translateY(-16px); opacity: .25; }
+    40% { transform: translateY(-16px); opacity: .25; }
+  }
+  @keyframes liftScale {
+    0%, 55%, 100% { transform: translateY(16px) scale(1); }
+    12% { transform: translateY(-20px) scale(1.14); }
+    34% { transform: translateY(-14px) scale(1.04); }
+  }
+  @keyframes landDot {
+    0%, 58%, 100% { transform: scale(.4); opacity: 0; }
+    14% { transform: scale(1); opacity: .85; }
+    40% { transform: scale(1.25); opacity: 0; }
+  }
+  @keyframes travel {
+    0%, 62%, 100% { transform: translateY(0); opacity: 1; }
+    16% { transform: translateY(34px); opacity: .85; }
+    28% { transform: translateY(52px); opacity: 0; }
+    29% { transform: translateY(-52px); opacity: 0; }
+    44% { transform: translateY(-18px); opacity: 1; }
+  }
+  .m-lift .glyph { animation: lift 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+  .m-echo .wrap { position: relative; width: 68px; height: 68px; display: grid; place-items: center; }
+  .m-echo .wrap .glyph { position: absolute; }
+  .m-echo .wrap .glyph.solid { animation: lift 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+  .m-echo .wrap .glyph.ghost { animation: ghostTrail 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+  .m-liftScale .glyph { animation: liftScale 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+  .m-liftScale .dot { position: absolute; bottom: 26px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: landDot 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+  .m-travel .glyph { animation: travel 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+
+  .strip { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .strip .frame {
+    flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    height: 74px; display: grid; place-items: center; position: relative; overflow: hidden;
+  }
+  .strip .glyph { width: 30px; height: 30px; }
+  .strip .caption { font-size: 10px; color: var(--muted); letter-spacing: .4px; }
+</style>
+</head>
+<body>
+<h1>Progression screen — action row &amp; hand-off arrow</h1>
+<p class="sub">Left: the four bottom-action treatments (A ships today, C is the one being built now). Below: each arrow motion live, plus four frozen frames of the same loop so the movement reads even without animation.</p>
+
+<h2>Bottom actions</h2>
+<div class="grid">
+  <div class="card A">
+    <h3>A · Flat pill (was shipping)</h3>
+    <div class="why">One filled pill, one text link. No depth, no shape change — nothing says "this is the commit".</div>
+    <div class="stage"><div class="row"><span class="notnow">Not now</span><span class="start">↑ Start Barbell Bench Press</span></div></div>
+  </div>
+
+  <div class="card B">
+    <h3>B · Raised pill + ghost chip</h3>
+    <div class="why">Soft accent shadow under the pill and a hairline "Not now" chip, so the two read as a pair of controls.</div>
+    <div class="stage"><div class="row"><span class="notnow">Not now</span><span class="start">↑ Start Barbell Bench Press</span></div></div>
+  </div>
+
+  <div class="card C">
+    <h3>C · Full-width commit <span style="color:var(--accent)">· building</span></h3>
+    <div class="why">The pill owns the whole width at a calmer radius; "Not now" becomes a centred link beneath it. Biggest target, least noise.</div>
+    <div class="stage"><div class="stack"><span class="start">↑ Start Barbell Bench Press</span><span class="notnow">Not now</span></div></div>
+  </div>
+
+  <div class="card D">
+    <h3>D · Split pill</h3>
+    <div class="why">"Start" is a solid cap, the exercise name a lighter body; "Not now" collapses to a 40 dp circle.</div>
+    <div class="stage"><div class="row"><span class="notnow">×</span><span class="start"><span class="lead">Start</span><span class="tail">Barbell Bench Press</span></span></div></div>
+  </div>
+</div>
+
+<h2>Hand-off arrow — live</h2>
+<div class="grid two">
+  <div class="card m-lift">
+    <h3>1 · Single bounce (was shipping)</h3>
+    <div class="why">A stock glyph lifting and settling. Clean, but one lonely object on an empty line.</div>
+    <div class="stage arrowstage"><span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg></span></div>
+    <div class="strip" data-motion="lift" data-frames="4"></div>
+  </div>
+
+  <div class="card m-echo">
+    <h3>2 · Echo</h3>
+    <div class="why">A faint ghost trails the solid arrow: two arrows imply a direction and a destination, so it stops floating alone.</div>
+    <div class="stage arrowstage"><span class="wrap">
+      <span class="glyph ghost"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg></span>
+      <span class="glyph solid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg></span>
+    </span></div>
+    <div class="strip" data-motion="ghostTrail" data-frames="4"></div>
+  </div>
+
+  <div class="card m-liftScale">
+    <h3>3 · Lift &amp; land</h3>
+    <div class="why">The arrow grows as it lifts and a small accent dot pulses where it lands, so the motion has a floor and a beat instead of a slide.</div>
+    <div class="stage arrowstage"><span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg></span><span class="dot"></span></div>
+    <div class="strip" data-motion="liftScale" data-frames="4"></div>
+  </div>
+
+  <div class="card m-travel">
+    <h3>4 · Travel</h3>
+    <div class="why">The arrow hands over for real: it drifts down out of the gap, returns from above and settles. Busiest of the four.</div>
+    <div class="stage arrowstage"><span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg></span></div>
+    <div class="strip" data-motion="travel" data-frames="4"></div>
+  </div>
+</div>
+
+<script>
+  const SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/></svg>';
+  // Four frozen frames of the same 3.2s loop: each cell is the animation paused at a
+  // different negative delay, so the strip shows up / beat / down / rest.
+  const stops = [0.15, 1.05, 2.2, 3.0];
+  document.querySelectorAll('.strip').forEach((strip) => {
+    const motion = strip.dataset.motion;
+    stops.forEach((t) => {
+      const frame = document.createElement('span');
+      frame.className = 'frame';
+      frame.innerHTML =
+        '<span class="glyph" style="animation:' + motion + ' 3.2s cubic-bezier(.4,0,.2,1) infinite;' +
+        'animation-play-state:paused; animation-delay:-' + t + 's">' + SVG + '</span>';
+      strip.appendChild(frame);
+    });
+  });
+</script>
+</body>
+</html>
