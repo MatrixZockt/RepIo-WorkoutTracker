@@ -1111,7 +1111,8 @@ rung with a small `max`, teach that label in the guide, and make the past-max
 levels **selectable**. Asked what a past-max level prescribes, the owner's answer
 was that BOTH keep climbing like usual.
 
-So the researched ceiling is where the *evidence* ends, not where the app stops:
+So the researched ceiling is where the *evidence* ends — and, since 2026-11-19, where
+the list ends too:
 
 - `ProgressionEngine.clampLevel` bounds a stored level by
   `PICKER_LEVEL_LIMIT` (500), **not** by `effectiveMaxLevel`.
@@ -1123,13 +1124,14 @@ more.
 - `levelUp` no longer returns null at the max; `isMastered` is true **only on the
 max rung** (top stage done), so the mastery/evolution offer still fires exactly
 where the research ends, and the user who declines simply keeps climbing.
-- `WorkoutViewModel.progressionMaxLevel` is `maxOf(effectiveMaxLevel, the
-per-exercise extension grid)`, and the extension control is ALIVE again
-(`extendLevelList` writes the next `EXTENSION_CHUNK`, `canExtendLevelList` is true
-until `PICKER_LEVEL_LIMIT`) — both were neutered by the 2026-10-04 humane-ceiling
-pass. That grid is how "more levels after it" is reached.
-- The stored level's read clamp uses that same bound, or a level above the max is
-silently walked back down on every load.
+- `WorkoutViewModel.progressionMaxLevel` is `ProgressionEngine.hardCapLevel` — the exercise's
+own ladder end as the 2026-11-11 standards section below defines it — and nothing more. The
+per-exercise **extension grid is gone**: `extendLevelList` / `canExtendLevelList`,
+the `level_extension_` pref and the *"Show 50 more levels"* button were removed
+(owner, 2026-11-19: the button *"increases the level across the maximum amount
+possible"*). The list runs to the exercise's own ceiling and stops.
+- The stored level's read clamp uses that same bound, so a level stored above it on
+an older device reads back on the rung that still exists.
 
 **The safety claim is deliberately narrowed, and this is the one thing to keep
 honest**: the load ceiling is asserted over levels `1..max` (which is what the app
@@ -1137,6 +1139,49 @@ prescribes by default) and the marked rung *is* the ceiling. Above it the app no
 longer claims a human limit, because the owner asked for the climb to continue.
 `HumaneCeilingTest` says so in its header, and `LevelLadderTest`,
 `ProgressionEngineTest` and `MasteryAndCeilingTest` pin the new contract.
+
+## The max is a 12-rep load of a PUBLISHED tier, and the climb past it ends at elite (2026-11-11)
+
+Owner: *"it doesn't have like 300kg which is basically impossible"* and *"a leveling
+system that actually makes sense and decreases correctly"*. Full write-up:
+`docs/level-system-standards-2026-11-11.md`.
+
+- **The source is Strength Level's per-lift table**, stored verbatim in
+  `tools/exercise-db/data/strength_standards_table.py` (80 kg man / 65 kg woman, five tiers,
+  per dumbbell for dumbbell lifts). `strength_standards.py` maps a pool row to the lift it is
+  (one regex each). **Re-fetch and regenerate the table; never hand-edit a number in it.**
+- **A level is not a 1RM.** The top rung is Advanced 1RM × 0.70 (a 12-rep load: the Roman
+  pattern ends at 3×12 before the load moves), rounded DOWN onto the row's own grid. The old
+  maxima used 1RM multiples as working loads. `apply_strength_standards.py` is the only writer
+  of `maximum_progression_value` for covered rows; `rebuild_maxima.py` refuses to run.
+- **The marker stays a marker, and the climb past it ENDS.** `ProgressionEngine.hardCapLevel`
+  = the last rung at or under `HARD_CAP_OVER_MAX` (1.25, Strength Level's Elite / Advanced
+  ratio) × the max. `ladderRungs`, `levelUp`, `clampLevel` and `progressionMaxLevel` all stop
+  there (the extension grid that used to run past them was removed on 2026-11-19, see above).
+  Pin stacks and bands end ON their max. `PICKER_LEVEL_LIMIT`
+  (500) is only a sanity bound now. Before this, a deadlift listed 1,267.5 kg at level 500.
+- **Starts are shares of the ladder, not CSV levels**: Easy = floor, Medium 0.25, Hard 0.45
+  (`LOAD_START_SHARE`, measured off Strength Level's beginner/novice vs advanced loads). The
+  CSV's easy/medium/hard columns are retired for load rows, and a start's value is always the
+  rung's own load.
+- **Levels come down.** Two consecutive sessions with a missed set → one level down. 21+ days
+  away → one level, plus one per further 28 days, at most three, once per absence. Both are
+  applied at the day's end with the level-ups and both respect the lock. The session-missed
+  flag is persisted, so a restart mid-session does not forget it.
+- **The lifter profile is a GLOBAL in the engine** (`ProgressionEngine.profile`, set by the
+  view model from `lifter_sex` / `lifter_bodyweight_kg`). Every load top goes through
+  `ceilingLoad(entry)` and every floor through `floorLoad(entry)` - never read
+  `entry.ceiling?.load` or `entry.level1` for a ladder again, or one path ignores the profile.
+  A test that changes the profile MUST put `LifterProfile.REFERENCE` back in `@After`, or every
+  later test runs as a 55 kg woman.
+- **Tiers are fractions of the max rung**, which is Advanced by construction. `StrengthTiers.kt`
+  is GENERATED (`emit_strength_tiers_kotlin.py`) - regenerate it after any change to the
+  standards table or the rules, and never hand-edit it.
+- **Subagents on this machine**: the desktop app session sets `ANTHROPIC_DEFAULT_SONNET_MODEL`,
+  `_HAIKU_MODEL` and `_OPUS_MODEL` to a local Qwen file that does not exist, so `model: sonnet`
+  or `haiku` agents fail with model_not_found (2026-11-11). Unset them to delegate cheaply.
+- **Do not restore the elite `CEILING_OVERRIDES` loads.** Elite is derived (× 1.25), and the
+  overrides mixed tiers (a 45 kg/hand curl beside a 24 kg/hand hammer curl).
 
 ## A trunk-less WEEK closes on the trunk (owner report 2026-10-13)
 
@@ -1170,6 +1215,125 @@ and the card fired. The check is week-scoped (`weekHasATrunkDay`) and slot-scope
 `EngineProgramTest` pins both the sweep (3–7 days × every goal × the standard and
 full windows) and the 6-day case; both were proven able to fail by forcing
 `claimTrunkSlot = false`.
+
+### Superseded 2026-11-11: the trunk is trained on THREE days a week
+
+Owner: *"When making a 5 exercises a week exercise plan the only core exercise I have is
+one on Saturday ... I think we need to change that"*, answered with "3 days a week". The
+week-level suppression above ("a week that already has a lower/core day gets no second
+source of trunk work") is gone. `WorkoutTemplates.engineTrunkSlots` now decides, for the
+whole week, which days close on one core movement:
+
+- **Target `ENGINE_TRUNK_DAYS_PER_WEEK` = 3**, or every day of a shorter week. A day whose
+  own rotation reaches the trunk (lower, core) counts as one and gets nothing added.
+- **Spread by weekday distance, wrapping Sunday to Monday.** The 5-day week is now Mon /
+  Wed / Fri, not Fri alone.
+- **The added slot alternates Abs and Obliques, never Spinal Erectors**: the app's own
+  topic map files the erectors under BACK, so a slot spent on them still shows no core.
+  It also skips the trunk muscle the previous day trained and, where it can, the one
+  tomorrow's rotation trains, so `consecutiveDaysDoNotShareAPrimaryMuscle` holds.
+- **The balance card still binds.** A day without a spare slot may give its last LEG slot
+  only while the week keeps three leg slots and the day keeps one; no day is added once the
+  week would pass the core ceiling of 10 (the 7-day full week's core day fills it alone).
+- **A trunk slot is never "spare".** Until this pass the lower day's abs sat in a
+  non-major slot and rule 2 handed it to the calves on a short lower day, so the one day
+  the split gives the trunk trained none. The spare slot now excludes trunk parts.
+
+`EngineProgramTest.theTrunkIsTrainedOnThreeDaysOfEveryWeek` sweeps 1-7 days x every goal x
+every window. The one exemption is a single quick full-body day: it is all majors with
+exactly the three leg slots the floor needs.
+
+## The welcome screen is BEGINNER by default, ADVANCED by invitation (2026-11-11)
+
+Owner: beginner mode is the default and *"easily seen"*, asks *"the most minimal questions
+possible"* (how many days a week without the day picker, sex, bodyweight), and everything
+else (equipment, goal, exact days, split, duration, difficulty, preferences) moves to
+advanced. *"Don't make the advance mode as a simple switch"*: it must persuade the user to
+open it on their own.
+
+- The assisted tab of `FirstTimeSetupScreen` opens on a "Quick setup · 3 questions" pill,
+  the day count, and the About-you block. Below them `AdvancedSetupInvite` is a CARD that
+  names what it adds (five small chips) and ends on "Personalise my plan". Opening it swaps
+  the card for a heading with a quiet "Simpler view", and the advanced sections appear BELOW
+  that point, so nothing jumps in above the user's thumb.
+- **Going back to the simple view hides, it does not reset** - with one exception: the
+  DIFFICULTY. Beginner mode always builds at Easy (owner, 2026-11-12: the beginner difficulty
+  belongs to beginner mode), so a Hard picked in advanced and folded away cannot start a
+  beginner on heavy loads (`buildIntensity` in `FirstTimeSetupScreen`). Every other advanced
+  answer still feeds the build. A beginner who never opens it gets the screen's defaults
+  (saved equipment or all, bodybuilding goal, standard length, Easy, the premade week and the
+  default split).
+- The state is `rememberSaveable`, not persisted: every visit to the welcome screen starts
+  in beginner.
+
+## A difficulty never starts above its STRENGTH TIER (2026-11-12)
+
+Owner: the user must not *"start at 60 kilograms which is hard even though he put easy"*. An
+audit of every exercise x difficulty found three families starting too high:
+
+- **33 coach-reviewed weighted lifts** (paused presses, cleans, weighted pull-ups) took the
+  bodyweight rep-ramp rule because the load rule was gated on `!isCoachReviewed`, so Easy opened
+  on level 2. A LOAD row now always takes `loadLadderStartLevel`.
+- **Every timed row** (116: stretches, holds, cardio) opened Hard on its TOP level, the Advanced
+  tier, and Easy/Medium one tier up, from the CSV's own start columns.
+- **The 3-rung skill ladders** (muscle-ups, archer pull-ups, box jumps) did the same.
+
+`ProgressionEngine.startTierCap` caps every start by the tier the user sees in the level list:
+Easy in Beginner, Medium no higher than Novice, Hard no higher than Intermediate (level 1 is
+exempt; nothing lighter exists). The start's value is always its own level's value.
+`StartTierTest` sweeps the pool for both sexes; `LoadStartLevelTest` expects the capped level.
+
+## Two marks on a ladder: "progression" and "max" (2026-11-12)
+
+Owner: *"the progression level in which the exercise would automatically update is realistic
+and the Max would be the absolute Max a person would possibly be able to do"*. So:
+
+- **"progression"** marks `ProgressionEngine.progressionOfferLevels(entry)` - the max rung
+  (Advanced 12-rep load) of a loaded row, or the first level of each rep checkpoint (12 / 25 /
+  50) of a rep ladder - and ONLY on an exercise that has a progression to offer
+  (`hasProgressionTarget`). The label must never promise a harder movement that does not exist.
+- **"max"** marks `hardCapLevel(entry)`: the Elite end, the last rung the list shows. It used to
+  sit on the Advanced rung with Elite levels listed above "the max".
+- One chip (`LevelMarkChip`) draws both, in the Levels sheet, the edit-exercise list and the
+  guide. `LevelLadderTest.everyLadderMarksItsAbsoluteMaxAndOnlyRealProgressionOffers` sweeps
+  the pool.
+- **The edit-exercise list has no "See every level" link any more**: it already pages through
+  every level, and the owner found a second list of the same levels confusing. The card's
+  Levels button still opens the read-only tier sheet.
+
+## Finishing a progression level OFFERS the progression - proved by a simulated day (2026-11-12)
+
+Owner: *"when the user does a level on the amount that would make the level have a progression, it
+should show a progression request afterwards"*, and after "Not now" the next day's card keeps *"a
+small arrow next to the level"* that reopens it. `ProgressionDaySimulationTest` drives the real view
+model and the real My Workout screen through that day and writes the frames to
+`evidence/progression-simulation-2026-11-12/`. It found two real bugs, both fixed:
+
+- **The level list stopped at the progression rung** until "extend" was tapped, so the day-end
+  level-up out of its last stage was clamped back to the SAME level, stage I: the finished stage was
+  lost and nothing was offered. `progressionMaxLevel` is now always `hardCapLevel` - the whole climb
+  to the "max" mark is listed and reachable.
+- **The offer demanded `earnedState == state`**, but the level-up moves the state off the rung just
+  finished. `isProgressionAvailable` now also accepts a FINISHED progression rung the user has since
+  climbed past (a manual pick still clears the marker; a level-down below it withdraws it).
+- After a real decline the arrow stays without the caption (`canReopenProgression`), and the arrow
+  builds the offer on request (`progressionCardOnRequest`), so neither the lock nor the five-workout
+  cooldown can swallow a tap. Run the simulation with `-Proborazzi.test.record=true` to refresh the
+  frames; the JVM locale is the US, so it sets kilograms first (a pound ladder has its own rung count).
+
+Also from the same pass: the finished workout's exercise list (`WorkoutRecapCard`, shared by My
+Workout and Home) is FOLDED by default behind a "Show more" pill; the edit-exercise list's open level
+folds back on a second tap; the replace card starts its muscle filter on the exercise's PRECISE muscle
+and keeps 3.5 cards of list visible, the header scrolling as one area above it.
+
+## The level list opens ONE strength tier at a time (2026-11-12)
+
+Owner: *"showing all the levels in a vertical row is way too much"*. `LevelDetailsDialog`
+cuts the ladder into runs of one tier (`tierGroups` in `StrengthTierVisuals.kt`) and shows them
+as an accordion: the tier holding the current level is open, every other tier is a one-line
+header with its level range and what those levels ask for, and tapping a header swaps which
+one is open. A ladder with no tiers is one run drawn without a header. The editor's own picker
+already pages 15 levels at a time and was left alone. `TierGroupsTest` pins the cut.
 
 ## The balance card judges HEALTHY RANGES anchored on the generator, never zero-presence (2026-10-06)
 
@@ -1240,6 +1404,38 @@ Whatever a broad filter finds, the *stored* muscle group stays precise
 `ExerciseMuscleFilterTest` locks all of this down.
 
 ## The six muscle glyphs ARE the owner's drawings, traced (2026-10-13)
+
+**Superseded 2026-11-11 and 2026-11-12, and settled on the owner's own plates.** Two redesigns
+(an outlined set, then two-tone muscle maps) were rejected; the ruling that stands is *"use the
+old ones that are still in the app ... and simply remake those so that they don't look so
+extremely detailed and thin with the lines. But they have the same thickness and design as the
+body weight icon"*. So the six `ic_muscle_*.xml` are the DESIGNS of the plates in
+`evidence/muscle-icons-2026-10-13/refs/` (korperteil, body-part, abs, muskel, bein, schultern),
+redrawn - not traced - as bold line icons: the 2-unit Material stroke of `SelfImprovement`, round
+caps, one full-ink path, the plates' small marks dropped. Read the plate on a 24 grid, keep only
+the lines that carry the meaning. The nine machine icons (`ic_eq_leg_press`, `_lat_pulldown`,
+`_smith`, `_leg_extension`, `_leg_curl`, `_chest_press`, `_seated_row`, `_cable`, `_machine`) are
+pictograms of the real machine with a person in the working position, the machine in full ink
+and the person at 50 % ink (*"don't like the light grey"* ruled out Material's 30 %).
+
+All fifteen are **GENERATED by `tools/icons/repio_glyphs.py`** (kit `glyph_kit.py`, needs
+shapely). Never hand-edit them; edit the geometry and rerun:
+
+```bash
+python3 tools/icons/repio_glyphs.py --out composeApp/src/main/res/drawable --svg /tmp/glyphs
+```
+
+- **A sharp corner must be drawn as straight runs (`sharp(...)`)**: the smooth spline overshoots
+  a right angle, and the shoulders' neck block ran off the top of its box that way.
+- **Every equipment glyph is drawn in the THEME's colour.** `EquipmentIconImage` defaults its
+  tint to `equipmentGlyphTint()` - it used to default to `Color.Unspecified`, which drew the
+  exercise filter's chips in the drawables' raw black on all nine themes - and an unticked setup
+  tile draws its glyph in the accent at `UNTICKED_GLYPH_ALPHA` instead of a neutral grey.
+  `MachineIconTest.everyEquipmentGlyphIsDrawnInTheThemesColour` guards both at the source.
+- `MuscleGlyphFamilyTest` pins one full-ink evenOdd path per muscle glyph at the Material weight,
+  measured against the references; `MachineIconTest` pins that every station has its own drawing.
+
+What follows is the history of the traced set.
 
 Owner, 2026-10-13, five days after the hand-drawn set shipped: *"your ... images drawn are not
 at all the same as the images that you are showing, remake the ... things based on the images"*.
@@ -1600,6 +1796,46 @@ a weight" is false, because a `DURATION` row carries a number too (a count of
 seconds). It is the **unit** that makes a number a weight, and
 `prescribedValueAtLevel` sets `loadUnit` only on `LOAD`.
 
+## 2026-11-13: the line JOINS the cards, at the border's own weight
+
+Owner: *"it doesn't look like it's connected. It still has a spacing in between what I want is a
+clean transition between that line and each card. maybe even make the border slightly thicker."*
+This reverses the GAP half of the section below; the fill animation stays.
+
+- `CONNECTOR_GAP = 0.dp`: the drop leaves from the trunk's bottom edge and each arm ends on its
+  card's left edge. `TREE_STROKE = 2.dp` is BOTH the line and every card border (trunk in
+  `primary`, branches `outlineVariant`, the chosen one `primary`), with butt caps, so the line
+  reads as the border continuing rather than as something touching it. The end-point nodes went:
+  on a joined line they are a blob on the border.
+- The line's neutral colour and the unselected border are the SAME token (`outlineVariant`); a
+  mismatch there is the seam that makes a joined line look detached again.
+- Same day, the workout card header: the level box and the Level lock chip share ONE geometry
+  (`HEADER_CHIP_CORNER_DP` / `_HORIZONTAL_PADDING_DP` / `_VERTICAL_PADDING_DP` / `_MIN_HEIGHT_DP`).
+  The box no longer compacts while a progression is pending: that compaction existed for the
+  caption above the row, which is gone, and on the short box the same 12dp corner read as a pill
+  beside the lock. `LevelEditControlsTest.theLevelBoxKeepsTheLockChipsSpacingInEveryState`.
+
+## Superseded 2026-11-12: the connector keeps a GAP and FILLS the chosen path
+
+Owner: *"I want the line to have a spacing between the cards. and actually show how it is when
+selecting a progression exercise, so the line fills out from the early exercise to the progressive
+exercise"*. This reverses the "arms run INTO the card" rule below:
+
+- The spine runs down the middle of the gutter, leaves the trunk `CONNECTOR_GAP` below its bottom
+  edge, and every row has its OWN path that bends into the row on a rounded elbow
+  (`CONNECTOR_ELBOW`) and stops `CONNECTOR_GAP` short of its card.
+- Every path is drawn neutral (`outlineVariant`); the chosen row's path is drawn over it in
+  `primary`, filled from the trunk down by an `Animatable` restarted on every pick, with a node at
+  each end. Still exactly two colours.
+- The gates the render taught stay (no empty rect, no backwards arm, nothing above the drop, colour
+  by the arm's own row) and `EvolutionConnectorGuardTest` pins them plus the gap.
+- The workout card lost its "PROGRESSION AVAILABLE -> target" caption the same day: the up-arrow
+  beside the level box is the whole signal, and tapping it reopens the popup.
+- The TRUNK (the exercise just finished) is ALWAYS marked like the chosen row - `primaryContainer`
+  and the accent rim, a full accent ladder - so the fill joins two marked cards (owner, same day).
+- The arrow reads as a button WITHOUT a fill: a thin accent ring (26dp) inside its 40dp touch target.
+  No background colour - the owner ruled that out explicitly.
+
 ## The evolution tree's connector runs INTO the card — and has exactly TWO colours
 
 The owner, 2026-10-06, on the progression popup: *"i want the lines not be going out
@@ -1901,3 +2137,56 @@ disagree: flip the ledger line, sync, then PATCH every open row
 - **A note over 5000 characters is clamped on a word boundary, not rejected** — so a long task
   record reaches the board TRUNCATED and the loss is silent. Keep `TODO.md` under the limit and
   put the durable rule here; that is the whole reason this section exists.
+
+## The current rung is marked by a line BESIDE its card, plus one word in the middle (2026-11-21)
+
+Owner, over four rounds on the Levels sheet: *"I don't want a simple current label shown but I want
+the level to be either expanded or maybe have a dot or a line or something"* -> *"make sure that the
+line is outside the box and the line is slightly thinner but not hairline thin"* -> *"move the
+current card more to the right so that the line that is outside of the card aligns with the border
+of the other cards"* -> *"slightly smaller so the vertical size is less"* + *"a small label say
+current somewhere but don't put it on the right side I don't want it either next to the level"* ->
+option A, the bare word.
+
+The rule, in `LevelDetailRowItem`:
+
+- **The line is a sibling of the card, never its content.** A shaped `Surface` clips what it draws,
+  so a "line at the edge" inside one is really a line 12dp in. The marked row therefore draws the
+  line first at the list's own left margin - exactly where every other card's border runs - then the
+  gap, then the card. Only the marked row pays for it, so neighbours keep their full width and the
+  list's right edge stays flush.
+- **26dp of line, 2.5dp wide**, centred on the card, in the band's colour. 4dp read as a block; a
+  hairline disappears. The slot is `CURRENT_RAIL_WIDTH + CURRENT_RAIL_GAP` (8.5dp) and the expanded
+  stage block is padded by it, so the steps still hang the same distance inside the card's edge.
+- **The word lives in the middle of the row**, between the band chip and the numbers, and NEVER on
+  the right and never beside the numeral (owner's two bans). It is `level_details_current`, upper-
+  cased, 8sp, band-coloured - and its ink goes through `forLabelOn(card)`, which steps toward black
+  on a light card and toward white on a dark one until 4.5:1. `forWhiteLabel()` alone was the first
+  attempt and vanished on the dark schemes.
+- **The numbers never carry the word.** "27.5 kg · current" is the old design; a marked row prints
+  its load and nothing else, and the word is the middle element.
+
+`CurrentLevelMark` and `CurrentLabel` (five and six values, the losing frames of the two review
+pages) are GONE. A switch with one reachable arm is a museum, not a design; the frames stay in
+`evidence/levels-current-2026-11-21/` and `evidence/levels-label-2026-11-21/`, and
+`CurrentMarkContextsTest` renders the shipped mark in BEIGE, in DEVELOPER (dark) and at 360dp so the
+next change to it is looked at in more than one context. `LevelSheetRungFixesTest` pins the geometry
+(rail shares the neighbour's left border, card steps in past it) and the word count (exactly one,
+never glued to the load).
+
+## Tier A is verified from its table, not from 40 screenshots (2026-11-21)
+
+`TierALevelsTest` reads `tools/exercise-db/data/level_minmax_sources.csv` and asserts, for all 40
+primary lifts, that level 1 prescribes the sourced minimum, the top rung prescribes the sourced
+maximum, and no rung is below the one before it. A device walk of 40 sheets checks ~40 of the ~500
+rungs the table touches; the table is where the numbers live, and the sheet reads exactly these
+engine values.
+
+- Two rows are named differently by the app than by the table ("Smith Machine Romanian Deadlift" vs
+  "Romanian Deadlift (Smith Machine)", same for the split squat). The test resolves by the SET of
+  words in the name and only accepts an unambiguous match - do not "fix" it by editing the CSV, the
+  build matches that table against the v5 CSV where those names ARE exact.
+- A memoised composable CANNOT format text: `getString` is composable. `levelEditorOptions` therefore
+  remembers `LevelRungFacts` (engine answers) and maps them to `EditorLevelOption` in composition,
+  keyed on exercise, page, set count, level, stage, shown max and weight unit. A plain `remember`
+  around the whole map does not compile.
