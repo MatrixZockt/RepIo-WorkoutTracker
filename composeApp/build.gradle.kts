@@ -250,6 +250,8 @@ dependencies {
 
     // Google Play In-App Updates
     implementation(libs.app.update)
+    // Google Play in-app review: the one Play sheet, asked after the third workout.
+    implementation(libs.play.review)
     implementation(libs.kotlinx.coroutines.play.services)
     
     // Compose
