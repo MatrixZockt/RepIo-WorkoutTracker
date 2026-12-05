@@ -1,0 +1,1 @@
+{"id": "one-arm-kettlebell-shoulder-press", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 218.6, "clip_mm": 26.2, "joint_deg": 105.4, "joint_where": "hand.L Z -140 deg (limit -35..35)", "torso_mm": 0.8, "torso_where": "torso back L at z 1.15", "seconds": 24.3}

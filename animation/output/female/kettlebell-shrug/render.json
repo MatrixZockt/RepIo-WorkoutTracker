@@ -1,0 +1,1 @@
+{"id": "kettlebell-shrug", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 2.3, "clip_mm": 8.4, "joint_deg": 5.8, "joint_where": "forearm.L X 11 deg (limit -150..5)", "torso_mm": 0.2, "torso_where": "torso flank R at z 1.12", "seconds": 25.3}

@@ -1,1 +1,1 @@
-{"id": "bicep-curl", "character": "female", "loop": "full", "fps": 30, "frames": 60, "reach_mm": 0.0, "clip_mm": 0.0, "seconds": 80.4}
+{"id": "bicep-curl", "character": "female", "loop": "full", "fps": 30, "frames": 60, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.2, "torso_where": "torso flank R at z 1.12", "seconds": 74.5}

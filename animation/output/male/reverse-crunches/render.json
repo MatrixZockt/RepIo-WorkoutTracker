@@ -1,0 +1,1 @@
+{"id": "reverse-crunches", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 90.0, "joint_where": "shin.L X -95 deg (limit -5..155)", "torso_mm": 0.5, "torso_where": "torso flank R at z 1.15", "seconds": 15.6}

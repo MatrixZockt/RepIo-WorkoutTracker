@@ -1,0 +1,1 @@
+{"id": "sumo-deadlift", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.3, "joint_where": "thigh.R X -125 deg (limit -125..25)", "torso_mm": 0.5, "torso_where": "torso flank R at z 1.12", "seconds": 34.1}

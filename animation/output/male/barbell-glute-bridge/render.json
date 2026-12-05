@@ -1,0 +1,1 @@
+{"id": "barbell-glute-bridge", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 40.0, "clip_mm": 0.0, "joint_deg": 9.2, "joint_where": "forearm.L X 14 deg (limit -150..5)", "torso_mm": 0.5, "torso_where": "torso back L at z 1.15", "seconds": 31.2}

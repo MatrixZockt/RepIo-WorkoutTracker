@@ -1,0 +1,1 @@
+{"id": "db-shrug", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 4.1, "clip_mm": 0.0, "joint_deg": 9.2, "joint_where": "forearm.L X 14 deg (limit -150..5)", "torso_mm": 0.6, "torso_where": "torso flank L at z 1.15", "seconds": 29.1}

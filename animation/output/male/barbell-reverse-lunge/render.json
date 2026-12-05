@@ -1,0 +1,1 @@
+{"id": "barbell-reverse-lunge", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 3.0, "joint_where": "hand.R Z 38 deg (limit -35..35)", "torso_mm": 0.6, "torso_where": "torso flank R at z 1.15", "seconds": 26.8}

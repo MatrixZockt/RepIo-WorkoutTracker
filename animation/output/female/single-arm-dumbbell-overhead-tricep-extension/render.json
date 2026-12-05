@@ -1,0 +1,1 @@
+{"id": "single-arm-dumbbell-overhead-tricep-extension", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 0.0, "joint_deg": 0.5, "joint_where": "hand.R Z -35 deg (limit -35..35)", "torso_mm": 0.4, "torso_where": "torso flank L at z 1.13", "seconds": 22.3}

@@ -1,0 +1,1 @@
+{"id": "dumbbell-deadlift", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 27.9, "joint_deg": 22.3, "joint_where": "thigh.L X -147 deg (limit -125..25)", "torso_mm": 0.1, "torso_where": "torso flank R at z 1.12", "seconds": 37.6}

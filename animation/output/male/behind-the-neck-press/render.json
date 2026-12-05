@@ -1,0 +1,1 @@
+{"id": "behind-the-neck-press", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 221.0, "clip_mm": 0.0, "joint_deg": 2.5, "joint_where": "hand.L Z 37 deg (limit -35..35)", "torso_mm": 0.8, "torso_where": "torso back L at z 1.15", "seconds": 26.9}

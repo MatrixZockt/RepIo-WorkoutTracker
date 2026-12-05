@@ -1,0 +1,1 @@
+{"id": "kettlebell-deadlift", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 56.6, "joint_where": "hand.L X 132 deg (limit -80..75)", "torso_mm": 0.8, "torso_where": "torso back L at z 1.15", "seconds": 39.4}

@@ -1,0 +1,1 @@
+{"id": "toes-to-bar", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 23.0, "joint_where": "thigh.L X -148 deg (limit -125..25)", "torso_mm": 0.8, "torso_where": "torso back L at z 1.15", "seconds": 30.0}

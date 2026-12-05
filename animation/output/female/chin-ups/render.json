@@ -1,0 +1,1 @@
+{"id": "chin-ups", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 0.0, "joint_deg": 20.9, "joint_where": "hand.R Y 111 deg (limit -90..90)", "torso_mm": 0.8, "torso_where": "torso flank R at z 1.12", "seconds": 25.8}

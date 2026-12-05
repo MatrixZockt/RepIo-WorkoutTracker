@@ -1,0 +1,1 @@
+{"id": "ez-bar-romanian-deadlift", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 1.2, "joint_where": "hand.R Z -36 deg (limit -35..35)", "torso_mm": 0.6, "torso_where": "torso flank R at z 1.12", "seconds": 40.3}

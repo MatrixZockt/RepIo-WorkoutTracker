@@ -1,0 +1,1 @@
+{"id": "one-arm-dumbbell-push-press", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 0.0, "joint_deg": 71.2, "joint_where": "hand.R Y 161 deg (limit -90..90)", "torso_mm": 0.4, "torso_where": "torso flank L at z 1.13", "seconds": 22.4}

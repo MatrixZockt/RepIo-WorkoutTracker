@@ -1,0 +1,1 @@
+{"id": "pendlay-row", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 7.9, "joint_where": "thigh.L X -133 deg (limit -125..25)", "torso_mm": 0.6, "torso_where": "torso flank R at z 1.15", "seconds": 29.9}

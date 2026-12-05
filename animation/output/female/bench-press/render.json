@@ -1,1 +1,1 @@
-{"id": "bench-press", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "seconds": 21.5}
+{"id": "bench-press", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.5, "joint_where": "hand.R Z -35 deg (limit -35..35)", "torso_mm": 0.5, "torso_where": "torso flank R at z 1.12", "seconds": 27.0}

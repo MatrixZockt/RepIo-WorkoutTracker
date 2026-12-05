@@ -1,1 +1,1 @@
-{"id": "squat", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "seconds": 23.8}
+{"id": "squat", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.5, "torso_where": "torso flank R at z 1.12", "seconds": 25.3}

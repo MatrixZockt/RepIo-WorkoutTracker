@@ -1,0 +1,1 @@
+{"id": "kettlebell-bulgarian-split-squat", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 6.8, "joint_where": "foot.R Y 47 deg (limit -40..40)", "torso_mm": 0.1, "torso_where": "torso back L at z 1.15", "seconds": 32.1}

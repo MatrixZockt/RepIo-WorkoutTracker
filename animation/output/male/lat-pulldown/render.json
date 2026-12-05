@@ -1,1 +1,1 @@
-{"id": "lat-pulldown", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "seconds": 25.0}
+{"id": "lat-pulldown", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 14.5, "joint_where": "hand.R Z 49 deg (limit -35..35)", "torso_mm": 0.8, "torso_where": "torso back L at z 1.15", "seconds": 22.5}

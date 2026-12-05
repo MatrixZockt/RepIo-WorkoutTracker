@@ -1,0 +1,1 @@
+{"id": "single-leg-glute-bridge", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 29.7, "joint_where": "foot.R X 80 deg (limit -50..50)", "torso_mm": 0.3, "torso_where": "torso flank R at z 1.12", "seconds": 18.2}

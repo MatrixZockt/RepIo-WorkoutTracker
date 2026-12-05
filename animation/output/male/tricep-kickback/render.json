@@ -1,0 +1,1 @@
+{"id": "tricep-kickback", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 1.2, "clip_mm": 46.1, "joint_deg": 13.0, "joint_where": "hand.R Y 103 deg (limit -90..90)", "torso_mm": 0.3, "torso_where": "torso back L at z 1.15", "seconds": 28.7}

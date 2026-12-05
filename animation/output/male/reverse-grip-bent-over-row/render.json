@@ -1,0 +1,1 @@
+{"id": "reverse-grip-bent-over-row", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 26.2, "joint_where": "hand.R Y 116 deg (limit -90..90)", "torso_mm": 0.3, "torso_where": "torso flank L at z 1.15", "seconds": 29.5}

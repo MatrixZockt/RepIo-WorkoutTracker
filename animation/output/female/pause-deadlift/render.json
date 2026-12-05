@@ -1,0 +1,1 @@
+{"id": "pause-deadlift", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 7.5, "joint_where": "thigh.L X -133 deg (limit -125..25)", "torso_mm": 0.4, "torso_where": "torso flank R at z 1.12", "seconds": 35.4}

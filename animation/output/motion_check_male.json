@@ -1,0 +1,1869 @@
+{
+ "squat": {
+  "glitches": [
+   {
+    "from": 0.0,
+    "to": 0.017,
+    "what": "shin.R.head moved 4.4 cm (typical 0.2)"
+   },
+   {
+    "from": 0.0,
+    "to": 0.017,
+    "what": "shin.L.head moved 4.4 cm (typical 0.2)"
+   }
+  ],
+  "count": 2
+ },
+ "bench-press": {
+  "glitches": [],
+  "count": 0
+ },
+ "lat-pulldown": {
+  "glitches": [],
+  "count": 0
+ },
+ "push-up": {
+  "glitches": [],
+  "count": 0
+ },
+ "bicep-curl": {
+  "glitches": [],
+  "count": 0
+ },
+ "romanian-deadlift": {
+  "glitches": [
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "hand.L.tail moved 30.2 cm (typical 4.6)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "hand.R.tail moved 30.2 cm (typical 4.6)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "load0 moved 29.6 cm (typical 4.4)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.L.tail moved 22.9 cm (typical 4.5)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.R.tail moved 22.9 cm (typical 4.5)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "load0 moved 22.1 cm (typical 4.5)"
+   },
+   {
+    "from": 0.915,
+    "to": 0.932,
+    "what": "hand.L.tail moved 19.1 cm (typical 4.5)"
+   },
+   {
+    "from": 0.915,
+    "to": 0.932,
+    "what": "hand.R.tail moved 19.1 cm (typical 4.5)"
+   }
+  ],
+  "count": 33
+ },
+ "deadlift": {
+  "glitches": [],
+  "count": 0
+ },
+ "dumbbell-romanian-deadlift": {
+  "glitches": [
+   {
+    "from": 0.068,
+    "to": 0.085,
+    "what": "hand.L turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.R turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.356,
+    "to": 0.373,
+    "what": "hand.R turned 35 deg (typical 0.0)"
+   },
+   {
+    "from": 0.356,
+    "to": 0.373,
+    "what": "hand.L turned 35 deg (typical 0.0)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "hand.R turned 34 deg (typical 0.0)"
+   },
+   {
+    "from": 0.0,
+    "to": 0.017,
+    "what": "hand.L turned 26 deg (typical 0.0)"
+   },
+   {
+    "from": 0.271,
+    "to": 0.288,
+    "what": "hand.L turned 23 deg (typical 0.0)"
+   }
+  ],
+  "count": 21
+ },
+ "dumbbell-deadlift": {
+  "glitches": [
+   {
+    "from": 0.655,
+    "to": 0.727,
+    "what": "foot.R.head moved 36.4 cm (typical 0.0)"
+   },
+   {
+    "from": 0.655,
+    "to": 0.727,
+    "what": "foot.L.head moved 36.4 cm (typical 0.0)"
+   },
+   {
+    "from": 0.661,
+    "to": 0.678,
+    "what": "shin.L.head moved 24.0 cm (typical 0.4)"
+   },
+   {
+    "from": 0.661,
+    "to": 0.678,
+    "what": "shin.R.head moved 24.0 cm (typical 0.4)"
+   },
+   {
+    "from": 0.794,
+    "to": 0.854,
+    "what": "foot.R.head moved 4.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.794,
+    "to": 0.854,
+    "what": "foot.L.head moved 4.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.854,
+    "to": 0.905,
+    "what": "foot.L.head moved 4.5 cm (typical 0.0)"
+   },
+   {
+    "from": 0.854,
+    "to": 0.905,
+    "what": "foot.R.head moved 4.5 cm (typical 0.0)"
+   }
+  ],
+  "count": 10
+ },
+ "ez-bar-romanian-deadlift": {
+  "glitches": [
+   {
+    "from": 0.169,
+    "to": 0.186,
+    "what": "hand.L turned 26 deg (typical 0.0)"
+   },
+   {
+    "from": 0.169,
+    "to": 0.186,
+    "what": "hand.R turned 26 deg (typical 0.0)"
+   },
+   {
+    "from": 0.153,
+    "to": 0.169,
+    "what": "forearm.R.head moved 29.4 cm (typical 4.2)"
+   },
+   {
+    "from": 0.153,
+    "to": 0.169,
+    "what": "forearm.L.head moved 29.4 cm (typical 4.2)"
+   },
+   {
+    "from": 0.153,
+    "to": 0.169,
+    "what": "load0 moved 29.0 cm (typical 6.8)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.R.head moved 4.9 cm (typical 1.1)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 4.9 cm (typical 1.1)"
+   }
+  ],
+  "count": 7
+ },
+ "kettlebell-deadlift": {
+  "glitches": [],
+  "count": 0
+ },
+ "good-morning": {
+  "glitches": [],
+  "count": 0
+ },
+ "bodyweight-good-morning": {
+  "glitches": [],
+  "count": 0
+ },
+ "pause-deadlift": {
+  "glitches": [],
+  "count": 0
+ },
+ "stiff-leg-deadlift": {
+  "glitches": [
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "hand.L.tail moved 30.2 cm (typical 4.6)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "hand.R.tail moved 30.2 cm (typical 4.6)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "load0 moved 29.6 cm (typical 4.4)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.L.tail moved 22.9 cm (typical 4.5)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.R.tail moved 22.9 cm (typical 4.5)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "load0 moved 22.1 cm (typical 4.5)"
+   },
+   {
+    "from": 0.915,
+    "to": 0.932,
+    "what": "hand.L.tail moved 19.1 cm (typical 4.5)"
+   },
+   {
+    "from": 0.915,
+    "to": 0.932,
+    "what": "hand.R.tail moved 19.1 cm (typical 4.5)"
+   }
+  ],
+  "count": 33
+ },
+ "sumo-deadlift": {
+  "glitches": [
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "hand.L turned 31 deg (typical 0.0)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "hand.R turned 31 deg (typical 0.0)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "hand.L.tail moved 54.1 cm (typical 7.1)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "hand.R.tail moved 54.1 cm (typical 7.1)"
+   },
+   {
+    "from": 0.095,
+    "to": 0.146,
+    "what": "load0 moved 48.8 cm (typical 7.1)"
+   },
+   {
+    "from": 0.322,
+    "to": 0.339,
+    "what": "hand.R.tail moved 28.6 cm (typical 6.6)"
+   },
+   {
+    "from": 0.322,
+    "to": 0.339,
+    "what": "hand.L.tail moved 28.6 cm (typical 6.6)"
+   },
+   {
+    "from": 0.322,
+    "to": 0.339,
+    "what": "load0 moved 28.6 cm (typical 6.6)"
+   }
+  ],
+  "count": 28
+ },
+ "kettlebell-sumo-deadlift": {
+  "glitches": [],
+  "count": 0
+ },
+ "ohp": {
+  "glitches": [
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "forearm.L.head moved 16.9 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "forearm.R.head moved 16.9 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "hand.R.tail moved 16.8 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "hand.L.tail moved 16.8 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "load0 moved 16.8 cm (typical 2.1)"
+   },
+   {
+    "from": 0.559,
+    "to": 0.576,
+    "what": "forearm.L.head moved 3.8 cm (typical 0.9)"
+   },
+   {
+    "from": 0.559,
+    "to": 0.576,
+    "what": "forearm.R.head moved 3.8 cm (typical 0.9)"
+   }
+  ],
+  "count": 7
+ },
+ "paused-ohp": {
+  "glitches": [
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "forearm.L.head moved 16.9 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "forearm.R.head moved 16.9 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "hand.R.tail moved 16.8 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "hand.L.tail moved 16.8 cm (typical 2.1)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "load0 moved 16.8 cm (typical 2.1)"
+   },
+   {
+    "from": 0.559,
+    "to": 0.576,
+    "what": "forearm.L.head moved 3.8 cm (typical 0.9)"
+   },
+   {
+    "from": 0.559,
+    "to": 0.576,
+    "what": "forearm.R.head moved 3.8 cm (typical 0.9)"
+   }
+  ],
+  "count": 7
+ },
+ "push-press": {
+  "glitches": [
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "forearm.L.head moved 16.9 cm (typical 2.4)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "forearm.R.head moved 16.9 cm (typical 2.4)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "hand.R.tail moved 16.8 cm (typical 2.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "hand.L.tail moved 16.8 cm (typical 2.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "load0 moved 16.8 cm (typical 2.7)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "shin.L.head moved 3.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "shin.R.head moved 3.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.559,
+    "to": 0.576,
+    "what": "forearm.L.head moved 3.8 cm (typical 0.9)"
+   }
+  ],
+  "count": 11
+ },
+ "behind-the-neck-press": {
+  "glitches": [
+   {
+    "from": 0.424,
+    "to": 0.441,
+    "what": "hand.L.tail moved 18.8 cm (typical 1.3)"
+   },
+   {
+    "from": 0.424,
+    "to": 0.441,
+    "what": "hand.R.tail moved 18.8 cm (typical 1.3)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "hand.L.tail moved 13.7 cm (typical 3.3)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "hand.R.tail moved 13.7 cm (typical 3.3)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "forearm.L.head moved 12.3 cm (typical 2.4)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "forearm.R.head moved 12.3 cm (typical 2.4)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.L.tail moved 9.0 cm (typical 1.3)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.R.tail moved 9.0 cm (typical 1.3)"
+   }
+  ],
+  "count": 12
+ },
+ "dumbbell-shoulder-press": {
+  "glitches": [],
+  "count": 0
+ },
+ "dumbbell-push-press": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "shin.L.head moved 3.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "shin.R.head moved 3.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 3.1 cm (typical 0.0)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.R.head moved 3.1 cm (typical 0.0)"
+   }
+  ],
+  "count": 4
+ },
+ "double-kettlebell-overhead-press": {
+  "glitches": [
+   {
+    "from": 0.186,
+    "to": 0.203,
+    "what": "hand.L turned 177 deg (typical 2.4)"
+   },
+   {
+    "from": 0.186,
+    "to": 0.203,
+    "what": "hand.R turned 177 deg (typical 2.4)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L turned 175 deg (typical 7.3)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.R turned 175 deg (typical 7.3)"
+   },
+   {
+    "from": 0.78,
+    "to": 0.797,
+    "what": "hand.R turned 106 deg (typical 2.4)"
+   },
+   {
+    "from": 0.78,
+    "to": 0.797,
+    "what": "hand.L turned 106 deg (typical 2.4)"
+   },
+   {
+    "from": 0.727,
+    "to": 0.794,
+    "what": "hand.R turned 105 deg (typical 7.3)"
+   },
+   {
+    "from": 0.727,
+    "to": 0.794,
+    "what": "hand.L turned 105 deg (typical 7.3)"
+   }
+  ],
+  "count": 26
+ },
+ "double-kettlebell-push-press": {
+  "glitches": [
+   {
+    "from": 0.203,
+    "to": 0.22,
+    "what": "hand.L turned 177 deg (typical 2.4)"
+   },
+   {
+    "from": 0.203,
+    "to": 0.22,
+    "what": "hand.R turned 177 deg (typical 2.4)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L turned 174 deg (typical 7.3)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.R turned 174 deg (typical 7.3)"
+   },
+   {
+    "from": 0.78,
+    "to": 0.797,
+    "what": "hand.R turned 106 deg (typical 2.4)"
+   },
+   {
+    "from": 0.78,
+    "to": 0.797,
+    "what": "hand.L turned 106 deg (typical 2.4)"
+   },
+   {
+    "from": 0.727,
+    "to": 0.794,
+    "what": "hand.R turned 105 deg (typical 7.3)"
+   },
+   {
+    "from": 0.727,
+    "to": 0.794,
+    "what": "hand.L turned 105 deg (typical 7.3)"
+   }
+  ],
+  "count": 28
+ },
+ "one-arm-kettlebell-shoulder-press": {
+  "glitches": [
+   {
+    "from": 0.186,
+    "to": 0.203,
+    "what": "hand.L turned 177 deg (typical 2.4)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L turned 175 deg (typical 7.3)"
+   },
+   {
+    "from": 0.78,
+    "to": 0.797,
+    "what": "hand.L turned 106 deg (typical 2.4)"
+   },
+   {
+    "from": 0.727,
+    "to": 0.794,
+    "what": "hand.L turned 105 deg (typical 7.3)"
+   },
+   {
+    "from": 0.085,
+    "to": 0.102,
+    "what": "hand.L.tail moved 20.2 cm (typical 1.5)"
+   },
+   {
+    "from": 0.373,
+    "to": 0.39,
+    "what": "hand.L.tail moved 19.8 cm (typical 1.5)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "forearm.L.head moved 14.3 cm (typical 2.3)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "forearm.L.head moved 11.4 cm (typical 2.3)"
+   }
+  ],
+  "count": 13
+ },
+ "one-arm-kettlebell-push-press": {
+  "glitches": [
+   {
+    "from": 0.203,
+    "to": 0.22,
+    "what": "hand.L turned 177 deg (typical 2.4)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L turned 174 deg (typical 7.3)"
+   },
+   {
+    "from": 0.78,
+    "to": 0.797,
+    "what": "hand.L turned 106 deg (typical 2.4)"
+   },
+   {
+    "from": 0.727,
+    "to": 0.794,
+    "what": "hand.L turned 105 deg (typical 7.3)"
+   },
+   {
+    "from": 0.085,
+    "to": 0.102,
+    "what": "hand.L.tail moved 20.2 cm (typical 1.5)"
+   },
+   {
+    "from": 0.373,
+    "to": 0.39,
+    "what": "hand.L.tail moved 19.8 cm (typical 1.5)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "forearm.L.head moved 14.9 cm (typical 2.7)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "forearm.L.head moved 12.4 cm (typical 2.7)"
+   }
+  ],
+  "count": 16
+ },
+ "one-arm-dumbbell-push-press": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "shin.L.head moved 3.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "shin.R.head moved 3.8 cm (typical 0.0)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 3.1 cm (typical 0.0)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.R.head moved 3.1 cm (typical 0.0)"
+   }
+  ],
+  "count": 4
+ },
+ "bodyweight-overhead-press": {
+  "glitches": [],
+  "count": 0
+ },
+ "arnold-press": {
+  "glitches": [],
+  "count": 0
+ },
+ "barbell-row": {
+  "glitches": [],
+  "count": 0
+ },
+ "pendlay-row": {
+  "glitches": [],
+  "count": 0
+ },
+ "bent-over-db-row": {
+  "glitches": [],
+  "count": 0
+ },
+ "reverse-grip-bent-over-row": {
+  "glitches": [],
+  "count": 0
+ },
+ "double-kettlebell-row": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.R turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.R turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L.tail moved 13.3 cm (typical 1.5)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.R.tail moved 13.3 cm (typical 1.5)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L.tail moved 12.2 cm (typical 1.5)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.R.tail moved 12.2 cm (typical 1.5)"
+   }
+  ],
+  "count": 12
+ },
+ "one-arm-kettlebell-row": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "hand.L.tail moved 13.3 cm (typical 1.5)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L.tail moved 12.2 cm (typical 1.5)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "forearm.L.head moved 11.6 cm (typical 1.5)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "forearm.L.head moved 7.8 cm (typical 1.5)"
+   }
+  ],
+  "count": 6
+ },
+ "split-squat": {
+  "glitches": [
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 9.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.422,
+    "to": 0.5,
+    "what": "shin.L.head moved 3.6 cm (typical 0.7)"
+   }
+  ],
+  "count": 2
+ },
+ "db-lunge": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.L.head moved 15.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.7)"
+   }
+  ],
+  "count": 4
+ },
+ "barbell-lunge": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.L.head moved 15.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.7)"
+   }
+  ],
+  "count": 4
+ },
+ "barbell-reverse-lunge": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "shin.R.head moved 16.3 cm (typical 3.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.R.head moved 13.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.R.head moved 12.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.R.head moved 12.1 cm (typical 0.8)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "shin.L.head moved 11.3 cm (typical 1.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.0)"
+   }
+  ],
+  "count": 6
+ },
+ "bodyweight-reverse-lunge": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "shin.R.head moved 16.3 cm (typical 3.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.R.head moved 13.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.R.head moved 12.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.R.head moved 12.1 cm (typical 0.8)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "shin.L.head moved 11.3 cm (typical 1.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.0)"
+   }
+  ],
+  "count": 6
+ },
+ "bulgarian-split-squat": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "foot.R.head moved 34.9 cm (typical 0.1)"
+   },
+   {
+    "from": 0.356,
+    "to": 0.373,
+    "what": "foot.R.head moved 34.5 cm (typical 0.5)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "shin.R.head moved 24.5 cm (typical 1.1)"
+   },
+   {
+    "from": 0.356,
+    "to": 0.373,
+    "what": "shin.R.head moved 24.0 cm (typical 0.5)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 6.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.R.head moved 3.8 cm (typical 0.1)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "foot.R.head moved 3.8 cm (typical 0.1)"
+   },
+   {
+    "from": 0.422,
+    "to": 0.5,
+    "what": "shin.L.head moved 3.7 cm (typical 0.7)"
+   }
+  ],
+  "count": 9
+ },
+ "dumbbell-split-squat": {
+  "glitches": [
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 9.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.422,
+    "to": 0.5,
+    "what": "shin.L.head moved 3.6 cm (typical 0.7)"
+   }
+  ],
+  "count": 2
+ },
+ "kettlebell-bulgarian-split-squat": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "foot.R.head moved 34.9 cm (typical 0.1)"
+   },
+   {
+    "from": 0.356,
+    "to": 0.373,
+    "what": "foot.R.head moved 34.5 cm (typical 0.5)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "shin.R.head moved 24.5 cm (typical 1.1)"
+   },
+   {
+    "from": 0.356,
+    "to": 0.373,
+    "what": "shin.R.head moved 24.0 cm (typical 0.5)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "shin.L.head moved 6.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.R.head moved 3.8 cm (typical 0.1)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "foot.R.head moved 3.8 cm (typical 0.1)"
+   },
+   {
+    "from": 0.422,
+    "to": 0.5,
+    "what": "shin.L.head moved 3.7 cm (typical 0.7)"
+   }
+  ],
+  "count": 9
+ },
+ "kettlebell-goblet-lunge": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.L.head moved 15.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.7)"
+   }
+  ],
+  "count": 4
+ },
+ "kettlebell-reverse-lunge": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "shin.R.head moved 16.3 cm (typical 3.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.R.head moved 13.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.R.head moved 12.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.R.head moved 12.1 cm (typical 0.8)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "shin.L.head moved 11.3 cm (typical 1.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.0)"
+   }
+  ],
+  "count": 6
+ },
+ "lunge": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.L.head moved 15.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.7)"
+   }
+  ],
+  "count": 4
+ },
+ "reverse-lunge": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "shin.R.head moved 16.3 cm (typical 3.0)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.R.head moved 13.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.R.head moved 12.8 cm (typical 0.8)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.R.head moved 12.1 cm (typical 0.8)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "shin.L.head moved 11.3 cm (typical 1.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.0)"
+   }
+  ],
+  "count": 6
+ },
+ "walking-lunge": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "foot.L.head moved 15.2 cm (typical 0.7)"
+   },
+   {
+    "from": 0.273,
+    "to": 0.345,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.146,
+    "to": 0.206,
+    "what": "foot.L.head moved 13.0 cm (typical 0.7)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 3.3 cm (typical 0.7)"
+   }
+  ],
+  "count": 4
+ },
+ "pull-up": {
+  "glitches": [],
+  "count": 0
+ },
+ "chin-ups": {
+  "glitches": [
+   {
+    "from": 0.655,
+    "to": 0.727,
+    "what": "forearm.L.head moved 3.5 cm (typical 0.8)"
+   },
+   {
+    "from": 0.655,
+    "to": 0.727,
+    "what": "forearm.R.head moved 3.5 cm (typical 0.8)"
+   }
+  ],
+  "count": 2
+ },
+ "close-grip-pull-ups": {
+  "glitches": [],
+  "count": 0
+ },
+ "wide-grip-pull-ups": {
+  "glitches": [],
+  "count": 0
+ },
+ "neutral-grip-pull-ups": {
+  "glitches": [],
+  "count": 0
+ },
+ "pause-pull-up": {
+  "glitches": [],
+  "count": 0
+ },
+ "negative-pull-ups": {
+  "glitches": [],
+  "count": 0
+ },
+ "overhead-tricep-extension": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 18.5 cm (typical 0.4)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 18.5 cm (typical 0.4)"
+   }
+  ],
+  "count": 2
+ },
+ "dumbbell-tricep-extension": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 18.5 cm (typical 0.4)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 18.5 cm (typical 0.4)"
+   }
+  ],
+  "count": 2
+ },
+ "kettlebell-overhead-tricep-extension": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 18.5 cm (typical 0.4)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 18.5 cm (typical 0.4)"
+   }
+  ],
+  "count": 2
+ },
+ "barbell-overhead-extension": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 18.5 cm (typical 0.4)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 18.5 cm (typical 0.4)"
+   }
+  ],
+  "count": 2
+ },
+ "skull-crusher": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 16.1 cm (typical 0.2)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 16.1 cm (typical 0.2)"
+   }
+  ],
+  "count": 2
+ },
+ "lying-tricep-extension": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 16.1 cm (typical 0.2)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 16.1 cm (typical 0.2)"
+   }
+  ],
+  "count": 2
+ },
+ "db-skull-crusher": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 16.1 cm (typical 0.2)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 16.1 cm (typical 0.2)"
+   }
+  ],
+  "count": 2
+ },
+ "kettlebell-skull-crusher": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 16.1 cm (typical 0.2)"
+   },
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.R.head moved 16.1 cm (typical 0.2)"
+   }
+  ],
+  "count": 2
+ },
+ "tricep-kickback": {
+  "glitches": [
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "forearm.R.head moved 3.3 cm (typical 0.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "forearm.L.head moved 3.3 cm (typical 0.0)"
+   },
+   {
+    "from": 0.946,
+    "to": 0.976,
+    "what": "forearm.L.head moved 3.2 cm (typical 0.1)"
+   },
+   {
+    "from": 0.946,
+    "to": 0.976,
+    "what": "forearm.R.head moved 3.2 cm (typical 0.1)"
+   }
+  ],
+  "count": 4
+ },
+ "single-arm-dumbbell-overhead-tricep-extension": {
+  "glitches": [
+   {
+    "from": 0.102,
+    "to": 0.119,
+    "what": "forearm.L.head moved 18.5 cm (typical 0.4)"
+   }
+  ],
+  "count": 1
+ },
+ "one-arm-kettlebell-tricep-kickback": {
+  "glitches": [
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "forearm.L.head moved 3.3 cm (typical 0.0)"
+   },
+   {
+    "from": 0.946,
+    "to": 0.976,
+    "what": "forearm.L.head moved 3.2 cm (typical 0.1)"
+   }
+  ],
+  "count": 2
+ },
+ "lateral-raise": {
+  "glitches": [
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.R turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.R turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.L.tail moved 16.8 cm (typical 1.6)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.R.tail moved 16.8 cm (typical 1.6)"
+   },
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.R.tail moved 16.5 cm (typical 1.6)"
+   },
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.L.tail moved 16.5 cm (typical 1.6)"
+   }
+  ],
+  "count": 12
+ },
+ "dumbbell-front-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "barbell-front-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "bodyweight-lateral-raise": {
+  "glitches": [
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.L turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.R turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.R turned 88 deg (typical 2.0)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.L.tail moved 16.8 cm (typical 1.6)"
+   },
+   {
+    "from": 0.966,
+    "to": 0.983,
+    "what": "hand.R.tail moved 16.8 cm (typical 1.6)"
+   },
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.R.tail moved 16.5 cm (typical 1.6)"
+   },
+   {
+    "from": 0.949,
+    "to": 0.966,
+    "what": "hand.L.tail moved 16.5 cm (typical 1.6)"
+   }
+  ],
+  "count": 8
+ },
+ "db-shrug": {
+  "glitches": [],
+  "count": 0
+ },
+ "kettlebell-shrug": {
+  "glitches": [],
+  "count": 0
+ },
+ "shrug": {
+  "glitches": [],
+  "count": 0
+ },
+ "behind-the-back-barbell-shrug": {
+  "glitches": [],
+  "count": 0
+ },
+ "dumbbell-calf-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "barbell-calf-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "bodyweight-calf-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "single-leg-calf-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "glute-bridge": {
+  "glitches": [
+   {
+    "from": 0.119,
+    "to": 0.136,
+    "what": "foot.L.head moved 34.4 cm (typical 0.0)"
+   },
+   {
+    "from": 0.119,
+    "to": 0.136,
+    "what": "foot.R.head moved 34.4 cm (typical 0.0)"
+   },
+   {
+    "from": 0.119,
+    "to": 0.136,
+    "what": "shin.L.head moved 23.9 cm (typical 0.2)"
+   },
+   {
+    "from": 0.119,
+    "to": 0.136,
+    "what": "shin.R.head moved 23.9 cm (typical 0.2)"
+   }
+  ],
+  "count": 4
+ },
+ "hip-thrust": {
+  "glitches": [
+   {
+    "from": 0.424,
+    "to": 0.441,
+    "what": "hand.L turned 57 deg (typical 0.0)"
+   },
+   {
+    "from": 0.424,
+    "to": 0.441,
+    "what": "hand.R turned 57 deg (typical 0.0)"
+   },
+   {
+    "from": 0.746,
+    "to": 0.763,
+    "what": "hand.R turned 48 deg (typical 0.0)"
+   },
+   {
+    "from": 0.746,
+    "to": 0.763,
+    "what": "hand.L turned 48 deg (typical 0.0)"
+   },
+   {
+    "from": 0.169,
+    "to": 0.186,
+    "what": "hand.L turned 40 deg (typical 0.0)"
+   },
+   {
+    "from": 0.169,
+    "to": 0.186,
+    "what": "hand.R turned 40 deg (typical 0.0)"
+   },
+   {
+    "from": 0.169,
+    "to": 0.186,
+    "what": "forearm.L.head moved 11.1 cm (typical 0.4)"
+   },
+   {
+    "from": 0.169,
+    "to": 0.186,
+    "what": "forearm.R.head moved 11.1 cm (typical 0.4)"
+   }
+  ],
+  "count": 18
+ },
+ "barbell-glute-bridge": {
+  "glitches": [
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "hand.R turned 86 deg (typical 2.0)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "hand.L turned 86 deg (typical 2.0)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.R turned 84 deg (typical 0.0)"
+   },
+   {
+    "from": 0.017,
+    "to": 0.034,
+    "what": "hand.L turned 84 deg (typical 0.0)"
+   },
+   {
+    "from": 0.407,
+    "to": 0.424,
+    "what": "hand.R turned 84 deg (typical 0.0)"
+   },
+   {
+    "from": 0.407,
+    "to": 0.424,
+    "what": "hand.L turned 84 deg (typical 0.0)"
+   },
+   {
+    "from": 0.847,
+    "to": 0.864,
+    "what": "hand.R turned 83 deg (typical 0.0)"
+   },
+   {
+    "from": 0.847,
+    "to": 0.864,
+    "what": "hand.L turned 83 deg (typical 0.0)"
+   }
+  ],
+  "count": 28
+ },
+ "single-leg-glute-bridge": {
+  "glitches": [
+   {
+    "from": 0.119,
+    "to": 0.136,
+    "what": "foot.L.head moved 34.4 cm (typical 0.0)"
+   },
+   {
+    "from": 0.119,
+    "to": 0.136,
+    "what": "shin.L.head moved 23.9 cm (typical 0.2)"
+   }
+  ],
+  "count": 2
+ },
+ "dumbbell-hip-thrust": {
+  "glitches": [
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "hand.L turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "hand.R turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "forearm.L.head moved 11.5 cm (typical 0.5)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "forearm.R.head moved 11.5 cm (typical 0.5)"
+   },
+   {
+    "from": 0.068,
+    "to": 0.085,
+    "what": "hand.L.tail moved 8.4 cm (typical 0.8)"
+   },
+   {
+    "from": 0.068,
+    "to": 0.085,
+    "what": "hand.R.tail moved 8.4 cm (typical 0.8)"
+   }
+  ],
+  "count": 6
+ },
+ "kettlebell-hip-thrust": {
+  "glitches": [
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "hand.L turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "hand.R turned 36 deg (typical 0.0)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "forearm.L.head moved 11.4 cm (typical 0.5)"
+   },
+   {
+    "from": 0.051,
+    "to": 0.068,
+    "what": "forearm.R.head moved 11.4 cm (typical 0.5)"
+   },
+   {
+    "from": 0.068,
+    "to": 0.085,
+    "what": "hand.L.tail moved 8.5 cm (typical 0.8)"
+   },
+   {
+    "from": 0.068,
+    "to": 0.085,
+    "what": "hand.R.tail moved 8.5 cm (typical 0.8)"
+   }
+  ],
+  "count": 6
+ },
+ "crunches": {
+  "glitches": [],
+  "count": 0
+ },
+ "cross-body-crunch": {
+  "glitches": [],
+  "count": 0
+ },
+ "bicycle-crunch": {
+  "glitches": [],
+  "count": 0
+ },
+ "sit-ups": {
+  "glitches": [],
+  "count": 0
+ },
+ "reverse-crunches": {
+  "glitches": [],
+  "count": 0
+ },
+ "v-ups": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L.tail moved 8.7 cm (typical 2.2)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.R.tail moved 8.7 cm (typical 2.2)"
+   }
+  ],
+  "count": 2
+ },
+ "jackknife-sit-up": {
+  "glitches": [
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.L.tail moved 8.7 cm (typical 2.2)"
+   },
+   {
+    "from": 0.206,
+    "to": 0.273,
+    "what": "hand.R.tail moved 8.7 cm (typical 2.2)"
+   }
+  ],
+  "count": 2
+ },
+ "lying-leg-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "flutter-kicks": {
+  "glitches": [],
+  "count": 0
+ },
+ "scissor-kicks": {
+  "glitches": [],
+  "count": 0
+ },
+ "hanging-leg-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "hanging-knee-raise": {
+  "glitches": [],
+  "count": 0
+ },
+ "toes-to-bar": {
+  "glitches": [
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.L.head moved 25.4 cm (typical 2.2)"
+   },
+   {
+    "from": 0.5,
+    "to": 0.578,
+    "what": "foot.R.head moved 25.4 cm (typical 2.2)"
+   },
+   {
+    "from": 0.422,
+    "to": 0.5,
+    "what": "foot.L.head moved 25.3 cm (typical 2.2)"
+   },
+   {
+    "from": 0.422,
+    "to": 0.5,
+    "what": "foot.R.head moved 25.3 cm (typical 2.2)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "foot.L.head moved 23.2 cm (typical 2.2)"
+   },
+   {
+    "from": 0.345,
+    "to": 0.422,
+    "what": "foot.R.head moved 23.2 cm (typical 2.2)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "foot.R.head moved 21.7 cm (typical 2.2)"
+   },
+   {
+    "from": 0.578,
+    "to": 0.655,
+    "what": "foot.L.head moved 21.7 cm (typical 2.2)"
+   }
+  ],
+  "count": 28
+ }
+}

@@ -1,0 +1,1 @@
+{"id": "neutral-grip-pull-ups", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 0.0, "joint_deg": 11.5, "joint_where": "hand.R Z 46 deg (limit -35..35)", "torso_mm": 0.9, "torso_where": "torso back L at z 1.15", "seconds": 30.2}

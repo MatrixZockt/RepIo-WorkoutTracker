@@ -1,0 +1,1 @@
+{"id": "dumbbell-deadlift", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 33.6, "joint_deg": 24.8, "joint_where": "thigh.L X -150 deg (limit -125..25)", "torso_mm": 0.2, "torso_where": "torso flank L at z 1.15", "seconds": 41.3}

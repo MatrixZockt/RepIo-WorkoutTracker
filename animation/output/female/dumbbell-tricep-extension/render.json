@@ -1,0 +1,1 @@
+{"id": "dumbbell-tricep-extension", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 9.4, "joint_deg": 90.0, "joint_where": "hand.R Y 180 deg (limit -90..90)", "torso_mm": 0.9, "torso_where": "torso flank R at z 1.12", "seconds": 30.8}

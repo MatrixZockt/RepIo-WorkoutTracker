@@ -1,0 +1,1 @@
+{"id": "double-kettlebell-row", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 61.4, "clip_mm": 32.5, "joint_deg": 93.5, "joint_where": "hand.L Z 129 deg (limit -35..35)", "torso_mm": 0.4, "torso_where": "torso flank L at z 1.15", "seconds": 28.4}

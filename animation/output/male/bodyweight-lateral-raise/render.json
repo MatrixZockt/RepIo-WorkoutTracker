@@ -1,0 +1,1 @@
+{"id": "bodyweight-lateral-raise", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.3, "clip_mm": 0.0, "joint_deg": 0.8, "joint_where": "forearm.R X 6 deg (limit -150..5)", "torso_mm": 0.7, "torso_where": "torso back L at z 1.15", "seconds": 20.2}

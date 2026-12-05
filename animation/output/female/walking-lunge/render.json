@@ -1,0 +1,1 @@
+{"id": "walking-lunge", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 2.4, "joint_where": "hand.L Y -92 deg (limit -90..90)", "torso_mm": 0.3, "torso_where": "torso flank R at z 1.12", "seconds": 15.0}

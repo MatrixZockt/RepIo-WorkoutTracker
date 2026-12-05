@@ -1,0 +1,1 @@
+{"id": "one-arm-kettlebell-tricep-kickback", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 1.2, "clip_mm": 34.0, "joint_deg": 13.0, "joint_where": "hand.L Y -103 deg (limit -90..90)", "torso_mm": 0.3, "torso_where": "torso back L at z 1.15", "seconds": 23.8}

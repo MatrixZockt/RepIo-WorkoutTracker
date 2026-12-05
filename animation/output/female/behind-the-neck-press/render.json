@@ -1,0 +1,1 @@
+{"id": "behind-the-neck-press", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 0.0, "joint_deg": 5.7, "joint_where": "hand.L Z 41 deg (limit -35..35)", "torso_mm": 0.9, "torso_where": "torso flank R at z 1.12", "seconds": 28.4}

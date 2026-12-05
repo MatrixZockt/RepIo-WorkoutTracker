@@ -1,0 +1,1 @@
+{"id": "romanian-deadlift", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 4.6, "joint_where": "hand.L X 80 deg (limit -80..75)", "torso_mm": 0.7, "torso_where": "torso flank R at z 1.15", "seconds": 45.2}

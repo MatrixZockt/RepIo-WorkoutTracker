@@ -1,1 +1,1 @@
-{"id": "push-up", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "seconds": 14.7}
+{"id": "push-up", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.1, "clip_mm": 0.0, "joint_deg": 9.9, "joint_where": "hand.R Z 45 deg (limit -35..35)", "torso_mm": 0.3, "torso_where": "torso flank R at z 1.12", "seconds": 13.9}

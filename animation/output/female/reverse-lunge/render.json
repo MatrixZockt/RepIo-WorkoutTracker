@@ -1,0 +1,1 @@
+{"id": "reverse-lunge", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 1.6, "clip_mm": 0.0, "joint_deg": 3.9, "joint_where": "forearm.L X 9 deg (limit -150..5)", "torso_mm": 0.2, "torso_where": "torso flank R at z 1.12", "seconds": 30.8}
