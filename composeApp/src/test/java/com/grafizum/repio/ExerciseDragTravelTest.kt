@@ -5,6 +5,7 @@ import com.grafizum.repio.ui.screens.exerciseDragAutoScrollDelta
 import com.grafizum.repio.ui.screens.exerciseDragTravel
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -218,11 +219,24 @@ class ExerciseDragTravelTest {
     fun theGesturePassesThePaintedOffsetAndASizeToStepWith() {
         val source = File("src/main/java/com/grafizum/repio/ui/screens/RoutineScreen.kt").readText()
 
+        // THE READING IS NOW TAKEN IN THE LIST'S OWN SPACE, not rebuilt from a local Y inside
+        // the card plus the card's painted offset. The old sum existed because the gesture lived
+        // on the grip; it lives on the list surface now, so the finger's viewport Y arrives
+        // directly and there is no offset to add back. What must not come back is the OLD
+        // derivation, whose every correction was another version of the same miss.
         assertTrue(
-            "the drag no longer derives the finger's position through the shared rule, so the " +
-                "reading can silently drop the painted offset again",
-            Regex("""draggingFingerY = draggedFingerYInViewport\([\s\S]{0,400}?paintedOffsetY = dragOffsetY""")
-                .containsMatchIn(source)
+            "the drag no longer takes the finger's position straight from the list surface",
+            Regex("""draggingFingerY = fingerYInViewport""").containsMatchIn(source)
+        )
+        assertFalse(
+            "the finger's position is being rebuilt from a card-local Y again, which is the " +
+                "arithmetic that put the held card 740 px behind the finger",
+            Regex("""draggingFingerY = draggedFingerYInViewport\(""").containsMatchIn(source)
+        )
+        assertTrue(
+            "the gesture does not consume in the Initial pass, so the list's own scroll takes " +
+                "the drag first and the card never lifts",
+            Regex("""awaitPointerEvent\(PointerEventPass\.Initial\)""").containsMatchIn(source)
         )
         assertTrue(
             "the held card's own measured height is not read, so an upward step out of the " +
@@ -251,7 +265,7 @@ class ExerciseDragTravelTest {
         assertTrue(
             "the glide scrolls the list but nothing travels the held card, so the card is left " +
                 "behind the finger and the lift commits it somewhere along the way",
-            Regex("""dispatchRawDelta\(wanted\)[\s\S]{0,600}?travelDraggedItem\(it, wanted\)""")
+            Regex("""dispatchRawDelta\(wanted\)[\s\S]{0,600}?travelDraggedItem\((it|held), wanted\)""")
                 .containsMatchIn(source)
         )
         // The threshold math is the RULE's, not the composable's: if a copy lives beside the

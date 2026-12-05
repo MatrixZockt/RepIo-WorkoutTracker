@@ -1,12 +1,12 @@
 EXERCISE: Dumbbell Bench Press - progression offered at level 33 (stage XIII is the last of its 13 stages)
 TARGETS: Incline Dumbbell Press, Barbell Bench Press, EZ-Bar Bench Press
   stored state ProgressionState(level=33, stage=13), list max 47, engine max 33
-DAY 1 (FRIDAY): starts on level 33, stage XIII - [12, 12, 12] reps
+DAY 1 (SATURDAY): starts on level 33, stage XIII - [12, 12, 12] reps
   set 1 logged at 12 reps
   set 2 logged at 12 reps
   set 3 logged at 12 reps
 WORKOUT FINISHED: now level 34, stage I; progression pending = true
 PROGRESSION: no screen opens; the offer is one line on the completion screen
 NOT NOW: screen closed; still pending = true, reopenable = false
-DAY 2 (SATURDAY): the card shows the arrow beside the level
+DAY 2 (SUNDAY): the card shows the arrow beside the level
 ARROW TAPPED: the progression screen is back

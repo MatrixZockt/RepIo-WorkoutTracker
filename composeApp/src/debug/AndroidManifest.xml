@@ -24,6 +24,11 @@
             android:name="com.grafizum.repio.DebugProgressionPreviewActivity"
             android:exported="true"
             android:theme="@style/Theme.App.PostSplash.Beige" />
+        <!-- The reorder list: lift, closing gap, staggered parting, edge auto-scroll, drop. -->
+        <activity
+            android:name="com.grafizum.repio.DebugReorderPreviewActivity"
+            android:exported="true"
+            android:theme="@style/Theme.App.PostSplash.Beige" />
         <!-- The dumbbell that stands in for the I, five ways, for the owner to pick one. -->
         <activity
             android:name="com.grafizum.repio.DebugDumbbellReviewActivity"

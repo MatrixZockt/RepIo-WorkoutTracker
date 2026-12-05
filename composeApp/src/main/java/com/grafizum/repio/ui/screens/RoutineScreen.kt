@@ -20,7 +20,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import kotlinx.coroutines.CancellationException
+import kotlin.math.abs
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
@@ -161,6 +172,16 @@ fun WorkoutScreen(
     // Track dragging state
     var draggingItemId by remember { mutableStateOf<Long?>(null) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    // Where each card's grip is, in WINDOW coordinates, and where the list itself starts.
+    //
+    // The gesture lives on the list surface (a grip handler reads the finger in the grip's
+    // own space, and the card is translated by the drag, so the two cancel - measured on the
+    // S22 as a card that sat 740 px behind the finger). The surface asks this registry whether
+    // the press landed on a grip, which is why the rectangles are reported from the cards.
+    val gripBounds = remember { mutableStateMapOf<Long, Rect>() }
+    var listOrigin by remember { mutableStateOf(Offset.Zero) }
+    // Where the gap line is drawn while a card is held: the empty slot it left, in viewport px.
+    var gapLineY by remember { mutableFloatStateOf(Float.NaN) }
 
     // Sync local list when database exercises change, but NOT while dragging
     LaunchedEffect(dayExercises) {
@@ -537,7 +558,7 @@ fun WorkoutScreen(
                     }
                 }
 
-                fun moveExerciseByDrag(exerciseId: Long, fingerYInItem: Float, dragDelta: Float) {
+                fun moveExerciseByDrag(exerciseId: Long, fingerYInViewport: Float, dragDelta: Float) {
                     // WHERE THE FINGER IS, recorded for the glide loop. A move event is the
                     // only place that local Y is known — and a finger HELD at a border sends
                     // no further events — so the loop reads this reading every frame rather
@@ -551,20 +572,26 @@ fun WorkoutScreen(
                     // the held card never reached the slots above it. Downwards the same error
                     // pushed the reading INTO the bottom band early, which is why that direction
                     // felt like it worked. See [draggedFingerYInViewport].
-                    draggingFingerY = draggedFingerYInViewport(
-                        itemTopInViewport = listState.layoutInfo.visibleItemsInfo
-                            .firstOrNull { it.key == exerciseId }?.offset?.toFloat(),
-                        fingerYInItem = fingerYInItem,
-                        paintedOffsetY = dragOffsetY
-                    )
+                    // THE FINGER'S Y ARRIVES IN THE LIST'S OWN SPACE. It used to be rebuilt
+                    // from a local Y inside the card plus that card's layout offset, and each
+                    // correction to that arithmetic was another version of the same miss: the
+                    // reading has to be in the space the edge bands are measured in.
+                    draggingFingerY = fingerYInViewport
 
                     travelDraggedItem(exerciseId, dragDelta)
+
+                    // The gap line follows the slot the card has left, in LAYOUT px (the card's
+                    // painted offset is not part of it).
+                    listState.layoutInfo.visibleItemsInfo
+                        .firstOrNull { it.key == exerciseId }
+                        ?.let { gapLineY = it.offset - with(density) { 8.dp.toPx() } }
                 }
 
                 fun endExerciseDrag() {
                     draggingItemId = null
                     dragOffsetY = 0f
                     draggingFingerY = Float.NaN
+                    gapLineY = Float.NaN
                     // Persist orderIndex
                     val finalOrderedList = reorderedList.mapIndexed { index, ex ->
                         ex.copy(orderIndex = index)
@@ -608,16 +635,96 @@ fun WorkoutScreen(
                             // the list slides out from under a motionless finger and the
                             // card is stranded at the slot it happened to be at when the
                             // glide began — see travelDraggedItem.
-                            draggingItemId?.let { travelDraggedItem(it, wanted) }
+                            draggingItemId?.let { held ->
+                                travelDraggedItem(held, wanted)
+                                // The gap line tracks the vacated slot through the glide too:
+                                // a finger held still sends no move events, and the line would
+                                // otherwise stay where the slot was when it arrived.
+                                listState.layoutInfo.visibleItemsInfo
+                                    .firstOrNull { it.key == held }
+                                    ?.let { info ->
+                                        gapLineY = info.offset - with(density) { 8.dp.toPx() }
+                                    }
+                            }
                         }
                         kotlinx.coroutines.delay(16)
                     }
                 }
                 
+                val gapLineColor = MaterialTheme.colorScheme.primary
+
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
+                        // THE LIST IS THE GESTURE SURFACE, AND IT TAKES EVENTS FIRST.
+                        //
+                        // A vertical drag on a card used to be claimed by this LazyColumn's
+                        // own scroll before the card's handler saw it, so pulling a card moved
+                        // the list under the finger instead of lifting the card. The Initial
+                        // pass runs ancestor-first, so consuming every event here - including
+                        // the first few pixels BELOW the slop, which are the ones the scroll
+                        // needs to start - leaves the scroll container nothing to take. A press
+                        // that is not on a grip is never consumed, so the list still scrolls.
+                        .onGloballyPositioned { listOrigin = it.positionInRoot() }
+                        .pointerInput(Unit) {
+                            detectGripDrag(
+                                slopPx = with(density) { 10.dp.toPx() },
+                                gripAt = { x, y ->
+                                    val root = Offset(listOrigin.x + x, listOrigin.y + y)
+                                    gripBounds.entries
+                                        .firstOrNull { it.value.contains(root) }
+                                        ?.key
+                                },
+                                onLift = { id -> startExerciseDrag(id) },
+                                onMove = { fingerY, deltaY ->
+                                    val held = draggingItemId
+                                    if (held != null) {
+                                        moveExerciseByDrag(held, fingerY, deltaY)
+                                    }
+                                },
+                                onRelease = { endExerciseDrag() },
+                                onCancel = {
+                                    draggingItemId = null
+                                    dragOffsetY = 0f
+                                    draggingFingerY = Float.NaN
+                                    gapLineY = Float.NaN
+                                }
+                            )
+                        }
+                        // THE LIST IS A WALL, NOT A WINDOW.
+                        //
+                        // The gap line is positioned from the held card's LAYOUT slot, and that
+                        // slot can sit outside the viewport: drive a card into the top slot with the
+                        // list scrolled, and the slot's offset is NEGATIVE (or past the viewport's
+                        // bottom). The line is painted by this modifier, which is OUTSIDE the
+                        // LazyColumn's internal scroll clip, so it drew at that negative y - above
+                        // the list, across the day chips (owner: *"the line showing where it will
+                        // land is going through the days of the week"*). Clipping this node to its
+                        // own bounds keeps every pixel of the indicator inside the exercise list,
+                        // and holds the lifted card's shadow there too.
+                        .clipToBounds()
+                        // THE GAP LINE IS DRAWN UNDER THE ROWS, NOT OVER THEM.
+                        //
+                        // It used to be painted after `drawContent()`, which put it on top of every
+                        // card - including the one being dragged, which is translated over its own
+                        // slot on an upward drag: the line then ran straight through the exercise
+                        // the user is holding (owner: *"the line itself is still going through the
+                        // dragging card"*). Painting it FIRST puts it beneath the cards, so the empty
+                        // slot it marks shows it and the held card covers it as it passes - the line
+                        // reads as being under the exercise, which is where a drop marker belongs.
+                        .drawWithContent {
+                            val y = gapLineY
+                            if (draggingItemId != null && !y.isNaN()) {
+                                drawLine(
+                                    color = gapLineColor,
+                                    start = Offset(0f, y),
+                                    end = Offset(size.width, y),
+                                    strokeWidth = 2.dp.toPx()
+                                )
+                            }
+                            drawContent()
+                        }
                         .pointerInput(Unit) {
                             detectTapGestures(onTap = {
                                 focusManager.clearFocus()
@@ -814,43 +921,13 @@ fun WorkoutScreen(
                             val isSelected = selectedExerciseIds.contains(exercise.id)
                             val isDragging = draggingItemId == exercise.id
                             
-                            val dragHandleModifier = if (isSelectionMode) {
-                                // Selection mode: immediate drag on the handle
-                                Modifier.pointerInput(exercise.id) {
-                                    detectDragGestures(
-                                        onDragStart = { startExerciseDrag(exercise.id) },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            moveExerciseByDrag(exercise.id, change.position.y, dragAmount.y)
-                                        },
-                                        onDragEnd = { endExerciseDrag() },
-                                        onDragCancel = {
-                                            draggingItemId = null
-                                            dragOffsetY = 0f
-                                            draggingFingerY = Float.NaN
-                                        }
-                                    )
-                                }
-                            } else Modifier
-
-                            // Outside selection mode: long-press anywhere on the card to start dragging
-                            val cardDragModifier = if (!isSelectionMode) {
-                                Modifier.pointerInput(exercise.id) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = { startExerciseDrag(exercise.id) },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            moveExerciseByDrag(exercise.id, change.position.y, dragAmount.y)
-                                        },
-                                        onDragEnd = { endExerciseDrag() },
-                                        onDragCancel = {
-                                            draggingItemId = null
-                                            dragOffsetY = 0f
-                                            draggingFingerY = Float.NaN
-                                        }
-                                    )
-                                }
-                            } else Modifier
+                            // THE GRIP ONLY REPORTS WHERE IT IS. The gesture itself lives on
+                            // the list surface - see the LazyColumn's modifier - because a
+                            // handler on the grip reads the finger in a space the card's own
+                            // translation moves, and the travel then cancels itself.
+                            val dragHandleModifier = Modifier.onGloballyPositioned { coords ->
+                                gripBounds[exercise.id] = coords.boundsInRoot()
+                            }
 
                             ExpandableExerciseCard(
                                 exercise = exercise,
@@ -925,11 +1002,19 @@ fun WorkoutScreen(
                                     viewModel.currentProgressionState(exercise.name)
                                 },
                                 modifier = (if (isDragging) {
+                                    // THE HELD CARD IS LIFTED, NOT FADED. It used to be drawn at
+                                    // 80% alpha, which reads as "disabled" rather than "in your
+                                    // hand", and a see-through card at the top of a stack lets the
+                                    // rows underneath show through it. Opaque, slightly scaled,
+                                    // with a real shadow under it.
                                     Modifier.graphicsLayer {
                                         translationY = dragOffsetY
-                                        scaleX = 1.05f
-                                        scaleY = 1.05f
-                                        alpha = 0.8f
+                                        scaleX = 1.02f
+                                        scaleY = 1.02f
+                                        val elevationPx = 16.dp.toPx()
+                                        shadowElevation = elevationPx
+                                        shape = RoundedCornerShape(16.dp)
+                                        clip = false
                                     }.zIndex(1f)
                                 } else if (draggingItemId == null) {
                                     // No placement animation while ANY card is held: the
@@ -938,7 +1023,7 @@ fun WorkoutScreen(
                                     Modifier.animateItem()
                                 } else {
                                     Modifier
-                                }).then(cardDragModifier)
+                                })
                             )
                         }
 
@@ -1660,4 +1745,65 @@ fun exerciseDragBandHold(
     direction == 0 -> DragBandHold(direction = 0, sinceMs = 0L)
     direction != previous.direction -> DragBandHold(direction = direction, sinceMs = nowMs)
     else -> previous
+}
+
+/**
+ * A drag that starts on a grip and nothing else, read in the LIST's coordinate space.
+ *
+ * Three things make this different from attaching `detectDragGestures` to the grip, and each of
+ * them was a bug seen on the device:
+ *
+ *  - **It reads and consumes in the INITIAL pass.** The scrollable lives inside the list, and
+ *    Compose walks deeper-first on the Main pass, so a vertical drag was consumed by the list's
+ *    scroll before the gesture saw it: pulling a card scrolled the list under the finger. The
+ *    Initial pass runs ancestor-first, so this sees every event first.
+ *  - **It consumes below the slop too.** Those first few pixels are exactly the ones the scroll
+ *    needs to cross its own slop and begin; leaving them unconsumed is why a press on a handle
+ *    could start a scroll on the way to becoming a drag.
+ *  - **It reports the finger in the list's space, not the grip's.** A grip handler gets positions
+ *    relative to the grip, and the card it sits in is translated by the drag itself, so the
+ *    movement cancels out and the card falls behind the finger.
+ *
+ * A press anywhere other than a grip is left completely alone - nothing is consumed - so taps on
+ * the card and scrolling over its body still work.
+ */
+private suspend fun PointerInputScope.detectGripDrag(
+    slopPx: Float,
+    gripAt: (x: Float, y: Float) -> Long?,
+    onLift: (Long) -> Unit,
+    onMove: (fingerY: Float, deltaY: Float) -> Unit,
+    onRelease: () -> Unit,
+    onCancel: () -> Unit
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val id = gripAt(down.position.x, down.position.y) ?: return@awaitEachGesture
+        down.consume()
+        val pointerId = down.id
+        val startY = down.position.y
+        var lastY = startY
+        var lifted = false
+        try {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == pointerId } ?: break
+                val y = change.position.y
+                val pressed = change.pressed
+                change.consume()
+                if (!pressed) break
+                if (!lifted && abs(y - startY) > slopPx) {
+                    lifted = true
+                    onLift(id)
+                }
+                if (lifted) {
+                    onMove(y, y - lastY)
+                    lastY = y
+                }
+            }
+            if (lifted) onRelease()
+        } catch (cancelled: CancellationException) {
+            if (lifted) onCancel()
+            throw cancelled
+        }
+    }
 }
