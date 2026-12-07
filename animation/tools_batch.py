@@ -77,6 +77,9 @@ for s in todo:
                  "glitch_where": (meta.get("glitch_post") or [{"what": ""}])[0]["what"],
                  "qa": ("GLITCH" if meta.get("glitches", 0) else
                         "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok and torso_ok else "CHECK")})
+    if rows[-1]["qa"] != "PASS":                        # never leave a broken clip lying around
+        for f in ("clip.mp4", "clip.webp", "poster.webp", "preview.mp4", "contact-sheet.png"):
+            (A / "output" / slug / f).unlink(missing_ok=True)
     print(f"{rows[-1]['qa']:5} {s['id']:<40} {meta['seconds']:>6}s  {rows[-1]['clip_kb']:>6} KB")
 
 qa = A / "output/qa.csv"

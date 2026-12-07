@@ -29,6 +29,29 @@ def _stamp(rel):
     return p.stat().st_mtime if p.exists() else 0
 
 
+def verified(ch, cid):
+    """A clip is shown only when it comes from the current pipeline and passed every check:
+    rendered with 0 glitches, joints / loads / reach / torso inside their limits, packaged after
+    that render, loop seam ok and not cropped."""
+    d = A / "output" / ch / cid
+    rj, lc, pv = d / "render.json", d / "loop-check.txt", d / "preview.mp4"
+    try:
+        if not (rj.exists() and lc.exists() and pv.exists()):
+            return False
+        if pv.stat().st_mtime < rj.stat().st_mtime or lc.stat().st_mtime < rj.stat().st_mtime:
+            return False                                   # packaged before the latest render: stale
+        r = json.loads(rj.read_text())
+        if r.get("skipped") or r.get("glitches", 1) != 0 or "glitches" not in r:
+            return False
+        if (r.get("joint_deg", 99) > 2.0 or r.get("clip_mm", 99) > 8.0 or r.get("reach_mm", 99) > 5.0
+                or r.get("torso_mm", 99) > 12.0):
+            return False
+        t = lc.read_text()
+        return "seam ok: True" in t and "cropped at frame edge: False" in t
+    except Exception:
+        return False
+
+
 def state():
     m = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {"next_steps": "", "items": []}
     items = []
@@ -38,15 +61,21 @@ def state():
             if it.get(k):
                 it[k] = {"url": "/" + it[k], "t": _stamp(it[k]), "ok": (A / it[k]).exists()}
         items.append(it)
-    gallery = []
+    gallery, hidden = [], 0
     for g in m.get("gallery", []):
         row = {"id": g["id"], "title": g.get("title", g["id"])}
+        any_ok = False
         for ch in ("male", "female"):
             rel = f"output/{ch}/{g['id']}/preview.mp4"
-            row[ch] = {"url": "/" + rel, "t": _stamp(rel), "ok": (A / rel).exists()}
-        gallery.append(row)
-    status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
-    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery,
+            ok = verified(ch, g["id"])
+            any_ok |= ok
+            row[ch] = {"url": "/" + rel, "t": _stamp(rel), "ok": ok}
+        if any_ok:
+            gallery.append(row)
+        else:
+            hidden += 1
+        status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
+    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden,
             "gallery_title": m.get("gallery_title", "Clips"), "now": time.time()}
 
 
@@ -99,10 +128,10 @@ async function tick(){
 let lastg='';
 async function gtick(){
  const d=await (await fetch('/api/state')).json();
- const key=JSON.stringify(d.gallery);if(key===lastg)return;lastg=key;
- document.getElementById('gtitle').textContent=d.gallery.length?d.gallery_title:'';
+ const key=JSON.stringify([d.gallery,d.hidden]);if(key===lastg)return;lastg=key;
+ document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering or failing a check)';
  document.getElementById('gallery').innerHTML=d.gallery.map(g=>`<div class="clip"><div class="two">${['male','female'].map(ch=>g[ch].ok?
-  `<video src="${g[ch].url}?t=${g[ch].t}" autoplay loop muted playsinline></video>`:`<div class="na">${ch}: rendering...</div>`).join('')}</div>
+  `<video src="${g[ch].url}?t=${g[ch].t}" autoplay loop muted playsinline></video>`:`<div class="na">${ch}: not verified</div>`).join('')}</div>
   <div class="cap">${g.title}</div></div>`).join('');
 }
 tick();setInterval(tick,3000);gtick();setInterval(gtick,5000);
