@@ -142,7 +142,7 @@ def _body(st, a):
             c = c + (wrist - hm.translation)
         hm = X.hand_on_bar(rig, s, c, bar_axis, f, radius=r)
         X.set_hand(T, s, hm)
-        T[f"elbow.{s}"].location = elbow + (u.cross(f).cross(u) * -0.3 if f.dot(u) < 0.99 else V((sx * 0.3, 0, 0)))
+        T[f"elbow.{s}"].location = elbow - b * 0.3             # always opposite the forearm's swing (continuous)
         st["grip"][s] = (c, axis)
     if P["single"]:                                      # free hand on the hip / bench side
         T["elbow.R"].location = X.joint(rig, "upperarm.R") + V((-0.4, 0.3, -0.3))

@@ -49,6 +49,14 @@ rows = []
 for s in todo:
     slug = f"{args.character}/{s['id']}"
     meta = json.loads((A / "output" / slug / "render.json").read_text())
+    if meta.get("skipped"):                                 # glitch found BEFORE rendering: nothing was rendered
+        rows.append({"id": s["id"], "character": args.character, "archetype": s["archetype"], "loop": meta["loop"],
+                     "frames_rendered": 0, "render_s": meta["seconds"], "clip_kb": 0, "webp_kb": 0, "seam_ok": False,
+                     "cropped": False, "reach_mm": 0, "clip_mm": 0, "joint_deg": 0, "joint_where": "",
+                     "torso_mm": 0, "torso_where": "", "glitches": meta["glitches"],
+                     "glitch_where": meta["glitch_pre"][0]["what"], "qa": "GLITCH"})
+        print(f"GLITCH {s['id']:<40} not rendered: {meta['glitch_pre'][0]['what']}")
+        continue
     rep = subprocess.run([str(A / ".venv/bin/python"), str(A / "tools_package.py"), slug],
                          env={**os.environ, "FPS": str(meta["fps"])}, capture_output=True, text=True, check=True).stdout
     num = lambda pat: float(re.search(pat, rep).group(1))
@@ -65,14 +73,20 @@ for s in todo:
                  "clip_mm": meta.get("clip_mm", 0),
                  "joint_deg": meta.get("joint_deg", 0), "joint_where": meta.get("joint_where", ""),
                  "torso_mm": meta.get("torso_mm", 0), "torso_where": meta.get("torso_where", ""),
-                 "qa": "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok and torso_ok else "CHECK"})
+                 "glitches": meta.get("glitches", 0),
+                 "glitch_where": (meta.get("glitch_post") or [{"what": ""}])[0]["what"],
+                 "qa": ("GLITCH" if meta.get("glitches", 0) else
+                        "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok and torso_ok else "CHECK")})
     print(f"{rows[-1]['qa']:5} {s['id']:<40} {meta['seconds']:>6}s  {rows[-1]['clip_kb']:>6} KB")
 
 qa = A / "output/qa.csv"
 old = [r for r in csv.DictReader(qa.open())] if qa.exists() else []
 keep = [r for r in old if (r["id"], r["character"]) not in {(r2["id"], r2["character"]) for r2 in rows}]
 with qa.open("w", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0]))
+    names = list(rows[0])
+    for r in keep + rows:
+        names += [k for k in r if k not in names]
+    w = csv.DictWriter(f, fieldnames=names, restval="")
     w.writeheader()
     w.writerows(keep + rows)
 print(f"done in {time.time() - t0:.0f}s - {sum(r['qa'] == 'PASS' for r in rows)}/{len(rows)} PASS -> output/qa.csv")

@@ -15,9 +15,7 @@ Writes a JSON report and prints one line per exercise.
 """
 import importlib
 import json
-import math
 import os
-import statistics
 import sys
 import tomllib
 
@@ -26,57 +24,10 @@ import bpy
 A = "/home/matrix/StudioProjects/RepIo/animation"
 sys.path.insert(0, f"{A}/blender")
 import exlib as X  # noqa: E402
+from motion import frame_state, jumps, sample  # noqa: E402
 
 CH = os.environ.get("CHARACTER", "male")
 N = int(os.environ.get("N", "80"))
-POS_K, POS_MIN = 4.0, 0.03          # x median step, metres
-ROT_K, ROT_MIN = 4.0, 20.0          # x median step, degrees
-TRACK = [("hand.L", "tail"), ("hand.R", "tail"), ("forearm.L", "head"), ("forearm.R", "head"),
-         ("shin.L", "head"), ("shin.R", "head"), ("foot.L", "head"), ("foot.R", "head"),
-         ("head", "head"), ("pelvis", "head"), ("chest", "head")]
-ROT = ["hand.L", "hand.R", "foot.L", "foot.R"]
-
-
-def frame_state(rig, loads):
-    pts = {f"{b}.{e}": X.joint(rig, b, e).copy() for b, e in TRACK}
-    for i, o in enumerate(loads):
-        pts[f"load{i}"] = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.translation.copy()
-    rots = {b: (rig.matrix_world @ rig.pose.bones[b].matrix).to_quaternion() for b in ROT}
-    return pts, rots
-
-
-def sample(mod, st, rig, loads, phases):
-    out = []
-    for a in phases:
-        mod.pose(st, a)
-        X.settle(rig)
-        out.append(frame_state(rig, loads))
-    return out
-
-
-def jumps(seq, phases, label):
-    """Glitch frames in a sequence of states; returns [(phase_from, phase_to, what, size)]."""
-    found = []
-    for key in seq[0][0]:
-        steps = [(seq[i + 1][0][key] - seq[i][0][key]).length for i in range(len(seq) - 1)]
-        med = statistics.median(steps) or 1e-6
-        lim = max(POS_K * med, POS_MIN)
-        for i, d in enumerate(steps):
-            if d > lim:
-                found.append((phases[i], phases[i + 1], f"{key} moved {d * 100:.1f} cm (typical {med * 100:.1f})", d))
-    for key in seq[0][1]:
-        def turn(q0, q1):
-            d = math.degrees(q0.rotation_difference(q1).angle) % 360.0
-            return min(d, 360.0 - d)                          # shortest way round (quaternion double cover)
-        steps = [turn(seq[i][1][key], seq[i + 1][1][key]) for i in range(len(seq) - 1)]
-        med = statistics.median(steps) or 1e-3
-        lim = max(ROT_K * med, ROT_MIN)
-        for i, d in enumerate(steps):
-            if d > lim:
-                found.append((phases[i], phases[i + 1], f"{key} turned {d:.0f} deg (typical {med:.1f})", d))
-    return found
-
-
 report = {}
 for path in sys.argv[sys.argv.index("--") + 1:]:
     spec = X.spec_for(tomllib.load(open(path, "rb")), CH)

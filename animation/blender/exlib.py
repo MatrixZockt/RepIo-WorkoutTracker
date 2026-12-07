@@ -242,16 +242,27 @@ def load_penetration(rig, loads, tol=0.008, step=3):
 
 
 def body_front_y(xs, z, tree=None):
-    """Most forward point (smallest y) of the body surface at height z across the x positions xs:
-    a load hanging in front of the body must stay in front of this (legs, hips, stomach)."""
-    from mathutils.bvhtree import BVHTree
-    if tree is None:
-        tree = BVHTree.FromObject(body(), bpy.context.evaluated_depsgraph_get())
+    """Most forward point (smallest y) of the legs and trunk at height z near the x positions xs.
+    Built from the thigh / shin / spine bones and their radii (smooth in every pose, and it can
+    never hit the character's own hands or forearms the way a ray cast against the mesh does)."""
+    rig = body().parent
+    mw = rig.matrix_world
+    pb = rig.pose.bones
     best = 1.0
     for x in xs:
-        hit = tree.ray_cast(V((x, -2.0, z)), V((0, 1, 0)), 4.0)[0]
-        if hit is not None:
-            best = min(best, hit.y)
+        side = "L" if x >= 0 else "R"
+        for bone, r0, r1 in ((f"thigh.{side}", 0.105, 0.080), (f"shin.{side}", 0.080, 0.050)):
+            p0, p1 = mw @ pb[bone].head, mw @ pb[bone].tail
+            if min(p0.z, p1.z) - 0.02 <= z <= max(p0.z, p1.z) + 0.02:
+                t = min(1.0, max(0.0, (z - p0.z) / ((p1.z - p0.z) or 1e-6)))
+                c = p0.lerp(p1, t)
+                best = min(best, c.y - (r0 + (r1 - r0) * t))
+        pelvis = mw @ pb["pelvis"].head
+        chest = mw @ pb["chest"].tail
+        if pelvis.z - 0.05 <= z <= chest.z:                 # trunk: belly / chest front
+            t = (z - pelvis.z) / ((chest.z - pelvis.z) or 1e-6)
+            c = pelvis.lerp(chest, min(1.0, max(0.0, t)))
+            best = min(best, c.y - (0.115 + 0.01 * min(1.0, max(0.0, t))))
     return best
 
 
@@ -445,6 +456,9 @@ def grip_offset(rig, side, press=True, radius=0.0145):
     return hand_rest.inverted() @ _dumbbell_grip_matrix(side, press, radius)
 
 
+_LAST_HAND = {}                  # (rig, side) -> last hand orientation: keeps the roll continuous
+
+
 def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, radius=0.0145):
     """World matrix for hand.<side> holding a bar at `point`. bar_axis points toward the index
     finger side. seat "palm" or "fingers" (see _dumbbell_grip_matrix). The roll around the bar is
@@ -459,6 +473,7 @@ def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, r
     y0 = (ref - a * ref.dot(a)).normalized()
     fd = V(forearm_dir).normalized()
     best = None
+    prev = _LAST_HAND.get((rig.name, side))
     for deg in range(0, 360, 2):
         y = Quaternion(a, math.radians(deg)) @ y0
         frame = Matrix((a, y, a.cross(y))).transposed().to_4x4()
@@ -470,8 +485,13 @@ def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, r
         back = (back - fd * back.dot(fd)).normalized()
         e = math.degrees(math.atan2(hy.dot(back), hy.dot(fd)))   # + = wrist extension
         score = -abs(e - ext)
+        q = r.to_quaternion()
+        if prev is not None:                                 # continuity: stay near last frame's roll
+            turn = math.degrees(prev.rotation_difference(q).angle) % 360.0
+            score -= 1.0 * min(turn, 360.0 - turn)
         if best is None or score > best[0]:
-            best = (score, hm)
+            best = (score, hm, q)
+    _LAST_HAND[(rig.name, side)] = best[2]
     return best[1]
 
 

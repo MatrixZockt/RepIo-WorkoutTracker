@@ -38,6 +38,11 @@ ROM = {
     "toe":      ((-70, 70), (-10, 10), (-10, 10)),
 }
 ORDER = "YZX"
+# Only simple hinges are clamped by a Limit Rotation constraint (hinge angle only). Clamping the
+# 3-axis joints (hand, foot, hip, collarbone) in Euler space makes the pose SNAP when the angle
+# readout flips between two equivalent forms, which showed up as hands and feet teleporting. They
+# are still measured every frame (violations()) and flagged, so the movement gets fixed instead.
+HARD_HINGES = ("shin", "spine", "chest", "neck")
 SKIP_FOR_SOLVER = ("upperarm",)       # 3-DOF shoulder: checked as a whole, not with Euler limits
 
 
@@ -68,20 +73,20 @@ def apply(rig):
             continue
         (x0, x1), (y0, y1), (z0, z1) = rom
         # IK solver limits (used when the bone is part of an IK chain)
-        pb.use_ik_limit_x = pb.use_ik_limit_y = pb.use_ik_limit_z = True
-        pb.ik_min_x, pb.ik_max_x = math.radians(x0), math.radians(x1)
-        pb.ik_min_y, pb.ik_max_y = math.radians(y0), math.radians(y1)
-        pb.ik_min_z, pb.ik_max_z = math.radians(z0), math.radians(z1)
-        if _base(pb.name) in ("shin", "forearm"):
-            pb.ik_stiffness_z = 0.95                    # hinges: resist side bending in the solver
+        if _base(pb.name) in ("shin", "forearm", "thigh"):           # IK chain bones: hinge range only
+            pb.use_ik_limit_x = True
+            pb.ik_min_x, pb.ik_max_x = math.radians(x0), math.radians(x1)
+            if _base(pb.name) != "thigh":
+                pb.ik_stiffness_z = 0.95                # hinges: resist side bending in the solver
+        if _base(pb.name) not in HARD_HINGES:
+            continue          # the rest is measured (violations) but not clamped: see HARD_HINGES
         c = pb.constraints.get("ROM") or pb.constraints.new("LIMIT_ROTATION")
         c.name = "ROM"
         c.owner_space = "LOCAL"
         c.euler_order = ORDER
-        c.use_limit_x = c.use_limit_y = c.use_limit_z = True
+        c.use_limit_x = True            # hinge angle only
+        c.use_limit_y = c.use_limit_z = False
         c.min_x, c.max_x = math.radians(x0), math.radians(x1)
-        c.min_y, c.max_y = math.radians(y0), math.radians(y1)
-        c.min_z, c.max_z = math.radians(z0), math.radians(z1)
         if hasattr(c, "use_legacy_behavior"):
             c.use_legacy_behavior = False
 
@@ -103,8 +108,8 @@ def _set_enabled(rig, on):
         c = pb.constraints.get("ROM")
         if c is not None:
             c.mute = not on
-        if _base(pb.name) in ROM:
-            pb.use_ik_limit_x = pb.use_ik_limit_y = pb.use_ik_limit_z = on
+        if _base(pb.name) in ("shin", "forearm", "thigh"):
+            pb.use_ik_limit_x = on
 
 
 def violations(rig, requested=True):

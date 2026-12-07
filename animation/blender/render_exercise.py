@@ -58,10 +58,20 @@ def render(spec):
             bpy.ops.render.render(write_still=True)
         return
     out = f"{A}/output/{os.environ.get('OUT', f'{CHARACTER}/{spec['id']}')}/frames"
-    os.makedirs(out, exist_ok=True)
-    for f in os.listdir(out):
-        os.remove(os.path.join(out, f))
     loop = spec.get("loop", "pingpong")
+    import motion
+    mloads = X.scene_loads()
+    pre = [] if loop == "still" else motion.scan(
+        mod, st, rig, mloads, [i / 49 for i in range(50)] if loop == "pingpong" else
+        [mod.phase(i / 50) if hasattr(mod, "phase") else X.ease(i / 50) for i in range(51)], loop)
+    if pre:                                                 # BEFORE animating: never render a glitching movement
+        meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": 0,
+                "glitch_pre": pre[:6], "glitches": len(pre), "skipped": True, "seconds": round(time.time() - t0, 1)}
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(f"{os.path.dirname(out)}/render.json", "w") as f:
+            json.dump(meta, f)
+        print("SKIPPED (glitch before rendering)", spec["id"], pre[0]["what"], flush=True)
+        return
     if loop == "pingpong":
         phases = X.unique_phases()
     elif loop == "full":
@@ -70,6 +80,10 @@ def render(spec):
     else:
         phases = [spec.get("params", {}).get("still_a", 1.0)]
     reach, clip, loads, joint, torso = 0.0, 0.0, X.scene_loads(), (0.0, ""), (0.0, "")
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        os.remove(os.path.join(out, f))
+    post = motion.scan(mod, st, rig, mloads, phases, loop) if loop != "still" else []   # the exact rendered frames
     for i, a in enumerate(phases, start=1):
         mod.pose(st, a)
         X.settle(rig)
@@ -84,6 +98,7 @@ def render(spec):
         sc.render.filepath = f"{out}/{i:04d}.png"
         bpy.ops.render.render(write_still=True)
     meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases), "reach_mm": round(reach, 1), "clip_mm": round(clip, 1),
+            "glitches": len(post), "glitch_post": post[:6],
             "joint_deg": round(joint[0], 1), "joint_where": joint[1],
             "torso_mm": round(torso[0], 1), "torso_where": torso[1],
             "seconds": round(time.time() - t0, 1)}

@@ -129,9 +129,9 @@ def _body(st, a):
             else:
                 bell = mid.lerp(lock, X.ease(max(0.0, (a - 0.6) / 0.4)))
             bell.normalize()
-            hand_axis = bell.cross(V((0, 0, 1))).normalized()
-            if hand_axis.dot(V((0, -1, 0)).lerp(V((-sx, 0, 0)), e)) < 0:
-                hand_axis = -hand_axis
+            # handle axis: front-back in the rack, turning smoothly to across at lockout (no sign
+            # flips - a flipped axis turned the hand 180 deg in one frame)
+            hand_axis = V((0, -1, 0)).lerp(V((-sx, 0, 0)), e).normalized()
             st.setdefault("bell", {})[s] = bell
         st["grip"][s] = (c, hand_axis if st["kind"] == "kettlebell" else V((1, 0, 0)))
         hm = X.hand_on_bar(rig, s, c, hand_axis, (0, 0, 1), ext=P["wrist_ext"], radius=r)
