@@ -68,7 +68,7 @@ def render(spec):
     import motion
     mloads = X.scene_loads()
     pre = [] if loop == "still" else motion.scan(
-        mod, st, rig, mloads, [i / 49 for i in range(50)] if loop == "pingpong" else
+        mod, st, rig, mloads, X.unique_phases() if loop == "pingpong" else
         [mod.phase(i / 50) if hasattr(mod, "phase") else X.ease(i / 50) for i in range(51)], loop)
     if pre:                                                 # BEFORE animating: never render a glitching movement
         meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": 0,

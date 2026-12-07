@@ -22,10 +22,15 @@ def _p(spec):
     P = {**DEFAULTS, **spec.get("params", {})}
     i = spec["id"]
     if P["mode"] is None:
-        P["mode"] = ("situp" if "sit-up" in i and "jackknife" not in i else "reverse" if "reverse" in i
+        P["mode"] = ("bicycle" if "bicycle" in i else "situp" if "sit-up" in i and "jackknife" not in i else "reverse" if "reverse" in i
                      else "vup" if ("v-up" in i or "jackknife" in i or "v-sit" in i) else "crunch")
-    P["twist"] = 14.0 if ("bicycle" in i or "cross-body" in i) else 0.0
+    P["twist"] = 12.0 if "cross-body" in i else 0.0
     return P
+
+
+def phase(t):
+    """Bicycle crunch is a full cycle (one elbow-to-knee each way): time maps straight to the cycle."""
+    return t
 
 
 def build(spec, rig):
@@ -65,6 +70,20 @@ def pose(st, a):
     X.update()
     e = X.ease(a)
     mode = P["mode"]
+    if mode == "bicycle":                                # alternate elbow to the opposite knee, smooth pedalling
+        s = math.sin(2 * math.pi * a)
+        X.pose.set_local(rig.pose.bones["spine"], ("X", 12), ("Y", 5 * s))
+        X.pose.set_local(rig.pose.bones["chest"], ("X", 20), ("Y", 10 * s))
+        X.pose.set_local(rig.pose.bones["neck"], ("X", 12), ("Y", 0))
+        for side, k in (("L", 1.0), ("R", -1.0)):        # the knee on the side of the rising elbow comes in
+            c = 0.5 + 0.5 * k * s
+            X.pose.set_local(rig.pose.bones[f"thigh.{side}"], ("X", -(22 + 78 * c)))
+            X.pose.set_local(rig.pose.bones[f"shin.{side}"], ("X", 8 + 100 * c))
+        for side, sx in (("L", 1), ("R", -1)):           # hands lightly behind the head, elbows wide
+            X.world_aim(rig, f"upperarm.{side}", (sx * 0.90, 0.55, 0.40))
+            X.pose.set_local(rig.pose.bones[f"forearm.{side}"], ("X", -145))
+        X.update()
+        return
     if mode == "crunch":                                 # shoulder blades lift, lower back stays down
         X.pose.set_local(rig.pose.bones["spine"], ("X", 12 * e), ("Y", P["twist"] * e))
         X.pose.set_local(rig.pose.bones["chest"], ("X", 20 * e))

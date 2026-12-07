@@ -23,7 +23,7 @@ import pose  # noqa: E402
 import style  # noqa: E402
 
 V = Vector
-FPS, LOOP_FRAMES, UNIQUE = 20, 40, 21
+FPS, LOOP_FRAMES, UNIQUE = 20, 60, 31          # 3 s loops: 31 rendered frames played forward and back
 pose.FINGER_SIGN = -1
 FINGER_HALF = {j: h * bc.HAND_SCALE for j, h in {1: 0.0095, 2: 0.0082, 3: 0.0070}.items()}
 THUMB_HALF = {j: h * bc.HAND_SCALE for j, h in {1: 0.0110, 2: 0.0095, 3: 0.0082}.items()}
@@ -704,8 +704,10 @@ def ease(t):
 
 
 def unique_phases():
-    """21 renders from 0 to 1 (eased) - the packager plays them forward then back (40 frames)."""
-    return [ease(i / (UNIQUE - 1)) for i in range(UNIQUE)]
+    """31 renders from 0 to 1 - the packager plays them forward then back (60 frames = 3 s).
+    A short rest at both ends (the lifter settles before the next rep) and a smooth ease between."""
+    hold = 0.07
+    return [ease((i / (UNIQUE - 1) - hold) / (1 - 2 * hold)) for i in range(UNIQUE)]
 
 
 def render_unique(slug, set_pose, first=1, last=UNIQUE):

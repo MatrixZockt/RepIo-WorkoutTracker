@@ -2,7 +2,7 @@
 
   python tools_package.py <slug>
 
-21 frames = a symmetric loop rendered once (ping-pong: 1..21 then 20..2 -> 40 frames @ 20 fps);
+31 frames = a symmetric loop rendered once (ping-pong: 1..31 then 30..2 -> 60 frames @ 20 fps = 3 s; 21 = the older 2 s loops);
 any other count is played as-is. Writes into output/<slug>/:
   clip.mp4          app clip: stacked alpha H.264 - left colour (premultiplied on black), right
                     alpha as luma; the figure crop scaled to 512 px tall, 20 fps, one I-frame
@@ -29,7 +29,7 @@ slug = sys.argv[1]
 out = f"{A}/output/{slug}"
 src = sorted(glob.glob(f"{out}/frames/*.png"))
 assert len(src) >= 2, "no frames"
-seq = src + src[-2:0:-1] if len(src) == 21 else src
+seq = src + src[-2:0:-1] if len(src) in (21, 31) else src
 
 imgs = [Image.open(f).convert("RGBA") for f in seq]
 # union bounding box of everything visible, + margin, then scale to HEIGHT (even width)

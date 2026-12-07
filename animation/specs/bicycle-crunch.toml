@@ -3,5 +3,5 @@ name = "Bicycle Crunch"
 archetype = "crunch_situp"
 equipment = []
 muscles = ["abs"]
-loop = "pingpong"
+loop = "full"
 status = "draft"
