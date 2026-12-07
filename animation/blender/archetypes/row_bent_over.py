@@ -123,7 +123,7 @@ def _body(st, a):
         # top (a = 1): against the stomach, 2.5 cm outside the skin surface of the trunk
         depth = 0.115 if not P["rear"] else 0.125
         c1 = base + fwd * (depth + r + 0.012) + up * 0.02
-        c1.x = sx * (P["grip_half"] if not P["neutral"] else 0.21)     # dumbbells finish beside the trunk
+        c1.x = sx * (P["grip_half"] if not P["neutral"] else 0.27)     # dumbbells finish beside the trunk
         e = X.ease(a)
         c = c0.lerp(c1, e)
         c.y -= 0.03 * math.sin(math.pi * e)          # stays close to the thighs on the way
@@ -132,7 +132,11 @@ def _body(st, a):
                                        ext=P["wrist_ext"], radius=r))
     if P["single"]:                                  # free hand braced on the knee
         knee = X.joint(rig, "shin.R")
-        T["hand.R"].matrix_world = Matrix.Translation(knee + V((-0.03, -0.07, 0.10))) @ \
+        tgt = knee + V((-0.03, -0.07, 0.10))
+        shd = X.joint(rig, "upperarm.R")
+        if (tgt - shd).length > st["arm"] * 0.96:       # the free hand rests where the arm can reach
+            tgt = shd + (tgt - shd).normalized() * st["arm"] * 0.96
+        T["hand.R"].matrix_world = Matrix.Translation(tgt) @ \
             (rig.matrix_world @ rig.pose.bones["hand.R"].matrix).to_3x3().to_4x4()
     if st["loads"]:
         if len(st["loads"]) == 1 and not P["single"]:

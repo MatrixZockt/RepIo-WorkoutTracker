@@ -488,7 +488,7 @@ def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, r
         q = r.to_quaternion()
         if prev is not None:                                 # continuity: stay near last frame's roll
             turn = math.degrees(prev.rotation_difference(q).angle) % 360.0
-            score -= 1.0 * min(turn, 360.0 - turn)
+            score -= 0.12 * min(turn, 360.0 - turn)
         if best is None or score > best[0]:
             best = (score, hm, q)
     _LAST_HAND[(rig.name, side)] = best[2]
@@ -718,6 +718,31 @@ def render_unique(slug, set_pose, first=1, last=UNIQUE):
         set_pose(a)
         sc.render.filepath = f"{out}/{i:04d}.png"
         bpy.ops.render.render(write_still=True)
+
+
+def fit_camera(mod, st, rig, target, azimuth, elevation, distance, lens, phases, margin=0.05):
+    """Pull the camera back until everything in the scene (body, loads, equipment) stays inside the
+    frame, with a margin, in every sampled phase - no clip is ever cropped at the frame edge."""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector as Vc
+    for _ in range(14):
+        cam = camera(target, azimuth, elevation, distance, lens)
+        worst = 0.0
+        for a in phases:
+            mod.pose(st, a)
+            settle(rig)
+            dg = bpy.context.evaluated_depsgraph_get()
+            for o in bpy.context.scene.objects:
+                if o.type != "MESH" or o.hide_render:
+                    continue
+                oe = o.evaluated_get(dg)
+                for c in oe.bound_box:
+                    p = world_to_camera_view(bpy.context.scene, cam, oe.matrix_world @ Vc(c))
+                    worst = max(worst, margin - p.x, p.x - (1 - margin), margin - p.y, p.y - (1 - margin))
+        if worst <= 0:
+            break
+        distance *= 1.0 + min(0.35, worst * 1.6 + 0.03)
+    return distance
 
 
 def camera(target, azimuth, elevation, distance, lens=60):

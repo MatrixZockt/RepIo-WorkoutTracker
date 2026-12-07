@@ -42,8 +42,14 @@ def render(spec):
     st = mod.build(spec, rig)
     X.highlight(spec["muscles"])
     cam = {**mod.CAMERA, **spec.get("camera", {})}
-    X.camera(target=tuple(cam["target"]), azimuth=cam["azimuth"], elevation=cam["elevation"],
-             distance=cam["distance"], lens=cam.get("lens", 55))
+    loop0 = spec.get("loop", "pingpong")
+    fit_ph = ([0.0, 0.25, 0.5, 0.75, 1.0] if loop0 != "full" else
+              [mod.phase(i / 10) if hasattr(mod, "phase") else X.ease(i / 10) for i in range(10)])
+    if loop0 == "still":
+        fit_ph = [spec.get("params", {}).get("still_a", 1.0)]
+    dist = X.fit_camera(mod, st, rig, tuple(cam["target"]), cam["azimuth"], cam["elevation"],
+                        cam["distance"], cam.get("lens", 55), fit_ph)
+    print(f"CAMERA {spec['id']}: distance {cam['distance']:.2f} -> {dist:.2f}", flush=True)
     sc = bpy.context.scene
     if MODE == "test":
         for a in (0.0, 0.5, 1.0):

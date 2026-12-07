@@ -79,7 +79,7 @@ def build(spec, rig):
           "arm": (rig.data.bones["upperarm.L"].length + rig.data.bones["forearm.L"].length)}
     st["mid_y"] = P["foot"][1] - 0.06                # mid-foot (front is -Y)
     if P["mode"] == "deadlift" and n == 2:           # suitcase deadlift: sits down more, back more upright
-        P["drop"] = 0.36
+        P["drop"] = 0.30
         for s, sx in (("L", 1), ("R", -1)):          # knees straight forward, inside the weights
             T[f"knee.{s}"].location = V((sx * 0.14, -0.85, 0.5))
     if P["mode"] == "deadlift" and n == 2:           # suitcase: squat down with a fairly upright back
@@ -177,7 +177,7 @@ def _body(st, a):
             lo, hi = sh[s].z - reach - 0.25, sh[s].z
             for _ in range(16):
                 z = (lo + hi) / 2
-                c = V((sh[s].x + sx * 0.15, sh[s].y, z))     # beside the legs, clear of the knees
+                c = V((sh[s].x + sx * 0.19, sh[s].y, z))     # beside the legs, clear of the knees
                 hm = X.hand_on_bar(rig, s, c, (0, -1, 0), (0, 0, -1), radius=r)
                 if (hm.translation - sh[s]).length > reach:
                     lo = z
