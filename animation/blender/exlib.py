@@ -751,6 +751,51 @@ def humanize(rig, t):
     update()
 
 
+def setup_tension(max_bulge=0.0055):
+    """Muscle tension: the highlighted (working) muscle gets a displace modifier along the skin
+    normal, weighted by the muscle mask. tension(amount) then swells it up to ~5 mm."""
+    import numpy as np
+    b = body()
+    me = b.data
+    n = len(me.vertices)
+    hl = np.empty(n, np.float32)
+    me.attributes["hl"].data.foreach_get("value", hl)
+    vg = b.vertex_groups.get("tension") or b.vertex_groups.new(name="tension")
+    for i in np.nonzero(hl > 0.02)[0].tolist():
+        vg.add([i], float(hl[i]), "REPLACE")
+    m = b.modifiers.get("Tension") or b.modifiers.new("Tension", "DISPLACE")
+    m.vertex_group, m.direction, m.mid_level, m.strength = "tension", "NORMAL", 0.0, 0.0
+    m.show_viewport = m.show_render = True
+    b["max_bulge"] = max_bulge
+
+
+def effort(a, eccentric_up=True):
+    """How hard the working muscle is working at phase a (0..1): the load is felt most where the
+    muscle is stretched under it (lowering) or pushing through the middle of the lift."""
+    if eccentric_up:
+        return 0.25 + 0.75 * (max(0.0, min(1.0, a)) ** 1.3)
+    return 0.25 + 0.75 * math.sin(math.pi * max(0.0, min(1.0, a))) ** 0.8
+
+
+def tension(rig, amount, t):
+    """Apply muscle tension for effort `amount` (0..1) at loop position t: swell the working muscle
+    and add a faint effort tremor (a few periodic micro-oscillations) in the trunk and shoulders."""
+    b = body()
+    m = b.modifiers.get("Tension")
+    if m is not None:
+        m.strength = b.get("max_bulge", 0.0055) * (amount ** 1.2)
+    k = max(0.0, amount - 0.45) / 0.55                         # tremor only when really working
+    if k > 0:
+        tr = k * k
+        for name, axis, deg, cyc, ph in (("chest", "X", 0.30, 7, 0.0), ("chest", "Z", 0.25, 11, 1.3),
+                                         ("spine", "Z", 0.25, 9, 2.1), ("neck", "X", 0.20, 13, 0.6),
+                                         ("clavicle.L", "Y", 0.35, 8, 0.9), ("clavicle.R", "Y", 0.35, 10, 2.6)):
+            pb = rig.pose.bones[name]
+            v = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[axis]
+            pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion(v, math.radians(deg * tr * math.sin(2 * math.pi * (cyc * t) + ph)))
+        update()
+
+
 def render_unique(slug, set_pose, first=1, last=UNIQUE):
     out = f"{A}/output/{slug}/frames"
     os.makedirs(out, exist_ok=True)

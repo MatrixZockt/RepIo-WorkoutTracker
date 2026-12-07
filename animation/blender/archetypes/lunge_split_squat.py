@@ -182,17 +182,9 @@ def pose(st, a):
 
 
 def rep_phases(spec):
-    """Stepping lunges (forward / reverse / walking): out and down, a rest, rise, a breath, then a
-    calm step back - each part with its own smooth start and stop. The step back used to share one
-    fast second with the rise. Split squats and Bulgarians use the default rep."""
+    """Stepping lunges (forward / reverse / walking): the out-and-down part keeps the continuous
+    slow, controlled curve; the way back (rise and step) gets 1.8 s instead of 1 s so it is not
+    rushed. A single smooth curve each way (no stop-and-go between rise and step). 4 s loop."""
     if _p(spec)["mode"] not in ("forward", "reverse"):
         return X.rep_phases(True)
-    seg = lambda a0, a1, n: [a0 + (a1 - a0) * X.min_jerk((i + 1) / n) for i in range(n)]
-    out = [0.0] * 4
-    out += seg(0.0, 0.45, 12)            # step out
-    out += seg(0.45, 1.0, 14)            # lower, slow and controlled
-    out += [1.0] * 4
-    out += seg(1.0, 0.45, 12)            # rise
-    out += [0.45] * 2                    # settle over the front foot
-    out += seg(0.45, 0.0, 12)            # step back, unhurried
-    return out[:60]
+    return X.rep_phases(True, n=80, hold0=7, hold1=5, concentric=36)
