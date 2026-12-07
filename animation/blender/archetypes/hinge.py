@@ -19,7 +19,7 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(grip_half=None, foot=[0.13, 0.03, 0.078], toe_out=8.0, knee_pole=[0.30, -0.80, 0.50],
+DEFAULTS = dict(grip_half=None, foot=[0.105, 0.03, 0.078], toe_out=5.0, knee_pole=[0.16, -0.80, 0.50],
                 elbow_pole=[0.35, 0.60, 1.00], drop=None, lean_max=None, wrist_ext=0.0, thumb="wrapped",
                 bar_back=0.085, bar_down=0.035)
 MODES = {   # grip half-width, hip drop at the bottom, how far the load travels / torso tips

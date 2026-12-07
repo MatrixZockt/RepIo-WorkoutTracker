@@ -336,7 +336,7 @@ def scene_loads():
     return [o for o in bpy.data.objects if o.type == "MESH" and o.name.split(".")[0] in names]
 
 
-def plant_feet(rig, T, foot=(0.13, 0.03, 0.078), toe_out=8.0, knee_pole=(0.30, -0.80, 0.50)):
+def plant_feet(rig, T, foot=(0.105, 0.03, 0.078), toe_out=5.0, knee_pole=(0.16, -0.80, 0.50)):
     """Standing: both feet on the floor at +-foot.x (toes out), knees pointing over the toes."""
     for s, sx in (("L", 1), ("R", -1)):
         rest = rig.data.bones[f"foot.{s}"].matrix_local.to_3x3()

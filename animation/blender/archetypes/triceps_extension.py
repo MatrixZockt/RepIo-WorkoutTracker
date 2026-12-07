@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(mode=None, flex=None, grip_half=None, thumb="wrapped", foot=[0.13, 0.03, 0.078], toe_out=8.0)
+DEFAULTS = dict(mode=None, flex=None, grip_half=None, thumb="wrapped", foot=[0.105, 0.03, 0.078], toe_out=5.0)
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.15], azimuth=-55, elevation=8, distance=3.8, lens=55)
 LYING = dict(pad_top=0.47, rig_drop=0.118, rig_y=-1.10, foot=[0.25, -0.74, 0.078], knee_pole=[0.30, -0.62, 1.30])
@@ -65,7 +65,7 @@ def build(spec, rig):
             f, k = LYING["foot"], LYING["knee_pole"]
         else:
             m = (Matrix.Rotation(math.radians(P["toe_out"] * sx), 3, "Z") @ rest_foot[s]).to_4x4()
-            f, k = P["foot"], [0.30, -0.80, 0.50]
+            f, k = P["foot"], [0.16, -0.80, 0.50]
         m.translation = V((sx * f[0], f[1], f[2]))
         T[f"foot.{s}"].matrix_world = m
         T[f"knee.{s}"].location = V((sx * k[0], k[1], k[2]))

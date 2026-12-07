@@ -14,8 +14,8 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(lean=None, drop=None, grip_half=None, foot=[0.14, 0.03, 0.078], toe_out=8.0,
-                knee_pole=[0.30, -0.80, 0.50], elbow_pole=[0.55, 0.65, 1.55], wrist_ext=0.0, thumb="wrapped")
+DEFAULTS = dict(lean=None, drop=None, grip_half=None, foot=[0.11, 0.03, 0.078], toe_out=5.0,
+                knee_pole=[0.17, -0.80, 0.50], elbow_pole=[0.55, 0.65, 1.55], wrist_ext=0.0, thumb="wrapped")
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 0.78], azimuth=-70, elevation=10, distance=3.8, lens=55)
 
