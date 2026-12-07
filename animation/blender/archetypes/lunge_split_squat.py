@@ -128,7 +128,7 @@ def _body(st, a):
         X.pose.set_local(rig.pose.bones["toe.R"], ("X", -rear_pitch * 0.9))   # toes flat on the floor
     pr = st["pelvis_rest"]
     m = Matrix.Rotation(math.radians(P["lean"] * (0.4 + 0.6 * down)), 4, "X") @ pr.to_3x3().to_4x4()
-    m.translation = pr.translation + V((0, pelvis_y + (0.04 if mode == "bulgarian" else 0.0), -st["drop"] * down))
+    m.translation = pr.translation + V((0, pelvis_y + (0.04 if mode == "bulgarian" else 0.0), -(0.03 + (st["drop"] - 0.03) * down)))   # knees never lock straight
     rig.pose.bones["pelvis"].matrix = m
     X.update()
     X.pose.set_local(rig.pose.bones["neck"], ("X", -P["lean"] * 0.5 * down))

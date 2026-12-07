@@ -73,11 +73,10 @@ def apply(rig):
             continue
         (x0, x1), (y0, y1), (z0, z1) = rom
         # IK solver limits (used when the bone is part of an IK chain)
-        if _base(pb.name) in ("shin", "forearm", "thigh"):           # IK chain bones: hinge range only
+        if _base(pb.name) in ("shin", "forearm"):                     # IK hinge bones only (a clamped hip makes the knee pop)
             pb.use_ik_limit_x = True
             pb.ik_min_x, pb.ik_max_x = math.radians(x0), math.radians(x1)
-            if _base(pb.name) != "thigh":
-                pb.ik_stiffness_z = 0.95                # hinges: resist side bending in the solver
+            pb.ik_stiffness_z = 0.95                    # hinges: resist side bending in the solver
         if _base(pb.name) not in HARD_HINGES:
             continue          # the rest is measured (violations) but not clamped: see HARD_HINGES
         c = pb.constraints.get("ROM") or pb.constraints.new("LIMIT_ROTATION")
@@ -108,7 +107,7 @@ def _set_enabled(rig, on):
         c = pb.constraints.get("ROM")
         if c is not None:
             c.mute = not on
-        if _base(pb.name) in ("shin", "forearm", "thigh"):
+        if _base(pb.name) in ("shin", "forearm"):
             pb.use_ik_limit_x = on
 
 
