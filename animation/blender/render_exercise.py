@@ -68,7 +68,7 @@ def render(spec):
     import motion
     mloads = X.scene_loads()
     pre = [] if loop == "still" else motion.scan(
-        mod, st, rig, mloads, X.unique_phases() if loop == "pingpong" else
+        mod, st, rig, mloads, X.rep_phases(getattr(mod, "ECCENTRIC_UP", True)) if loop == "pingpong" else
         [mod.phase(i / 50) if hasattr(mod, "phase") else X.ease(i / 50) for i in range(51)], loop)
     if pre:                                                 # BEFORE animating: never render a glitching movement
         meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": 0,
@@ -79,7 +79,7 @@ def render(spec):
         print("SKIPPED (glitch before rendering)", spec["id"], pre[0]["what"], flush=True)
         return
     if loop == "pingpong":
-        phases = X.unique_phases()
+        phases = X.rep_phases(getattr(mod, "ECCENTRIC_UP", True))   # one human rep, 60 frames (no mirroring)
     elif loop == "full":
         n = r["frames"]
         phases = [mod.phase(i / n) if hasattr(mod, "phase") else X.ease(i / n) for i in range(n)]
@@ -89,10 +89,12 @@ def render(spec):
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
         os.remove(os.path.join(out, f))
-    post = motion.scan(mod, st, rig, mloads, phases, loop) if loop != "still" else []   # the exact rendered frames
+    post = motion.scan(mod, st, rig, mloads, phases, "full" if loop == "pingpong" else loop) if loop != "still" else []   # the exact rendered frames
     for i, a in enumerate(phases, start=1):
         mod.pose(st, a)
         X.settle(rig)
+        if loop != "still":
+            X.humanize(rig, (i - 1) / len(phases))
         reach = max(reach, X.reach_error(rig))
         clip = max(clip, X.load_penetration(rig, loads))
         jd, jw = X.joints.violations(rig)

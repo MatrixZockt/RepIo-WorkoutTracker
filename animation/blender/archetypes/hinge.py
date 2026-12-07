@@ -27,6 +27,7 @@ MODES = {   # grip half-width, hip drop at the bottom, how far the load travels 
     "deadlift": dict(grip_half=0.245, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
+ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 0.80], azimuth=-62, elevation=8, distance=3.9, lens=55)
 
 

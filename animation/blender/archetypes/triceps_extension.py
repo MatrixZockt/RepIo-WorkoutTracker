@@ -17,6 +17,7 @@ import exlib as X
 
 V = Vector
 DEFAULTS = dict(mode=None, flex=None, grip_half=None, thumb="wrapped", foot=[0.13, 0.03, 0.078], toe_out=8.0)
+ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.15], azimuth=-55, elevation=8, distance=3.8, lens=55)
 LYING = dict(pad_top=0.47, rig_drop=0.118, rig_y=-1.10, foot=[0.25, -0.74, 0.078], knee_pole=[0.30, -0.62, 1.30])
 

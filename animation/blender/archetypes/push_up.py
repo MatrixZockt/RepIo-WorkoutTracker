@@ -16,6 +16,7 @@ V = Vector
 BALL_REST = V((0.0, -0.06, 0.015))           # balls of the feet in the rest pose (pivot)
 DEFAULTS = dict(tilt_top=22.0, tilt_bottom=6.5, ball_world=[0.0, 0.80, 0.0], hand_out=0.10, hand_fwd=0.02,
                 wrist_height=0.045, elbow_pole=[0.45, 0.40, 0.75], toe_tuck=-55.0, neck=-8.0)
+ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.05, 0.28], azimuth=-40, elevation=6, distance=3.4, lens=55)
 
 

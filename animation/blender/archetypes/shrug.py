@@ -11,6 +11,7 @@ import exlib as X
 
 V = Vector
 DEFAULTS = dict(raise_deg=24.0, thumb="wrapped")
+ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.05], azimuth=-32, elevation=8, distance=3.9, lens=55)
 
 

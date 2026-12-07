@@ -24,6 +24,7 @@ DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=0.0, grip_x=0.50, bar_to
                 lean_add=10.0, pin_plate=5, foot=[0.17, -0.27, 0.078], toe_out=10.0,
                 knee_pole=[0.22, -0.80, 0.60], elbow_pole=[0.65, 0.35, 0.80], handle_radius=0.017,
                 forearm_dir=[0, 0.05, 1])
+ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, -0.20, 1.12], azimuth=148, elevation=12, distance=5.2, lens=55)
 
 

@@ -17,6 +17,7 @@ import exlib as X
 V = Vector
 BAR_Z, BAR_R = 2.26, 0.016
 DEFAULTS = dict(grip_half=None, lean_bottom=4.0, lean_top=13.0, chin_clear=0.03, thumb="wrapped")
+ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.55], azimuth=-35, elevation=6, distance=5.4, lens=55)
 
 

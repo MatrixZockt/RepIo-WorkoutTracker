@@ -17,6 +17,7 @@ V = Vector
 DEFAULTS = dict(grip_half=None, grip_half_top=None, foot=[0.15, 0.03, 0.078], toe_out=10.0,
                 knee_pole=[0.30, -0.80, 0.50], elbow_pole=[0.55, -0.45, 1.0], wrist_ext=15.0, dip=None,
                 thumb="wrapped")
+ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.10], azimuth=-38, elevation=8, distance=4.3, lens=55)
 
 

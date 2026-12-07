@@ -710,6 +710,47 @@ def unique_phases():
     return [ease((i / (UNIQUE - 1) - hold) / (1 - 2 * hold)) for i in range(UNIQUE)]
 
 
+def min_jerk(t):
+    """Minimum-jerk profile: starts and stops with zero speed and zero acceleration, the way a human
+    reaches (smoother than a cosine, peak speed in the middle)."""
+    t = max(0.0, min(1.0, t))
+    return t * t * t * (10 - 15 * t + 6 * t * t)
+
+
+def rep_phases(eccentric_up=True, n=60, hold0=5, hold1=3, concentric=20):
+    """One human rep as n frames (a = 0..1 and back). The lowering (eccentric) phase is slow and
+    controlled (~1.6 s), the lifting (concentric) phase is faster (~1 s), with a short rest at both
+    ends. eccentric_up: True when a rising from 0 to 1 is the lowering part (squat, bench, lunge)."""
+    slow = n - hold0 - hold1 - concentric
+    t_up, t_down = (slow, concentric) if eccentric_up else (concentric, slow)
+    out = [0.0] * hold0
+    out += [min_jerk((i + 1) / t_up) for i in range(t_up)]
+    out += [1.0] * hold1
+    out += [1.0 - min_jerk((i + 1) / t_down) for i in range(t_down)]
+    return out[:n]
+
+
+def humanize(rig, t):
+    """Small, continuous body motion no real person is without: the chest rises and falls with the
+    breath (one breath per 3 s loop), the pelvis shifts weight by a few millimetres and the head
+    follows. t = position in the loop, 0..1 (so the loop closes seamlessly)."""
+    s = math.sin(2 * math.pi * t)
+    c = math.cos(2 * math.pi * t)
+
+    def add(name, axis, deg):
+        pb = rig.pose.bones[name]
+        v = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[axis]
+        pb.rotation_quaternion = pb.rotation_quaternion @ Quaternion(v, math.radians(deg))
+    add("chest", "X", 0.7 * s)                    # breathing: ribcage
+    add("spine", "X", -0.3 * s)
+    add("neck", "X", 0.25 * s)
+    add("chest", "Z", 0.5 * c)                    # slow weight shift through the trunk
+    add("neck", "Z", -0.3 * c)
+    pel = rig.pose.bones["pelvis"]
+    pel.location = (0.003 * c, pel.location[1], pel.location[2])
+    update()
+
+
 def render_unique(slug, set_pose, first=1, last=UNIQUE):
     out = f"{A}/output/{slug}/frames"
     os.makedirs(out, exist_ok=True)
