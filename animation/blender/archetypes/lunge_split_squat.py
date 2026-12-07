@@ -163,7 +163,7 @@ def _body(st, a):
                 z = (lo + hi) / 2
                 c = V((sh.x + sx * (0.17 if kind else 0.05), sh.y, z))   # outside the front thigh
                 hm = X.hand_on_bar(rig, s, c, (0, -1, 0), (0, 0, -1), radius=r)
-                if (hm.translation - sh).length > st["arm"] * 0.985:
+                if (hm.translation - sh).length > st["arm"] * 0.965:
                     lo = z
                 else:
                     hi = z
