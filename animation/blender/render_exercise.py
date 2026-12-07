@@ -68,7 +68,7 @@ def render(spec):
     import motion
     mloads = X.scene_loads()
     pre = [] if loop == "still" else motion.scan(
-        mod, st, rig, mloads, X.rep_phases(getattr(mod, "ECCENTRIC_UP", True)) if loop == "pingpong" else
+        mod, st, rig, mloads, (mod.rep_phases(spec) if hasattr(mod, "rep_phases") else X.rep_phases(getattr(mod, "ECCENTRIC_UP", True))) if loop == "pingpong" else
         [mod.phase(i / 50) if hasattr(mod, "phase") else X.ease(i / 50) for i in range(51)], loop)
     if pre:                                                 # BEFORE animating: never render a glitching movement
         meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": 0,
@@ -79,7 +79,8 @@ def render(spec):
         print("SKIPPED (glitch before rendering)", spec["id"], pre[0]["what"], flush=True)
         return
     if loop == "pingpong":
-        phases = X.rep_phases(getattr(mod, "ECCENTRIC_UP", True))   # one human rep, 60 frames (no mirroring)
+        phases = (mod.rep_phases(spec) if hasattr(mod, "rep_phases")       # one human rep, 60 frames (no mirroring)
+                  else X.rep_phases(getattr(mod, "ECCENTRIC_UP", True)))
     elif loop == "full":
         n = r["frames"]
         phases = [mod.phase(i / n) if hasattr(mod, "phase") else X.ease(i / n) for i in range(n)]
