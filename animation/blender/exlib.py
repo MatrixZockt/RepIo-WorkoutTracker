@@ -59,6 +59,7 @@ def scene(res=1080, samples=16, adaptive_threshold=0.05, fps=FPS, character="mal
             m.use_deform_preserve_volume = True
     cs = body().modifiers.new("CorrSmooth", "CORRECTIVE_SMOOTH")   # relaxes the skinning artefacts at bent joints
     cs.factor, cs.iterations, cs.smooth_type, cs.rest_source, cs.use_only_smooth = 0.8, 10, "LENGTH_WEIGHTED", "ORCO", False
+    cs.show_viewport = False                           # heavy: applied when rendering only, never in the motion checks
     sc = bpy.context.scene
     if adaptive_threshold is not None:
         sc.cycles.use_adaptive_sampling = True
@@ -770,7 +771,7 @@ def setup_tension(max_bulge=0.0055):
         vg.add([i], float(hl[i]), "REPLACE")
     m = b.modifiers.get("Tension") or b.modifiers.new("Tension", "DISPLACE")
     m.vertex_group, m.direction, m.mid_level, m.strength = "tension", "NORMAL", 0.0, 0.0
-    m.show_viewport = m.show_render = True
+    m.show_viewport, m.show_render = False, True     # render only (the checks stay fast)
     b["max_bulge"] = max_bulge
 
 
@@ -793,7 +794,7 @@ def setup_squash():
         vg.add([i], float(w[i] ** 0.8), "REPLACE")
     m = b.modifiers.get("Squash") or b.modifiers.new("Squash", "DISPLACE")
     m.vertex_group, m.direction, m.mid_level, m.strength = "squash", "NORMAL", 0.0, 0.0
-    m.show_viewport = m.show_render = True
+    m.show_viewport, m.show_render = False, True
 
 
 def hip_squash(rig, max_squash=0.022):
@@ -828,6 +829,7 @@ def setup_flex():
             vg.add([i], float(w[i]), "REPLACE")
         m = b.modifiers.get(f"Flex_{g}") or b.modifiers.new(f"Flex_{g}", "DISPLACE")
         m.vertex_group, m.direction, m.mid_level, m.strength = f"flex_{g}", "NORMAL", 0.0, 0.0
+        m.show_viewport, m.show_render = False, True
 
 
 def flex(rig):
