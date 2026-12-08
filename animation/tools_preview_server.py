@@ -22,6 +22,7 @@ from urllib.parse import unquote, urlparse
 A = Path(__file__).resolve().parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8790
 MANIFEST = A / "renders/review/manifest.json"
+FEEDBACK = A / "renders/review/feedback.json"      # {"<character>/<id>": {"verdict": "ok|broken", "note": "...", "t": epoch}}
 
 
 def _stamp(rel):
@@ -93,7 +94,8 @@ def state():
             pass
         early.append({"id": cid, "note": note, "url": "/" + rel, "t": _stamp(rel), "ok": (A / rel).exists()})
     status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
-    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden, "early": early,
+    fb = json.loads(FEEDBACK.read_text()) if FEEDBACK.exists() else {}
+    return {"feedback": fb, "status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden, "early": early,
             "gallery_title": m.get("gallery_title", "Clips"), "now": time.time()}
 
 
@@ -146,16 +148,19 @@ async function tick(){
   :'<div class="box empty">Nothing waiting for review.</div>';
 }
 let lastg='',laste='';
+function fbui(id,ch,fb){const k=ch+'/'+id,f=fb[k]||{};const c=f.verdict==='ok'?'#00bfa5':f.verdict==='broken'?'#ff6b6b':'#a39b90';
+ return `<div style="margin-top:4px;font-size:12px"><span style="color:${c}">${ch}: ${f.verdict||'no feedback'}</span> <button onclick="sendfb('${k}','ok')">looks good</button> <button onclick="sendfb('${k}','broken')">broken</button> <input id="n_${k}" placeholder="what is wrong?" value="${(f.note||'').replace(/"/g,'&quot;')}" style="width:40%;background:#121212;color:#ece7df;border:1px solid #2c2826;border-radius:4px"></div>`}
+async function sendfb(k,v){const n=document.getElementById('n_'+k);await fetch('/api/feedback',{method:'POST',body:JSON.stringify({key:k,verdict:v,note:n?n.value:''})});lastg='';gtick()}
 async function gtick(){
  const d=await (await fetch('/api/state')).json();
  const ek=JSON.stringify(d.early);if(ek!==laste){laste=ek;
   document.getElementById('etitle').textContent=d.early.length?'Early look (male, from the running render) - '+d.early.length+' clips, not yet fully verified; each shows its check result':'';
   document.getElementById('early').innerHTML=d.early.map(e=>`<div class="clip">${e.ok?`<video src="${e.url}?t=${e.t}" poster="${e.url.replace('preview.mp4','poster.webp')}?t=${e.t}" autoplay loop muted playsinline controls></video>`:'<div class="na">packaging...</div>'}<div class="cap"><b>${e.id}</b><br><span style="color:var(--muted)">${e.note}</span></div></div>`).join('')}
- const key=JSON.stringify([d.gallery,d.hidden]);if(key===lastg)return;lastg=key;
+ const key=JSON.stringify([d.gallery,d.hidden,d.feedback]);if(key===lastg)return;lastg=key;
  document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering or failing a check)';
  document.getElementById('gallery').innerHTML=d.gallery.map(g=>`<div class="clip"><div class="two">${['male','female'].map(ch=>g[ch].ok?
   `<video src="${g[ch].url}?t=${g[ch].t}" poster="${g[ch].url.replace('preview.mp4','poster.webp')}?t=${g[ch].t}" autoplay loop muted playsinline controls></video>`:`<div class="na">${ch}: not verified</div>`).join('')}</div>
-  <div class="cap">${g.title}</div></div>`).join('');
+  <div class="cap"><b>${g.title}</b> ${['male','female'].map(ch=>fbui(g.id,ch,d.feedback)).join('')}</div></div>`).join('');
 }
 tick();setInterval(tick,3000);gtick();setInterval(gtick,5000);
 </script></body></html>"""
@@ -167,6 +172,22 @@ class H(SimpleHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+    def do_POST(self):
+        if urlparse(self.path).path != "/api/feedback":
+            self.send_error(404)
+            return
+        try:
+            d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            fb = json.loads(FEEDBACK.read_text()) if FEEDBACK.exists() else {}
+            fb[d["key"]] = {"verdict": d["verdict"], "note": d.get("note", ""), "t": time.time()}
+            FEEDBACK.parent.mkdir(parents=True, exist_ok=True)
+            FEEDBACK.write_text(json.dumps(fb, indent=1))
+            self.send_response(200)
+        except Exception:
+            self.send_response(400)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
