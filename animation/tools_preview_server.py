@@ -147,11 +147,11 @@ async function gtick(){
  const d=await (await fetch('/api/state')).json();
  const ek=JSON.stringify(d.early);if(ek!==laste){laste=ek;
   document.getElementById('etitle').textContent=d.early.length?'Early look (male, from the running render) - '+d.early.length+' clips, not yet fully verified; each shows its check result':'';
-  document.getElementById('early').innerHTML=d.early.map(e=>`<div class="clip">${e.ok?`<video src="${e.url}?t=${e.t}" autoplay loop muted playsinline></video>`:'<div class="na">packaging...</div>'}<div class="cap"><b>${e.id}</b><br><span style="color:var(--muted)">${e.note}</span></div></div>`).join('')}
+  document.getElementById('early').innerHTML=d.early.map(e=>`<div class="clip">${e.ok?`<video src="${e.url}?t=${e.t}" poster="${e.url.replace('preview.mp4','poster.webp')}?t=${e.t}" autoplay loop muted playsinline controls></video>`:'<div class="na">packaging...</div>'}<div class="cap"><b>${e.id}</b><br><span style="color:var(--muted)">${e.note}</span></div></div>`).join('')}
  const key=JSON.stringify([d.gallery,d.hidden]);if(key===lastg)return;lastg=key;
  document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering or failing a check)';
  document.getElementById('gallery').innerHTML=d.gallery.map(g=>`<div class="clip"><div class="two">${['male','female'].map(ch=>g[ch].ok?
-  `<video src="${g[ch].url}?t=${g[ch].t}" autoplay loop muted playsinline></video>`:`<div class="na">${ch}: not verified</div>`).join('')}</div>
+  `<video src="${g[ch].url}?t=${g[ch].t}" poster="${g[ch].url.replace('preview.mp4','poster.webp')}?t=${g[ch].t}" autoplay loop muted playsinline controls></video>`:`<div class="na">${ch}: not verified</div>`).join('')}</div>
   <div class="cap">${g.title}</div></div>`).join('');
 }
 tick();setInterval(tick,3000);gtick();setInterval(gtick,5000);
@@ -174,6 +174,25 @@ class H(SimpleHTTPRequestHandler):
         else:
             if not (path.startswith("/renders/") or path.startswith("/output/")):
                 self.send_error(404)
+                return
+            f = A / path.lstrip("/")
+            rng = self.headers.get("Range")
+            if f.is_file() and rng and rng.startswith("bytes="):           # browsers need Range for video
+                size = f.stat().st_size
+                a0, _, a1 = rng[6:].partition("-")
+                start = int(a0) if a0 else max(0, size - int(a1))
+                end = min(int(a1), size - 1) if (a0 and a1) else size - 1
+                with f.open("rb") as fh:
+                    fh.seek(start)
+                    data = fh.read(end - start + 1)
+                self.send_response(206)
+                self.send_header("Content-Type", self.guess_type(str(f)))
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
                 return
             return super().do_GET()
         self.send_response(200)
