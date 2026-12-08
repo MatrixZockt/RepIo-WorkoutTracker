@@ -13,7 +13,7 @@ import exlib as X
 
 V = Vector
 DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=12.0, pad_top=0.47, rig_drop=0.118, rig_y=-1.10, grip_half=0.41,
-                bar_top=[0.0, 0.245, 1.075], bar_bottom=[0.0, 0.095, 0.742], j_drift=0.02,
+                bar_top=[0.0, 0.245, 1.075], bar_bottom=[0.0, 0.13, 0.80], j_drift=0.02,
                 foot=[0.21, -0.74, 0.078], knee_pole=[0.24, -0.62, 1.30], elbow_pole=[0.45, -0.30, 0.30],
                 toe_out=14.0, bar_radius=0.01425, forearm_dir=[0, 0.15, 1])
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part

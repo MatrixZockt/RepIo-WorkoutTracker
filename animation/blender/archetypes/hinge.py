@@ -19,11 +19,11 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(grip_half=None, foot=[0.105, 0.03, 0.078], toe_out=5.0, knee_pole=[0.16, -0.80, 0.50],
+DEFAULTS = dict(depth=None, grip_half=None, foot=[0.105, 0.03, 0.078], toe_out=5.0, knee_pole=[0.16, -0.80, 0.50],
                 elbow_pole=[0.35, 0.60, 1.00], drop=None, lean_max=None, wrist_ext=0.0, thumb="wrapped",
                 bar_back=0.085, bar_down=0.035)
 MODES = {   # grip half-width, hip drop at the bottom, how far the load travels / torso tips
-    "rdl": dict(grip_half=0.275, drop=0.05, bottom="below_knee"),
+    "rdl": dict(grip_half=0.275, drop=0.05, bottom="below_knee", depth=1.05),
     "deadlift": dict(grip_half=0.29, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
@@ -67,6 +67,8 @@ def build(spec, rig):
     loads = X.spawn_load(kind, n) if n else []
     if P["mode"] == "deadlift" and n != 2 and "sumo" not in spec["id"] and "foot" not in spec.get("params", {}):
         P["foot"], P["toe_out"], P["knee_pole"] = [0.15, 0.03, 0.078], 18.0, [0.45, -0.80, 0.50]   # knees out: room for the torso between the thighs
+        if kind == "kettlebell":                     # one bell between the feet: a wide, toes-out stance
+            P["foot"], P["toe_out"], P["knee_pole"] = [0.22, 0.03, 0.078], 26.0, [0.70, -0.60, 0.50]
     T = X.add_ik(rig)
     rest_foot = {s: rig.data.bones[f"foot.{s}"].matrix_local.to_3x3() for s in "LR"}
     for s, sx in (("L", 1), ("R", -1)):
@@ -159,7 +161,7 @@ def _target_z(st):
         r = {"barbell": 0.225, "ez_bar": 0.16, "dumbbell": 0.064, "kettlebell": 0.25}.get(st["kind"], 0.30)
         return r                                    # the plates / bell reach the floor
     knee = st["rig"].data.bones["shin.L"].head_local.z
-    return knee * 0.86                              # just below the knee
+    return knee * (st["P"].get("depth") or 0.86)         # how far down the load travels (fraction of knee height)
 
 
 def _solve_lean(st):
@@ -254,6 +256,11 @@ def _body(st, a):
                     xs = [sx * P["grip_half"] + i * 0.025 for i in range(-4, 5)]
                 for zz in (z, z - below) if below else (z,):
                     y = min(y, X.body_front_y(xs, zz, tree) - depth - 0.006)
+                    if st["kind"] in ("barbell", "ez_bar"):          # the real skin (hips, thighs, belly), not just the capsules
+                        for xx in (-0.12, -0.06, 0.0, 0.06, 0.12):
+                            hit = tree.ray_cast(V((xx, -1.0, zz)), V((0, 1, 0)))
+                            if hit[0] is not None:
+                                y = min(y, hit[0].y - depth - 0.006)
             c = V((sx * P["grip_half"], y, z))
             hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), (0, 0, -1), ext=P["wrist_ext"], radius=r)
             if (hm.translation - sh[s]).length > reach:
