@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(mode=None, flex=None, grip_half=None, thumb="wrapped", foot=[0.105, 0.03, 0.078], toe_out=5.0)
+DEFAULTS = dict(mode=None, roll=None, flex=None, grip_half=None, thumb="wrapped", foot=[0.105, 0.03, 0.078], toe_out=5.0)
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.15], azimuth=-55, elevation=8, distance=3.8, lens=55)
 LYING = dict(pad_top=0.47, rig_drop=0.118, rig_y=-1.10, foot=[0.25, -0.74, 0.078], knee_pole=[0.30, -0.62, 1.30])
@@ -29,6 +29,8 @@ def _p(spec):
         P["mode"] = ("lying" if ("skull" in i or "lying" in i) else "kickback" if "kickback" in i else "overhead")
     if P["flex"] is None:
         P["flex"] = {"overhead": 122.0, "lying": 105.0, "kickback": 92.0}[P["mode"]]
+    if P.get("roll") is None:
+        P["roll"] = 20.0 if P["mode"] == "overhead" else 0.0     # elbows turn a little in the shoulder: less wrist twist
     P["single"] = "single-arm" in i or "one-arm" in i
     return P
 
@@ -143,7 +145,10 @@ def _body(st, a):
             c = c + (wrist - hm.translation)
         hm = X.hand_on_bar(rig, s, c, bar_axis, f, radius=r)
         X.set_hand(T, s, hm)
-        T[f"elbow.{s}"].location = elbow - b * 0.3             # always opposite the forearm's swing (continuous)
+        pr = -b * 0.3
+        if P.get("roll"):                                # turn the elbow about the upper arm (shoulder rotation)
+            pr = Matrix.Rotation(math.radians(P["roll"] * sx), 3, u) @ pr
+        T[f"elbow.{s}"].location = elbow + pr             # opposite the forearm's swing (continuous)
         st["grip"][s] = (c, axis)
     if P["single"]:                                      # free hand on the hip / bench side
         T["elbow.R"].location = X.joint(rig, "upperarm.R") + V((-0.4, 0.3, -0.3))
