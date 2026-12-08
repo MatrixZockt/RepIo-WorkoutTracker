@@ -803,14 +803,14 @@ def setup_squash():
     m.show_viewport, m.show_render = False, True
 
 
-def hip_squash(rig, max_squash=0.022):
+def hip_squash(rig, max_squash=0.036):
     """Flatten the glutes by up to 2 cm as the hips bend past ~20 deg of flexion (full at ~110)."""
     b = body()
     m = b.modifiers.get("Squash")
     if m is None:
         return
     flex = max(-joints.angles(rig.pose.bones["thigh.L"])[0], -joints.angles(rig.pose.bones["thigh.R"])[0], 0.0)
-    m.strength = -max_squash * max(0.0, min(1.0, (flex - 20.0) / 90.0))
+    m.strength = -max_squash * max(0.0, min(1.0, (flex - 20.0) / 105.0))
 
 
 FLEX = {   # muscle mask -> max swelling in metres: the muscle's own joint decides how hard it works

@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=12.0, grip_half=0.40, drop=0.40, back=0.24, lean=42.0, foot=[0.125, 0.035, 0.078], toe_out=10.0,
+DEFAULTS = dict(thumb="wrapped", seat="palm", wrist_ext=12.0, grip_half=0.40, drop=0.33, back=0.22, lean=40.0, foot=[0.125, 0.035, 0.078], toe_out=10.0,
                 knee_pole=[0.40, -0.70, 0.50], elbow_pole=[0.45, 0.22, 0.45], bar_back=0.085, bar_down=0.035,
                 bar_radius=0.01425, forearm_dir=[0, -0.25, 1])
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part

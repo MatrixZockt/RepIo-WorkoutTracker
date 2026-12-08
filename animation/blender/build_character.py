@@ -394,6 +394,16 @@ def rigid_torso(o, smooth_iter=16):
         np.add.at(cnt, e[:, 1], 1)
         avg = acc / np.maximum(cnt, 1)[:, None]
         W[np.ix_(glute, gcols)] = 0.4 * W[np.ix_(glute, gcols)] + 0.6 * avg[glute]
+    # the upper buttock follows the pelvis, not the thigh: otherwise it flares sideways like a pillow
+    # when the thighs turn out in a deep squat
+    tcols = [i for i, nm in enumerate(names) if nm.split(".")[0] == "thigh"]
+    pcol = names.index("pelvis")
+    upper = glute & (co[:, 2] > 0.82) & (co[:, 1] > 0.0)
+    fade = np.clip((co[:, 2] - 0.82) / 0.06, 0, 1)
+    for ti in tcols:
+        moved = W[:, ti] * 0.6 * fade * upper
+        W[:, ti] -= moved
+        W[:, pcol] += moved
     region = region | glute
     W[region] /= np.maximum(W[region].sum(1, keepdims=True), 1e-6)
     for gi in set(cols):
