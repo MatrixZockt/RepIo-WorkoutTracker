@@ -38,7 +38,8 @@ def build(spec, rig):
     P = _p(spec)
     X.lie_supine(rig)
     st = {"rig": rig, "P": P}
-    st["T"] = X.add_ik(rig, arms=False, legs=P["mode"] in ("crunch", "situp"))
+    st["hands"] = P["mode"] in ("crunch", "situp", "bicycle")
+    st["T"] = X.add_ik(rig, arms=st["hands"], legs=P["mode"] in ("crunch", "situp"))
     if P["mode"] in ("crunch", "situp"):
         rest = rig.data.bones
         for s, sx in (("L", 1), ("R", -1)):
@@ -46,9 +47,25 @@ def build(spec, rig):
             rf.translation = V((sx * 0.13, -0.42, rest[f"foot.{s}"].head_local.z))
             st["T"][f"foot.{s}"].matrix_world = rf
             st["T"][f"knee.{s}"].location = V((sx * 0.18, -0.25, 1.2))
-        pose(st, 0.3)
-        X.calibrate_poles(rig, st["T"])
+    pose(st, 0.3)
+    X.calibrate_poles(rig, st["T"])
+    pose(st, 0.3)
     return st
+
+
+def _hands_behind(st):
+    """Hands rest lightly behind the head (fingers at the ears), elbows wide in the shoulder line -
+    placed from the chest's own axes so they follow the torso as it curls up."""
+    rig, T = st["rig"], st["T"]
+    ch = rig.matrix_world @ rig.pose.bones["chest"].matrix
+    m3 = ch.to_3x3()
+    up, back, lat = m3.col[1].normalized(), m3.col[2].normalized(), m3.col[0].normalized()
+    neck = X.joint(rig, "neck")
+    for s, sx in (("L", 1), ("R", -1)):
+        side = lat * (1 if lat.x >= 0 else -1) * sx
+        c = neck + up * 0.09 - back * 0.085 + side * 0.085
+        X.set_hand(T, s, X.hand_on_bar(rig, s, c, m3 @ V((-sx * 0.3, 0.9, 0.3)), m3 @ V((0, 0.3, 1)), radius=0.02))
+        T[f"elbow.{s}"].location = neck + side * 0.55 + up * 0.05
 
 
 def _arms(st, a):
@@ -62,9 +79,9 @@ def _arms(st, a):
             X.world_aim(rig, f"upperarm.{s}", (sx * 0.35, -1.0, -0.10))
             X.pose.set_local(rig.pose.bones[f"forearm.{s}"], ("X", -5))
             continue
-        # hands lightly behind the head, elbows wide (crossed arms collide with each other and the head)
-        X.world_aim(rig, f"upperarm.{s}", (sx * 0.90, 0.55, 0.40))
-        X.pose.set_local(rig.pose.bones[f"forearm.{s}"], ("X", -145))
+        if st["hands"]:
+            _hands_behind(st)
+            return
 
 
 def pose(st, a):
@@ -84,9 +101,7 @@ def pose(st, a):
             c = 0.5 + 0.5 * k * s
             X.pose.set_local(rig.pose.bones[f"thigh.{side}"], ("X", -(22 + 78 * c)))
             X.pose.set_local(rig.pose.bones[f"shin.{side}"], ("X", 8 + 100 * c))
-        for side, sx in (("L", 1), ("R", -1)):           # hands lightly behind the head, elbows wide
-            X.world_aim(rig, f"upperarm.{side}", (sx * 1.0, 0.60, 0.30))
-            X.pose.set_local(rig.pose.bones[f"forearm.{side}"], ("X", -145))
+        _hands_behind(st)
         X.update()
         return
     if mode == "crunch":                                 # shoulder blades lift, lower back stays down

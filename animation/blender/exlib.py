@@ -754,16 +754,27 @@ def min_jerk(t):
     return t * t * t * (10 - 15 * t + 6 * t * t)
 
 
-def rep_phases(eccentric_up=True, n=60, hold0=5, hold1=3, concentric=20):
+def _flow(x):
+    """Movement profile: zero speed only at the very ends, smoothly peaked in between (a blend of
+    minimum-jerk and a cosine: no constant-speed stretch, no abrupt start or stop)."""
+    x = max(0.0, min(1.0, x))
+    return 0.5 * min_jerk(x) + 0.5 * (0.5 - 0.5 * math.cos(math.pi * x))
+
+
+def rep_phases(eccentric_up=True, n=60, hold0=1, hold1=1, concentric=26):
     """One human rep as n frames (a = 0..1 and back). The lowering (eccentric) phase is slow and
-    controlled (~1.6 s), the lifting (concentric) phase is faster (~1 s), with a short rest at both
-    ends. eccentric_up: True when a rising from 0 to 1 is the lowering part (squat, bench, lunge)."""
+    controlled, the lifting (concentric) phase quicker. There is no frozen pause between the two:
+    the movement profile itself slows into the top and the bottom and the next movement grows out
+    of that, so the motion flows instead of stop-and-go (at most one still frame at each end).
+    eccentric_up: True when a rising from 0 to 1 is the lowering part (squat, bench, lunge)."""
+    hold0, hold1 = min(hold0, 1), min(hold1, 1)
+    concentric = max(concentric, int(n * 0.43))
     slow = n - hold0 - hold1 - concentric
     t_up, t_down = (slow, concentric) if eccentric_up else (concentric, slow)
     out = [0.0] * hold0
-    out += [min_jerk((i + 1) / t_up) for i in range(t_up)]
+    out += [_flow((i + 1) / t_up) for i in range(t_up)]
     out += [1.0] * hold1
-    out += [1.0 - min_jerk((i + 1) / t_down) for i in range(t_down)]
+    out += [1.0 - _flow((i + 1) / t_down) for i in range(t_down)]
     return out[:n]
 
 
