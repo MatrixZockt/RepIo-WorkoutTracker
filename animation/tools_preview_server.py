@@ -74,8 +74,23 @@ def state():
             gallery.append(row)
         else:
             hidden += 1
-        status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
-    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden,
+        early = []
+    for cid in m.get("preview", []):
+        rel = f"output/male/{cid}/preview.mp4"
+        note = ""
+        try:
+            r = json.loads((A / "output/male" / cid / "render.json").read_text())
+            bad = [n for n, k, lim in (("joint range", "joint_deg", 2.0), ("weight through body", "clip_mm", 8.0),
+                                       ("hand off bar", "reach_mm", 5.0), ("torso", "torso_mm", 12.0))
+                   if r.get(k, 0) > lim]
+            note = ("glitches: %d" % r.get("glitches", 0)) + (" | over limit: " + ", ".join(bad) if bad else " | all checks ok")
+            if r.get("joint_deg", 0) > 2.0:
+                note += " (" + r.get("joint_where", "") + ")"
+        except Exception:
+            pass
+        early.append({"id": cid, "note": note, "url": "/" + rel, "t": _stamp(rel), "ok": (A / rel).exists()})
+    status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
+    return {"status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden, "early": early,
             "gallery_title": m.get("gallery_title", "Clips"), "now": time.time()}
 
 
@@ -109,6 +124,8 @@ h1{font-size:20px;margin:0}
 <div class="box" id="status">waiting...</div>
 <div class="box" id="next"></div>
 <div id="items"></div>
+<h2 id="etitle" style="font-size:16px;margin:8px 0 0;color:#ffb347"></h2>
+<div id="early" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
 <h2 id="gtitle" style="font-size:16px;margin:8px 0 0;color:var(--muted)"></h2>
 <div id="gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px"></div>
 </main><script>
@@ -125,9 +142,12 @@ async function tick(){
   <div class="pair">${fig('before','before',it.before)}${fig('after','after',it.after||it.clip)}</div></div>`).join('<div style="height:14px"></div>')
   :'<div class="box empty">Nothing waiting for review.</div>';
 }
-let lastg='';
+let lastg='',laste='';
 async function gtick(){
  const d=await (await fetch('/api/state')).json();
+ const ek=JSON.stringify(d.early);if(ek!==laste){laste=ek;
+  document.getElementById('etitle').textContent=d.early.length?'Early look (male, from the running render) - '+d.early.length+' clips, not yet fully verified; each shows its check result':'';
+  document.getElementById('early').innerHTML=d.early.map(e=>`<div class="clip">${e.ok?`<video src="${e.url}?t=${e.t}" autoplay loop muted playsinline></video>`:'<div class="na">packaging...</div>'}<div class="cap"><b>${e.id}</b><br><span style="color:var(--muted)">${e.note}</span></div></div>`).join('')}
  const key=JSON.stringify([d.gallery,d.hidden]);if(key===lastg)return;lastg=key;
  document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering or failing a check)';
  document.getElementById('gallery').innerHTML=d.gallery.map(g=>`<div class="clip"><div class="two">${['male','female'].map(ch=>g[ch].ok?
