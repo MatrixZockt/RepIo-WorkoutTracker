@@ -66,6 +66,7 @@ for s in todo:
     clip_ok = meta.get("clip_mm", 0) <= 8.0            # no load passes through the body
     joint_ok = meta.get("joint_deg", 0) <= 2.0         # every joint inside its human range
     torso_ok = meta.get("torso_mm", 0) <= 12.0         # limbs don't reshape the torso
+    self_ok = meta.get("self_mm", 0) <= 12.0           # no body part inside another (hitbox)
     rows.append({"id": s["id"], "character": args.character, "archetype": s["archetype"], "loop": meta["loop"],
                  "frames_rendered": meta["frames"], "render_s": meta["seconds"],
                  "clip_kb": num(r"clip\.mp4 ([\d.]+) KB"), "webp_kb": num(r"clip\.webp ([\d.]+) KB"),
@@ -73,10 +74,11 @@ for s in todo:
                  "clip_mm": meta.get("clip_mm", 0),
                  "joint_deg": meta.get("joint_deg", 0), "joint_where": meta.get("joint_where", ""),
                  "torso_mm": meta.get("torso_mm", 0), "torso_where": meta.get("torso_where", ""),
+                 "self_mm": meta.get("self_mm", 0), "self_where": meta.get("self_where", ""),
                  "glitches": meta.get("glitches", 0),
                  "glitch_where": (meta.get("glitch_post") or [{"what": ""}])[0]["what"],
                  "qa": ("GLITCH" if meta.get("glitches", 0) else
-                        "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok and torso_ok else "CHECK")})
+                        "PASS" if seam_ok and not cropped and reach_ok and clip_ok and joint_ok and torso_ok and self_ok else "CHECK")})
     if rows[-1]["qa"] != "PASS":                        # never leave a broken clip lying around
         for f in ("clip.mp4", "clip.webp", "poster.webp", "preview.mp4", "contact-sheet.png"):
             (A / "output" / slug / f).unlink(missing_ok=True)

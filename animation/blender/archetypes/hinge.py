@@ -23,8 +23,8 @@ DEFAULTS = dict(grip_half=None, foot=[0.105, 0.03, 0.078], toe_out=5.0, knee_pol
                 elbow_pole=[0.35, 0.60, 1.00], drop=None, lean_max=None, wrist_ext=0.0, thumb="wrapped",
                 bar_back=0.085, bar_down=0.035)
 MODES = {   # grip half-width, hip drop at the bottom, how far the load travels / torso tips
-    "rdl": dict(grip_half=0.235, drop=0.05, bottom="below_knee"),
-    "deadlift": dict(grip_half=0.245, drop=0.24, bottom="floor"),
+    "rdl": dict(grip_half=0.275, drop=0.05, bottom="below_knee"),
+    "deadlift": dict(grip_half=0.29, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
@@ -95,6 +95,18 @@ def build(spec, rig):
                 hi = P["drop"]
     elif P["mode"] != "back" and P.get("lean_max") is None:
         P["lean_max"] = _solve_lean(st)
+        import hitbox
+        for _ in range(10):                          # the torso must clear the thighs at the bottom
+            _body(st, 1.0)
+            X.settle(rig)
+            bad = [p for p in hitbox.penetrations(rig, 0.003)
+                   if {p[1].split(".")[0], p[2].split(".")[0]} & {"chest", "spine", "pelvis"}
+                   and {p[1].split(".")[0], p[2].split(".")[0]} & {"thigh", "shin"}]
+            if not bad:
+                break
+            P["drop"] = max(0.0, P["drop"] * 0.75 - 0.01)      # hips higher, less knee bend
+            P["lean_max"] = None
+            P["lean_max"] = _solve_lean(st)
     _body(st, 0.5)
     X.calibrate_poles(rig, T)
     _body(st, 0.5)

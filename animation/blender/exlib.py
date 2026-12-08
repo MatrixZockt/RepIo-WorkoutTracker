@@ -411,6 +411,8 @@ def settle(rig):
         rc = c_rest.inverted() @ cl.bone.matrix_local.to_3x3()        # clavicle rest in chest frame
         cl.rotation_quaternion = (rc.inverted() @ q.to_matrix() @ rc).to_quaternion()
     update()
+    import hitbox
+    hitbox.relax_arms(rig)                               # elbows give way: no arm through a leg or the trunk
 
 
 def reach_error(rig):

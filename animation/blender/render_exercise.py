@@ -90,6 +90,7 @@ def render(spec):
     else:
         phases = [spec.get("params", {}).get("still_a", 1.0)]
     reach, clip, loads, joint, torso = 0.0, 0.0, X.scene_loads(), (0.0, ""), (0.0, "")
+    selfhit = (0.0, "")
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
         os.remove(os.path.join(out, f))
@@ -111,12 +112,17 @@ def render(spec):
         td, tw = X.torso_deformation(rig)
         if td > torso[0]:
             torso = (td, tw)
+        import hitbox
+        sd, sw = hitbox.worst(rig)
+        if sd > selfhit[0]:
+            selfhit = (sd, sw)
         sc.render.filepath = f"{out}/{i:04d}.png"
         bpy.ops.render.render(write_still=True)
     meta = {"id": spec["id"], "character": CHARACTER, "loop": loop, "fps": r["fps"], "frames": len(phases), "reach_mm": round(reach, 1), "clip_mm": round(clip, 1),
             "glitches": len(post), "glitch_post": post[:6],
             "joint_deg": round(joint[0], 1), "joint_where": joint[1],
             "torso_mm": round(torso[0], 1), "torso_where": torso[1],
+            "self_mm": round(selfhit[0], 1), "self_where": selfhit[1],
             "seconds": round(time.time() - t0, 1)}
     with open(f"{os.path.dirname(out)}/render.json", "w") as f:
         json.dump(meta, f)
