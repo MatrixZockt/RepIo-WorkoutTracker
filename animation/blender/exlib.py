@@ -239,8 +239,13 @@ def load_penetration(rig, loads, tol=0.008, step=3):
         oe = o.evaluated_get(dg)
         mw = oe.matrix_world
         vs = oe.data.vertices
-        for i in range(0, len(vs), step):
-            w = mw @ vs[i].co
+        pts = [mw @ vs[i].co for i in range(0, len(vs), step)]
+        for e in oe.data.edges:                          # a long bar has vertices only at its ends: sample along every edge too
+            p0, p1 = vs[e.vertices[0]].co, vs[e.vertices[1]].co
+            if (p1 - p0).length > 0.04:
+                n = min(40, int((p1 - p0).length / 0.02))
+                pts += [mw @ p0.lerp(p1, k / (n + 1)) for k in range(1, n + 1)]
+        for w in pts:
             if min((w - p).length for p in palms) < 0.065:
                 continue
             loc, nrm, _idx, dist = tree.find_nearest(w, 0.12)

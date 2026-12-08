@@ -65,6 +65,8 @@ def build(spec, rig):
     else:
         n = 0 if kind is None else (2 if kind in ("dumbbell", "kettlebell") else 1)
     loads = X.spawn_load(kind, n) if n else []
+    if P["mode"] == "deadlift" and n != 2 and "sumo" not in spec["id"] and "foot" not in spec.get("params", {}):
+        P["foot"], P["toe_out"], P["knee_pole"] = [0.15, 0.03, 0.078], 18.0, [0.45, -0.80, 0.50]   # knees out: room for the torso between the thighs
     T = X.add_ik(rig)
     rest_foot = {s: rig.data.bones[f"foot.{s}"].matrix_local.to_3x3() for s in "LR"}
     for s, sx in (("L", 1), ("R", -1)):
@@ -107,6 +109,26 @@ def build(spec, rig):
             if score < 0.004:
                 break
         P["lean_max"], P["drop"] = best[1], best[2]
+    elif P["mode"] == "deadlift" and P.get("lean_max") is None and P.get("drop_fixed") is None:
+        import hitbox                                # conventional deadlift: sit as low as the torso clears the thighs
+        P["drop"], P["lean_max"] = 0.2, 80.0
+        _body(st, 0.5)
+        X.calibrate_poles(rig, T)               # knee aim points first, or the scan sees the wrong legs
+        best = None
+        for d in (0.34, 0.30, 0.26, 0.22, 0.20, 0.18, 0.16, 0.14, 0.12):
+            P["drop"], P["lean_max"] = d, None
+            P["lean_max"] = _solve_lean(st)
+            _body(st, 1.0)
+            X.settle(rig)
+            bad = [p for p in hitbox.penetrations(rig, 0.003)
+                   if {p[1].split(".")[0], p[2].split(".")[0]} & {"chest", "spine", "pelvis", "forearm", "upperarm"}
+                   and {p[1].split(".")[0], p[2].split(".")[0]} & {"thigh", "shin"}]
+            score = (max((p[0] for p in bad), default=0.0), -hitbox.hip_fold(rig))
+            if best is None or score < best[0]:
+                best = (score, d, P["lean_max"])
+            if not bad:
+                break
+        P["drop"], P["lean_max"] = best[1], best[2]
     elif P["mode"] != "back" and P.get("lean_max") is None:
         P["lean_max"] = _solve_lean(st)
         import hitbox
