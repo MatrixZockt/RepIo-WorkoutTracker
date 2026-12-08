@@ -792,6 +792,10 @@ def setup_squash():
     vg = b.vertex_groups.get("squash") or b.vertex_groups.new(name="squash")
     for i in np.nonzero(w > 0.02)[0].tolist():
         vg.add([i], float(w[i] ** 0.8), "REPLACE")
+    # soften the buttock / hip region: relaxes the sharp creases the bent hip leaves in the skin
+    sm = b.modifiers.get("SoftGlute") or b.modifiers.new("SoftGlute", "SMOOTH")
+    sm.vertex_group, sm.factor, sm.iterations = "squash", 1.0, 22
+    sm.show_viewport, sm.show_render = False, True
     m = b.modifiers.get("Squash") or b.modifiers.new("Squash", "DISPLACE")
     m.vertex_group, m.direction, m.mid_level, m.strength = "squash", "NORMAL", 0.0, 0.0
     m.show_viewport, m.show_render = False, True
