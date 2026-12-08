@@ -38,6 +38,9 @@ def verified(ch, cid):
     try:
         if not (rj.exists() and lc.exists() and pv.exists()):
             return False
+        start = float((A / "renders/run_start.txt").read_text()) if (A / "renders/run_start.txt").exists() else 0.0
+        if rj.stat().st_mtime < start:
+            return False                                   # rendered before the current run (older code): never shown
         if pv.stat().st_mtime < rj.stat().st_mtime or lc.stat().st_mtime < rj.stat().st_mtime:
             return False                                   # packaged before the latest render: stale
         r = json.loads(rj.read_text())
