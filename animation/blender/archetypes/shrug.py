@@ -37,6 +37,18 @@ def build(spec, rig):
     return st
 
 
+def _mesh_front(z):
+    """Most forward skin point between the hands at height z (ray cast from the front, centre strip)."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromObject(X.body(), X.bpy.context.evaluated_depsgraph_get())
+    best = 1.0
+    for i in range(-4, 5):
+        hit = tree.ray_cast(V((i * 0.025, -1.0, z)), V((0, 1, 0)))
+        if hit[0] is not None:
+            best = min(best, hit[0].y)
+    return best
+
+
 def _body(st, a):
     rig, T, P = st["rig"], st["T"], st["P"]
     for pb in rig.pose.bones:
@@ -50,8 +62,11 @@ def _body(st, a):
     st["grip"] = {}
     for s, sx in (("L", 1), ("R", -1)):
         if st["bar"]:
-            y = 0.11 if st["behind"] else -0.10
+            y = 0.125 if st["behind"] else -0.10
             c, hm = X.hang_at_side(rig, s, sx, st["arm"], r, out=0.06, rise=rise, y=y, axis=(-sx, 0, 0))
+            if not st["behind"]:                         # the bar hangs in front of the thighs, never inside them
+                y = min(y, X.body_front_y([i * 0.03 for i in range(-6, 7)], c.z) - r - 0.014, _mesh_front(c.z) - r - 0.012)
+                c, hm = X.hang_at_side(rig, s, sx, st["arm"], r, out=0.06, rise=rise, y=y, axis=(-sx, 0, 0))
             st["grip"][s] = (c, V((1, 0, 0)))
         else:
             c, hm = X.hang_at_side(rig, s, sx, st["arm"], r, out=0.10, rise=rise)

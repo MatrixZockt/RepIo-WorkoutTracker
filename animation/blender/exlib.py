@@ -522,11 +522,23 @@ def fit_fingers(rig, side, centre, axis, radius, thumb="wrapped"):
     thumb (fit_thumb, `thumb` = "wrapped" or "thumbless"). Returns {bone: [(axis, deg), ...]}."""
     out = {}
     sign = pose.FINGER_SIGN * (1 if side == "L" else -1)
-    if BODYWEIGHT:                                      # nothing to hold: loose, slightly curled fingers, thumb beside the index
-        for f, cur in (("index", (12, 16, 10)), ("middle", (18, 22, 14)), ("ring", (24, 26, 16)), ("pinky", (30, 28, 18))):
+    if BODYWEIGHT:                                      # nothing to hold: relaxed hand, fingers together, slightly curled
+        update()
+        mid = rig.pose.bones[f"middle1.{side}"]
+        mdir = (mid.tail - mid.head).normalized()
+        for f, cur in (("index", (14, 18, 12)), ("middle", (16, 20, 14)), ("ring", (20, 22, 14)), ("pinky", (24, 24, 16))):
+            pre = []
+            if f != "middle":                           # close the splay: fingers lie against their neighbour
+                pb = rig.pose.bones[f"{f}1.{side}"]
+                ang = math.degrees((pb.tail - pb.head).normalized().angle(mdir)) * 0.85
+                best = (1e9, 0.0)
+                for sg in (1, -1):
+                    pose.set_local(pb, ("Z", sg * ang))
+                    best = min(best, (math.degrees((pb.tail - pb.head).normalized().angle(mdir)), sg * ang))
+                pre = [("Z", best[1])]
             for j in (1, 2, 3):
                 pb = rig.pose.bones[f"{f}{j}.{side}"]
-                out[pb.name] = [("X", sign * cur[j - 1])]
+                out[pb.name] = (pre if j == 1 else []) + [("X", sign * cur[j - 1])]
                 pose.set_local(pb, *out[pb.name])
         for j, a in ((1, 8), (2, 10), (3, 8)):
             pb = rig.pose.bones.get(f"thumb{j}.{side}")
