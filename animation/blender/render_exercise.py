@@ -45,7 +45,6 @@ def render(spec):
     X.setup_tension()
     X.setup_squash()
     X.setup_flex()
-    X.setup_collision(rig)
     X.setup_elbow_smooth(rig)
     cam = {**mod.CAMERA, **spec.get("camera", {})}
     loop0 = spec.get("loop", "pingpong")
