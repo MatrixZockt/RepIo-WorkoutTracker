@@ -100,7 +100,7 @@ def build(spec, rig):
             _body(st, 1.0)
             X.settle(rig)
             pen = hitbox.penetrations(rig, 0.0)
-            score = pen[0][0] if pen else 0.0
+            score = (pen[0][0] if pen else 0.0) + max(0.0, 60.0 - hitbox.hip_fold(rig)) * 0.002
             if best is None or score < best[0]:
                 best = (score, lean, P["drop"])
             if score < 0.004:
@@ -115,7 +115,7 @@ def build(spec, rig):
             bad = [p for p in hitbox.penetrations(rig, 0.003)
                    if {p[1].split(".")[0], p[2].split(".")[0]} & {"chest", "spine", "pelvis"}
                    and {p[1].split(".")[0], p[2].split(".")[0]} & {"thigh", "shin"}]
-            if not bad:
+            if not bad and hitbox.hip_fold(rig) >= 72.0:     # and the belly must not fold into the thighs
                 break
             P["drop"] = max(0.0, P["drop"] * 0.75 - 0.01)      # hips higher, less knee bend
             P["lean_max"] = None

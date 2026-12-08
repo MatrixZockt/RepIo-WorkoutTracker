@@ -68,6 +68,13 @@ def build(spec, rig):
                 lo = P["drop"]
             else:
                 hi = P["drop"]
+    import hitbox
+    for _ in range(12):                              # belly must not fold into the thighs
+        _body(st, 1.0)
+        X.settle(rig)
+        if hitbox.hip_fold(rig) >= 72.0:
+            break
+        P["drop"] = max(0.0, P["drop"] * 0.75 - 0.01)
     _body(st, 0.5)
     X.calibrate_poles(rig, T)
     _body(st, 0.5)

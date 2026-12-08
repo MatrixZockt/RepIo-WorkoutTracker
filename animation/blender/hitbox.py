@@ -7,6 +7,7 @@ penetrations(rig) measures every pair of non-neighbouring bones each frame (fles
 15%), relax_arms(rig) moves the elbow aim points away from whatever an arm presses into.
 """
 import json
+import math
 import os
 
 import bpy
@@ -195,3 +196,18 @@ def relax_arms(rig, iterations=6):
         if not moved:
             break
         bpy.context.view_layer.update()
+
+
+def hip_fold(rig):
+    """Smallest angle (degrees) between trunk and thigh at the hip over both sides. 180 = standing
+    straight; a soft belly meets the thighs below ~85 deg, so smaller means the stomach is inside the legs."""
+    mw = rig.matrix_world
+    pb = rig.pose.bones
+    neck = mw @ pb["chest"].tail
+    best = 180.0
+    for s in "LR":
+        hip = mw @ pb[f"thigh.{s}"].head
+        knee = mw @ pb[f"thigh.{s}"].tail
+        u, v = (neck - hip).normalized(), (knee - hip).normalized()
+        best = min(best, math.degrees(u.angle(v)))
+    return best
