@@ -54,6 +54,11 @@ def scene(res=1080, samples=16, adaptive_threshold=0.05, fps=FPS, character="mal
     rig = pose.load_character(f"{A}/assets/character/mannequin_{character}.blend")
     joints.apply(rig)                                  # anatomical range of motion on every joint
     style.render_settings(res=res, samples=samples)
+    for m in body().modifiers:                         # skin that keeps its volume (no crushed buttocks / elbows)
+        if m.type == "ARMATURE":
+            m.use_deform_preserve_volume = True
+    cs = body().modifiers.new("CorrSmooth", "CORRECTIVE_SMOOTH")   # relaxes the skinning artefacts at bent joints
+    cs.factor, cs.iterations, cs.smooth_type, cs.rest_source, cs.use_only_smooth = 0.8, 10, "LENGTH_WEIGHTED", "ORCO", False
     sc = bpy.context.scene
     if adaptive_threshold is not None:
         sc.cycles.use_adaptive_sampling = True
@@ -799,6 +804,46 @@ def hip_squash(rig, max_squash=0.022):
         return
     flex = max(-joints.angles(rig.pose.bones["thigh.L"])[0], -joints.angles(rig.pose.bones["thigh.R"])[0], 0.0)
     m.strength = -max_squash * max(0.0, min(1.0, (flex - 20.0) / 90.0))
+
+
+FLEX = {   # muscle mask -> max swelling in metres: the muscle's own joint decides how hard it works
+    "biceps": 0.0075, "quadriceps": 0.0065, "hamstrings": 0.0055, "calves": 0.0050, "glutes": 0.0050}
+
+
+def setup_flex():
+    """Every major muscle that moves with a joint swells with that joint (not only the highlighted
+    one): biceps with elbow flexion, quads with knee flexion, hamstrings with hip flexion."""
+    import numpy as np
+    b = body()
+    me = b.data
+    n = len(me.vertices)
+    for g in FLEX:
+        a = me.attributes.get(f"m_{g}")
+        if a is None:
+            continue
+        w = np.empty(n, np.float32)
+        a.data.foreach_get("value", w)
+        vg = b.vertex_groups.get(f"flex_{g}") or b.vertex_groups.new(name=f"flex_{g}")
+        for i in np.nonzero(w > 0.02)[0].tolist():
+            vg.add([i], float(w[i]), "REPLACE")
+        m = b.modifiers.get(f"Flex_{g}") or b.modifiers.new(f"Flex_{g}", "DISPLACE")
+        m.vertex_group, m.direction, m.mid_level, m.strength = f"flex_{g}", "NORMAL", 0.0, 0.0
+
+
+def flex(rig):
+    """Drive the swelling from the current joint angles."""
+    b = body()
+    clamp = lambda v: max(0.0, min(1.0, v))
+    ang = lambda n: joints.angles(rig.pose.bones[n])[0]
+    act = {"biceps": clamp(max(-ang("forearm.L"), -ang("forearm.R")) / 140.0),
+           "quadriceps": clamp(max(ang("shin.L"), ang("shin.R")) / 110.0),
+           "hamstrings": clamp((max(-ang("thigh.L"), -ang("thigh.R")) - 20.0) / 90.0),
+           "calves": clamp(max(ang("shin.L"), ang("shin.R")) / 140.0 * 0.5),
+           "glutes": clamp((max(-ang("thigh.L"), -ang("thigh.R")) - 30.0) / 90.0) * 0.6}
+    for g, top in FLEX.items():
+        m = b.modifiers.get(f"Flex_{g}")
+        if m is not None:
+            m.strength = top * act[g] ** 1.2
 
 
 def effort(a, eccentric_up=True):

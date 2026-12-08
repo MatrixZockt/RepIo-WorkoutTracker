@@ -43,6 +43,7 @@ def render(spec):
     X.highlight(spec["muscles"])
     X.setup_tension()
     X.setup_squash()
+    X.setup_flex()
     cam = {**mod.CAMERA, **spec.get("camera", {})}
     loop0 = spec.get("loop", "pingpong")
     fit_ph = ([0.0, 0.25, 0.5, 0.75, 1.0] if loop0 != "full" else
@@ -101,6 +102,7 @@ def render(spec):
             ecc = getattr(mod, "ECCENTRIC_UP", loop == "full" and False)
             X.tension(rig, X.effort(a, ecc), (i - 1) / len(phases))
             X.hip_squash(rig)
+            X.flex(rig)
         reach = max(reach, X.reach_error(rig))
         clip = max(clip, X.load_penetration(rig, loads))
         jd, jw = X.joints.violations(rig)
