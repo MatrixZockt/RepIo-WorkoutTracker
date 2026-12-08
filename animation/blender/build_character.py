@@ -318,7 +318,7 @@ def rigid_torso(o, smooth_iter=16):
         # the armpit fold (from ~12 cm below the shoulder joint up) keeps its natural, smooth blend:
         # that skin really stretches; only the rib cage below it is rigid
         same_side = np.sign(co[:, 0]) == (1 if side == "L" else -1)
-        arm_keep = np.where(same_side, np.maximum(arm_keep, ss(co[:, 2], sh.z - 0.20, sh.z - 0.12)), arm_keep)
+        arm_keep = np.where(same_side, np.maximum(arm_keep, ss(co[:, 2], sh.z - 0.20, sh.z - 0.12) * (1 - ss(da, 0.10, 0.15))), arm_keep)
         dl, tl = seg_dist(hp, kn)
         leg_geo = 1 - ss(dl, 0.085, 0.115)
         front_side = co[:, 1] < 0.03

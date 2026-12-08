@@ -27,6 +27,7 @@ MODES = {   # grip half-width, hip drop at the bottom, how far the load travels 
     "deadlift": dict(grip_half=0.29, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
+SQUASH = 0.05               # deep hinge: the buttocks flatten more, no swelling
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 0.80], azimuth=-62, elevation=8, distance=3.9, lens=55)
 
@@ -178,6 +179,14 @@ def _body(st, a):
         ch = rig.matrix_world @ rig.pose.bones["chest"].matrix
         neck = X.joint(rig, "neck")
         pt = neck - ch.to_3x3().col[2].normalized() * P["bar_back"] - ch.to_3x3().col[1].normalized() * P["bar_down"]
+        if X.BODYWEIGHT:                            # no bar: hands rest behind the head, elbows out
+            up, back = ch.to_3x3().col[1].normalized(), ch.to_3x3().col[2].normalized()
+            for s, sx in (("L", 1), ("R", -1)):
+                c = neck + up * 0.09 - back * 0.085 + V((sx * 0.085, 0, 0))
+                st["grip"][s] = (c, V((0, 1, 0)))
+                X.set_hand(T, s, X.hand_on_bar(rig, s, c, (-sx * 0.3, 0.9, 0.3), (0, 0.3, 1), radius=0.02))
+            X.update()
+            return
         for s, sx in (("L", 1), ("R", -1)):
             st["grip"][s] = (pt + V((sx * P["grip_half"], 0, 0)), V((1, 0, 0)))
         if st["loads"]:

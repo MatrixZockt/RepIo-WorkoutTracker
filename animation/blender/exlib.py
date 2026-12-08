@@ -39,12 +39,17 @@ CHARACTERS = ("male", "female")
 def spec_for(spec, character):
     """Spec with its per-character overrides applied: [params.female] / [camera.female] tables
     replace the shared values for that character only."""
+    global BODYWEIGHT
+    BODYWEIGHT = not spec.get("equipment")           # no equipment: hands hold nothing (relaxed fingers)
     out = dict(spec)
     for key in ("params", "camera"):
         base = spec.get(key, {})
         shared = {k: v for k, v in base.items() if k not in CHARACTERS}
         out[key] = {**shared, **base.get(character, {})}
     return out
+
+
+BODYWEIGHT = False
 
 
 # ---- scene ------------------------------------------------------------------------------------
@@ -517,6 +522,18 @@ def fit_fingers(rig, side, centre, axis, radius, thumb="wrapped"):
     thumb (fit_thumb, `thumb` = "wrapped" or "thumbless"). Returns {bone: [(axis, deg), ...]}."""
     out = {}
     sign = pose.FINGER_SIGN * (1 if side == "L" else -1)
+    if BODYWEIGHT:                                      # nothing to hold: loose, slightly curled fingers, thumb beside the index
+        for f, cur in (("index", (12, 16, 10)), ("middle", (18, 22, 14)), ("ring", (24, 26, 16)), ("pinky", (30, 28, 18))):
+            for j in (1, 2, 3):
+                pb = rig.pose.bones[f"{f}{j}.{side}"]
+                out[pb.name] = [("X", sign * cur[j - 1])]
+                pose.set_local(pb, *out[pb.name])
+        for j, a in ((1, 8), (2, 10), (3, 8)):
+            pb = rig.pose.bones.get(f"thumb{j}.{side}")
+            if pb is not None:
+                out[pb.name] = [("X", sign * a)]
+                pose.set_local(pb, *out[pb.name])
+        return out
     axis = V(axis).normalized()
     update()
     mid = rig.pose.bones[f"middle1.{side}"]
@@ -803,6 +820,22 @@ def setup_squash():
     m.show_viewport, m.show_render = False, True
 
 
+def auto_volume(mod, st, rig):
+    """Volume-preserving skin balloons the lats and ribs when an arm goes overhead: switch it off for
+    clips where an upper arm rises above ~115 deg from hanging."""
+    top = 0.0
+    for a in (0.0, 0.25, 0.5, 0.75, 1.0):
+        mod.pose(st, a)
+        for s in "LR":
+            u = (joint(rig, f"upperarm.{s}", "tail") - joint(rig, f"upperarm.{s}")).normalized()
+            top = max(top, math.degrees(u.angle(V((0, 0, -1)))))
+    on = top < 115.0
+    for m in body().modifiers:
+        if m.type == "ARMATURE":
+            m.use_deform_preserve_volume = on
+    return top
+
+
 def hip_squash(rig, max_squash=0.036):
     """Flatten the glutes by up to 2 cm as the hips bend past ~20 deg of flexion (full at ~110)."""
     b = body()
@@ -847,7 +880,7 @@ def flex(rig):
            "quadriceps": clamp(max(ang("shin.L"), ang("shin.R")) / 110.0),
            "hamstrings": clamp((max(-ang("thigh.L"), -ang("thigh.R")) - 20.0) / 90.0),
            "calves": clamp(max(ang("shin.L"), ang("shin.R")) / 140.0 * 0.5),
-           "glutes": clamp((max(-ang("thigh.L"), -ang("thigh.R")) - 30.0) / 90.0) * 0.6}
+           "glutes": clamp((max(-ang("thigh.L"), -ang("thigh.R")) - 20.0) / 40.0) * (1.0 - clamp((max(-ang("thigh.L"), -ang("thigh.R")) - 60.0) / 50.0)) * 0.6}
     for g, top in FLEX.items():
         m = b.modifiers.get(f"Flex_{g}")
         if m is not None:
