@@ -56,6 +56,10 @@ def _pairs():
                 continue
             if "hand" in a and "hand" in b:
                 continue
+            if "foot" in a and "foot" in b:
+                continue                       # feet together may touch
+            if "chest" in (a, b) and ("hand" in a + b or "forearm" in a + b):
+                continue                       # the chest capsule spans the shoulders: hands behind the head are fine
             out.append((a, b))
     return out
 
@@ -139,7 +143,9 @@ def penetrations(rig, limit=0.0):
     out = []
     for a, b in PAIRS:
         pa, pb_ = _closest(*seg[a], *seg[b])
-        depth = COMPRESS * (R[a] + R[b]) - (pa - pb_).length
+        soft = COMPRESS * (0.65 if "head" in (a, b) else 0.8 if {_kind(a), _kind(b)} == {"arm", "leg"} else 1.0)
+        # skin against the head and arms hanging beside the thighs may touch and compress
+        depth = soft * (R[a] + R[b]) - (pa - pb_).length
         if depth > limit:
             out.append((depth, a, b, pa, pb_))
     out.sort(key=lambda x: -x[0])

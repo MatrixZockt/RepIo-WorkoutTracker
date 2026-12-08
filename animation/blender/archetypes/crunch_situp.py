@@ -58,9 +58,13 @@ def _arms(st, a):
             X.world_aim(rig, f"upperarm.{s}", (sx * 0.15, -math.cos(math.radians(150 * (1 - a) + 30 * a)) * 0 - 0.2 - 0.8 * a,
                                                 0.9 * a + 0.1))
             continue
-        # arms crossed on the chest
-        X.pose.aim(rig, f"upperarm.{s}", (-sx * 0.25, -0.75, -0.65))
-        X.pose.set_local(rig.pose.bones[f"forearm.{s}"], ("X", -115))
+        if P["mode"] == "reverse":                       # arms flat on the floor beside the body
+            X.world_aim(rig, f"upperarm.{s}", (sx * 0.35, -1.0, -0.10))
+            X.pose.set_local(rig.pose.bones[f"forearm.{s}"], ("X", -5))
+            continue
+        # hands lightly behind the head, elbows wide (crossed arms collide with each other and the head)
+        X.world_aim(rig, f"upperarm.{s}", (sx * 0.90, 0.55, 0.40))
+        X.pose.set_local(rig.pose.bones[f"forearm.{s}"], ("X", -145))
 
 
 def pose(st, a):
@@ -81,7 +85,7 @@ def pose(st, a):
             X.pose.set_local(rig.pose.bones[f"thigh.{side}"], ("X", -(22 + 78 * c)))
             X.pose.set_local(rig.pose.bones[f"shin.{side}"], ("X", 8 + 100 * c))
         for side, sx in (("L", 1), ("R", -1)):           # hands lightly behind the head, elbows wide
-            X.world_aim(rig, f"upperarm.{side}", (sx * 0.90, 0.55, 0.40))
+            X.world_aim(rig, f"upperarm.{side}", (sx * 1.0, 0.60, 0.30))
             X.pose.set_local(rig.pose.bones[f"forearm.{side}"], ("X", -145))
         X.update()
         return
@@ -98,8 +102,8 @@ def pose(st, a):
         X.pose.set_local(rig.pose.bones["chest"], ("X", 12 * e))
         X.pose.set_local(rig.pose.bones["neck"], ("X", 8 * e))
     elif mode == "reverse":                              # knees to the chest, hips curl up
-        for s in "LR":
-            X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(60 + 55 * e)))   # -X = hip flexion
+        for s, sg in (("L", 1), ("R", -1)):
+            X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(60 + 55 * e)), ("Z", -sg * 6.0))  # -X = hip flexion, knees a little apart
             X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", -95))
         X.pose.set_local(rig.pose.bones["spine"], ("X", -18 * e))
     else:                                                # v-up: straight legs and arms meet over the hips

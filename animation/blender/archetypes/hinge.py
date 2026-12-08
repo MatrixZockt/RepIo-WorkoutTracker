@@ -84,15 +84,28 @@ def build(spec, rig):
         for s, sx in (("L", 1), ("R", -1)):          # knees straight forward, inside the weights
             T[f"knee.{s}"].location = V((sx * 0.14, -0.85, 0.5))
     if P["mode"] == "deadlift" and n == 2:           # suitcase: squat down with a fairly upright back
+        import hitbox
         P["lean_max"] = 38.0
-        lo, hi = 0.1, 0.7
-        for _ in range(16):
-            P["drop"] = (lo + hi) / 2
+        best = None
+        for lean in (34.0, 40.0, 46.0, 52.0, 58.0, 64.0, 70.0):
+            P["lean_max"] = lean
+            lo, hi = 0.1, 0.7
+            for _ in range(16):
+                P["drop"] = (lo + hi) / 2
+                _body(st, 1.0)
+                if _load_z(st) > _target_z(st):
+                    lo = P["drop"]
+                else:
+                    hi = P["drop"]
             _body(st, 1.0)
-            if _load_z(st) > _target_z(st):
-                lo = P["drop"]
-            else:
-                hi = P["drop"]
+            X.settle(rig)
+            pen = hitbox.penetrations(rig, 0.0)
+            score = pen[0][0] if pen else 0.0
+            if best is None or score < best[0]:
+                best = (score, lean, P["drop"])
+            if score < 0.004:
+                break
+        P["lean_max"], P["drop"] = best[1], best[2]
     elif P["mode"] != "back" and P.get("lean_max") is None:
         P["lean_max"] = _solve_lean(st)
         import hitbox
@@ -190,7 +203,7 @@ def _body(st, a):
             lo, hi = sh[s].z - reach - 0.25, sh[s].z
             for _ in range(16):
                 z = (lo + hi) / 2
-                c = V((sh[s].x + sx * 0.19, sh[s].y, z))     # beside the legs, clear of the knees
+                c = V((sh[s].x + sx * 0.27, sh[s].y, z))     # beside the legs, clear of the thighs and knees
                 hm = X.hand_on_bar(rig, s, c, (0, -1, 0), (0, 0, -1), radius=r)
                 if (hm.translation - sh[s]).length > reach:
                     lo = z

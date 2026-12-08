@@ -123,10 +123,10 @@ def _body(st, a):
     if st["kind"]:
         hip_w = rig.matrix_world @ hip_rest
         front = (rig.matrix_world.to_3x3() @ V((0, -1, 0))).normalized()
-        c = hip_w + front * 0.10 + V((0, -0.05, 0))         # in the hip crease
+        c = hip_w + front * (0.12 if st["bar"] else 0.23) + V((0, -0.05, 0))   # bar in the hip crease, weight on top of the hips
         r = X.GRIP_R.get(st["kind"], 0.0145)
         for s, sx in (("L", 1), ("R", -1)):
-            g = c + V((sx * (0.20 if st["bar"] else 0.06), 0, 0))
+            g = c + V((sx * (0.31 if st["bar"] else 0.07), 0, 0))   # hands outside the thighs
             st["grip"][s] = (g, V((1, 0, 0)))
             fd = (g - X.joint(rig, f"upperarm.{s}")).normalized()     # forearm roughly shoulder -> bar
             X.set_hand(T, s, X.hand_on_bar(rig, s, g, (-sx, 0, 0), fd, radius=r))

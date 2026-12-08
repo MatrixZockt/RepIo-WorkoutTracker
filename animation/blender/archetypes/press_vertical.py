@@ -92,7 +92,7 @@ def _body(st, a):
         z0 = sh[s].z + 0.045
         if not bar:
             if st["kind"] == "kettlebell":           # front rack: at the collarbone in front of the shoulder
-                y_rack, z0, g0 = sh[s].y - 0.16, sh[s].z + 0.03, 0.085   # hands near the chin
+                y_rack, z0, g0 = sh[s].y - 0.17, sh[s].z + 0.03, 0.16   # hands beside the chin, clear of the head
             else:                                    # beside the head: elbows out, forearms vertical
                 y_rack, z0, g0 = sh[s].y - 0.05, sh[s].z + 0.20, abs(sh[s].x) + 0.24
             g = g0 + (P["grip_half_top"] - g0) * a

@@ -133,7 +133,7 @@ def _body(st, a):
                                        ext=P["wrist_ext"], radius=r))
     if P["single"]:                                  # free hand braced on the knee
         knee = X.joint(rig, "shin.R")
-        tgt = knee + V((-0.03, -0.07, 0.10))
+        tgt = knee + V((-0.03, -0.14, 0.24))
         shd = X.joint(rig, "upperarm.R")
         if (tgt - shd).length > st["arm"] * 0.96:       # the free hand rests where the arm can reach
             tgt = shd + (tgt - shd).normalized() * st["arm"] * 0.96

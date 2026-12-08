@@ -70,7 +70,7 @@ def _body(st, a):
     rise = 0.0
     for s, sx in (("L", 1), ("R", -1)):
         b = rig.data.bones[f"foot.{s}"]
-        ball = V((sx * 0.10, b.tail_local.y, 0.018 + st["base"]))
+        ball = V((sx * 0.125, b.tail_local.y, 0.018 + st["base"]))
         if st["single"] and s == "R":                    # free leg: knee bent, foot behind
             T["foot.R"].matrix_world = Matrix.Translation(V((-0.11, 0.28, 0.35 + st["base"]))) @ \
                 (Matrix.Rotation(math.radians(60), 4, "X") @ st["rest_foot"]["R"].to_3x3().to_4x4())

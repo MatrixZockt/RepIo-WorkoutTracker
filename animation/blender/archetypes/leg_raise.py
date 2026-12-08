@@ -48,7 +48,7 @@ def pose(st, a):
         if P["mode"] == "hang_knee":
             th, kn = 100 * e, 110 * e
         elif P["mode"] == "toes_bar":
-            th, kn = 140 * e, 10 * e
+            th, kn = 112 * e, 28 * e
         else:
             th, kn = 92 * e, 4 * e
         for s in "LR":                                   # override the hanging legs
