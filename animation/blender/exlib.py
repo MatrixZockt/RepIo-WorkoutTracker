@@ -769,6 +769,38 @@ def setup_tension(max_bulge=0.0055):
     b["max_bulge"] = max_bulge
 
 
+def setup_squash():
+    """Soft-tissue correction: when the hip flexes the glutes compress and flatten instead of
+    ballooning backwards. A displace modifier along the skin normal, weighted over the buttock
+    region (a smooth bell), driven by hip flexion in hip_squash()."""
+    import numpy as np
+    b = body()
+    me = b.data
+    n = len(me.vertices)
+    co = np.empty(n * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    x, y, z = np.abs(co[:, 0]), co[:, 1], co[:, 2]
+    w = (np.clip(1 - np.maximum(x - 0.06, 0) / 0.12, 0, 1) * np.clip((y + 0.02) / 0.06, 0, 1)
+         * np.clip(1 - np.abs(z - 0.865) / 0.11, 0, 1))
+    vg = b.vertex_groups.get("squash") or b.vertex_groups.new(name="squash")
+    for i in np.nonzero(w > 0.02)[0].tolist():
+        vg.add([i], float(w[i] ** 0.8), "REPLACE")
+    m = b.modifiers.get("Squash") or b.modifiers.new("Squash", "DISPLACE")
+    m.vertex_group, m.direction, m.mid_level, m.strength = "squash", "NORMAL", 0.0, 0.0
+    m.show_viewport = m.show_render = True
+
+
+def hip_squash(rig, max_squash=0.022):
+    """Flatten the glutes by up to 2 cm as the hips bend past ~20 deg of flexion (full at ~110)."""
+    b = body()
+    m = b.modifiers.get("Squash")
+    if m is None:
+        return
+    flex = max(-joints.angles(rig.pose.bones["thigh.L"])[0], -joints.angles(rig.pose.bones["thigh.R"])[0], 0.0)
+    m.strength = -max_squash * max(0.0, min(1.0, (flex - 20.0) / 90.0))
+
+
 def effort(a, eccentric_up=True):
     """How hard the working muscle is working at phase a (0..1): the load is felt most where the
     muscle is stretched under it (lowering) or pushing through the middle of the lift."""

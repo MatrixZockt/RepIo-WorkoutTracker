@@ -381,6 +381,20 @@ def rigid_torso(o, smooth_iter=16):
         avg = acc / np.maximum(cnt, 1)[:, None]
         W[region][:, cols]                                  # (view)
         W[np.ix_(region, cols)] = 0.5 * W[np.ix_(region, cols)] + 0.5 * avg[region]
+    # buttock / hamstring fold: share the skin smoothly between pelvis and thighs (a hard split makes
+    # a box-like corner when the hips hinge)
+    glute = (np.abs(co[:, 0]) < 0.21) & (co[:, 1] > -0.01) & (co[:, 2] > 0.72) & (co[:, 2] < 1.00)
+    gcols = [i for i, nm in enumerate(names) if nm.split(".")[0] in ("pelvis", "thigh", "spine")]
+    for _ in range(18):
+        acc = np.zeros((n, len(gcols)), np.float32)
+        cnt = np.zeros(n, np.float32)
+        np.add.at(acc, e[:, 0], W[e[:, 1]][:, gcols])
+        np.add.at(acc, e[:, 1], W[e[:, 0]][:, gcols])
+        np.add.at(cnt, e[:, 0], 1)
+        np.add.at(cnt, e[:, 1], 1)
+        avg = acc / np.maximum(cnt, 1)[:, None]
+        W[np.ix_(glute, gcols)] = 0.4 * W[np.ix_(glute, gcols)] + 0.6 * avg[glute]
+    region = region | glute
     W[region] /= np.maximum(W[region].sum(1, keepdims=True), 1e-6)
     for gi in set(cols):
         g = o.vertex_groups[gi]
