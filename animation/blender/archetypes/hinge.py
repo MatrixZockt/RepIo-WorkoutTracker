@@ -68,7 +68,7 @@ def build(spec, rig):
     if P["mode"] == "deadlift" and n != 2 and "sumo" not in spec["id"] and "foot" not in spec.get("params", {}):
         P["foot"], P["toe_out"], P["knee_pole"] = [0.15, 0.03, 0.078], 18.0, [0.45, -0.80, 0.50]   # knees out: room for the torso between the thighs
         if kind == "kettlebell":                     # one bell between the feet: a wide, toes-out stance
-            P["foot"], P["toe_out"], P["knee_pole"] = [0.22, 0.03, 0.078], 26.0, [0.70, -0.60, 0.50]
+            P["foot"], P["toe_out"], P["knee_pole"] = [0.16, 0.03, 0.078], 18.0, [0.50, -0.75, 0.50]
     T = X.add_ik(rig)
     rest_foot = {s: rig.data.bones[f"foot.{s}"].matrix_local.to_3x3() for s in "LR"}
     for s, sx in (("L", 1), ("R", -1)):
@@ -117,7 +117,7 @@ def build(spec, rig):
         _body(st, 0.5)
         X.calibrate_poles(rig, T)               # knee aim points first, or the scan sees the wrong legs
         best = None
-        for d in (0.34, 0.30, 0.26, 0.22, 0.20, 0.18, 0.16, 0.14, 0.12):
+        for d in (0.26, 0.22, 0.20, 0.18, 0.16, 0.14, 0.12):
             P["drop"], P["lean_max"] = d, None
             P["lean_max"] = _solve_lean(st)
             _body(st, 1.0)
