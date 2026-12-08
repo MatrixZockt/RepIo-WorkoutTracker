@@ -45,6 +45,8 @@ def render(spec):
     X.setup_tension()
     X.setup_squash()
     X.setup_flex()
+    X.setup_collision(rig)
+    X.setup_elbow_smooth(rig)
     cam = {**mod.CAMERA, **spec.get("camera", {})}
     loop0 = spec.get("loop", "pingpong")
     fit_ph = ([0.0, 0.25, 0.5, 0.75, 1.0] if loop0 != "full" else

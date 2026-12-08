@@ -843,6 +843,73 @@ def setup_squash():
     m.show_viewport, m.show_render = False, True
 
 
+def setup_elbow_smooth(rig, rad0=0.055, rad1=0.10, iterations=12):
+    """Relax the crease where the upper arm meets the forearm when the elbow bends (the skinning leaves a
+    hard step there): a Smooth modifier weighted to the skin around each elbow joint. Render only."""
+    import numpy as np
+    b = body()
+    me = b.data
+    n = len(me.vertices)
+    co = np.empty(n * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    w = np.zeros(n, np.float32)
+    for s in "LR":
+        e = np.array(rig.data.bones[f"forearm.{s}"].head_local, np.float32)
+        d = np.linalg.norm(co - e, axis=1)
+        t = np.clip((d - rad0) / (rad1 - rad0), 0, 1)
+        w = np.maximum(w, 1 - t * t * (3 - 2 * t))
+    vg = b.vertex_groups.get("elbow") or b.vertex_groups.new(name="elbow")
+    for i in np.nonzero(w > 0.01)[0].tolist():
+        vg.add([i], float(w[i]), "REPLACE")
+    m = b.modifiers.get("ElbowSmooth") or b.modifiers.new("ElbowSmooth", "SMOOTH")
+    m.factor, m.iterations, m.vertex_group = 1.0, iterations, "elbow"
+    m.show_viewport, m.show_render = False, True
+
+
+def setup_collision(rig, r0=0.100, r1=0.066):
+    """Soft body against the thighs: invisible cones follow each thigh bone and a Shrinkwrap (outside
+    only) pushes the belly / hip skin out of them, so a deep hinge squashes the stomach against the
+    thighs instead of letting it pass through. Render-only modifiers."""
+    import bmesh
+    import numpy as np
+    b = body()
+    me = b.data
+    n = len(me.vertices)
+    vg = b.vertex_groups.get("belly") or b.vertex_groups.new(name="belly")
+    gi = {g.name: g.index for g in b.vertex_groups}
+    w = np.zeros(n, np.float32)
+    for v in me.vertices:
+        t = 0.0
+        for g in v.groups:
+            if g.group in (gi["pelvis"], gi["spine"]):
+                t += g.weight
+        fy = max(0.0, min(1.0, (-v.co.y - 0.02) / 0.05))          # front of the body only (belly, groin), never the buttocks
+        w[v.index] = min(1.0, t) * fy
+    for i in np.nonzero(w > 0.05)[0].tolist():
+        vg.add([i], float(w[i]), "REPLACE")
+    for s in "LR":
+        bone = rig.data.bones[f"thigh.{s}"]
+        L = bone.length
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=r0, radius2=r1, depth=L * 0.8)
+        bmesh.ops.rotate(bm, verts=bm.verts, matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, "X"), space=__import__("mathutils").Matrix())
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(0, L * 0.6, 0))
+        mesh = bpy.data.meshes.new(f"ThighProxy.{s}")
+        bm.to_mesh(mesh)
+        bm.free()
+        ob = bpy.data.objects.new(f"ThighProxy.{s}", mesh)
+        bpy.context.collection.objects.link(ob)
+        ob.parent, ob.parent_type, ob.parent_bone = rig, "BONE", f"thigh.{s}"
+        ob.matrix_parent_inverse = __import__("mathutils").Matrix.Translation((0, -L, 0)) if False else ob.matrix_parent_inverse
+        ob.hide_render = True
+        ob.hide_viewport = True
+        m = b.modifiers.get(f"Collide_{s}") or b.modifiers.new(f"Collide_{s}", "SHRINKWRAP")
+        m.target, m.wrap_method, m.wrap_mode = ob, "NEAREST_SURFACEPOINT", "OUTSIDE_SURFACE"
+        m.offset, m.vertex_group = 0.004, "belly"
+        m.show_viewport, m.show_render = False, True
+
+
 def auto_volume(mod, st, rig):
     """Volume-preserving skin balloons the lats and ribs when an arm goes overhead: switch it off for
     clips where an upper arm rises above ~115 deg from hanging."""
