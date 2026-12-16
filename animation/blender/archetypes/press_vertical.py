@@ -129,7 +129,7 @@ def _body(st, a):
         if st["kind"] == "kettlebell":
             # the bell hangs in front of / outside the forearm in the rack and behind it at lockout;
             # the handle lies across that direction and turns with the hand
-            rack, mid, lock = V((sx * 0.60, -0.75, -0.20)), V((sx * 0.60, -0.75, -0.20)), V((0.0, 0.75, -0.65))
+            rack, mid, lock = V((sx * 0.30, -0.95, 0.05)), V((sx * 0.30, -0.95, 0.05)), V((0.0, 0.75, -0.65))
             if a < 0.5:
                 bell = rack.lerp(mid, X.ease(a / 0.5))
             else:

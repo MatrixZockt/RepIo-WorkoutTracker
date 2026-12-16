@@ -492,7 +492,7 @@ def grip_offset(rig, side, press=True, radius=0.0145):
 _LAST_HAND = {}                  # (rig, side) -> last hand orientation: keeps the roll continuous
 
 
-def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, radius=0.0145):
+def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, radius=0.0145, freeze=False):
     """World matrix for hand.<side> holding a bar at `point`. bar_axis points toward the index
     finger side. seat "palm" or "fingers" (see _dumbbell_grip_matrix). The roll around the bar is
     chosen so the hand meets the forearm (forearm_dir, elbow -> wrist) at `ext` degrees of wrist
@@ -524,7 +524,8 @@ def hand_on_bar(rig, side, point, bar_axis, forearm_dir, seat="palm", ext=0.0, r
             score -= 0.12 * min(turn, 360.0 - turn)
         if best is None or score > best[0]:
             best = (score, hm, q)
-    _LAST_HAND[(rig.name, side)] = best[2]
+    if not freeze:                                           # bisection trials must not rewrite the roll memory (history-dependent jumps)
+        _LAST_HAND[(rig.name, side)] = best[2]
     return best[1]
 
 

@@ -241,7 +241,7 @@ def _body(st, a):
             for _ in range(16):
                 z = (lo + hi) / 2
                 c = V((sh[s].x + sx * 0.27, sh[s].y, z))     # beside the legs, clear of the thighs and knees
-                hm = X.hand_on_bar(rig, s, c, (0, -1, 0), (0, 0, -1), radius=r)
+                hm = X.hand_on_bar(rig, s, c, (0, -1, 0), (0, 0, -1), radius=r, freeze=True)
                 if (hm.translation - sh[s]).length > reach:
                     lo = z
                 else:
@@ -253,7 +253,7 @@ def _body(st, a):
         for _ in range(16):                         # load z so the wrist is at arm's length
             z = (lo + hi) / 2
             y = st["mid_y"]
-            if tree is not None:                    # the load slides down the front of the legs
+            if tree is not None and not SUMO_LINE:  # the load slides down the front of the legs (sumo: the bar hangs between the knees over mid-foot)
                 if SUMO_LINE:
                     xs = [i * 0.02 for i in range(-3, 4)]            # between the knees only
                 elif st["kind"] in ("barbell", "ez_bar") or single:
@@ -270,11 +270,12 @@ def _body(st, a):
                                 y = min(y, hit[0].y - depth - 0.006)
             c = V((sx * P["grip_half"], y, z))
             fdir = (c - sh[s]).normalized() if single else V((0, 0, -1))    # the real forearm slope, not straight down
-            hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), fdir, ext=P["wrist_ext"], radius=r)
+            hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), fdir, ext=P["wrist_ext"], radius=r, freeze=True)
             if (hm.translation - sh[s]).length > reach:
                 lo = z
             else:
                 hi = z
+        hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), fdir, ext=P["wrist_ext"], radius=r)
         st["grip"][s] = (c, V((1, 0, 0)))
         X.set_hand(T, s, hm)
     cl, cr = st["grip"]["L"][0], st["grip"]["R"][0]
