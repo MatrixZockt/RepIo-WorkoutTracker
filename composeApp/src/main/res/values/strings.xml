@@ -478,6 +478,7 @@
     <string name="start_this_workout_now">START THIS WORKOUT NOW</string>
     <string name="add_exercise">Add Exercise</string>
     <string name="exercise_recommendations">Recommended ideas</string>
+    <string name="exercise_recommendations_rest_day">The week marks this day as a rest day. Remake the week to get recommendations on this day too.</string>
     <string name="add_workout">Add a workout</string>
     <string name="edit_exercise">Edit Exercise</string>
     <string name="exercise_name">Exercise Name</string>

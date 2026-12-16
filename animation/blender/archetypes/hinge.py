@@ -27,7 +27,7 @@ MODES = {   # grip half-width, hip drop at the bottom, how far the load travels 
     "deadlift": dict(grip_half=0.29, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
-SQUASH = 0.05               # deep hinge: the buttocks flatten more, no swelling
+SQUASH = 0.04               # deep hinge: the buttocks flatten more, no swelling
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 0.80], azimuth=-62, elevation=8, distance=3.9, lens=55)
 
@@ -61,7 +61,7 @@ def build(spec, rig):
     if "sumo" in spec["id"] and kind == "kettlebell":
         n, P["grip_half"] = 1, 0.055
     elif kind == "kettlebell" and "double" not in spec["id"] and P["mode"] != "back":
-        n, P["grip_half"] = 1, 0.055                 # one kettlebell between the feet, both hands
+        n, P["grip_half"] = 1, 0.065                 # one kettlebell between the feet, both hands
     else:
         n = 0 if kind is None else (2 if kind in ("dumbbell", "kettlebell") else 1)
     loads = X.spawn_load(kind, n) if n else []
@@ -262,7 +262,8 @@ def _body(st, a):
                             if hit[0] is not None:
                                 y = min(y, hit[0].y - depth - 0.006)
             c = V((sx * P["grip_half"], y, z))
-            hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), (0, 0, -1), ext=P["wrist_ext"], radius=r)
+            fdir = (c - sh[s]).normalized() if single else V((0, 0, -1))    # the real forearm slope, not straight down
+            hm = X.hand_on_bar(rig, s, c, (-sx, 0, 0), fdir, ext=P["wrist_ext"], radius=r)
             if (hm.translation - sh[s]).length > reach:
                 lo = z
             else:

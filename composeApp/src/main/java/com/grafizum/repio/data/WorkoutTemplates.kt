@@ -1827,6 +1827,28 @@ object WorkoutTemplates {
         else -> List(dayCount) { "full_body" }
     }
 
+    /**
+     * The day type the engine plans for [dayOfWeek] inside the saved week.
+     *
+     * Null when the day is not part of the saved selection, so a caller can fall back to
+     * the day's own exercises instead of guessing a plan it does not have.
+     */
+    fun engineDayTypeFor(selectedDays: List<String>, dayOfWeek: String): String? {
+        val weekDays = listOf("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+        val wanted = selectedDays.map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        val orderedDays = weekDays.filter { it in wanted }
+        val index = orderedDays.indexOf(dayOfWeek.trim().uppercase())
+        if (index < 0) return null
+        return engineSplitFor(orderedDays.size).getOrNull(index)
+    }
+
+    /** The body parts a planned day type trains, in the engine's own order. */
+    fun enginePartsForDayType(type: String): List<String> = enginePartsFor(type)
+
+    /** How many exercise slots a planned day has for the saved goal and session length. */
+    fun engineRecommendedSlotCount(workoutGoal: String, duration: String): Int =
+        engineSlotsFor(engineGoalKey(canonicalGoal(workoutGoal)), duration).size
+
     private val ENGINE_PUSH_PARTS = listOf("Chest", "Front Deltoids", "Lateral Deltoids", "Triceps")
     private val ENGINE_PULL_PARTS = listOf("Lats", "Upper Traps", "Rear Deltoids", "Biceps")
 
@@ -1878,6 +1900,7 @@ object WorkoutTemplates {
             "Front Deltoids", "Biceps", "Triceps"
         )
         "arms" -> listOf("Biceps", "Triceps")
+        "arms_core" -> listOf("Biceps", "Triceps", "Abs", "Obliques")
         "core" -> listOf("Abs", "Obliques", "Spinal Erectors")
         else -> emptyList()
     }

@@ -125,13 +125,11 @@ class StepperOutputCardTest {
     )
 
     @Test
-    fun theLineIsActuallyInTheTree() {
-        // The tag is what a real integration test would look for, and it proves the branch draws
-        // something rather than silently composing nothing.
+    fun theOutputLineIsGone() {
+        // Owner, 2026-12-16: the recap under the steps was removed. Only the stepper header
+        // still prints the level.
         frame("tmp-shipped.png", "check", "check")
-        composeTestRule.onNodeWithTag("stepper_output_card").assertExists()
-        // Two now, not one: the stepper header prints "Level 27" and so does the line under the
-        // steps - which is exactly what the card is for, the same answer where the eye lands.
-        composeTestRule.onAllNodesWithText("Level 27").assertCountEquals(2)
+        composeTestRule.onNodeWithTag("stepper_output_card").assertDoesNotExist()
+        composeTestRule.onAllNodesWithText("Level 27").assertCountEquals(1)
     }
 }

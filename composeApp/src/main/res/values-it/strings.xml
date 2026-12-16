@@ -411,6 +411,7 @@
     <string name="start_this_workout_now">AVVIA QUESTO ALLENAMENTO ORA</string>
     <string name="add_exercise">Aggiungi Esercizio</string>
     <string name="exercise_recommendations">Idee consigliate</string>
+    <string name="exercise_recommendations_rest_day">La settimana segna questo giorno come giorno di riposo. Ricrea la settimana per ricevere consigli anche per questo giorno.</string>
     <string name="add_workout">Aggiungi un allenamento</string>
     <string name="edit_exercise">Modifica Esercizio</string>
     <string name="exercise_name">Nome Esercizio</string>

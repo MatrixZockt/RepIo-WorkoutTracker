@@ -1,1 +1,1 @@
-{"id": "dumbbell-hip-thrust", "character": "female", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.2, "torso_where": "torso flank R at z 1.12", "seconds": 32.9}
+{"id": "dumbbell-hip-thrust", "character": "female", "loop": "pingpong", "fps": 20, "frames": 60, "reach_mm": 0.0, "clip_mm": 0.0, "glitches": 0, "glitch_post": [], "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.3, "torso_where": "torso flank R at z 1.12", "self_mm": 7.5, "self_where": "hand.R vs thigh.R", "seconds": 275.1}

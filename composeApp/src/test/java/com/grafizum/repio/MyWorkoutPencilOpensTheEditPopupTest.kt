@@ -2,15 +2,13 @@ package com.grafizum.repio
 
 import android.content.Context
 import android.os.Looper
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.grafizum.repio.data.AppDatabase
@@ -32,20 +30,16 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * MY WORKOUT'S PENCIL OPENS THE EDIT TAB, ON THAT EXERCISE'S CARD.
+ * MY WORKOUT'S EDIT PENCIL OPENS THE EDIT EXERCISE POPUP.
  *
- * Owner, 2026-12-03: *"the edit button under my workout should open the edit tab with the workout
- * expanded."* The pencil on the live level card is that button, and it used to stack the exercise
- * editor popup on top of the running session instead. Now it hands the exercise's name to the
- * parent tab, which switches to the routine and asks it to open the matching card.
- *
- * Both halves are asserted here because either one alone is not the behaviour asked for: landing on
- * the routine with nothing open, or opening a card without leaving the live view, would both pass a
- * one-sided check.
+ * Owner, 2026-12-16: *"the edit button shouldnt open the edit in the my workout tab but instead
+ * the popup that the edit button INSIDE the my workout tab also does."* The pencil on the live
+ * level card opens the same Edit Exercise popup the expanded routine card's Edit button opens,
+ * and the live view stays underneath.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xhdpi", sdk = [34])
-class MyWorkoutPencilOpensTheRoutineCardTest {
+class MyWorkoutPencilOpensTheEditPopupTest {
 
     @get:Rule
     val rule = createComposeRule()
@@ -84,7 +78,16 @@ class MyWorkoutPencilOpensTheRoutineCardTest {
     }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        // Let the flows and frames settle before closing Room, or a late query
+        // raises "connection is closed" into the next test in the same JVM.
+        shadowOf(Looper.getMainLooper()).idle()
+        rule.waitForIdle()
+        Thread.sleep(150)
+        shadowOf(Looper.getMainLooper()).idle()
+        rule.waitForIdle()
+        db.close()
+    }
 
     /** Room's Flow and the animation frames need both clocks driven; the message names the wait. */
     private fun settle(what: String, condition: () -> Boolean) {
@@ -98,39 +101,25 @@ class MyWorkoutPencilOpensTheRoutineCardTest {
         throw AssertionError("timed out waiting for $what\n" + rule.onRoot().printToString())
     }
 
-    /**
-     * The live view is the only screen with the level card's pencil, so this tag is what says which
-     * of the two screens is up. Card bodies cannot answer that: both screens draw the shared card,
-     * and the live one opens itself.
-     */
     private fun onTheLiveView() = rule.onAllNodesWithTag("level_edit").fetchSemanticsNodes().isNotEmpty()
-
-    /**
-     * A CARD IS OPEN when its level stepper is composed: [LevelStepperCard] lives inside an expanded
-     * card's body (and inside the editor popup, which is ruled out separately below).
-     */
-    private fun aCardIsOpen() = rule.onAllNodesWithTag("level_stepper").fetchSemanticsNodes().isNotEmpty()
 
     private fun editorIsOpen() =
         rule.onAllNodesWithText("Edit Exercise").fetchSemanticsNodes().isNotEmpty()
 
     @Test
-    fun thePencilOpensTheRoutineWithThatCardExpanded() {
+    fun thePencilOpensTheEditPopupOverTheLiveView() {
         rule.setContent { WorkoutTrackerTheme { WorkoutTabScreen(viewModel = viewModel) } }
         settle("the live card's pencil") { onTheLiveView() }
 
         rule.onAllNodesWithTag("level_edit").onFirst().performClick()
 
-        // The popup the pencil used to open would leave this tag in place, so this wait is what
-        // fails if the pencil ever goes back to stacking a dialog over the session.
-        settle("the live view to give way to the routine") { !onTheLiveView() }
-        settle("a routine card to open itself") { aCardIsOpen() }
-
-        assertTrue(
-            "the pencil must open the exercise's card, not just the routine tab",
-            aCardIsOpen(),
+        settle("the Edit Exercise popup to open") { editorIsOpen() }
+        assertTrue("the pencil must open the Edit Exercise popup", editorIsOpen())
+        assertTrue("the live workout view stays underneath", onTheLiveView())
+        // The popup title is the editor's, not the routine editor's own screen.
+        assertFalse(
+            "the routine day list must not replace the live view",
+            rule.onAllNodesWithTag("workout_day_list").fetchSemanticsNodes().isNotEmpty(),
         )
-        // The popup the pencil used to open over the live session must not appear on the way.
-        assertFalse("the pencil navigates, it does not stack a popup", editorIsOpen())
     }
 }

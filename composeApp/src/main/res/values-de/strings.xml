@@ -402,6 +402,7 @@
     <string name="start_this_workout_now">DIESES WORKOUT JETZT STARTEN</string>
     <string name="add_exercise">Übung hinzufügen</string>
     <string name="exercise_recommendations">Empfohlene Ideen</string>
+    <string name="exercise_recommendations_rest_day">Die Woche markiert diesen Tag als Ruhetag. Erstelle die Woche neu, um auch für diesen Tag Empfehlungen zu erhalten.</string>
     <string name="add_workout">Training hinzufügen</string>
     <string name="edit_exercise">Übung bearbeiten</string>
     <string name="exercise_name">Übungsname</string>

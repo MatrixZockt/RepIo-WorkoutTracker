@@ -3964,7 +3964,9 @@ internal fun LevelStepperCard(
             .semantics { testTag = "level_stepper" }
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(9.dp),
+            // 6dp inside the stepper, not 9: the card has to fit one editor screen
+            // together with the Sets and Reps rows (owner, 2026-12-16).
+            verticalArrangement = Arrangement.spacedBy(6.dp),
             // THE WASH. Owner, 2026-11-20: *"I think the gradient wash is a good addition"* - the
             // card takes the rung's strength colour strongest where the level is declared and
             // fades to nothing by the steps, so the tile says "this is Advanced" without a single
@@ -3974,10 +3976,10 @@ internal fun LevelStepperCard(
                     Brush.verticalGradient(
                         0f to tier.color.copy(alpha = 0.15f),
                         0.55f to tier.color.copy(alpha = 0.06f),
-                        1f to tier.color.copy(alpha = 0.03f)
+                        1f to tier.color.copy(alpha = 0f)
                     )
                 )
-                .padding(horizontal = 10.dp, vertical = 10.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -4229,7 +4231,7 @@ internal fun LevelStepperCard(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 10.dp, horizontal = 4.dp)
+                                    .padding(vertical = 8.dp, horizontal = 4.dp)
                                     .semantics {
                                         hereDescription?.let { contentDescription = it }
                                     }
@@ -4241,6 +4243,9 @@ internal fun LevelStepperCard(
 
             // ONLY THE OPEN BOX'S STEPS - never the whole ladder
             if (openStages.any { it.reps.isNotEmpty() }) {
+                // 40dp rows instead of Material's 48dp minimum: the editor popup must
+                // fit one screen without scrolling (owner, 2026-12-16).
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
                 Column {
                     Text(
                         text = getString("level_stepper_steps_in_level"),
@@ -4367,27 +4372,9 @@ internal fun LevelStepperCard(
                         }
                     }
                 }
-            }
-            }
-
-            // THE OUTPUT LINE SITS UNDER THE STEPS, where the eye lands after picking one: what
-            // the level and step in hand actually ask for, in one line.
-            val selectedReps = entry
-                ?.let { ProgressionEngine.stageRepsForSets(it, level, currentStage, setCount) }
-                .orEmpty()
-            SelectedOutputCard(
-                level = level,
-                loadText = loadText,
-                // ONE NUMBER WHEN THE STEP ASKS FOR ONE. Owner's example was "level 8 with
-                // 11 kilograms and 12 reps" - a single count, not a per-set row - so an even
-                // step prints "8 Reps" and only a step whose sets differ prints "9 / 8 / 8 / 8".
-                repsText = when {
-                    selectedReps.isEmpty() -> ""
-                    selectedReps.distinct().size == 1 ->
-                        "${selectedReps.first()} ${getString(repUnitKey)}"
-                    else -> selectedReps.joinToString(" / ") + " " + getString(repUnitKey)
                 }
-            )
+            }
+            }
 
         }
     }
@@ -4423,75 +4410,6 @@ private fun StepperFactBlock(
         )
         Spacer(modifier = Modifier.height(3.dp))
         content()
-    }
-}
-
-/**
- * THE FINAL OUTPUT CARD - what the level and step the user is on actually asks him to do.
- *
- * Owner, 2026-11-21: *"under the selected level, exercise etc what if we can have another very
- * small card that shows the output, the final output so for example level 8 with 11 kilograms and
- * 12 reps that would be the final output but I don't want it to be too complicated I want it to
- * simply be a final output for the user to understand what he is currently selecting and how the
- * exercise looks"*.
- *
- * So it is ONE line of facts - the level, the load and the reps of the step in hand - and nothing
- * else: no chart, no comparison with the level above, no second row of numbers to reconcile.
- *
- * SIZED TO THE EDITOR. Owner, 2026-11-21, after the three-way study: *"I want you to use option 3
- * but make the sizing and spacing slightly better to match with the rest of the information on
- * that edit screen"*. The study printed the line at 11sp on a rule of its own; here the level
- * rides in `labelMedium` - the size of the "Sets" label immediately below - and the load and reps
- * are `bodySmall`, the size every other value on that screen is set in, with a 12dp gap under the
- * steps so it reads as the end of the stepper rather than another row of it. Nothing is smaller
- * than the text around it, which is what made the study look like a sticker.
- *
- * [loadText] is already the formatted prescription ("30 kg each", "1:30") and [repsText] is
- * already "8 / 8 / 8 Reps" or "12 Reps", so this only lays them out - it never re-derives a number
- * the stepper above has already printed. That is the whole point of the card: the same answer,
- * once more, where the eye lands after the list.
- */
-@Composable
-private fun SelectedOutputCard(
-    level: Int,
-    loadText: String,
-    repsText: String,
-    modifier: Modifier = Modifier
-) {
-    // THE FACTS AS ONE TEXT, NOT THREE. A single string can take the row's remaining width and
-    // ellipsise at its end; three separate texts could only overflow the parent - and German is
-    // the long case ("30 kg pro Seite \u00b7 8 / 8 / 8 / 8 Wdh.").
-    val facts = listOf(loadText, repsText)
-        .filter { it.isNotBlank() }
-        .joinToString(" \u00b7 ")
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp)
-            .semantics { testTag = "stepper_output_card" }
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = getString("adjust_levels_n", level),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1
-            )
-            Text(
-                text = "\u00b7",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.padding(horizontal = 6.dp)
-            )
-            Text(
-                text = facts,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-        }
     }
 }
 
@@ -5399,6 +5317,11 @@ fun ExerciseEditDialog(
     // workout runs on a timer is the same bug the card had, one screen over.
     var isTimeBased by remember { mutableStateOf(WorkoutTemplates.isExerciseTimeBased(exercise?.name.orEmpty())) }
     var isExpanded by remember { mutableStateOf(exercise != null) }
+    // The muscle-group block is a DROPDOWN, closed by default (owner, 2026-12-16).
+    // The method paragraph made the popup taller than one screen and pushed Sets
+    // below the fold; the muscle badge stays visible in the header row and the
+    // description opens on a tap.
+    var infoExpanded by remember(name) { mutableStateOf(false) }
     
     var targetRepsValue by remember { mutableStateOf(if (!isTimeBased) exercise?.targetReps ?: "" else "8-12") }
     var repsManuallyEdited by remember { mutableStateOf(exercise != null) }
@@ -5592,7 +5515,10 @@ fun ExerciseEditDialog(
         }
     ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                // 6dp, not 16: with the muscle info folded and the Reps row in place,
+                // the whole editor (level stepper, sets, reps, buttons) has to fit one
+                // screen without scrolling (owner, 2026-12-16).
+                verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(
@@ -5770,28 +5696,41 @@ fun ExerciseEditDialog(
                 // between the search and the rungs is the "bloat text" the owner asked
                 // to be rid of.
                 if (isExpanded && !pickerMode) {
+                    val (exerciseDesc, _) = getExerciseDetails(name, muscleGroup, targetIntensityStr)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.fillMaxWidth()
+                        Surface(
+                            onClick = { infoExpanded = !infoExpanded },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { testTag = "editor_muscle_info_toggle" }
                         ) {
-                            Text(
-                                text = getString("trained_muscles") + ":",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                // "Trainierte Muskeln:" is far longer than "Trained muscles:", so give
-                                // the label its own shrinking column instead of squeezing the badge.
-                                modifier = Modifier.weight(1f, fill = false),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            MuscleGroupBadge(muscleGroup = muscleGroup, exerciseName = name)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = getString("trained_muscles") + ":",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                MuscleGroupBadge(muscleGroup = muscleGroup, exerciseName = name)
+                                Spacer(modifier = Modifier.weight(1f))
+                                Icon(
+                                    imageVector = if (infoExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
-                    
-                        val (exerciseDesc, _) = getExerciseDetails(name, muscleGroup, targetIntensityStr)
-                        if (exerciseDesc.isNotBlank()) {
+                        if (infoExpanded && exerciseDesc.isNotBlank()) {
                             Surface(
                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
                                 shape = RoundedCornerShape(12.dp),
@@ -5940,20 +5879,20 @@ fun ExerciseEditDialog(
                             }
                             Spacer(modifier = Modifier.weight(1f))
                             SetsStepButton(
-                                symbol = "\u2212",
+                                forward = false,
                                 description = getString("sets_decrease"),
                                 enabled = currentSets > MIN_EXERCISE_SETS,
                                 onClick = { applySetCount(currentSets - 1) }
                             )
                             Text(
                                 text = currentSets.toString(),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.width(22.dp)
+                                modifier = Modifier.width(24.dp)
                             )
                             SetsStepButton(
-                                symbol = "+",
+                                forward = true,
                                 description = getString("sets_increase"),
                                 enabled = currentSets < MAX_EXERCISE_SETS,
                                 onClick = { applySetCount(currentSets + 1) }
@@ -5962,17 +5901,10 @@ fun ExerciseEditDialog(
                     }
                 }
 
-                // One line of context under the list, for the same reason the old
-                // level row had one: "LEVEL 5" alone does not say what level 5 does.
-                if (levelMode && levelData.caption != null) {
-                    Text(
-                        text = levelData.caption,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                // No separate caption here any more: the stepper's own output line
+                // ("Level 1 · 20 kg · 8 Reps") already says what the chosen level asks
+                // for, and the duplicate line pushed the Switch-to-Custom link below
+                // the fold of the one-screen editor popup (owner, 2026-12-16).
 
                 // When the level system prescribes this exercise, the values it
                 // owns are shown read-only: the prescription is authoritative, so
@@ -6235,14 +6167,16 @@ fun ExerciseEditDialog(
                 if (levelMode) {
                     Text(
                         text = getString("level_switch_to_custom_edit"),
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier
+                            .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(enabled = onRequestCustomMode != null) {
                                 onRequestCustomMode?.invoke()
                             }
-                            .padding(vertical = 4.dp)
+                            .padding(vertical = 2.dp)
                             .semantics { testTag = "level_switch_to_custom" }
                     )
                 }
@@ -8293,36 +8227,41 @@ private const val MIN_EXERCISE_SETS = 1
 private const val MAX_EXERCISE_SETS = 8
 
 /**
- * One round button of the editor's set stepper.
+ * One arrow tile of the editor's set stepper.
  *
- * A symbol rather than an icon, because the pair has to read as one arithmetic control and
- * Material's Add/Remove glyphs are drawn at the same weight as the chevrons the level card
- * already uses for something else.
+ * Drawn like the level stepper's arrows: a ringed rounded-square tile with a primary
+ * chevron, so the two steppers in the popup read as one design.
  */
 @Composable
 private fun SetsStepButton(
-    symbol: String,
+    forward: Boolean,
     description: String,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        color = if (enabled) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+    val tint = if (enabled) MaterialTheme.colorScheme.primary
+               else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+    val shape = RoundedCornerShape(7.dp)
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(30.dp)
+            .size(26.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = if (enabled) 0.9f else 0.55f))
+            .border(
+                width = 1.dp,
+                color = if (enabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f),
+                shape = shape
+            )
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .semantics { contentDescription = description }
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = symbol,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (enabled) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-            )
-        }
+        Icon(
+            imageVector = if (forward) Icons.Default.ChevronRight else Icons.Default.ChevronLeft,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(12.dp)
+        )
     }
 }

@@ -722,6 +722,7 @@ def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
           f"tip miss {miss(tip) * 1000:.1f} mm cost {best[0]:.1f}", flush=True)
     out = {f"thumb1.{side}": r1, f"thumb2.{side}": r2, f"thumb3.{side}": r3}
     apply_fingers(rig, out)
+    update()
     if os.environ.get("THUMB_DEBUG"):
         real = mw @ rig.pose.bones[f"thumb3.{side}"].tail
         print(f"  FK check: model tip {tuple(round(x, 3) for x in tip)} real {tuple(round(x, 3) for x in real)} "
@@ -731,8 +732,14 @@ def fit_thumb(rig, side, centre, axis, radius, mode="wrapped"):
 
 
 def apply_fingers(rig, grips):
+    """Set every finger bone's rotation without a depsgraph update per bone: one update per
+    pose is enough (the caller updates), and each update re-evaluates the whole skin on the CPU."""
+    axes = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}
     for name, rots in grips.items():
-        pose.set_local(rig.pose.bones[name], *rots)
+        q = Quaternion()
+        for axis, deg in rots:
+            q = q @ Quaternion(axes[axis], math.radians(deg))
+        rig.pose.bones[name].rotation_quaternion = q
 
 
 def joint(rig, name, end="head"):

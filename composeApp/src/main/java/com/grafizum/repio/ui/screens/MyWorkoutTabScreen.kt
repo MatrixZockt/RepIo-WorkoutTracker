@@ -53,10 +53,6 @@ fun WorkoutTabScreen(
     var showAddDialogOnLoad by remember { mutableStateOf(false) }
     // The "Levels" header button: compact guide popup.
     var showLevelsGuide by remember { mutableStateOf(false) }
-    // The exercise My Workout's pencil wants to see opened on the Edit tab. Held here - the
-    // parent of both halves - because the pencil is on one sub-tab and the card is on the
-    // other; the Edit screen hands it back once the card is open.
-    var expandInRoutine by remember { mutableStateOf<String?>(null) }
 
     // Sync internal tab state with external requests (e.g., from Home or Onboarding)
     LaunchedEffect(requestedTab) {
@@ -156,10 +152,6 @@ fun WorkoutTabScreen(
                 onBack = onBack,
                 onChangeRoutine = { selectedSubTab = 1 },
                 onAdjustLevels = { showLevelsGuide = true },
-                onEditInRoutine = { exerciseName ->
-                    expandInRoutine = exerciseName
-                    selectedSubTab = 1
-                },
                 isActive = isActive
             )
             else -> WorkoutScreen(
@@ -167,9 +159,7 @@ fun WorkoutTabScreen(
                 onBack = { selectedSubTab = 0 },
                 initialShowAddDialog = showAddDialogOnLoad,
                 onAddDialogDismissed = { showAddDialogOnLoad = false },
-                onCustomClick = { selectedSubTab = 0 },
-                expandExerciseName = expandInRoutine,
-                onExpandHandled = { expandInRoutine = null }
+                onCustomClick = { selectedSubTab = 0 }
             )
         }
     }

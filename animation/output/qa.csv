@@ -1,197 +1,197 @@
 id,character,archetype,loop,frames_rendered,render_s,clip_kb,webp_kb,seam_ok,cropped,reach_mm,clip_mm,joint_deg,joint_where,torso_mm,torso_where,self_mm,self_where,glitches,glitch_where,qa
-arnold-press,female,press_vertical,pingpong,21,27.1,35.6,227.6,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,PASS
-barbell-calf-raise,female,calf_raise,pingpong,21,24.7,30.0,341.6,True,False,0.1,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-barbell-front-raise,female,raise_lateral_front,pingpong,21,25.8,57.4,429.7,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,,,,,PASS
-barbell-glute-bridge,female,hip_thrust_bridge,pingpong,21,32.7,62.9,419.2,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,,,,,PASS
-barbell-lunge,female,lunge_split_squat,pingpong,21,27.0,56.7,375.8,True,False,0.1,0.0,22.7,hand.L Z -58 deg (limit -35..35),0.5,torso flank R at z 1.12,,,,,CHECK
-barbell-overhead-extension,female,triceps_extension,pingpong,21,27.0,39.9,235.8,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,PASS
-barbell-reverse-lunge,female,lunge_split_squat,pingpong,21,26.6,53.2,340.2,True,False,0.1,0.0,22.7,hand.L Z -58 deg (limit -35..35),0.4,torso flank R at z 1.12,,,,,CHECK
-barbell-row,female,row_bent_over,pingpong,21,27.2,51.9,349.3,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-behind-the-back-barbell-shrug,female,shrug,pingpong,21,28.1,32.3,403.4,True,False,0.4,0.0,0.8,forearm.L X 6 deg (limit -150..5),0.3,torso flank R at z 1.12,,,,,PASS
-behind-the-neck-press,female,press_vertical,pingpong,21,28.4,48.0,301.4,True,False,0.1,0.0,5.7,hand.L Z 41 deg (limit -35..35),0.9,torso flank R at z 1.12,,,,,CHECK
-bent-over-db-row,female,row_bent_over,pingpong,21,27.7,38.4,220.1,True,False,0.1,15.7,0.0,,0.2,torso flank R at z 1.12,,,,,CHECK
-bicycle-crunch,female,crunch_situp,pingpong,21,16.4,59.1,363.3,True,False,0.0,0.0,0.0,,0.6,torso flank R at z 1.12,,,,,PASS
-bodyweight-calf-raise,female,calf_raise,pingpong,21,14.3,21.6,198.0,True,True,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,CHECK
-bodyweight-lateral-raise,female,raise_lateral_front,pingpong,21,20.1,40.8,242.7,True,False,1.1,0.0,2.5,forearm.L X 7 deg (limit -150..5),0.7,torso flank R at z 1.12,,,,,CHECK
-bodyweight-overhead-press,female,press_vertical,pingpong,21,20.0,33.3,207.5,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,PASS
-bodyweight-reverse-lunge,female,lunge_split_squat,pingpong,21,14.4,49.5,328.0,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-bulgarian-split-squat,female,lunge_split_squat,pingpong,21,27.6,42.4,346.0,True,False,0.2,0.0,0.3,forearm.L X 5 deg (limit -150..5),0.1,torso flank R at z 1.12,,,,,PASS
-chin-ups,female,pull_up,pingpong,21,25.8,39.3,264.6,True,True,0.1,0.0,20.9,hand.R Y 111 deg (limit -90..90),0.8,torso flank R at z 1.12,,,,,CHECK
-close-grip-pull-ups,female,pull_up,pingpong,21,25.9,40.6,280.2,True,True,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-cross-body-crunch,female,crunch_situp,pingpong,21,13.4,59.6,370.5,True,False,0.0,0.0,0.0,,0.6,torso flank R at z 1.12,,,,,PASS
-crunches,female,crunch_situp,pingpong,21,13.7,58.6,396.4,True,False,0.0,0.0,0.0,,0.6,torso flank R at z 1.12,,,,,PASS
-db-lunge,female,lunge_split_squat,pingpong,21,27.1,53.4,353.2,True,False,4.3,0.0,12.9,forearm.R X 18 deg (limit -150..5),0.3,torso flank R at z 1.12,,,,,CHECK
-db-shrug,female,shrug,pingpong,21,27.4,22.2,221.3,True,False,2.2,0.0,5.6,forearm.L X 11 deg (limit -150..5),0.2,torso flank R at z 1.12,,,,,CHECK
-db-skull-crusher,female,triceps_extension,pingpong,21,25.8,34.1,187.3,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,PASS
-double-kettlebell-overhead-press,female,press_vertical,pingpong,21,25.5,36.8,179.5,True,False,218.9,64.4,86.7,hand.L Y 177 deg (limit -90..90),0.9,torso flank R at z 1.12,,,,,CHECK
-double-kettlebell-push-press,female,press_vertical,pingpong,21,26.2,42.0,241.9,True,False,218.7,64.4,88.3,hand.R Y -178 deg (limit -90..90),0.9,torso flank R at z 1.12,,,,,CHECK
-double-kettlebell-row,female,row_bent_over,pingpong,21,25.2,39.5,248.8,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-dumbbell-calf-raise,female,calf_raise,pingpong,21,26.8,23.9,285.4,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-dumbbell-front-raise,female,raise_lateral_front,pingpong,21,27.8,38.1,217.7,True,False,0.0,20.6,0.0,,0.5,torso flank R at z 1.12,,,,,CHECK
-dumbbell-hip-thrust,female,hip_thrust_bridge,pingpong,21,32.9,62.9,438.7,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-dumbbell-push-press,female,press_vertical,pingpong,21,33.0,44.2,289.9,True,False,0.1,0.0,0.3,hand.L Z 35 deg (limit -35..35),0.9,torso flank R at z 1.12,,,,,PASS
-dumbbell-shoulder-press,female,press_vertical,pingpong,21,34.9,35.3,227.8,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,PASS
-dumbbell-split-squat,female,lunge_split_squat,pingpong,21,35.5,44.5,360.5,True,False,1.6,0.0,3.8,forearm.L X 9 deg (limit -150..5),0.2,torso flank R at z 1.12,,,,,CHECK
-dumbbell-tricep-extension,female,triceps_extension,pingpong,21,30.8,47.1,212.2,True,True,0.1,9.4,90.0,hand.R Y 180 deg (limit -90..90),0.9,torso flank R at z 1.12,,,,,CHECK
-flutter-kicks,female,leg_raise,pingpong,21,13.8,78.0,468.2,True,False,0.0,0.0,0.0,,0.0,torso flank R at z 1.12,,,,,PASS
-glute-bridge,female,hip_thrust_bridge,pingpong,21,20.9,101.1,877.6,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,,,,,PASS
-hanging-knee-raise,female,leg_raise,pingpong,21,35.9,39.4,282.2,True,True,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-hanging-leg-raise,female,leg_raise,pingpong,21,35.0,44.4,286.8,True,True,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-hip-thrust,female,hip_thrust_bridge,pingpong,21,37.9,68.4,466.2,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,,,,,PASS
-jackknife-sit-up,female,crunch_situp,pingpong,21,13.4,96.9,579.2,True,False,0.0,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,PASS
-kettlebell-bulgarian-split-squat,female,lunge_split_squat,pingpong,21,27.0,42.5,343.1,True,False,0.2,0.0,0.5,forearm.R X 5 deg (limit -150..5),0.1,torso flank R at z 1.12,,,,,PASS
-kettlebell-goblet-lunge,female,lunge_split_squat,pingpong,21,28.4,52.6,360.1,True,False,0.0,0.0,9.1,hand.L Z 44 deg (limit -35..35),0.3,torso flank R at z 1.12,,,,,CHECK
-kettlebell-hip-thrust,female,hip_thrust_bridge,pingpong,21,32.2,63.7,445.6,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-kettlebell-overhead-tricep-extension,female,triceps_extension,pingpong,21,24.8,44.1,201.3,True,True,0.1,0.0,90.0,hand.R Y 180 deg (limit -90..90),0.9,torso flank R at z 1.12,,,,,CHECK
-kettlebell-reverse-lunge,female,lunge_split_squat,pingpong,21,25.6,48.0,317.1,True,False,1.7,0.0,4.1,forearm.L X 9 deg (limit -150..5),0.2,torso flank R at z 1.12,,,,,CHECK
-kettlebell-shrug,female,shrug,pingpong,21,25.3,24.1,266.8,True,False,2.3,8.4,5.8,forearm.L X 11 deg (limit -150..5),0.2,torso flank R at z 1.12,,,,,CHECK
-kettlebell-skull-crusher,female,triceps_extension,pingpong,21,25.1,33.3,177.3,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,PASS
-lateral-raise,female,raise_lateral_front,pingpong,21,27.9,42.2,257.4,True,False,1.1,0.0,2.5,forearm.L X 7 deg (limit -150..5),0.7,torso flank R at z 1.12,,,,,CHECK
-lunge,female,lunge_split_squat,pingpong,21,14.4,52.8,347.6,True,False,0.0,0.0,2.4,hand.L Y -92 deg (limit -90..90),0.3,torso flank R at z 1.12,,,,,CHECK
-lying-leg-raise,female,leg_raise,pingpong,21,12.3,56.5,314.5,True,False,0.0,0.0,0.0,,0.0,torso flank R at z 1.12,,,,,PASS
-lying-tricep-extension,female,triceps_extension,pingpong,21,25.2,32.4,187.2,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,PASS
-negative-pull-ups,female,pull_up,pingpong,21,28.3,42.4,292.7,True,True,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-neutral-grip-pull-ups,female,pull_up,pingpong,21,28.0,41.0,280.1,True,True,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-one-arm-dumbbell-push-press,female,press_vertical,pingpong,21,22.4,36.2,278.9,True,False,0.1,0.0,71.2,hand.R Y 161 deg (limit -90..90),0.4,torso flank L at z 1.13,,,,,CHECK
-one-arm-kettlebell-push-press,female,press_vertical,pingpong,21,21.3,36.4,261.5,True,False,218.7,11.3,88.3,hand.L Y 178 deg (limit -90..90),0.4,torso flank L at z 1.13,,,,,CHECK
-one-arm-kettlebell-row,female,row_bent_over,pingpong,21,21.8,26.7,160.6,True,False,61.8,0.0,12.9,forearm.R X 18 deg (limit -150..5),0.2,torso flank R at z 1.12,,,,,CHECK
-one-arm-kettlebell-shoulder-press,female,press_vertical,pingpong,21,21.6,29.2,199.1,True,False,218.9,11.2,86.7,hand.L Y 177 deg (limit -90..90),0.4,torso flank L at z 1.13,,,,,CHECK
-one-arm-kettlebell-tricep-kickback,female,triceps_extension,pingpong,21,21.6,26.8,200.1,True,False,10.2,22.1,25.4,hand.L Y -115 deg (limit -90..90),0.4,torso flank R at z 1.12,,,,,CHECK
-overhead-tricep-extension,female,triceps_extension,pingpong,21,25.8,36.2,141.1,True,True,0.1,9.4,90.0,hand.R Y 180 deg (limit -90..90),0.9,torso flank R at z 1.12,,,,,CHECK
-pause-pull-up,female,pull_up,pingpong,21,27.8,42.3,292.5,True,True,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-paused-ohp,female,press_vertical,pingpong,21,27.5,48.9,303.9,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,PASS
-pendlay-row,female,row_bent_over,pingpong,21,30.4,66.9,460.2,True,False,0.0,0.0,8.4,thigh.L X -133 deg (limit -125..25),0.4,torso flank R at z 1.12,,,,,CHECK
-pull-up,female,pull_up,pingpong,21,28.6,42.4,292.6,True,True,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,CHECK
-push-press,female,press_vertical,pingpong,21,27.6,56.0,358.1,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,,,,,PASS
-reverse-crunches,female,crunch_situp,pingpong,21,13.4,67.3,432.0,True,False,0.0,0.0,90.0,shin.L X -95 deg (limit -5..155),0.5,torso flank R at z 1.12,,,,,CHECK
-reverse-grip-bent-over-row,female,row_bent_over,pingpong,21,26.3,51.5,356.9,True,False,0.0,0.0,30.0,hand.L Y -120 deg (limit -90..90),0.2,torso flank R at z 1.12,,,,,CHECK
-reverse-lunge,female,lunge_split_squat,pingpong,21,30.8,50.3,329.6,True,False,1.6,0.0,3.9,forearm.L X 9 deg (limit -150..5),0.2,torso flank R at z 1.12,,,,,CHECK
-scissor-kicks,female,leg_raise,pingpong,21,12.2,81.0,601.4,True,False,0.0,0.0,0.0,,0.0,torso flank R at z 1.12,,,,,PASS
-shrug,female,shrug,pingpong,21,26.5,36.7,451.0,True,False,0.0,0.0,0.0,,0.1,torso flank R at z 1.12,,,,,PASS
-single-arm-dumbbell-overhead-tricep-extension,female,triceps_extension,pingpong,21,22.3,18.5,125.3,True,False,0.1,0.0,0.5,hand.R Z -35 deg (limit -35..35),0.4,torso flank L at z 1.13,,,,,PASS
-single-leg-calf-raise,female,calf_raise,pingpong,21,14.9,24.0,239.8,True,True,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,CHECK
-single-leg-glute-bridge,female,hip_thrust_bridge,pingpong,21,18.2,113.2,918.8,True,False,0.0,0.0,29.7,foot.R X 80 deg (limit -50..50),0.3,torso flank R at z 1.12,,,,,CHECK
-sit-ups,female,crunch_situp,pingpong,21,14.1,71.2,500.9,True,False,0.0,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,PASS
-skull-crusher,female,triceps_extension,pingpong,21,25.9,41.3,286.9,True,True,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,CHECK
-split-squat,female,lunge_split_squat,pingpong,21,14.6,46.7,363.7,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,,,,,PASS
-toes-to-bar,female,leg_raise,pingpong,21,27.7,40.3,277.1,True,True,0.0,0.0,23.0,thigh.L X -148 deg (limit -125..25),0.9,torso flank R at z 1.12,,,,,CHECK
-tricep-kickback,female,triceps_extension,pingpong,21,27.2,37.9,207.3,True,False,10.2,40.3,25.4,hand.L Y -115 deg (limit -90..90),0.4,torso flank R at z 1.12,,,,,CHECK
-v-ups,female,crunch_situp,pingpong,21,13.3,97.1,579.0,True,False,0.0,0.0,0.0,,0.7,torso flank R at z 1.12,,,,,PASS
-walking-lunge,female,lunge_split_squat,pingpong,21,15.0,52.9,348.0,True,False,0.0,0.0,2.4,hand.L Y -92 deg (limit -90..90),0.3,torso flank R at z 1.12,,,,,CHECK
-wide-grip-pull-ups,female,pull_up,pingpong,21,26.6,41.2,300.0,True,True,0.0,0.0,0.0,,0.8,torso flank R at z 1.12,,,,,CHECK
-bicep-curl,male,curl,full,60,75.8,53.6,550.8,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.15,,,0,,PASS
-barbell-overhead-extension,male,triceps_extension,pingpong,60,85.1,54.1,508.1,True,False,0.1,0.0,1.8,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
-dumbbell-tricep-extension,male,triceps_extension,pingpong,60,88.8,49.6,441.6,True,False,0.1,0.0,47.4,hand.L X 122 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-kettlebell-overhead-tricep-extension,male,triceps_extension,pingpong,60,88.5,45.1,431.2,True,False,0.1,0.0,47.8,hand.L X 123 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-negative-pull-ups,male,pull_up,pingpong,60,92.7,50.3,416.4,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
-overhead-tricep-extension,male,triceps_extension,pingpong,60,88.8,50.1,441.7,True,False,0.1,0.0,47.4,hand.L X 122 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-skull-crusher,male,triceps_extension,pingpong,60,89.8,61.2,740.3,True,False,0.1,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
-db-skull-crusher,male,triceps_extension,pingpong,60,84.0,50.7,606.4,True,False,0.1,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
-kettlebell-skull-crusher,male,triceps_extension,pingpong,60,87.9,48.2,600.4,True,False,0.1,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
-lying-tricep-extension,male,triceps_extension,pingpong,60,89.6,50.9,607.5,True,False,0.1,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
-one-arm-kettlebell-tricep-kickback,male,triceps_extension,pingpong,60,87.3,34.7,498.8,True,False,5.9,0.0,11.0,hand.R Y 111 deg (limit -100..100),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
-single-arm-dumbbell-overhead-tricep-extension,male,triceps_extension,pingpong,60,79.2,31.5,369.9,True,False,0.1,0.0,70.0,hand.R X 145 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-tricep-kickback,male,triceps_extension,pingpong,60,106.7,51.9,512.2,True,False,7.7,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
-barbell-front-raise,male,raise_lateral_front,pingpong,60,96.4,81.3,785.9,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,PASS
-bodyweight-lateral-raise,male,raise_lateral_front,pingpong,60,89.4,67.3,622.7,True,False,3.1,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.5,torso flank L at z 1.15,0.0,,0,,CHECK
-db-shrug,male,shrug,pingpong,60,106.7,35.0,532.2,True,False,5.9,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.6,torso flank L at z 1.15,0.0,,0,,CHECK
-dumbbell-front-raise,male,raise_lateral_front,pingpong,60,104.8,57.0,565.6,True,False,0.0,46.7,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
-kettlebell-shrug,male,shrug,pingpong,60,104.1,37.6,559.2,True,False,6.0,0.0,9.2,forearm.L X 14 deg (limit -150..5),0.6,torso flank L at z 1.15,0.0,,0,,CHECK
-lateral-raise,male,raise_lateral_front,pingpong,60,143.6,64.7,609.2,True,False,3.1,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.5,torso flank L at z 1.15,0.0,,0,,CHECK
-barbell-calf-raise,male,calf_raise,pingpong,60,148.1,39.7,477.5,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
-behind-the-back-barbell-shrug,male,shrug,pingpong,60,121.1,48.7,741.3,True,False,3.6,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.6,torso flank L at z 1.15,0.0,,0,,CHECK
-bodyweight-calf-raise,male,calf_raise,pingpong,60,60.2,28.7,288.8,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-dumbbell-calf-raise,male,calf_raise,pingpong,60,104.0,34.0,395.0,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-shrug,male,shrug,pingpong,60,103.9,51.3,775.5,True,False,0.0,0.0,0.0,,0.5,torso flank L at z 1.15,0.0,,0,,PASS
-single-leg-calf-raise,male,calf_raise,pingpong,60,60.9,30.7,332.1,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-barbell-glute-bridge,male,hip_thrust_bridge,pingpong,60,111.1,81.8,587.5,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
-dumbbell-hip-thrust,male,hip_thrust_bridge,pingpong,60,122.7,90.8,708.6,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
-glute-bridge,male,hip_thrust_bridge,pingpong,60,119.8,143.7,1274.3,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
-hip-thrust,male,hip_thrust_bridge,pingpong,60,158.4,94.9,693.0,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
-kettlebell-hip-thrust,male,hip_thrust_bridge,pingpong,60,126.6,88.4,703.5,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
-single-leg-glute-bridge,male,hip_thrust_bridge,pingpong,60,120.8,156.5,1397.1,True,False,0.0,0.0,25.6,foot.R Y -66 deg (limit -40..40),0.2,torso flank L at z 1.15,0.0,,0,,CHECK
-bicycle-crunch,male,crunch_situp,full,60,65.8,190.1,1235.7,True,False,0.0,0.0,0.0,,3.1,torso abs R at z 1.14,0.0,,1,loop seam: a point is 3.1 cm off between end and start,GLITCH
-cross-body-crunch,male,crunch_situp,pingpong,60,65.1,90.2,960.0,True,False,0.0,0.0,0.0,,2.5,torso abs R at z 1.14,11.0,neck vs hand.L,0,,PASS
-crunches,male,crunch_situp,pingpong,60,67.3,90.6,972.1,True,False,0.0,0.0,0.0,,2.4,torso abs L at z 1.14,11.0,neck vs hand.L,0,,PASS
-reverse-crunches,male,crunch_situp,pingpong,60,67.3,97.3,690.9,True,False,0.0,0.0,90.0,shin.L X -95 deg (limit -5..155),1.4,torso abs L at z 1.02,0.0,,0,,CHECK
-sit-ups,male,crunch_situp,pingpong,60,69.1,98.4,687.6,True,False,0.0,0.0,0.0,,1.0,torso abs L at z 1.14,11.0,neck vs hand.L,0,,PASS
-v-ups,male,crunch_situp,pingpong,60,77.8,137.8,785.8,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,PASS
-flutter-kicks,male,leg_raise,pingpong,60,80.9,113.6,973.2,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-hanging-knee-raise,male,leg_raise,pingpong,60,138.2,48.5,422.8,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
-hanging-leg-raise,male,leg_raise,pingpong,60,101.0,54.9,423.0,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
-jackknife-sit-up,male,crunch_situp,pingpong,60,60.4,137.7,786.0,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,PASS
-lying-leg-raise,male,leg_raise,pingpong,60,61.0,87.5,694.6,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-scissor-kicks,male,leg_raise,pingpong,60,61.9,128.3,1162.2,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-toes-to-bar,male,leg_raise,pingpong,60,97.4,55.6,419.2,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,11.4,chest vs thigh.L,0,,PASS
-bench-press,female,press_horizontal,pingpong,60,89.7,72.8,786.6,True,False,0.1,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
-bicep-curl,female,curl,full,60,1567.8,57.0,600.5,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,8.2,spine vs forearm.L,0,,PASS
-lat-pulldown,female,pulldown,pingpong,60,84.2,53.9,530.2,True,False,0.0,0.0,15.8,hand.L Z -66 deg (limit -50..50),0.8,torso flank R at z 1.12,0.0,,0,,CHECK
-push-up,female,push_up,pingpong,60,71.0,111.0,890.0,True,False,0.1,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
-romanian-deadlift,female,hinge,pingpong,60,143.7,88.4,591.2,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,PASS
-squat,female,squat,pingpong,60,115.0,102.8,815.2,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
-deadlift,female,hinge,pingpong,60,167.7,87.5,561.0,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,15.0,chest vs thigh.R,0,,CHECK
-dumbbell-deadlift,female,hinge,pingpong,60,154.8,72.6,437.0,True,False,5.3,0.0,27.9,thigh.L X -163 deg (limit -135..25),0.2,torso flank R at z 1.12,70.8,chest vs thigh.R,0,,CHECK
-dumbbell-romanian-deadlift,female,hinge,pingpong,60,140.4,71.8,493.8,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,PASS
-ez-bar-romanian-deadlift,female,hinge,pingpong,60,134.4,75.6,491.7,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,PASS
-good-morning,female,hinge,pingpong,60,102.8,74.0,534.7,True,False,0.1,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
-kettlebell-deadlift,female,hinge,pingpong,0,60.4,0,0,False,False,0,0,0,,0,,,,5,hand.L.tail moved 5.1 cm in one frame,GLITCH
-bodyweight-good-morning,female,hinge,pingpong,0,6.7,0,0,False,False,0,0,0,,0,,,,2,forearm.L.head moved 47.9 cm in one frame,GLITCH
-kettlebell-sumo-deadlift,female,hinge,pingpong,0,58.2,0,0,False,False,0,0,0,,0,,,,3,hand.L.tail moved 5.5 cm in one frame,GLITCH
-ohp,female,press_vertical,pingpong,60,88.1,64.9,622.5,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
-pause-deadlift,female,hinge,pingpong,60,164.2,86.6,561.4,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,15.0,chest vs thigh.R,0,,CHECK
-stiff-leg-deadlift,female,hinge,pingpong,60,133.9,86.0,591.3,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,PASS
-sumo-deadlift,female,hinge,pingpong,60,161.4,89.2,580.1,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,0.5,chest vs thigh.R,0,,PASS
 bench-press,male,press_horizontal,pingpong,60,110.3,72.7,807.9,True,False,0.0,0.0,0.0,,0.4,torso flank L at z 1.15,0.0,,0,,PASS
-lat-pulldown,male,pulldown,pingpong,60,101.3,58.6,560.3,True,False,74.8,0.0,27.4,hand.L Z 77 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
 push-up,male,push_up,pingpong,60,98.1,113.1,831.1,True,False,0.1,0.0,0.0,,0.5,torso flank L at z 1.15,0.0,,0,,PASS
 romanian-deadlift,male,hinge,pingpong,60,269.7,89.4,586.5,True,False,0.0,0.0,0.0,,0.4,torso flank L at z 1.15,0.0,,0,,PASS
 squat,male,squat,pingpong,60,149.6,106.3,794.3,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
-bodyweight-good-morning,male,hinge,pingpong,0,15.9,0,0,False,False,0,0,0,,0,,,,5,forearm.R.head moved 48.8 cm in one frame,GLITCH
 dumbbell-romanian-deadlift,male,hinge,pingpong,60,158.2,73.6,476.8,True,False,0.0,0.0,0.0,,0.4,torso flank L at z 1.15,0.0,,0,,PASS
 ez-bar-romanian-deadlift,male,hinge,pingpong,60,158.0,75.8,487.4,True,False,0.0,0.0,0.0,,0.4,torso flank L at z 1.15,0.0,,0,,PASS
-good-morning,male,hinge,pingpong,60,128.4,76.0,522.1,True,False,0.1,30.2,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,CHECK
-kettlebell-sumo-deadlift,male,hinge,pingpong,60,170.1,70.5,415.9,True,False,0.0,0.0,6.6,thigh.R Y 62 deg (limit -55..55),0.6,torso flank L at z 1.15,5.1,spine vs forearm.L,0,,CHECK
-ohp,male,press_vertical,pingpong,60,130.7,68.2,602.4,True,False,0.1,89.4,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-paused-ohp,male,press_vertical,pingpong,60,108.9,69.5,602.4,True,False,0.1,89.4,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
 stiff-leg-deadlift,male,hinge,pingpong,60,150.6,88.5,586.8,True,False,0.0,0.0,0.0,,0.4,torso flank L at z 1.15,0.0,,0,,PASS
-sumo-deadlift,male,hinge,pingpong,0,36.2,0,0,False,False,0,0,0,,0,,,,31,hand.R.tail moved 49.0 cm in one frame,GLITCH
-behind-the-neck-press,male,press_vertical,pingpong,60,100.2,67.6,596.3,True,False,0.1,18.3,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-double-kettlebell-overhead-press,male,press_vertical,pingpong,60,103.6,55.2,455.7,True,False,0.1,30.6,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-double-kettlebell-push-press,male,press_vertical,pingpong,60,103.5,62.8,466.4,True,False,0.1,31.6,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
 dumbbell-push-press,male,press_vertical,pingpong,60,107.5,63.5,529.1,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
 dumbbell-shoulder-press,male,press_vertical,pingpong,60,108.5,54.7,520.1,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
-push-press,male,press_vertical,pingpong,60,108.9,78.0,610.4,True,False,0.1,89.4,1.4,hand.L Y 101 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
 arnold-press,male,press_vertical,pingpong,60,114.0,54.5,520.0,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
 barbell-row,male,row_bent_over,pingpong,60,129.9,73.6,603.0,True,False,0.1,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
 bodyweight-overhead-press,male,press_vertical,pingpong,60,95.0,53.0,495.3,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
-one-arm-dumbbell-push-press,male,press_vertical,pingpong,60,100.4,50.9,499.7,True,False,0.1,0.0,56.4,hand.R Y 156 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-one-arm-kettlebell-push-press,male,press_vertical,pingpong,60,99.3,54.3,482.2,True,False,0.1,30.5,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-one-arm-kettlebell-shoulder-press,male,press_vertical,pingpong,60,102.3,43.2,471.2,True,False,0.1,30.3,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
 bent-over-db-row,male,row_bent_over,pingpong,60,137.7,58.0,541.9,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
 double-kettlebell-row,male,row_bent_over,pingpong,60,138.8,60.8,536.5,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
-one-arm-kettlebell-row,male,row_bent_over,pingpong,60,117.4,42.9,536.5,True,False,0.0,0.0,59.7,hand.R X 135 deg (limit -80..75),0.3,torso flank L at z 1.15,0.0,,0,,CHECK
-pendlay-row,male,row_bent_over,pingpong,60,139.6,95.0,695.8,True,False,0.1,28.8,0.0,,0.5,torso flank L at z 1.15,0.0,,0,,CHECK
-reverse-grip-bent-over-row,male,row_bent_over,pingpong,60,140.0,73.4,614.7,True,False,0.0,0.0,16.4,hand.R Y 116 deg (limit -100..100),0.3,torso flank L at z 1.15,0.0,,0,,CHECK
 split-squat,male,lunge_split_squat,pingpong,60,84.0,63.4,525.8,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-barbell-lunge,male,lunge_split_squat,pingpong,80,174.6,101.7,740.0,True,False,0.0,63.4,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
-barbell-reverse-lunge,male,lunge_split_squat,pingpong,80,175.0,94.8,677.4,True,False,0.0,63.4,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
 bodyweight-reverse-lunge,male,lunge_split_squat,pingpong,80,112.8,85.2,648.7,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-bulgarian-split-squat,male,lunge_split_squat,pingpong,60,135.9,58.6,468.1,True,False,0.0,0.0,11.1,foot.R Y 51 deg (limit -40..40),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
 db-lunge,male,lunge_split_squat,pingpong,80,171.5,94.1,682.1,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
 dumbbell-split-squat,male,lunge_split_squat,pingpong,60,130.9,65.3,532.3,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-kettlebell-bulgarian-split-squat,male,lunge_split_squat,pingpong,60,126.6,56.3,462.9,True,False,0.0,0.0,11.1,foot.R Y 51 deg (limit -40..40),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
 kettlebell-goblet-lunge,male,lunge_split_squat,pingpong,80,162.3,92.7,695.7,True,False,0.0,0.0,0.0,,0.4,torso flank L at z 1.15,0.0,,0,,PASS
 kettlebell-reverse-lunge,male,lunge_split_squat,pingpong,80,165.7,84.9,632.6,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
 lunge,male,lunge_split_squat,pingpong,80,103.4,92.8,676.9,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
 reverse-lunge,male,lunge_split_squat,pingpong,80,169.0,89.5,656.0,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
 walking-lunge,male,lunge_split_squat,pingpong,80,106.2,91.2,676.8,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
-chin-ups,male,pull_up,pingpong,60,109.4,50.1,378.7,True,False,0.0,74.8,23.4,hand.R Y 123 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
 close-grip-pull-ups,male,pull_up,pingpong,60,112.0,52.3,393.7,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
 neutral-grip-pull-ups,male,pull_up,pingpong,60,110.7,52.8,393.9,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
-pause-pull-up,male,pull_up,pingpong,60,110.7,51.2,422.3,True,False,0.1,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-pull-up,male,pull_up,pingpong,60,109.0,51.4,422.4,True,False,0.1,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-wide-grip-pull-ups,male,pull_up,pingpong,60,109.6,52.2,426.1,True,False,0.0,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
-deadlift,male,hinge,pingpong,60,361.3,92.7,540.6,True,False,0.0,0.0,0.0,,0.5,torso flank L at z 1.15,22.9,hand.R vs thigh.R,0,,CHECK
-dumbbell-deadlift,male,hinge,pingpong,60,344.1,82.4,427.7,True,False,3.9,0.0,19.1,thigh.L X -154 deg (limit -135..25),0.2,torso flank L at z 1.15,34.1,chest vs thigh.R,0,,CHECK
-kettlebell-deadlift,male,hinge,pingpong,60,312.5,75.4,454.3,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,4.9,spine vs forearm.L,0,,PASS
-pause-deadlift,male,hinge,pingpong,60,330.1,90.4,540.8,True,False,0.0,0.0,0.0,,0.5,torso flank L at z 1.15,22.9,hand.R vs thigh.R,0,,CHECK
+kettlebell-deadlift,male,hinge,pingpong,60,405.9,78.2,449.9,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,6.7,spine vs forearm.L,0,,PASS
+bench-press,female,press_horizontal,pingpong,60,283.2,72.3,818.1,True,False,0.1,11.3,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,CHECK
+lat-pulldown,female,pulldown,pingpong,60,258.7,57.1,548.3,True,False,0.0,0.0,15.8,hand.L Z -66 deg (limit -50..50),0.8,torso flank R at z 1.12,0.0,,0,,CHECK
+push-up,female,push_up,pingpong,60,226.5,120.0,894.2,True,False,0.1,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+squat,female,squat,pingpong,60,274.3,113.2,845.2,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
+chin-ups,female,pull_up,pingpong,60,282.7,50.2,361.7,True,False,0.1,83.4,11.2,hand.L Y -111 deg (limit -100..100),0.8,torso flank R at z 1.12,0.0,,0,,CHECK
+close-grip-pull-ups,female,pull_up,pingpong,60,290.8,51.4,399.9,True,False,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+pull-up,female,pull_up,pingpong,60,291.2,53.0,412.1,True,False,0.1,120.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+wide-grip-pull-ups,female,pull_up,pingpong,60,221.3,50.2,418.7,True,False,0.0,119.9,0.0,,0.8,torso flank R at z 1.12,0.0,,0,,CHECK
+negative-pull-ups,female,pull_up,pingpong,60,205.8,52.9,412.2,True,False,0.1,120.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+neutral-grip-pull-ups,female,pull_up,pingpong,60,192.0,51.8,399.7,True,False,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+overhead-tricep-extension,female,triceps_extension,pingpong,60,210.5,54.1,479.7,True,False,0.1,0.0,43.3,hand.L X 118 deg (limit -80..75),0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+pause-pull-up,female,pull_up,pingpong,60,198.2,52.3,411.9,True,False,0.1,120.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+barbell-overhead-extension,female,triceps_extension,pingpong,60,166.4,58.2,554.6,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+dumbbell-tricep-extension,female,triceps_extension,pingpong,60,143.3,54.3,480.1,True,False,0.1,0.0,43.3,hand.L X 118 deg (limit -80..75),0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+kettlebell-overhead-tricep-extension,female,triceps_extension,pingpong,60,198.6,50.4,472.5,True,False,0.1,0.0,43.4,hand.L X 118 deg (limit -80..75),0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+skull-crusher,female,triceps_extension,pingpong,60,136.2,62.8,745.0,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,0.0,,0,,PASS
+db-skull-crusher,female,triceps_extension,pingpong,60,116.6,50.2,609.1,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,0.0,,0,,PASS
+kettlebell-skull-crusher,female,triceps_extension,pingpong,60,123.0,46.3,583.4,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,0.0,,0,,PASS
+lying-tricep-extension,female,triceps_extension,pingpong,60,127.1,50.2,609.1,True,False,0.1,0.0,0.0,,0.7,torso flank R at z 1.12,0.0,,0,,PASS
+tricep-kickback,female,triceps_extension,pingpong,60,150.5,58.4,535.3,True,False,9.6,0.0,12.9,forearm.L X 18 deg (limit -150..5),0.2,torso flank R at z 1.12,0.0,,0,,CHECK
+dumbbell-front-raise,female,raise_lateral_front,pingpong,60,155.7,62.4,617.2,True,False,0.0,22.7,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,CHECK
+lateral-raise,female,raise_lateral_front,pingpong,60,134.2,70.0,682.1,True,False,3.4,0.0,12.9,forearm.L X 18 deg (limit -150..5),0.6,torso flank R at z 1.12,0.0,,0,,CHECK
+one-arm-kettlebell-tricep-kickback,female,triceps_extension,pingpong,60,153.1,40.6,518.4,True,False,8.4,0.0,29.2,hand.R Y 129 deg (limit -100..100),0.4,torso flank R at z 1.12,0.0,,0,,CHECK
+single-arm-dumbbell-overhead-tricep-extension,female,triceps_extension,pingpong,60,156.6,31.1,420.1,True,False,0.1,0.0,77.8,hand.R X 153 deg (limit -80..75),0.4,torso flank L at z 1.13,0.0,,0,,CHECK
+bicep-curl,male,curl,full,60,3558.3,53.8,549.2,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
+deadlift,male,hinge,pingpong,60,255.1,92.1,540.7,True,False,0.0,0.0,0.0,,0.5,torso flank L at z 1.15,22.9,hand.R vs thigh.R,0,,CHECK
+dumbbell-deadlift,male,hinge,pingpong,60,266.7,82.1,426.9,True,False,3.9,0.0,19.1,thigh.L X -154 deg (limit -135..25),0.2,torso flank L at z 1.15,34.1,chest vs thigh.R,0,,CHECK
+lat-pulldown,male,pulldown,pingpong,60,142.0,58.8,557.0,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
+barbell-front-raise,female,raise_lateral_front,pingpong,60,169.0,87.8,846.6,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
+bodyweight-lateral-raise,female,raise_lateral_front,pingpong,60,121.6,70.1,690.1,True,False,3.4,0.0,12.9,forearm.L X 18 deg (limit -150..5),0.6,torso flank R at z 1.12,0.0,,0,,CHECK
+db-shrug,female,shrug,pingpong,60,138.1,37.6,581.8,True,False,3.7,0.0,12.9,forearm.R X 18 deg (limit -150..5),0.2,torso flank R at z 1.12,0.0,,0,,CHECK
+kettlebell-shrug,female,shrug,pingpong,60,176.8,40.0,596.6,True,False,3.8,0.0,12.9,forearm.R X 18 deg (limit -150..5),0.2,torso flank R at z 1.12,0.0,,0,,CHECK
+bodyweight-good-morning,male,hinge,pingpong,0,6.3,0,0,False,False,0,0,0,,0,,,,5,forearm.R.head moved 48.8 cm in one frame,GLITCH
+good-morning,male,hinge,pingpong,60,175.9,76.4,522.0,True,False,0.1,30.2,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,CHECK
+pause-deadlift,male,hinge,pingpong,60,267.2,91.5,541.0,True,False,0.0,0.0,0.0,,0.5,torso flank L at z 1.15,22.9,hand.R vs thigh.R,0,,CHECK
+sumo-deadlift,male,hinge,pingpong,0,49.7,0,0,False,False,0,0,0,,0,,,,34,hand.R.tail moved 50.5 cm in one frame,GLITCH
+bicep-curl,female,curl,full,60,3225.8,57.5,600.2,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,8.2,spine vs forearm.L,0,,PASS
+deadlift,female,hinge,pingpong,60,357.7,90.4,557.9,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,11.2,chest vs thigh.R,0,,PASS
+dumbbell-romanian-deadlift,female,hinge,pingpong,60,298.9,72.8,498.6,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+romanian-deadlift,female,hinge,pingpong,60,288.1,89.3,609.7,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+barbell-calf-raise,female,calf_raise,pingpong,60,192.8,43.2,508.9,True,False,0.1,11.9,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,CHECK
+behind-the-back-barbell-shrug,female,shrug,pingpong,60,193.5,51.3,808.6,True,False,2.4,0.0,6.6,forearm.R X 12 deg (limit -150..5),0.3,torso flank R at z 1.12,0.0,,0,,CHECK
+dumbbell-calf-raise,female,calf_raise,pingpong,60,211.7,36.0,433.0,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+shrug,female,shrug,pingpong,60,271.9,57.3,853.3,True,False,0.0,0.0,0.0,,0.1,torso flank R at z 1.12,0.0,,0,,PASS
+kettlebell-sumo-deadlift,male,hinge,pingpong,60,243.6,71.3,423.4,True,False,0.0,0.0,6.6,thigh.R Y 62 deg (limit -55..55),0.6,torso flank L at z 1.15,9.0,spine vs forearm.L,0,,CHECK
+ohp,male,press_vertical,pingpong,60,187.2,68.1,602.5,True,False,0.1,89.4,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+paused-ohp,male,press_vertical,pingpong,60,153.7,69.7,602.6,True,False,0.1,89.4,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+push-press,male,press_vertical,pingpong,60,175.8,77.5,610.2,True,False,0.1,89.4,1.4,hand.L Y 101 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+bodyweight-calf-raise,female,calf_raise,pingpong,60,141.9,29.0,309.7,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+glute-bridge,female,hip_thrust_bridge,pingpong,60,209.2,149.5,1275.5,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+hip-thrust,female,hip_thrust_bridge,pingpong,60,239.6,99.8,700.2,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,PASS
+single-leg-calf-raise,female,calf_raise,pingpong,60,139.2,31.9,355.1,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+dumbbell-deadlift,female,hinge,pingpong,60,272.6,81.4,438.6,True,False,5.3,0.0,27.9,thigh.L X -163 deg (limit -135..25),0.2,torso flank R at z 1.12,70.8,chest vs thigh.R,0,,CHECK
+ez-bar-romanian-deadlift,female,hinge,pingpong,60,255.9,74.5,506.7,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+good-morning,female,hinge,pingpong,60,161.5,77.6,551.2,True,False,0.1,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
+kettlebell-deadlift,female,hinge,pingpong,60,260.5,81.3,516.6,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,12.2,spine vs forearm.L,0,,CHECK
+behind-the-neck-press,male,press_vertical,pingpong,60,175.0,67.4,595.9,True,False,0.1,18.3,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+double-kettlebell-overhead-press,male,press_vertical,pingpong,60,174.5,55.2,455.6,True,False,0.1,30.6,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+double-kettlebell-push-press,male,press_vertical,pingpong,60,167.6,63.3,466.3,True,False,0.1,31.6,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+one-arm-kettlebell-shoulder-press,male,press_vertical,pingpong,60,154.5,43.3,471.5,True,False,0.1,30.3,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+bodyweight-good-morning,female,hinge,pingpong,0,5.5,0,0,False,False,0,0,0,,0,,,,2,forearm.R.head moved 47.7 cm in one frame,GLITCH
+pause-deadlift,female,hinge,pingpong,60,344.0,93.1,557.9,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,10.9,chest vs thigh.R,0,,PASS
+stiff-leg-deadlift,female,hinge,pingpong,60,268.6,89.9,610.4,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+sumo-deadlift,female,hinge,pingpong,0,71.2,0,0,False,False,0,0,0,,0,,,,38,hand.L.tail moved 41.6 cm in one frame,GLITCH
+one-arm-dumbbell-push-press,male,press_vertical,pingpong,60,228.0,50.8,499.5,True,False,0.1,0.0,56.4,hand.R Y 156 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+one-arm-kettlebell-push-press,male,press_vertical,pingpong,60,197.4,54.0,482.3,True,False,0.1,30.5,92.3,hand.L Z -142 deg (limit -50..50),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+pendlay-row,male,row_bent_over,pingpong,60,179.9,95.1,695.2,True,False,0.1,28.8,0.0,,0.5,torso flank L at z 1.15,0.0,,0,,CHECK
+reverse-grip-bent-over-row,male,row_bent_over,pingpong,60,218.4,72.6,614.2,True,False,0.0,0.0,16.4,hand.R Y 116 deg (limit -100..100),0.3,torso flank L at z 1.15,0.0,,0,,CHECK
+barbell-glute-bridge,female,hip_thrust_bridge,pingpong,60,222.6,85.1,609.6,True,False,0.0,0.0,0.0,,0.5,torso flank R at z 1.12,0.0,,0,,PASS
+dumbbell-hip-thrust,female,hip_thrust_bridge,pingpong,60,275.1,102.0,741.8,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,7.5,hand.R vs thigh.R,0,,PASS
+kettlebell-hip-thrust,female,hip_thrust_bridge,pingpong,60,252.6,100.0,737.4,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,6.9,hand.R vs thigh.R,0,,PASS
+single-leg-glute-bridge,female,hip_thrust_bridge,pingpong,60,238.0,169.4,1390.1,True,False,0.0,0.0,28.2,foot.R X 78 deg (limit -50..50),0.3,torso flank R at z 1.12,0.0,,0,,CHECK
+kettlebell-sumo-deadlift,female,hinge,pingpong,60,221.0,74.7,452.8,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,13.1,spine vs forearm.L,0,,CHECK
+ohp,female,press_vertical,pingpong,60,168.3,68.9,643.6,True,False,0.1,86.9,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+paused-ohp,female,press_vertical,pingpong,60,156.5,68.9,643.6,True,False,0.1,86.9,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+push-press,female,press_vertical,pingpong,60,163.6,76.9,646.3,True,False,0.1,86.9,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+bicycle-crunch,female,crunch_situp,full,60,143.5,195.2,1278.7,True,False,0.1,0.0,3.6,hand.R X -84 deg (limit -80..75),2.8,torso abs R at z 1.12,0.0,,1,loop seam: a point is 3.1 cm off between end and start,GLITCH
+cross-body-crunch,female,crunch_situp,pingpong,60,135.8,100.5,974.5,True,False,0.1,0.0,3.8,hand.R X -84 deg (limit -80..75),2.4,torso abs L at z 1.13,0.0,,0,,CHECK
+crunches,female,crunch_situp,pingpong,60,130.8,102.8,982.9,True,False,0.1,0.0,4.0,hand.L X -84 deg (limit -80..75),2.3,torso abs L at z 1.13,0.0,,0,,CHECK
+sit-ups,female,crunch_situp,pingpong,60,122.9,104.8,687.1,True,False,0.1,0.0,4.0,hand.R X -84 deg (limit -80..75),0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+barbell-lunge,male,lunge_split_squat,pingpong,80,216.1,102.5,739.8,True,False,0.0,63.4,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+barbell-reverse-lunge,male,lunge_split_squat,pingpong,80,210.7,93.9,677.4,True,False,0.0,63.4,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+bulgarian-split-squat,male,lunge_split_squat,pingpong,60,157.6,58.7,468.6,True,False,0.0,0.0,11.1,foot.R Y 51 deg (limit -40..40),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
+one-arm-kettlebell-row,male,row_bent_over,pingpong,60,144.1,43.1,536.0,True,False,0.0,0.0,59.7,hand.R X 135 deg (limit -80..75),0.3,torso flank L at z 1.15,0.0,,0,,CHECK
+jackknife-sit-up,female,crunch_situp,pingpong,60,117.5,148.5,858.1,True,False,0.0,0.0,0.0,,0.7,torso flank R at z 1.12,0.0,,0,,PASS
+lying-leg-raise,female,leg_raise,pingpong,60,127.0,102.2,673.8,True,False,0.0,0.0,0.0,,0.0,torso flank R at z 1.12,0.0,,0,,PASS
+reverse-crunches,female,crunch_situp,pingpong,60,133.7,104.9,710.4,True,False,0.0,0.0,90.0,shin.L X -95 deg (limit -5..155),1.1,torso abs L at z 1.02,0.0,,0,,CHECK
+v-ups,female,crunch_situp,pingpong,60,126.8,148.6,857.8,True,False,0.0,0.0,0.0,,0.7,torso flank R at z 1.12,0.0,,0,,PASS
+behind-the-neck-press,female,press_vertical,pingpong,60,147.3,67.9,645.0,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+double-kettlebell-overhead-press,female,press_vertical,pingpong,60,143.1,52.9,498.5,True,False,0.1,14.3,79.9,hand.R Y -180 deg (limit -100..100),0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+dumbbell-push-press,female,press_vertical,pingpong,60,164.6,62.8,550.0,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+dumbbell-shoulder-press,female,press_vertical,pingpong,60,147.2,53.8,554.2,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+chin-ups,male,pull_up,pingpong,60,153.4,49.9,378.9,True,False,0.0,74.8,23.4,hand.R Y 123 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+kettlebell-bulgarian-split-squat,male,lunge_split_squat,pingpong,60,158.3,56.3,463.1,True,False,0.0,0.0,11.1,foot.R Y 51 deg (limit -40..40),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
+pull-up,male,pull_up,pingpong,60,132.1,51.2,422.6,True,False,0.1,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+wide-grip-pull-ups,male,pull_up,pingpong,60,150.2,52.4,426.2,True,False,0.0,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+flutter-kicks,female,leg_raise,pingpong,60,120.5,134.2,1072.4,True,False,0.0,0.0,0.0,,0.0,torso flank R at z 1.12,0.0,,0,,PASS
+hanging-knee-raise,female,leg_raise,pingpong,60,158.9,51.3,378.2,True,False,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,2.4,chest vs thigh.L,0,,PASS
+hanging-leg-raise,female,leg_raise,pingpong,60,170.5,56.2,384.9,True,False,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+scissor-kicks,female,leg_raise,pingpong,60,134.1,148.7,1318.2,True,False,0.0,0.0,0.0,,0.0,torso flank R at z 1.12,0.0,,0,,PASS
+double-kettlebell-push-press,female,press_vertical,pingpong,60,148.4,62.5,493.6,True,False,0.1,14.2,79.8,hand.L Y -180 deg (limit -100..100),0.9,torso flank R at z 1.12,0.0,,0,,CHECK
+one-arm-dumbbell-push-press,female,press_vertical,pingpong,60,157.4,52.2,533.1,True,False,0.1,0.0,61.1,hand.R Y 161 deg (limit -100..100),0.4,torso flank L at z 1.13,10.2,spine vs hand.R,0,,CHECK
+one-arm-kettlebell-push-press,female,press_vertical,pingpong,60,158.0,52.2,511.4,True,False,0.1,13.8,79.8,hand.L Y -180 deg (limit -100..100),0.4,torso flank L at z 1.13,10.2,spine vs hand.R,0,,CHECK
+one-arm-kettlebell-shoulder-press,female,press_vertical,pingpong,60,139.6,43.7,515.7,True,False,0.1,14.3,78.2,hand.L Y -178 deg (limit -100..100),0.4,torso flank L at z 1.13,10.2,spine vs hand.R,0,,CHECK
+toes-to-bar,female,leg_raise,pingpong,60,153.5,59.2,382.0,True,False,0.0,0.0,0.0,,0.9,torso flank R at z 1.12,28.0,chest vs thigh.L,0,,CHECK
+dumbbell-tricep-extension,male,triceps_extension,pingpong,60,159.1,48.2,421.9,True,False,0.1,0.0,75.5,hand.L Y -176 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+negative-pull-ups,male,pull_up,pingpong,60,162.6,51.2,422.2,True,False,0.1,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+overhead-tricep-extension,male,triceps_extension,pingpong,60,137.5,53.3,434.0,True,False,0.1,0.0,48.3,hand.L X 123 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+pause-pull-up,male,pull_up,pingpong,60,144.4,51.5,422.5,True,False,0.1,119.8,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+arnold-press,female,press_vertical,pingpong,60,151.2,53.9,554.4,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+barbell-row,female,row_bent_over,pingpong,60,128.8,75.9,661.2,True,False,0.1,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+bodyweight-overhead-press,female,press_vertical,pingpong,60,105.2,52.9,532.7,True,False,0.1,0.0,0.0,,0.9,torso flank R at z 1.12,0.0,,0,,PASS
+pendlay-row,female,row_bent_over,pingpong,60,140.6,96.6,734.9,True,False,0.0,23.2,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,CHECK
+barbell-overhead-extension,male,triceps_extension,pingpong,60,121.3,60.1,507.8,True,False,0.1,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
+kettlebell-overhead-tricep-extension,male,triceps_extension,pingpong,60,122.5,49.1,435.8,True,False,0.1,0.0,48.3,hand.L X 123 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+lying-tricep-extension,male,triceps_extension,pingpong,60,124.9,50.5,607.6,True,False,0.0,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
+skull-crusher,male,triceps_extension,pingpong,60,115.5,62.5,740.4,True,False,0.0,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
+bent-over-db-row,female,row_bent_over,pingpong,60,123.4,59.5,605.5,True,False,0.1,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+double-kettlebell-row,female,row_bent_over,pingpong,60,134.1,60.0,604.8,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+one-arm-kettlebell-row,female,row_bent_over,pingpong,60,131.7,42.8,601.3,True,False,0.0,0.0,57.0,hand.R X 132 deg (limit -80..75),0.1,torso flank L at z 1.13,0.0,,0,,CHECK
+reverse-grip-bent-over-row,female,row_bent_over,pingpong,60,137.5,74.9,670.1,True,False,0.1,0.0,32.7,hand.L Y -133 deg (limit -100..100),0.2,torso flank R at z 1.12,0.0,,0,,CHECK
+db-skull-crusher,male,triceps_extension,pingpong,60,127.4,51.4,607.9,True,False,0.0,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
+kettlebell-skull-crusher,male,triceps_extension,pingpong,60,126.9,48.7,577.5,True,False,0.0,0.0,1.5,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
+single-arm-dumbbell-overhead-tricep-extension,male,triceps_extension,pingpong,60,126.9,40.0,469.6,True,False,0.1,0.0,70.0,hand.R X 145 deg (limit -80..75),0.7,torso flank L at z 1.15,0.0,,0,,CHECK
+tricep-kickback,male,triceps_extension,pingpong,60,133.6,54.8,513.1,True,False,7.6,0.0,9.2,forearm.L X 14 deg (limit -150..5),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
+barbell-front-raise,male,raise_lateral_front,pingpong,60,139.4,88.8,785.2,True,False,0.0,25.0,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+dumbbell-front-raise,male,raise_lateral_front,pingpong,60,151.9,60.8,564.3,True,False,0.0,46.7,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+lateral-raise,male,raise_lateral_front,pingpong,60,161.5,68.1,612.2,True,False,3.2,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.5,torso flank L at z 1.15,0.0,,0,,CHECK
+one-arm-kettlebell-tricep-kickback,male,triceps_extension,pingpong,60,132.0,36.4,499.0,True,False,6.0,0.0,11.0,hand.R Y 111 deg (limit -100..100),0.1,torso flank L at z 1.15,0.0,,0,,CHECK
+barbell-lunge,female,lunge_split_squat,pingpong,80,177.8,107.3,752.7,True,False,0.1,47.5,7.9,hand.L Z -58 deg (limit -50..50),0.5,torso flank R at z 1.12,0.0,,0,,CHECK
+barbell-reverse-lunge,female,lunge_split_squat,pingpong,80,188.7,93.9,698.7,True,False,0.1,47.5,7.9,hand.L Z -58 deg (limit -50..50),0.4,torso flank R at z 1.12,0.0,,0,,CHECK
+db-lunge,female,lunge_split_squat,pingpong,80,234.2,99.9,722.8,True,False,0.0,0.0,0.0,,0.4,torso flank R at z 1.12,0.0,,0,,PASS
+split-squat,female,lunge_split_squat,pingpong,60,110.3,69.1,553.7,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+bodyweight-reverse-lunge,female,lunge_split_squat,pingpong,80,161.7,90.7,678.7,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+bulgarian-split-squat,female,lunge_split_squat,pingpong,60,160.6,58.1,491.8,True,False,0.0,0.0,1.8,foot.R Y 42 deg (limit -40..40),0.1,torso flank R at z 1.12,0.0,,0,,PASS
+dumbbell-split-squat,female,lunge_split_squat,pingpong,60,175.6,73.1,564.7,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+kettlebell-bulgarian-split-squat,female,lunge_split_squat,pingpong,60,142.5,58.0,483.2,True,False,0.0,0.0,1.8,foot.R Y 42 deg (limit -40..40),0.1,torso flank R at z 1.12,0.0,,0,,PASS
+bodyweight-lateral-raise,male,raise_lateral_front,pingpong,60,111.4,69.6,622.1,True,False,3.2,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.5,torso flank L at z 1.15,0.0,,0,,CHECK
+db-shrug,male,shrug,pingpong,60,155.8,36.5,532.0,True,False,5.9,0.0,9.2,forearm.L X 14 deg (limit -150..5),0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+kettlebell-shrug,male,shrug,pingpong,60,159.9,38.7,560.0,True,False,6.0,0.0,9.2,forearm.L X 14 deg (limit -150..5),0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+shrug,male,shrug,pingpong,60,226.1,55.1,786.4,True,False,0.0,0.0,0.0,,0.5,torso flank L at z 1.15,0.0,,0,,PASS
+barbell-calf-raise,male,calf_raise,pingpong,60,181.1,41.6,498.3,True,False,0.0,36.2,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,CHECK
+behind-the-back-barbell-shrug,male,shrug,pingpong,60,168.4,51.3,741.3,True,False,4.0,0.0,9.2,forearm.R X 14 deg (limit -150..5),0.6,torso flank L at z 1.15,0.0,,0,,CHECK
+bodyweight-calf-raise,male,calf_raise,pingpong,60,112.2,30.0,296.2,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
+dumbbell-calf-raise,male,calf_raise,pingpong,60,146.0,35.3,403.2,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
+kettlebell-goblet-lunge,female,lunge_split_squat,pingpong,80,240.1,95.7,723.8,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+kettlebell-reverse-lunge,female,lunge_split_squat,pingpong,80,199.7,91.1,667.6,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+lunge,female,lunge_split_squat,pingpong,80,158.3,95.7,711.0,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+reverse-lunge,female,lunge_split_squat,pingpong,80,224.6,96.4,693.4,True,False,0.0,0.0,0.0,,0.2,torso flank R at z 1.12,0.0,,0,,PASS
+walking-lunge,female,lunge_split_squat,pingpong,80,176.1,95.3,711.2,True,False,0.0,0.0,0.0,,0.3,torso flank R at z 1.12,0.0,,0,,PASS
+barbell-glute-bridge,male,hip_thrust_bridge,pingpong,60,182.3,90.2,608.2,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
+glute-bridge,male,hip_thrust_bridge,pingpong,60,169.3,151.6,1278.9,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
+hip-thrust,male,hip_thrust_bridge,pingpong,60,173.9,99.5,719.7,True,False,0.0,0.0,0.0,,0.2,torso flank L at z 1.15,0.0,,0,,PASS
+single-leg-calf-raise,male,calf_raise,pingpong,60,84.5,31.8,342.5,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
+crunches,male,crunch_situp,pingpong,60,81.7,95.6,915.9,True,False,0.0,0.0,1.8,hand.L Y 102 deg (limit -100..100),2.4,torso abs L at z 1.14,0.0,,0,,PASS
+dumbbell-hip-thrust,male,hip_thrust_bridge,pingpong,60,144.4,97.3,724.5,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
+kettlebell-hip-thrust,male,hip_thrust_bridge,pingpong,60,138.2,96.4,719.3,True,False,0.0,0.0,0.0,,0.3,torso flank L at z 1.15,0.0,,0,,PASS
+single-leg-glute-bridge,male,hip_thrust_bridge,pingpong,60,149.4,168.6,1404.0,True,False,0.0,0.0,25.6,foot.R Y -66 deg (limit -40..40),0.2,torso flank L at z 1.15,0.0,,0,,CHECK
+bicycle-crunch,male,crunch_situp,full,60,91.5,193.3,1265.7,True,False,0.0,0.0,2.0,hand.R Y -102 deg (limit -100..100),3.1,torso abs R at z 1.14,0.0,,1,loop seam: a point is 3.1 cm off between end and start,GLITCH
+cross-body-crunch,male,crunch_situp,pingpong,60,97.3,90.1,902.6,True,False,0.0,0.0,1.8,hand.R Y -102 deg (limit -100..100),2.5,torso abs R at z 1.14,0.0,,0,,PASS
+reverse-crunches,male,crunch_situp,pingpong,60,105.8,107.5,690.7,True,False,0.0,0.0,90.0,shin.R X -95 deg (limit -5..155),1.4,torso abs L at z 1.02,0.0,,0,,CHECK
+sit-ups,male,crunch_situp,pingpong,60,98.6,99.2,654.9,True,False,0.0,0.0,1.8,hand.L Y 102 deg (limit -100..100),0.7,torso flank L at z 1.15,0.0,,0,,PASS
+flutter-kicks,male,leg_raise,pingpong,60,83.5,123.5,987.7,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
+jackknife-sit-up,male,crunch_situp,pingpong,60,88.9,151.4,794.2,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,PASS
+lying-leg-raise,male,leg_raise,pingpong,60,95.1,100.6,635.0,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
+v-ups,male,crunch_situp,pingpong,60,98.4,152.3,794.0,True,False,0.0,0.0,0.0,,0.6,torso flank L at z 1.15,0.0,,0,,PASS
+hanging-knee-raise,male,leg_raise,pingpong,60,174.7,52.2,428.2,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
+hanging-leg-raise,male,leg_raise,pingpong,60,198.8,57.2,427.6,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,0.0,,0,,PASS
+scissor-kicks,male,leg_raise,pingpong,60,173.1,139.0,1176.8,True,False,0.0,0.0,0.0,,0.1,torso flank L at z 1.15,0.0,,0,,PASS
+toes-to-bar,male,leg_raise,pingpong,60,190.1,58.5,424.4,True,False,0.0,0.0,0.0,,0.7,torso flank L at z 1.15,11.4,chest vs thigh.L,0,,PASS

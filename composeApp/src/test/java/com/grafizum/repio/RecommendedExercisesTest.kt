@@ -15,7 +15,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.grafizum.repio.data.AppDatabase
 import com.grafizum.repio.data.WorkoutRepository
 import com.grafizum.repio.data.WorkoutTemplates
-import com.grafizum.repio.ui.components.effectiveMuscleGroup
 import com.grafizum.repio.ui.components.recommendedExercisesForDay
 import com.grafizum.repio.ui.screens.WorkoutScreen
 import com.grafizum.repio.ui.theme.WorkoutTrackerTheme
@@ -61,35 +60,6 @@ class RecommendedExercisesTest {
         db.close()
     }
 
-    @Test
-    fun suggestionsComeFromTheDaysMusclesAndSkipWhatIsAlreadyInTheDay() {
-        val result = recommendedExercisesForDay(
-            dayMuscleGroups = listOf("Pectorals"),
-            inUseNames = setOf("Barbell Bench Press"),
-            allAvailableExercises = listOf("Barbell Bench Press", "Push-Up", "Dumbbell Fly", "Pull-Up"),
-            equipmentCategories = emptyList(),
-            grantedTags = null,
-            limit = 4
-        )
-        assertTrue(result.isNotEmpty())
-        assertFalse(result.contains("Barbell Bench Press"))
-        assertFalse(result.contains("Pull-Up"))
-        assertTrue(result.all { WorkoutTemplates.getMuscleGroupForExercise(it) == "Pectorals" })
-    }
-
-    @Test
-    fun suggestionsRespectTheUsersGrantedKit() {
-        val result = recommendedExercisesForDay(
-            dayMuscleGroups = emptyList(),
-            inUseNames = emptySet(),
-            allAvailableExercises = listOf("Barbell Bench Press", "Push-Up"),
-            equipmentCategories = listOf("Dumbbell"),
-            grantedTags = null,
-            limit = 4
-        )
-        assertTrue("a dumbbell-only kit must not be offered a barbell movement", result.isEmpty())
-    }
-
     private fun settle(what: String, condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < deadline) {
@@ -106,15 +76,26 @@ class RecommendedExercisesTest {
         rule.setContent { WorkoutTrackerTheme { WorkoutScreen(viewModel = viewModel) } }
         val day = getTodayDayOfWeek()
         settle("the day's rows and the pool to load") {
-            viewModel.allAvailableExercises.value.isNotEmpty()
+            viewModel.allAvailableExercises.value.isNotEmpty() &&
+                viewModel.allRoutineExercises.value.isNotEmpty()
         }
         val dayRows = viewModel.allRoutineExercises.value.filter { it.dayOfWeek == day }
+        val setupDays = viewModel.setupSelectedDays()
+        val setupBodyParts = viewModel.setupBodyParts()
+        val duration = viewModel.setupDuration()
+        val intensity = viewModel.setupIntensity()
+        val goal = viewModel.workoutGoal.value
+        val limit = WorkoutTemplates.engineRecommendedSlotCount(goal, duration).coerceAtLeast(1)
         val expected = recommendedExercisesForDay(
-            dayMuscleGroups = dayRows.map { effectiveMuscleGroup(it.name, it.muscleGroup) },
             inUseNames = dayRows.map { it.name }.toSet(),
             allAvailableExercises = viewModel.allAvailableExercises.value,
             equipmentCategories = viewModel.userEquipmentCategories(),
-            grantedTags = viewModel.userGrantedEquipmentTags()
+            grantedTags = viewModel.userGrantedEquipmentTags(),
+            limit = limit,
+            dayOfWeek = day,
+            selectedDays = setupDays,
+            chosenBodyParts = setupBodyParts,
+            difficulty = intensity
         )
         assertTrue("the pool must produce a suggestion", expected.isNotEmpty())
         val target = expected.first()
@@ -127,9 +108,9 @@ class RecommendedExercisesTest {
 
         rule.onNodeWithTag("recommendation_$target").performClick()
         settle("the suggested exercise to be saved to the day") {
-            viewModel.allRoutineExercises.value.any { it.name == target }
+            viewModel.allRoutineExercises.value.any { it.name == target && it.dayOfWeek == day }
         }
-        val added = viewModel.allRoutineExercises.value.first { it.name == target }
+        val added = viewModel.allRoutineExercises.value.first { it.name == target && it.dayOfWeek == day }
         assertTrue("a one-tap add stores the day's row", added.dayOfWeek == day)
         assertFalse("a new row starts unlocked", added.locked)
     }

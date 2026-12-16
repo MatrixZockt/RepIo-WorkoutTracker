@@ -1350,6 +1350,31 @@ class WorkoutViewModel(
     private fun loadSetupSplitStyle(): WorkoutTemplates.SplitStyle =
         WorkoutTemplates.SplitStyle.fromId(prefs.getString("setup_split_style", null))
 
+    /**
+     * The weekdays the last build was planned for, in the order the engine used.
+     * Empty when no setup saved them (an older install or a hand-built routine).
+     */
+    fun setupSelectedDays(): List<String> =
+        prefs.getString("setup_days", "")
+            ?.split(",")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?: emptyList()
+
+    /** The muscle groups saved with the last week build. Empty = no body-part filter. */
+    fun setupBodyParts(): List<String> =
+        prefs.getString("setup_body_parts", "")
+            ?.split(",")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?: emptyList()
+
+    /** The session length saved with the last week build. */
+    fun setupDuration(): String = loadSetupDuration()
+
+    /** The difficulty saved with the last week build. */
+    fun setupIntensity(): String = prefs.getString("setup_intensity", "") ?: ""
+
     fun regenerateProgramWithNewGoal(newGoal: String) {
         viewModelScope.launch {
             setWorkoutGoal(newGoal)

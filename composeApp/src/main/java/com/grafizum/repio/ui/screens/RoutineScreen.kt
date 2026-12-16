@@ -143,16 +143,11 @@ fun WorkoutScreen(
     onBack: (() -> Unit)? = null,
     initialShowAddDialog: Boolean = false,
     onAddDialogDismissed: (() -> Unit)? = null,
-    onCustomClick: (() -> Unit)? = null,
-    /**
-     * The exercise whose card My Workout's pencil asked to open. Same one-shot shape as
-     * [initialShowAddDialog]: the host hands the name over, this screen opens that card and
-     * calls [onExpandHandled], and the host clears its request.
-     */
-    expandExerciseName: String? = null,
-    onExpandHandled: (() -> Unit)? = null
+    onCustomClick: (() -> Unit)? = null
 ) {
     val allExercises by viewModel.allRoutineExercises.collectAsState()
+    val allRoutineDays by viewModel.allRoutineDays.collectAsState()
+    val workoutGoal by viewModel.workoutGoal.collectAsState()
     val workoutState by viewModel.workoutNowState.collectAsState()
     // THE ROW'S LEVEL AND STAGE ARE READ STRAIGHT FROM THE STORE, so nothing in this screen used
     // to recompose when one was written: a tap on a Roman step stored the new stage and the card
@@ -241,27 +236,6 @@ fun WorkoutScreen(
             showAddDialog = true
             onAddDialogDismissed?.invoke()
         }
-    }
-
-    // THE CARD MY WORKOUT'S PENCIL ASKED FOR opens itself.
-    //
-    // Declared AFTER the day-reset effect above on purpose: both run on the first
-    // composition, and the reset would otherwise close the card this one just opened. The
-    // match is by name within the day already on screen - the pencil sits on the live card
-    // of that same day, so there is no day to switch to first.
-    // The expanded card must also be brought into view: the exercise can sit far down
-    // the day, and an expansion off screen looks like the edit tab did nothing
-    // (owner, 2026-12-16: *"it doesnt correctly display the edit section for the user
-    // to change so he gets confused"*). The list consumes this one-shot request.
-    var scrollToExerciseId by remember { mutableStateOf<Long?>(null) }
-    androidx.compose.runtime.LaunchedEffect(expandExerciseName, allExercises) {
-        val requested = expandExerciseName ?: return@LaunchedEffect
-        val match = allExercises.firstOrNull {
-            it.name == requested && it.dayOfWeek == workoutState.selectedDayOfWeek
-        } ?: return@LaunchedEffect
-        expandedExerciseId = match.id
-        scrollToExerciseId = match.id
-        onExpandHandled?.invoke()
     }
 
     // While in selection mode, the system back button exits selection mode
@@ -450,18 +424,6 @@ fun WorkoutScreen(
                 val listState = rememberLazyListState()
                 val density = LocalDensity.current
 
-                // Bring a card opened from somewhere else (My Workout's pencil) into the
-                // viewport once the list has it laid out. Two header items precede the
-                // exercise rows: the day card and the "Exercises (N)" row.
-                LaunchedEffect(scrollToExerciseId, dayExercisesList) {
-                    val targetId = scrollToExerciseId ?: return@LaunchedEffect
-                    val index = dayExercisesList.indexOfFirst { it.id == targetId }
-                    if (index >= 0) {
-                        listState.animateScrollToItem(index = 2 + index)
-                        scrollToExerciseId = null
-                    }
-                }
-
                 // Where the finger is, in the viewport's own coordinates (NaN = not placed yet,
                 // which is also what a card missing from the visible list reports). Declared
                 // before both users of it: the drag handler is the only place it can be READ
@@ -475,6 +437,9 @@ fun WorkoutScreen(
                     dragOffsetY = 0f
                     // The finger has not been placed in the list yet; the first move event does it.
                     draggingFingerY = Float.NaN
+                    // A lifted card is collapsed, so every card has the same drag shape
+                    // (owner, 2026-12-16).
+                    expandedExerciseId = null
                 }
 
                 // Edge auto-scroll: while the dragged card is held past the
@@ -778,8 +743,8 @@ fun WorkoutScreen(
                                 // produces as `dragOffsetY`/`reorderedList` change. The day list is
                                 // the only input, so it is the only key; the label translation
                                 // stays outside because it is a composable read.
-                                val muscleKeys = remember(dayExercisesList) {
-                                    dayExercisesList
+                                val muscleKeys = remember(dayExercises) {
+                                    dayExercises
                                         .map { effectiveMuscleGroup(it.name, it.muscleGroup) }
                                         .distinct()
                                 }
@@ -1085,18 +1050,58 @@ fun WorkoutScreen(
                         item {
                             val equipmentCategories = remember { viewModel.userEquipmentCategories() }
                             val grantedTags = remember { viewModel.userGrantedEquipmentTags() }
-                            val recommendations = remember(dayExercisesList, allAvailableExercises) {
-                                recommendedExercisesForDay(
-                                    dayMuscleGroups = dayExercisesList.map {
-                                        effectiveMuscleGroup(it.name, it.muscleGroup)
-                                    },
-                                    inUseNames = dayExercisesList.map { it.name }.toSet(),
+                            val setupSelectedDays = remember { viewModel.setupSelectedDays() }
+                            val chosenBodyParts = remember { viewModel.setupBodyParts() }
+                            val setupDuration = remember { viewModel.setupDuration() }
+                            val setupIntensity = remember { viewModel.setupIntensity() }
+                            val recommendationLimit = remember(workoutGoal, setupDuration) {
+                                WorkoutTemplates.engineRecommendedSlotCount(workoutGoal, setupDuration)
+                                    .coerceAtLeast(1)
+                            }
+                            val selectedDayEntity = allRoutineDays.firstOrNull {
+                                it.dayOfWeek == workoutState.selectedDayOfWeek
+                            }
+                            val isRestDay = (setupSelectedDays.isNotEmpty() &&
+                                setupSelectedDays.none { it.equals(workoutState.selectedDayOfWeek, ignoreCase = true) }) ||
+                                selectedDayEntity?.isRestDay == true
+                            // Keyed on the DATABASE day (dayExercises), not the drag-reordered
+                            // list: a reorder swap used to rebuild the whole 601-row suggestion
+                            // pool on every step and made the drag laggy.
+                            val recommendations = remember(
+                                dayExercises,
+                                allAvailableExercises,
+                                workoutState.selectedDayOfWeek,
+                                setupSelectedDays,
+                                chosenBodyParts,
+                                equipmentCategories,
+                                grantedTags,
+                                setupDuration,
+                                setupIntensity,
+                                workoutGoal,
+                                isRestDay
+                            ) {
+                                if (isRestDay) emptyList() else recommendedExercisesForDay(
+                                    inUseNames = dayExercises.map { it.name }.toSet(),
                                     allAvailableExercises = allAvailableExercises,
                                     equipmentCategories = equipmentCategories,
-                                    grantedTags = grantedTags
+                                    grantedTags = grantedTags,
+                                    limit = recommendationLimit,
+                                    dayOfWeek = workoutState.selectedDayOfWeek,
+                                    selectedDays = setupSelectedDays,
+                                    chosenBodyParts = chosenBodyParts,
+                                    difficulty = setupIntensity
                                 )
                             }
-                            if (recommendations.isNotEmpty()) {
+                            if (isRestDay) {
+                                Text(
+                                    text = getString("exercise_recommendations_rest_day"),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .semantics { testTag = "recommendations_rest_day" }
+                                )
+                            } else if (recommendations.isNotEmpty()) {
                                 ExerciseRecommendationRow(
                                     recommendations = recommendations,
                                     onPick = { name ->

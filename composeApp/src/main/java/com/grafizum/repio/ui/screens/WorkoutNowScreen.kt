@@ -125,16 +125,6 @@ fun WorkoutNowScreen(
     onBack: (() -> Unit)? = null,
     onChangeRoutine: (() -> Unit)? = null,
     onAdjustLevels: () -> Unit = {},
-    /**
-     * The routine door for the level card's pencil: given the exercise's name, the host
-     * opens the Edit tab with that exercise's card expanded.
-     *
-     * Owner, 2026-12-03: *"the edit button under my workout should open the edit tab with
-     * the workout expanded."* So the pencil no longer stacks the editor popup on top of a
-     * live session; it takes the user to where the exercise is edited in place. A null host
-     * (no routine tab, e.g. a preview) keeps the popup as the fallback.
-     */
-    onEditInRoutine: ((String) -> Unit)? = null,
     isActive: Boolean = true
 ) {
     val workoutState by viewModel.workoutNowState.collectAsState()
@@ -372,7 +362,7 @@ fun WorkoutNowScreen(
                 // "Workout" in every locale and at every font scale.
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(window.headerIconSpacing)
+                    horizontalArrangement = Arrangement.spacedBy(window.headerIconSpacing / 2)
                 ) {
                     // "WORKOUT" FIRST, THE QUESTION MARK LAST - at the row's right edge.
                     //
@@ -1345,11 +1335,10 @@ fun WorkoutNowScreen(
                                 // the pencil that used to sit on the exercise card
                                 // above: one edit screen, one door into it.
                                 onOpenEditor = {
-                                    // The edit tab with this exercise's card open, or - for a
-                                    // host with no routine tab - the popup, unchanged.
-                                    val routineDoor = onEditInRoutine
-                                    if (routineDoor != null) routineDoor(currentExercise.name)
-                                    else editingExercise = currentExercise
+                                    // Owner, 2026-12-16: the edit button opens the same Edit
+                                    // Exercise popup the expanded card's Edit button opens,
+                                    // not the routine editor inside the My Workout tab.
+                                    editingExercise = currentExercise
                                 },
                                 onOpenDetails = { levelDetailsFor = currentExercise.name },
                                 // The card's own lock control writes the per-exercise pin,
@@ -2112,14 +2101,14 @@ private fun HeaderActionPill(
             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
             contentColor = MaterialTheme.colorScheme.primary
         ),
-        contentPadding = PaddingValues(horizontal = if (window.isNarrow) 10.dp else 12.dp, vertical = 4.dp),
-        modifier = modifier.heightIn(min = 40.dp)
+        contentPadding = PaddingValues(horizontal = if (window.isNarrow) 7.dp else 9.dp, vertical = 1.dp),
+        modifier = modifier.heightIn(min = 35.dp)
     ) {
         if (showGlyph) {
-            Icon(imageVector = icon, contentDescription = contentDescription, modifier = Modifier.size(16.dp))
+            Icon(imageVector = icon, contentDescription = contentDescription, modifier = Modifier.size(14.dp))
         }
         if (label != null) {
-            if (showGlyph) Spacer(modifier = Modifier.width(6.dp))
+            if (showGlyph) Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
@@ -2162,15 +2151,13 @@ private fun HeaderHelpButton(onClick: () -> Unit, modifier: Modifier = Modifier)
     // inside its box at every font size, and the pair stays smaller than the primary action.
     val fontScale = LocalDensity.current.fontScale
     val growth = fontScale.coerceIn(1f, 1.35f)
-    val boxSize = (34f * growth).dp
-    val glyphSize = (21f * growth / fontScale).sp
+    val boxSize = (28f * growth).dp
+    val glyphSize = (18f * growth / fontScale).sp
     Box(
         modifier = modifier
             .size(boxSize)
-            // THE RING IS DRAWN BEFORE THE CLIP so its own stroke is never shaved by the shape
-            // it traces; the clickable sits under the clip so the ripple cannot spill into a
-            // square around a round control.
-            .border(1.dp, ink, CircleShape)
+            // No ring around the mark (owner, 2026-12-16): the bare question mark is the
+            // control. The clip only keeps the ripple from spilling into the header row.
             .clip(CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
