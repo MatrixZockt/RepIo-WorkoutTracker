@@ -78,7 +78,6 @@
     <string name="overall_level_weight_multiplier">%1$s&#215;</string>
     <string name="this_set_label">DIESER SATZ</string>
     <string name="stage_progress_format">Stufe %1$s von %2$s</string>
-    <string name="tap_to_see_every_level">Tippe für alle Level</string>
     <string name="level_prescription_label">DIESES LEVEL</string>
     <string name="edit_routine">Übung bearbeiten</string>
     <plurals name="sets_planned_pl">
@@ -402,6 +401,7 @@
     <string name="no_exercises_scheduled">Keine Übungen für diesen Tag geplant.</string>
     <string name="start_this_workout_now">DIESES WORKOUT JETZT STARTEN</string>
     <string name="add_exercise">Übung hinzufügen</string>
+    <string name="exercise_recommendations">Empfohlene Ideen</string>
     <string name="add_workout">Training hinzufügen</string>
     <string name="edit_exercise">Übung bearbeiten</string>
     <string name="exercise_name">Übungsname</string>
@@ -915,7 +915,6 @@
 
 
     <!-- Level-Anpassung + Sammel-Anpassung — TODO:. -->
-        <string name="levels_menu_title">Level</string>
     <string name="guided_sets_prefix">3 Sätze ·</string>
     <string name="level_word_n">Level %1$d</string>
     <string name="adjust_levels_n">Level %1$d</string>

@@ -30,7 +30,6 @@ class LevelPickerStringsTest {
     private val keys = listOf(
         // The level display on the card.
         "level_prescription_label",
-        "tap_to_see_every_level",
         // BOTH stepper pairs walk LEVELS now (owner, 2026-11-21): one rung and three rungs.
         "level_step_down_desc",
         "level_step_up_desc",

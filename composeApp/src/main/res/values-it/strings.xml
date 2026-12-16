@@ -79,7 +79,6 @@
     <string name="overall_level_weight_multiplier">%1$s&#215;</string>
     <string name="this_set_label">QUESTA SERIE</string>
     <string name="stage_progress_format">Stadio %1$s di %2$s</string>
-    <string name="tap_to_see_every_level">Tocca per tutti i livelli</string>
     <string name="level_prescription_label">QUESTO LIVELLO</string>
     <string name="edit_routine">Modifica esercizio</string>
     <plurals name="sets_planned_pl">
@@ -411,6 +410,7 @@
     <string name="no_exercises_scheduled">Nessun esercizio programmato per questo giorno.</string>
     <string name="start_this_workout_now">AVVIA QUESTO ALLENAMENTO ORA</string>
     <string name="add_exercise">Aggiungi Esercizio</string>
+    <string name="exercise_recommendations">Idee consigliate</string>
     <string name="add_workout">Aggiungi un allenamento</string>
     <string name="edit_exercise">Modifica Esercizio</string>
     <string name="exercise_name">Nome Esercizio</string>
@@ -926,7 +926,6 @@
 
 
     <!-- Regolazione livelli + regolazione collettiva — TODO:. -->
-        <string name="levels_menu_title">Livelli</string>
     <string name="guided_sets_prefix">3 serie ·</string>
     <string name="level_word_n">Livello %1$d</string>
     <string name="adjust_levels_n">Livello %1$d</string>

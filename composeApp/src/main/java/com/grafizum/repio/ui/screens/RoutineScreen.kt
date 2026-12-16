@@ -117,6 +117,7 @@ import com.grafizum.repio.data.WorkoutTemplate
 import com.grafizum.repio.data.WorkoutTemplates
 import com.grafizum.repio.ui.components.ExpandableExerciseCard
 import com.grafizum.repio.ui.components.ExerciseEditDialog
+import com.grafizum.repio.ui.components.recommendedExercisesForDay
 import com.grafizum.repio.ui.components.MuscleGroupBadge
 import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.ui.components.ReplaceExerciseDialog
@@ -248,12 +249,18 @@ fun WorkoutScreen(
     // composition, and the reset would otherwise close the card this one just opened. The
     // match is by name within the day already on screen - the pencil sits on the live card
     // of that same day, so there is no day to switch to first.
+    // The expanded card must also be brought into view: the exercise can sit far down
+    // the day, and an expansion off screen looks like the edit tab did nothing
+    // (owner, 2026-12-16: *"it doesnt correctly display the edit section for the user
+    // to change so he gets confused"*). The list consumes this one-shot request.
+    var scrollToExerciseId by remember { mutableStateOf<Long?>(null) }
     androidx.compose.runtime.LaunchedEffect(expandExerciseName, allExercises) {
         val requested = expandExerciseName ?: return@LaunchedEffect
         val match = allExercises.firstOrNull {
             it.name == requested && it.dayOfWeek == workoutState.selectedDayOfWeek
         } ?: return@LaunchedEffect
         expandedExerciseId = match.id
+        scrollToExerciseId = match.id
         onExpandHandled?.invoke()
     }
 
@@ -442,6 +449,18 @@ fun WorkoutScreen(
                 val dayExercisesList = reorderedList
                 val listState = rememberLazyListState()
                 val density = LocalDensity.current
+
+                // Bring a card opened from somewhere else (My Workout's pencil) into the
+                // viewport once the list has it laid out. Two header items precede the
+                // exercise rows: the day card and the "Exercises (N)" row.
+                LaunchedEffect(scrollToExerciseId, dayExercisesList) {
+                    val targetId = scrollToExerciseId ?: return@LaunchedEffect
+                    val index = dayExercisesList.indexOfFirst { it.id == targetId }
+                    if (index >= 0) {
+                        listState.animateScrollToItem(index = 2 + index)
+                        scrollToExerciseId = null
+                    }
+                }
 
                 // Where the finger is, in the viewport's own coordinates (NaN = not placed yet,
                 // which is also what a card missing from the visible list reports). Declared
@@ -657,6 +676,7 @@ fun WorkoutScreen(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
+                        .semantics { testTag = "workout_day_list" }
                         // THE LIST IS THE GESTURE SURFACE, AND IT TAKES EVENTS FIRST.
                         //
                         // A vertical drag on a card used to be claimed by this LazyColumn's
@@ -1057,6 +1077,55 @@ fun WorkoutScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+                    }
+
+                    if (!isSelectionMode) {
+                        item {
+                            val equipmentCategories = remember { viewModel.userEquipmentCategories() }
+                            val grantedTags = remember { viewModel.userGrantedEquipmentTags() }
+                            val recommendations = remember(dayExercisesList, allAvailableExercises) {
+                                recommendedExercisesForDay(
+                                    dayMuscleGroups = dayExercisesList.map {
+                                        effectiveMuscleGroup(it.name, it.muscleGroup)
+                                    },
+                                    inUseNames = dayExercisesList.map { it.name }.toSet(),
+                                    allAvailableExercises = allAvailableExercises,
+                                    equipmentCategories = equipmentCategories,
+                                    grantedTags = grantedTags
+                                )
+                            }
+                            if (recommendations.isNotEmpty()) {
+                                ExerciseRecommendationRow(
+                                    recommendations = recommendations,
+                                    onPick = { name ->
+                                        val canonical = ExerciseLocalization.canonicalFor(name) ?: name
+                                        val recommended = WorkoutTemplates.getRecommendedRepsForExercise(canonical)
+                                        val storedReps = if (WorkoutTemplates.isExerciseTimeBased(canonical)) {
+                                            val digits = recommended.filter { it.isDigit() }
+                                            if (digits.isNotBlank()) "$digits sec" else "30 sec"
+                                        } else {
+                                            WorkoutTemplates.enforceRepRange(
+                                                WorkoutTemplates.adaptRepsToIntensity(recommended, "")
+                                            )
+                                        }
+                                        viewModel.saveExercise(
+                                            RoutineExerciseEntity(
+                                                dayOfWeek = workoutState.selectedDayOfWeek,
+                                                name = canonical,
+                                                muscleGroup = WorkoutTemplates.getMuscleGroupForExercise(canonical),
+                                                targetSets = WorkoutTemplates.getRecommendedSetsForExercise(canonical),
+                                                targetReps = storedReps,
+                                                targetIntensity = "",
+                                                targetWeightKg = 0.0,
+                                                restSeconds = 60,
+                                                videoUrl = "",
+                                                orderIndex = (dayExercisesList.maxOfOrNull { it.orderIndex } ?: -1) + 1
+                                            )
+                                        )
+                                    }
+                                )
                             }
                         }
                     }
@@ -1804,6 +1873,65 @@ private suspend fun PointerInputScope.detectGripDrag(
         } catch (cancelled: CancellationException) {
             if (lifted) onCancel()
             throw cancelled
+        }
+    }
+}
+
+/**
+ * Skeleton-style suggestions under the routine editor's list. Each card is a
+ * one-tap add: the movement it shows is saved to the day with the same
+ * defaults the add dialog's level picker uses.
+ */
+@Composable
+private fun ExerciseRecommendationRow(
+    recommendations: List<String>,
+    onPick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = getString("exercise_recommendations"),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(recommendations, key = { it }) { name ->
+                Surface(
+                    onClick = { onPick(name) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier
+                        .widthIn(min = 120.dp, max = 180.dp)
+                        .semantics { testTag = "recommendation_$name" }
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        Text(
+                            text = translateExerciseName(name),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = translateMuscleGroup(
+                                effectiveMuscleGroup(name, WorkoutTemplates.getMuscleGroupForExercise(name))
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
         }
     }
 }

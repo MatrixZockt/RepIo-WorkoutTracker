@@ -12,12 +12,10 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -1412,6 +1410,8 @@ fun WorkoutNowScreen(
                                 progressionReopenable = viewModel.canReopenProgression(
                                     currentExercise.name
                                 ),
+                                arrowAlreadyHopped = viewModel.hasArrowHopped(currentExercise.name),
+                                onArrowHopped = { viewModel.markArrowHopped(currentExercise.name) },
                                 // THE ARROW UP'S DOOR (owner, 2026-10-17): the same
                                 // tree the post-workout card opens, rebuilt from the
                                 // exercise in front of the user. It is handed over
@@ -2749,24 +2749,23 @@ private fun arrowHop(): Dp {
         ) != 0f
     }
     if (!enabled) return 0.dp
-    val transition = rememberInfiniteTransition(label = "progressionArrowHop")
-    val hop by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 2600
-                0f at 0
+    // ONE SHOT. It used to be an infinite transition, so the arrow hopped again on
+    // every visit to the exercise (owner, 2026-12-16: *"Instead it should only
+    // animate one time"*). Two lifts, then it rests at zero for good.
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.animateTo(
+            targetValue = 0f,
+            animationSpec = keyframes {
+                durationMillis = 960
                 1f at 240 using FastOutSlowInEasing
                 0f at 480 using FastOutSlowInEasing
                 0.8f at 720 using FastOutSlowInEasing
                 0f at 960 using FastOutSlowInEasing
-                0f at 2600
             },
-        ),
-        label = "progressionArrowHopValue",
-    )
-    return ARROW_HOP * hop
+        )
+    }
+    return ARROW_HOP * progress.value
 }
 
 /** How far the card's arrow hops when it wants to be noticed. */
@@ -2827,7 +2826,14 @@ internal fun LevelPrescriptionCard(
      * progress now". Null when there is nothing to open — an arrow that cannot
      * lead anywhere is the dead control this project has already paid for.
      */
-    onOpenProgression: (() -> Unit)? = null
+    onOpenProgression: (() -> Unit)? = null,
+    /**
+     * True once this exercise's arrow has already hopped: the hop happens ONE time
+     * per exercise, not every time its card is shown (owner, 2026-12-16).
+     */
+    arrowAlreadyHopped: Boolean = false,
+    /** Records that the one-time hop has started, so it never replays. */
+    onArrowHopped: (() -> Unit)? = null
 ) {
     val window = LocalWindowSize.current
     val inSystem = level != null && stage != null
@@ -3027,11 +3033,18 @@ internal fun LevelPrescriptionCard(
                     // glyph and nothing else, so the arrow hops twice and rests. It stops the
                     // moment the user does what it asks - opens the offer, or logs the first set -
                     // because a control that keeps dancing after it was answered is noise.
-                    var attention by remember(exerciseName) { mutableStateOf(progressionAvailable) }
+                    var attention by remember(exerciseName) {
+                        mutableStateOf(progressionAvailable && !arrowAlreadyHopped)
+                    }
                     LaunchedEffect(currentSetNumber) {
                         if (currentSetNumber > 1) attention = false
                     }
-                    val hop = if (attention && progressionAvailable) arrowHop() else 0.dp
+                    val hop = if (attention && progressionAvailable) {
+                        LaunchedEffect(Unit) { onArrowHopped?.invoke() }
+                        arrowHop()
+                    } else {
+                        0.dp
+                    }
                     // BARE AND CLOSE. Owner, 2026-12-02 (board task_4r330g5f2h6g6o3u0d186o0p):
                     // *"the arrow opening the progression should not have a circle but be bare and be
                     // nearer to the level box."* The thin accent ring this used to draw made the
@@ -3047,6 +3060,7 @@ internal fun LevelPrescriptionCard(
                         onClick = {
                             // The hop has done its job the moment it is obeyed.
                             attention = false
+                            onArrowHopped?.invoke()
                             onOpenProgression?.invoke()
                         },
                         modifier = Modifier

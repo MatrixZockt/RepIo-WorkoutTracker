@@ -2806,6 +2806,22 @@ class WorkoutViewModel(
     private fun evolutionOfferedKey(name: String) = "evolution_offered_$name"
 
     /**
+     * Whether the live card's progression arrow has already done its one-time hop
+     * for this exercise. It used to replay every time the exercise card was shown
+     * on another day (owner, 2026-12-16: *"The jumping animation from the progression
+     * pop-up jumps every time the exercise is opened on a different day. Instead it
+     * should only animate one time."*).
+     */
+    private fun progressionArrowHoppedKey(name: String) = "progression_arrow_hopped_$name"
+
+    fun hasArrowHopped(name: String): Boolean =
+        prefs.getBoolean(progressionArrowHoppedKey(name), false)
+
+    fun markArrowHopped(name: String) {
+        prefs.putBoolean(progressionArrowHoppedKey(name), true)
+    }
+
+    /**
      * Whether the progression offer for [name] has ALREADY been shown as a
      * popup at least once.
      *

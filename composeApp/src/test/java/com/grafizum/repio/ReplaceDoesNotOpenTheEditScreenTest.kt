@@ -246,7 +246,7 @@ class ReplaceDoesNotOpenTheEditScreenTest {
         settle("the replacement to expand") {
             rule.onAllNodes(hasText("Replace") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onAllNodes(hasText("Levels") and hasClickAction()).onFirst()
+        rule.onAllNodesWithTag("level_stepper_level").onFirst()
             .performScrollTo().performClick()
         settle("the level sheet for the replacement") {
             rule.onAllNodesWithTag("level_row_card_$carriedLevel").fetchSemanticsNodes().isNotEmpty()

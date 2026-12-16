@@ -1554,30 +1554,13 @@ fun ExpandableExerciseCard(
                                     }
                                 }
 
-                                // LEVELS, NOT EDIT, on a row that carries a rung. Owner,
-                                // 2026-11-19: *"instead of having a separate edit button, make that
-                                // into a levels button which displays all the levels"*. The editor
-                                // itself is reached from the exercise card in My Workout, whose
-                                // pencil opens that exercise here with this row expanded - so EDIT
-                                // is what is left for a row with an editor but no ladder.
-                                // `ReplaceDoesNotOpenTheEditScreenTest` pins this: it expands a
-                                // replacement and presses Levels.
-                                if (level != null && onOpenLevels != null) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            focusManager.clearFocus()
-                                            onOpenLevels()
-                                        },
-                                        modifier = Modifier.weight(1f).height(40.dp),
-                                        contentPadding = PaddingValues(horizontal = 8.dp),
-                                        shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
-                                    ) {
-                                        Icon(imageVector = Icons.Default.List, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(getString("levels_menu_title"), style = MaterialTheme.typography.labelSmall)
-                                    }
-                                } else if (onEdit != null) {
+                                // EDIT on every row that has an editor. The levels sheet is
+                                // opened by pressing the level number itself in the stepper
+                                // above (owner, 2026-12-16: *"Renove the \"levels\" button
+                                // that shows in the edit screen of an exercise, instead have
+                                // the current labeled level in the top middle act as the new
+                                // level button when pressing on it"*).
+                                if (onEdit != null) {
                                     OutlinedButton(
                                         onClick = {
                                             focusManager.clearFocus()
@@ -4034,7 +4017,15 @@ internal fun LevelStepperCard(
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    modifier = Modifier.semantics { testTag = "level_stepper_level" }
+                    modifier = Modifier
+                        .then(
+                            if (onOpenLadder != null) {
+                                Modifier.clickable(onClick = onOpenLadder)
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .semantics { testTag = "level_stepper_level" }
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Row(
@@ -4398,19 +4389,6 @@ internal fun LevelStepperCard(
                 }
             )
 
-            if (onOpenLadder != null) {
-                TextButton(
-                    onClick = onOpenLadder,
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                    modifier = Modifier.semantics { testTag = "level_stepper_all_levels" }
-                ) {
-                    Text(
-                        text = getString("tap_to_see_every_level"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
         }
     }
 }
@@ -5893,7 +5871,7 @@ fun ExerciseEditDialog(
                                     targetSetsStr.toIntOrNull() ?: levelData.setCount
                                 )
                             },
-                            onOpenLadder = { onOpenLevelLadder?.invoke(levelName) }
+                            onOpenLadder = onOpenLevelLadder?.let { open -> { open(levelName) } }
                         )
 
                         // THE SET COUNT BESIDE THE LEVEL. Owner, 2026-11-21: *"Allow the
@@ -6237,16 +6215,9 @@ fun ExerciseEditDialog(
                 // Tempo is not a manual choice — it is never touched here, so an
                 // existing value on the exercise is kept as-is.
                 ThemedToast(activeToastMessage ?: "", themeKey, activeToastMessage != null) { activeToastMessage = null }
-                OutlinedTextField(
-                    value = videoUrl, 
-                    onValueChange = { videoUrl = it }, 
-                    label = { Text(getString("demo_link_optional")) }, 
-                    singleLine = true, 
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
-                )
+                // The demo-link field is not shown in the editor any more (owner, 2026-12-16:
+                // *"When ending an exercise the demo link box is showing. Remove that."*).
+                // `videoUrl` stays seeded from the exercise so saving keeps an existing link.
 
                 // THE WAY OUT OF LEVEL MODE, at the END of the form, for the user who
                 // came here to change something the level system owns.

@@ -86,7 +86,6 @@
     <!-- Live workout card -->
     <string name="this_set_label">THIS SET</string>
     <string name="stage_progress_format">Stage %1$s of %2$s</string>
-    <string name="tap_to_see_every_level">Tap to see every level</string>
     <string name="level_prescription_label">THIS LEVEL</string>
     <string name="edit_routine">Edit exercise</string>
     <plurals name="sets_planned_pl">
@@ -478,6 +477,7 @@
     <string name="no_exercises_scheduled">No exercises scheduled for this day.</string>
     <string name="start_this_workout_now">START THIS WORKOUT NOW</string>
     <string name="add_exercise">Add Exercise</string>
+    <string name="exercise_recommendations">Recommended ideas</string>
     <string name="add_workout">Add a workout</string>
     <string name="edit_exercise">Edit Exercise</string>
     <string name="exercise_name">Exercise Name</string>
@@ -1004,7 +1004,6 @@
     <string name="difficulty_change_example_caption">You can change your starting difficulty for each exercise before your first set. A harder difficulty starts you further up the ladder - the level it opens on is written on each option.</string>
 
     <!-- Level system — live card and level details -->
-    <string name="levels_menu_title">Levels</string>
     <string name="level_word_n">Level %1$d</string>
     <string name="adjust_levels_n">Level %1$d</string>
     <string name="level_details_title">Levels — %1$s</string>

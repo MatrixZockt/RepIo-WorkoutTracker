@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,14 +39,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import android.app.Activity
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -235,23 +228,10 @@ fun ProgressionFullScreen(
     // moment the user goes back to comparing (owner, 2026-11-20).
     var expanded by remember(card.exerciseName) { mutableStateOf(false) }
 
-    // THE PHONE'S OWN TOP BAR GOES AWAY WHILE THIS PAGE IS OPEN. Owner, 2026-12-02:
-    // *"the top bar neednt to be shown of the phone when the progression page is open"*. The page
-    // is a full-screen dialog, and the status bar was still painting its clock across the top of
-    // the title, so the system bars are hidden for as long as the page exists and put back on the
-    // way out (a swipe from the edge still brings them back temporarily). The `systemBarsPadding`
-    // below stays: with the bars hidden it collapses to nothing, and it is what keeps the title
-    // clear of the notch on the swipe-back frame.
-    val localView = LocalView.current
-    DisposableEffect(Unit) {
-        val window = (localView.parent as? DialogWindowProvider)?.window
-            ?: (localView.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, localView) }
-        controller?.hide(WindowInsetsCompat.Type.systemBars())
-        controller?.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
-    }
+    // The system bars stay visible: hiding them made the page draw under the phone's top
+    // bar (owner, 2026-12-16: *"the screen has no border spacing and it dropsdown the top bar
+    // of the phone itself, remove whatever that mode is and instead make it a normal"*).
+    // `systemBarsPadding` below keeps the page clear of the status bar.
 
     // Picking another exercise folds the card again, however the pick happened:
     // the description belongs to the exercise the card is showing, not to the one
