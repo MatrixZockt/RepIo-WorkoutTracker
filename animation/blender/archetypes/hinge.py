@@ -24,7 +24,7 @@ DEFAULTS = dict(depth=None, grip_half=None, foot=[0.105, 0.03, 0.078], toe_out=5
                 bar_back=0.11, bar_down=0.02)
 MODES = {   # grip half-width, hip drop at the bottom, how far the load travels / torso tips
     "rdl": dict(grip_half=0.275, drop=0.05, bottom="below_knee", depth=1.05),
-    "deadlift": dict(grip_half=0.29, drop=0.24, bottom="floor"),
+    "deadlift": dict(grip_half=0.33, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
 SQUASH = 0.04               # deep hinge: the buttocks flatten more, no swelling
@@ -105,6 +105,7 @@ def build(spec, rig):
             _body(st, 1.0)
             X.settle(rig)
             pen = hitbox.penetrations(rig, 0.0)
+            hipflex = -min(X.joints.angles(rig.pose.bones["thigh.L"])[0], X.joints.angles(rig.pose.bones["thigh.R"])[0])
             score = (pen[0][0] if pen else 0.0) + max(0.0, 60.0 - hitbox.hip_fold(rig)) * 0.002
             if best is None or score < best[0]:
                 best = (score, lean, P["drop"])

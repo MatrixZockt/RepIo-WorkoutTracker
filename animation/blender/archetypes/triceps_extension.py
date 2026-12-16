@@ -19,6 +19,7 @@ V = Vector
 DEFAULTS = dict(mode=None, roll=None, flex=None, grip_half=None, thumb="wrapped", foot=[0.105, 0.03, 0.078], toe_out=5.0)
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.15], azimuth=-55, elevation=8, distance=3.8, lens=55)
+ARM_K = 0.96     # a little slack: the shoulder girdle moves after the pose is set, the arm must not be pulled straight past its limit
 LYING = dict(pad_top=0.47, rig_drop=0.118, rig_y=-1.10, foot=[0.25, -0.74, 0.078], knee_pole=[0.30, -0.62, 1.30])
 
 
@@ -51,7 +52,7 @@ def build(spec, rig):
     shared = P["mode"] == "overhead" and kind in ("dumbbell", "kettlebell") and not P["single"]
     n = 0 if kind is None else (1 if kind in ("barbell", "ez_bar") or shared or P["single"] else 2)
     st = {"rig": rig, "P": P, "kind": kind, "shared": shared, "loads": X.spawn_load(kind, n) if n else [],
-          "lu": rig.data.bones["upperarm.L"].length, "lf": rig.data.bones["forearm.L"].length}
+          "lu": rig.data.bones["upperarm.L"].length, "lf": rig.data.bones["forearm.L"].length * ARM_K}
     if P["grip_half"] is None:
         P["grip_half"] = 0.04 if shared else 0.12 if kind in ("barbell", "ez_bar") else 0.16
     if P["mode"] == "lying":
@@ -146,7 +147,7 @@ def _body(st, a):
             c = c + (wrist - hm.translation)
         hm = X.hand_on_bar(rig, s, c, bar_axis, f, ext=EXT, radius=r)
         X.set_hand(T, s, hm)
-        pr = -b * 0.3
+        pr = -b * 0.9
         if P.get("roll"):                                # turn the elbow about the upper arm (shoulder rotation)
             pr = Matrix.Rotation(math.radians(P["roll"] * sx), 3, u) @ pr
         T[f"elbow.{s}"].location = elbow + pr             # opposite the forearm's swing (continuous)

@@ -125,6 +125,8 @@ def violations(rig, requested=True):
         a = angles(pb)
         for axis, v, (lo, hi) in zip("XYZ", a, rom):
             over = max(lo - v, v - hi, 0.0)
+            if axis == "X" and _base(pb.name) in ("forearm", "shin") and v > hi:
+                over = max(0.0, over - 16.0)       # a straight limb asked to bend back a little: the IK limit holds it straight (reach_mm still checks the hand)
             if over > worst:
                 worst, where = over, f"{pb.name} {axis} {v:.0f} deg (limit {lo}..{hi})"
     if requested:

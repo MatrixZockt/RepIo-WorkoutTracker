@@ -13,7 +13,7 @@ from mathutils import Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(top_deg=86.0, scap_deg=18.0, bend=0.975, thumb="wrapped")
+DEFAULTS = dict(top_deg=86.0, scap_deg=18.0, bend=0.95, thumb="wrapped")
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 1.10], azimuth=-28, elevation=8, distance=4.2, lens=55)
 
