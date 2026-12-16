@@ -92,7 +92,7 @@ def build(spec, rig):
         import hitbox
         P["lean_max"] = 38.0
         best = None
-        for lean in (34.0, 40.0, 46.0, 52.0, 58.0, 64.0, 70.0):
+        for lean in (34.0, 40.0, 46.0, 52.0, 58.0, 64.0, 70.0, 76.0, 82.0, 88.0):
             P["lean_max"] = lean
             lo, hi = 0.1, 0.7
             for _ in range(16):
@@ -106,7 +106,8 @@ def build(spec, rig):
             X.settle(rig)
             pen = hitbox.penetrations(rig, 0.0)
             hipflex = -min(X.joints.angles(rig.pose.bones["thigh.L"])[0], X.joints.angles(rig.pose.bones["thigh.R"])[0])
-            score = (pen[0][0] if pen else 0.0) + max(0.0, 60.0 - hitbox.hip_fold(rig)) * 0.002
+            hipflex = -min(X.joints.angles(rig.pose.bones["thigh.L"])[0], X.joints.angles(rig.pose.bones["thigh.R"])[0])
+            score = (pen[0][0] if pen else 0.0) + max(0.0, 60.0 - hitbox.hip_fold(rig)) * 0.002 + max(0.0, hipflex - 125.0) * 0.004
             if best is None or score < best[0]:
                 best = (score, lean, P["drop"])
             if score < 0.004:
