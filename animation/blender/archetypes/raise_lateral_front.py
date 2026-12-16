@@ -58,7 +58,7 @@ def _body(st, a):
         sh = X.joint(rig, f"upperarm.{s}")
         if P["front"]:
             half = 0.20 if st["bar"] else 0.0
-            d = V((sx * (0.12 if not st["bar"] else 0.05), -math.sin(th), -math.cos(th))).normalized()
+            d = V((sx * (0.30 if not st["bar"] else 0.05), -math.sin(th), -math.cos(th))).normalized()
             axis, idx = V((1, 0, 0)), V((-sx, 0, 0))     # palms down
         else:
             ps = math.radians(P["scap_deg"])

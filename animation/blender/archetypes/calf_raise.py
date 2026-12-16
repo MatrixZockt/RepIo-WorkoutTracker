@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 import exlib as X
 
 V = Vector
-DEFAULTS = dict(top_deg=34.0, bottom_deg=None, thumb="wrapped", bar_back=0.085, bar_down=0.035, grip_half=0.36)
+DEFAULTS = dict(top_deg=34.0, bottom_deg=None, thumb="wrapped", bar_back=0.11, bar_down=0.02, grip_half=0.36)
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 0.70], azimuth=-70, elevation=6, distance=3.6, lens=55)
 

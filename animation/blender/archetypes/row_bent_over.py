@@ -109,7 +109,7 @@ def _body(st, a):
     ch = rig.matrix_world @ rig.pose.bones["spine"].matrix
     fwd = ch.to_3x3().col[2].normalized()            # bone Z points to the body's front
     up = ch.to_3x3().col[1].normalized()
-    base = X.joint(rig, "spine", "tail" if P["rear"] else "head")
+    base = X.joint(rig, "spine", "tail") if P["rear"] else X.joint(rig, "spine", "head").lerp(X.joint(rig, "spine", "tail"), 0.75 if P["pendlay"] else 0.0)
     r = X.GRIP_R.get(st["kind"], 0.0145)
     st["grip"] = {}
     sides = (("L", 1),) if P["single"] else (("L", 1), ("R", -1))
@@ -129,7 +129,7 @@ def _body(st, a):
             else:
                 hi = z
         # top (a = 1): against the stomach, 2.5 cm outside the skin surface of the trunk
-        depth = 0.115 if not P["rear"] else 0.125
+        depth = (0.115 if not P["rear"] else 0.125) + (0.0)
         c1 = base + fwd * (depth + r + 0.012) + up * 0.02
         c1.x = sx * (P["grip_half"] if not P["neutral"] else 0.27)     # dumbbells finish beside the trunk
         e = X.ease(a)

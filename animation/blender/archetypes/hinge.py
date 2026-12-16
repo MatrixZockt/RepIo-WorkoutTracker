@@ -21,7 +21,7 @@ import exlib as X
 V = Vector
 DEFAULTS = dict(depth=None, grip_half=None, foot=[0.105, 0.03, 0.078], toe_out=5.0, knee_pole=[0.16, -0.80, 0.50],
                 elbow_pole=[0.35, 0.60, 1.00], drop=None, lean_max=None, wrist_ext=0.0, thumb="wrapped",
-                bar_back=0.085, bar_down=0.035)
+                bar_back=0.11, bar_down=0.02)
 MODES = {   # grip half-width, hip drop at the bottom, how far the load travels / torso tips
     "rdl": dict(grip_half=0.275, drop=0.05, bottom="below_knee", depth=1.05),
     "deadlift": dict(grip_half=0.29, drop=0.24, bottom="floor"),

@@ -119,12 +119,16 @@ def _body(st, a):
             y = y_low + (y1 - y_low) * X.ease((z - zt0) / (zt1 - zt0))
         else:
             y = y_rack + (y1 - y_rack) * e
+            if bar and P["behind"]:                  # the bar passes behind the skull, never through it
+                hd, cr = X.joint(rig, "head"), X.joint(rig, "head", "tail")
+                if z < cr.z + 0.07:
+                    y = max(y, hd.y + 0.125 + r + 0.012)
         c = V((sx * g, y, z))
         hand_axis = V((-sx, 0, 0))
         if st["kind"] == "kettlebell":
             # the bell hangs in front of / outside the forearm in the rack and behind it at lockout;
             # the handle lies across that direction and turns with the hand
-            rack, mid, lock = V((sx * 0.72, -0.40, -0.55)), V((sx * 0.55, -0.55, -0.60)), V((0.0, 0.75, -0.65))
+            rack, mid, lock = V((sx * 0.60, -0.75, -0.20)), V((sx * 0.60, -0.75, -0.20)), V((0.0, 0.75, -0.65))
             if a < 0.5:
                 bell = rack.lerp(mid, X.ease(a / 0.5))
             else:

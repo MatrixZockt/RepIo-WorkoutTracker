@@ -218,6 +218,21 @@ def place_load(obj, centre, axis, up=(0, 0, 1)):
     obj.matrix_world = m
 
 
+def _really_inside(tree, w):
+    """True when point w is inside the closed body mesh: odd ray-crossing count along at least 2 of 3 axes."""
+    votes = 0
+    for d in ((0, 1, 0), (1, 0, 0), (0, 0, 1)):
+        o, n, dv = w.copy(), 0, V(d)
+        for _ in range(12):
+            h = tree.ray_cast(o, dv)
+            if h[0] is None:
+                break
+            n += 1
+            o = h[0] + dv * 1e-4
+        votes += n % 2
+    return votes >= 2
+
+
 def load_penetration(rig, loads, tol=0.008, step=3):
     """Deepest point (mm) where a hand-held load is inside the body this frame, ignoring the grip
     itself (load vertices within 6.5 cm of a palm). > 8 mm = the load passes through the body; a bar
@@ -252,7 +267,7 @@ def load_penetration(rig, loads, tol=0.008, step=3):
             if loc is None:
                 continue
             depth = -(w - loc).dot(nrm)
-            if depth > lim:
+            if depth > lim and _really_inside(tree, w):     # the face normal alone flips on double-layer skin (face): confirm by ray parity
                 worst = max(worst, depth - lim + tol)       # reported against the common 8 mm limit
     return worst * 1000
 
