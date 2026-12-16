@@ -85,7 +85,7 @@ def build(spec, rig):
 def _arm_dirs(st, s, sx, a):
     """Upper arm direction u (fixed) and forearm direction f for this phase, world space."""
     rig, P = st["rig"], st["P"]
-    th = math.radians(5.0 + (P["flex"] - 5.0) * X.ease(a))
+    th = math.radians(1.0 + (P["flex"] - 1.0) * X.ease(a))      # a = 0: arm fully extended
     if P["mode"] == "overhead":
         u = V((sx * 0.07, -0.10, 1.0)).normalized()
         b = V((0, 1, 0)) - u * u.y                       # forearm folds back behind the head
@@ -97,7 +97,7 @@ def _arm_dirs(st, s, sx, a):
         u = (hip - sh).normalized()                      # along the torso, elbow back, beside the body
         u = (u + V((sx * 0.70, 0, 0.30))).normalized()
         b = V((0, 0, -1)) - u * u.z                      # forearm hangs down at 90 deg
-        th = math.radians(P["flex"] * (1 - X.ease(a)) + 16.0 * X.ease(a))  # a = 1 nearly straight (no lockout past 0)
+        th = math.radians(P["flex"] * (1 - X.ease(a)) + 3.0 * X.ease(a))  # a = 1 straight (no lockout past 0)
         th = math.radians(P["flex"]) - th if False else th
     b.normalize()
     f = (u * math.cos(th) + b * math.sin(th)).normalized()
@@ -137,13 +137,14 @@ def _body(st, a):
             axis = -bar_axis
         else:
             axis, bar_axis = V((1, 0, 0)), V((-sx, 0, 0))
+        EXT = 0.0 if st["shared"] else 0.0               # cupped under the plate: the wrists bend back, not 120 deg
         c = wrist + f * 0.08
         if P["mode"] in ("overhead", "lying") and not st["shared"]:
             c.x = sx * max(abs(c.x), P["grip_half"]) if st["kind"] in ("barbell", "ez_bar") else c.x
         for _ in range(3):                               # place the grip so the wrist lands on the arm
-            hm = X.hand_on_bar(rig, s, c, bar_axis, f, radius=r)
+            hm = X.hand_on_bar(rig, s, c, bar_axis, f, ext=EXT, radius=r)
             c = c + (wrist - hm.translation)
-        hm = X.hand_on_bar(rig, s, c, bar_axis, f, radius=r)
+        hm = X.hand_on_bar(rig, s, c, bar_axis, f, ext=EXT, radius=r)
         X.set_hand(T, s, hm)
         pr = -b * 0.3
         if P.get("roll"):                                # turn the elbow about the upper arm (shoulder rotation)

@@ -117,9 +117,11 @@ def build(spec, rig):
         _body(st, 0.5)
         X.calibrate_poles(rig, T)               # knee aim points first, or the scan sees the wrong legs
         best = None
-        for d in (0.26, 0.22, 0.20, 0.18, 0.16, 0.14, 0.12):
+        for d in (0.12, 0.14, 0.16, 0.18, 0.20, 0.22, 0.26):
             P["drop"], P["lean_max"] = d, None
             P["lean_max"] = _solve_lean(st)
+            if P["lean_max"] > 76.0 and d != 0.26:      # hips high = torso almost flat: a stiff-leg look, not a deadlift
+                continue
             _body(st, 1.0)
             X.settle(rig)
             bad = [p for p in hitbox.penetrations(rig, 0.003)

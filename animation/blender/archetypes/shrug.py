@@ -57,7 +57,7 @@ def _body(st, a):
     deg = P["raise_deg"] * X.ease(a)
     rig["clav_raise"] = deg                              # applied by X.settle (shoulders up)
     X.update()
-    rise = 0.15 * math.sin(math.radians(deg))
+    rise = 0.30 * math.sin(math.radians(deg))
     r = X.GRIP_R.get(st["kind"], 0.0145)
     st["grip"] = {}
     for s, sx in (("L", 1), ("R", -1)):
