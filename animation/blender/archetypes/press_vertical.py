@@ -121,8 +121,9 @@ def _body(st, a):
             y = y_rack + (y1 - y_rack) * e
             if bar and P["behind"]:                  # the bar passes behind the skull, never through it
                 hd, cr = X.joint(rig, "head"), X.joint(rig, "head", "tail")
-                if z < cr.z + 0.07:
-                    y = max(y, hd.y + 0.125 + r + 0.012)
+                ymin = hd.y + 0.125 + r + 0.012
+                t = min(1.0, max(0.0, (z - (cr.z + 0.03)) / 0.12))      # smooth hand-over: no jump of the elbows
+                y = y + (max(y, ymin) - y) * (1.0 - t * t * (3 - 2 * t))
         c = V((sx * g, y, z))
         hand_axis = V((-sx, 0, 0))
         if st["kind"] == "kettlebell":
@@ -136,7 +137,7 @@ def _body(st, a):
             bell.normalize()
             # handle axis: front-back in the rack, turning smoothly to across at lockout (no sign
             # flips - a flipped axis turned the hand 180 deg in one frame)
-            hand_axis = V((0, -1, 0)).lerp(V((-sx, 0, 0)), e).normalized()
+            hand_axis = V((-0.32 * sx, 1, 0)).normalized().lerp(V((-sx, 0, 0)), min(1.0, e * 1.6)).normalized()
             st.setdefault("bell", {})[s] = bell
         st["grip"][s] = (c, hand_axis if st["kind"] == "kettlebell" else V((1, 0, 0)))
         hm = X.hand_on_bar(rig, s, c, hand_axis, (0, 0, 1), ext=P["wrist_ext"], radius=r)
@@ -144,7 +145,7 @@ def _body(st, a):
         st.setdefault("hm", {})[s] = hm
     if P["single"]:                                  # free hand resting on the hip
         hip = X.joint(rig, "thigh.R")
-        mm = Matrix.Rotation(math.radians(180), 4, "Y") @ rig.data.bones["hand.R"].matrix_local.to_3x3().to_4x4()
+        mm = Matrix.Rotation(math.radians(0), 4, "Y") @ rig.data.bones["hand.R"].matrix_local.to_3x3().to_4x4()
         mm.translation = hip + V((-0.10, -0.02, 0.10))
         X.set_hand(T, "R", rig.matrix_world @ rig.data.bones["hand.R"].matrix_local if False else mm)
     if st["loads"]:

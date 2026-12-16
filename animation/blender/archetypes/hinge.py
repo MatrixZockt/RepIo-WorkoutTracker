@@ -80,7 +80,7 @@ def build(spec, rig):
         T[f"elbow.{s}"].location = V((sx * e[0], e[1], e[2]))
         if P["mode"] == "back":
             T[f"elbow.{s}"].location = V((sx * 0.45, 0.22, 0.45))
-    st = {"rig": rig, "T": T, "P": P, "kind": kind, "loads": loads,
+    st = {"spec_id": spec["id"], "rig": rig, "T": T, "P": P, "kind": kind, "loads": loads,
           "pelvis_rest": rig.data.bones["pelvis"].matrix_local.copy(),
           "arm": (rig.data.bones["upperarm.L"].length + rig.data.bones["forearm.L"].length)}
     st["mid_y"] = P["foot"][1] - 0.06                # mid-foot (front is -Y)
@@ -232,6 +232,7 @@ def _body(st, a):
     tree = BVHTree.FromObject(X.body(), X.bpy.context.evaluated_depsgraph_get()) if st["kind"] else None
     depth, below = X.LOAD_DEPTH.get(st["kind"], (0.0, 0.0))
     single = len(st["loads"]) == 1 and st["kind"] in ("dumbbell", "kettlebell")
+    SUMO_LINE = "sumo" in st["spec_id"] if "spec_id" in st else False
     sides = P["mode"] == "deadlift" and len(st["loads"]) == 2       # suitcase: weights at the sides
     for s, sx in (("L", 1), ("R", -1)):
         if sides:
@@ -252,11 +253,14 @@ def _body(st, a):
             z = (lo + hi) / 2
             y = st["mid_y"]
             if tree is not None:                    # the load slides down the front of the legs
-                if st["kind"] in ("barbell", "ez_bar") or single:
+                if SUMO_LINE:
+                    xs = [i * 0.02 for i in range(-3, 4)]            # between the knees only
+                elif st["kind"] in ("barbell", "ez_bar") or single:
                     xs = [i * 0.03 for i in range(-6, 7)]
                 else:
                     xs = [sx * P["grip_half"] + i * 0.025 for i in range(-4, 5)]
-                for zz in (z, z - below) if below else (z,):
+                zs = [0.10 + 0.09 * i for i in range(11)] if SUMO_LINE else ((z, z - below) if below else (z,))
+                for zz in zs:                       # sumo: the bar rises on one vertical line (a z-dependent y made the hands jump)
                     y = min(y, X.body_front_y(xs, zz, tree) - depth - 0.006)
                     if st["kind"] in ("barbell", "ez_bar"):          # the real skin (hips, thighs, belly), not just the capsules
                         for xx in (-0.12, -0.06, 0.0, 0.06, 0.12):

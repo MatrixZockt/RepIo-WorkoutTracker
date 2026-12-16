@@ -17,6 +17,7 @@ V = Vector
 DEFAULTS = dict(lean=None, drop=None, grip_half=None, foot=[0.11, 0.03, 0.078], toe_out=5.0,
                 knee_pole=[0.17, -0.80, 0.50], elbow_pole=[0.55, 0.65, 1.55], wrist_ext=0.0, thumb="wrapped")
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
+RG = 0.16
 CAMERA = dict(target=[0, 0.0, 0.78], azimuth=-70, elevation=10, distance=3.8, lens=55)
 
 
@@ -34,7 +35,7 @@ def _p(spec):
     if P["drop"] is None:
         P["drop"] = 0.10 if P["pendlay"] else 0.07
     if P["grip_half"] is None:
-        P["grip_half"] = 0.30 if P["pendlay"] else 0.26 if kind in ("barbell", "ez_bar") else 0.19
+        P["grip_half"] = 0.30 if P["pendlay"] else (RG if P["reverse"] else 0.26) if kind in ("barbell", "ez_bar") else 0.19
     if P["rear"]:
         P["grip_half"] = max(P["grip_half"], 0.30)
     return P
@@ -145,7 +146,7 @@ def _body(st, a):
         if (tgt - shd).length > st["arm"] * 0.96:       # the free hand rests where the arm can reach
             tgt = shd + (tgt - shd).normalized() * st["arm"] * 0.96
         T["hand.R"].matrix_world = Matrix.Translation(tgt) @ \
-            (rig.matrix_world @ rig.pose.bones["hand.R"].matrix).to_3x3().to_4x4()
+            (rig.matrix_world @ rig.data.bones["hand.R"].matrix_local).to_3x3().to_4x4()     # relaxed hand, palm to the knee
     if st["loads"]:
         if len(st["loads"]) == 1 and not P["single"]:
             cl, cr = st["grip"]["L"][0], st["grip"]["R"][0]
