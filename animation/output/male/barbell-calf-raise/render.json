@@ -1,1 +1,1 @@
-{"id": "barbell-calf-raise", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.3, "torso_where": "torso flank R at z 1.15", "seconds": 26.8}
+{"id": "barbell-calf-raise", "character": "male", "loop": "pingpong", "fps": 20, "frames": 60, "reach_mm": 0.0, "clip_mm": 0.0, "glitches": 0, "glitch_post": [], "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.3, "torso_where": "torso flank L at z 1.15", "self_mm": 0.0, "self_where": "", "seconds": 148.1}

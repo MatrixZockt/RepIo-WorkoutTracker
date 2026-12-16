@@ -1,1 +1,1 @@
-{"id": "sit-ups", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.7, "torso_where": "torso back L at z 1.15", "seconds": 16.6}
+{"id": "sit-ups", "character": "male", "loop": "pingpong", "fps": 20, "frames": 60, "reach_mm": 0.0, "clip_mm": 0.0, "glitches": 0, "glitch_post": [], "joint_deg": 0.0, "joint_where": "", "torso_mm": 1.0, "torso_where": "torso abs L at z 1.14", "self_mm": 11.0, "self_where": "neck vs hand.L", "seconds": 69.1}

@@ -1,1 +1,1 @@
-{"id": "hanging-leg-raise", "character": "male", "loop": "pingpong", "fps": 20, "frames": 21, "reach_mm": 0.0, "clip_mm": 0.0, "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.8, "torso_where": "torso back L at z 1.15", "seconds": 32.3}
+{"id": "hanging-leg-raise", "character": "male", "loop": "pingpong", "fps": 20, "frames": 60, "reach_mm": 0.0, "clip_mm": 0.0, "glitches": 0, "glitch_post": [], "joint_deg": 0.0, "joint_where": "", "torso_mm": 0.7, "torso_where": "torso flank L at z 1.15", "self_mm": 0.0, "self_where": "", "seconds": 101.0}
