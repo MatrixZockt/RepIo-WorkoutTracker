@@ -41,7 +41,7 @@ def _mode(spec):
     return "deadlift"
 
 
-SUMO = dict(foot=[0.33, 0.03, 0.078], toe_out=32.0, grip_half=0.165, knee_pole=[0.75, -0.55, 0.45])
+SUMO = dict(foot=[0.38, 0.03, 0.078], toe_out=23.0, grip_half=0.15, knee_pole=[0.85, -0.55, 0.45])
 
 
 def _p(spec):
@@ -253,7 +253,7 @@ def _body(st, a):
         lo, hi = sh[s].z - reach - 0.25, sh[s].z
         for _ in range(16):                         # load z so the wrist is at arm's length
             z = (lo + hi) / 2
-            y = st["mid_y"]
+            y = st["mid_y"] - (0.14 if SUMO_LINE else 0.0)
             if tree is not None and not SUMO_LINE:  # the load slides down the front of the legs (sumo: the bar hangs between the knees over mid-foot)
                 if SUMO_LINE:
                     xs = [i * 0.02 for i in range(-3, 4)]            # between the knees only
