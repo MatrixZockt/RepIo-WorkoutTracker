@@ -28,6 +28,10 @@ def _p(spec):
     return P
 
 
+FREE_PITCH = -56.0
+FREE_YAW = 28.0
+
+
 def build(spec, rig):
     P = _p(spec)
     kind = X.load_kind(spec)
@@ -117,6 +121,7 @@ def _body(st, a):
         rf.translation = V((sx * P["width"], st["hip_y"] - P["foot_dist"], rest[f"foot.{s}"].head_local.z))
         if P["single"] and s == "R":                        # free leg straight, in line with the thigh
             rf.translation = V((sx * P["width"], st["hip_y"] - 0.85, hz + 0.05))
+            rf = Matrix.Translation(rf.translation) @ Matrix.Rotation(math.radians(FREE_YAW + 2.5 * max(0.0, a - 0.5)), 4, "Z") @ Matrix.Rotation(math.radians(FREE_PITCH), 4, "X") @ rf.to_3x3().to_4x4()
         T[f"foot.{s}"].matrix_world = rf
     X.update()
     st["grip"] = {}

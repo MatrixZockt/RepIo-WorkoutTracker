@@ -119,7 +119,7 @@ def pose(st, a):
     elif mode == "reverse":                              # knees to the chest, hips curl up
         for s, sg in (("L", 1), ("R", -1)):
             X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(60 + 55 * e)), ("Z", -sg * 6.0))  # -X = hip flexion, knees a little apart
-            X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", -95))
+            X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", 95))
         X.pose.set_local(rig.pose.bones["spine"], ("X", -18 * e))
     else:                                                # v-up: straight legs and arms meet over the hips
         for s in "LR":

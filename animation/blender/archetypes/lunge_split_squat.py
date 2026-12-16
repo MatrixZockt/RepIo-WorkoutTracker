@@ -84,11 +84,14 @@ def build(spec, rig):
     return st
 
 
+YAW = {"R": -20.0}      # rear foot on the bench: turn about the vertical so the ankle twist stays inside its range
+
+
 def _foot(st, s, pos, pitch=0.0, on_ball=False):
     """Foot target rotated `pitch` deg about world X (positive = heel up). on_ball: `pos` is where the
     ball of the foot rests (the ankle is placed from it), otherwise `pos` is the ankle."""
     R = Matrix.Rotation(math.radians(pitch), 4, "X")
-    m = R @ st["rest_foot"][s].to_3x3().to_4x4()
+    m = Matrix.Rotation(math.radians(YAW.get(s, 0.0) if pitch > 100 else 0.0), 4, "Z") @ R @ st["rest_foot"][s].to_3x3().to_4x4()
     if on_ball:
         b = st["rig"].data.bones[f"foot.{s}"]
         pos = pos - (R.to_3x3() @ (b.tail_local - b.head_local))
