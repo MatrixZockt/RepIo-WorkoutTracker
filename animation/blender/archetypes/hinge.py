@@ -211,7 +211,8 @@ def _body(st, a):
             for s, sx in (("L", 1), ("R", -1)):
                 c = neck + up * 0.09 - back * 0.085 + V((sx * 0.085, 0, 0))
                 st["grip"][s] = (c, V((0, 1, 0)))
-                X.set_hand(T, s, X.hand_on_bar(rig, s, c, (-sx * 0.3, 0.9, 0.3), (0, 0.3, 1), radius=0.02))
+                X.set_hand(T, s, X.hand_on_bar(rig, s, c, V((-sx * 0.3, 0, 0)) + back * 0.9 + up * 0.3, back * 0.3 + up, radius=0.02))
+                T[f"elbow.{s}"].location = neck + V((sx * 0.55, 0, 0)) + up * 0.05      # elbows out to the sides, following the torso
             X.update()
             return
         for s, sx in (("L", 1), ("R", -1)):

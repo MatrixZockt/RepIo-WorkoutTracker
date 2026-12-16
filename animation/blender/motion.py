@@ -72,7 +72,10 @@ def scan(mod, st, rig, loads, phases, loop="pingpong"):
     seq = sample(mod, st, rig, loads, phases)
     found = jumps(seq, phases, "scan")
     if loop == "full":                                      # loop seam: last frame -> first frame
-        d = max((seq[0][0][k] - seq[-1][0][k]).length for k in seq[0][0])
+        d = 0.0
+        for k in seq[0][0]:                                 # the seam is one more frame step: judge it against that point's own steps
+            ref = max(((seq[i + 1][0][k] - seq[i][0][k]).length for i in range(len(seq) - 1)), default=0.0)
+            d = max(d, (seq[0][0][k] - seq[-1][0][k]).length - 1.5 * ref)
         if d > 0.02:
             found.append((1.0, 0.0, f"loop seam: a point is {d * 100:.1f} cm off between end and start", d))
     seen, uniq = set(), []
