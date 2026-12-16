@@ -31,8 +31,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,9 +58,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import com.grafizum.repio.data.ExerciseCatalog
 import com.grafizum.repio.data.ProgressionEngine
 import com.grafizum.repio.ui.components.LocalWindowSize
+import com.grafizum.repio.ui.theme.LocalLightTheme
 import com.grafizum.repio.ui.components.brandTitleStyle
 import com.grafizum.repio.ui.components.strengthTierColor
 import com.grafizum.repio.ui.components.strengthTierLabelKey
@@ -139,8 +145,8 @@ private class Space(private val scale: Float = SPACING_SCALE) {
     val cardDescription = gap(11.dp)
     val pickerTop = gap(18.dp)
     val pickerBottom = gap(4.dp)
-    val bandTop = gap(44.dp)
     /** The action pair's air under the wheel. */
+    val actionGap = gap(12.dp)
     val actionBottom = gap(12.dp)
 }
 
@@ -180,10 +186,10 @@ private val ARROW_EASE = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
 private val BAND_HEIGHT = 58.dp
 /** How many rows the wheel's window shows at once: the pick plus the two below. */
 private const val WHEEL_VISIBLE_ROWS = 3
-/** Where the chosen row sits, measured from the top of the wheel at balanced
- *  spacing: the list starts just under "Choose your exercise" instead of half a
- *  wheel further down. */
-private val WHEEL_BAND_TOP = 48.dp
+/** The room above the chosen row. It is exactly the fade band, so the fade never
+ *  washes over the picked row and no empty hole opens under the picker label when
+ *  the first row is the pick. */
+private val WHEEL_TOP_ROOM = 22.dp
 /** The label's own line; its gaps come from the preset, not from here. */
 private val PICKER_LABEL_HEIGHT = 20.dp
 private val BOX_CORNER = 16.dp
@@ -228,17 +234,92 @@ fun ProgressionFullScreen(
     // moment the user goes back to comparing (owner, 2026-11-20).
     var expanded by remember(card.exerciseName) { mutableStateOf(false) }
 
-    // The system bars stay visible: hiding them made the page draw under the phone's top
-    // bar (owner, 2026-12-16: *"the screen has no border spacing and it dropsdown the top bar
-    // of the phone itself, remove whatever that mode is and instead make it a normal"*).
-    // `systemBarsPadding` below keeps the page clear of the status bar.
-
     // Picking another exercise folds the card again, however the pick happened:
     // the description belongs to the exercise the card is showing, not to the one
     // it showed a moment ago (owner, 2026-11-20).
     LaunchedEffect(selected) { expanded = false }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        // The system bars stay visible AND the dialog window is edge-to-edge: without
+        // the window covering the display, the bar area showed the dimmed app behind it
+        // as a grey strip and `systemBarsPadding` was zero (owner, 2026-12-16: *"the top
+        // bar still comes down during progression, it looks like a completely different
+        // screen than part of the app"*). Inside the Dialog content `LocalView` is the
+        // dialog's own view; its window is made full-display, transparent and painted with
+        // the theme's bar-icon colour, so the page background runs under the bars and the
+        // content pads itself by the real insets.
+        val dialogView = LocalView.current
+        val lightTheme = LocalLightTheme.current
+        SideEffect {
+            var node: android.view.View? = dialogView
+            var dialogWindow: android.view.Window? = null
+            while (node != null) {
+                if (node is DialogWindowProvider) {
+                    dialogWindow = node.window
+                    break
+                }
+                node = node.parent as? android.view.View
+            }
+            if (dialogWindow == null) {
+                val candidates: List<Any?> = listOf(dialogView.rootView, dialogView.rootView.parent)
+                for (candidate in candidates) {
+                    if (candidate == null) continue
+                    var cls: Class<*>? = candidate.javaClass
+                    while (cls != null && dialogWindow == null) {
+                        for (field in cls.declaredFields) {
+                            if (android.view.Window::class.java.isAssignableFrom(field.type)) {
+                                try {
+                                    field.isAccessible = true
+                                    val value = field.get(candidate)
+                                    if (value is android.view.Window) {
+                                        dialogWindow = value
+                                        break
+                                    }
+                                } catch (_: Throwable) {
+                                    // Try the next field or parent class.
+                                }
+                            }
+                        }
+                        cls = cls.superclass
+                    }
+                    if (dialogWindow != null) break
+                }
+            }
+            val dw = dialogWindow ?: return@SideEffect
+            WindowCompat.setDecorFitsSystemWindows(dw, false)
+            dw.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            dw.attributes = dw.attributes.apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    // Let the window frame cover the whole display, bars and cutout
+                    // included. `decorFitsSystemWindows = false` alone does not clear
+                    // the dialog window's fit-insets, so it stayed inset below the
+                    // status bar (measured on the phone: frame [0,74][1080,2298]).
+                    fitInsetsTypes = 0
+                    layoutInDisplayCutoutMode =
+                        android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                }
+            }
+            dw.setLayout(
+                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+            )
+            @Suppress("DEPRECATION")
+            dw.statusBarColor = android.graphics.Color.TRANSPARENT
+            @Suppress("DEPRECATION")
+            dw.navigationBarColor = android.graphics.Color.TRANSPARENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                dw.isNavigationBarContrastEnforced = false
+            }
+            val controller = WindowCompat.getInsetsController(dw, dialogView)
+            controller.isAppearanceLightStatusBars = lightTheme
+            controller.isAppearanceLightNavigationBars = lightTheme
+        }
         Surface(
             color = colors.background,
             modifier = Modifier
@@ -285,7 +366,7 @@ fun ProgressionFullScreen(
                     // above it know what is left (owner, 2026-11-20).
                     val wheelHeight =
                         if (mode == ProgressionChoiceMode.WHEEL) {
-                            space.bandTop + BAND_HEIGHT * minOf(offers.size, WHEEL_VISIBLE_ROWS)
+                            WHEEL_TOP_ROOM + BAND_HEIGHT * minOf(offers.size, WHEEL_VISIBLE_ROWS)
                         } else {
                             0.dp
                         }
@@ -382,7 +463,6 @@ fun ProgressionFullScreen(
                                 initialIndex = selected.coerceAtLeast(0),
                                 recommendedIndex = recommended,
                                 height = wheelHeight,
-                                bandTop = space.bandTop,
                                 onSelected = { index ->
                                     // Only a real change moves the pick: the wheel
                                     // also reports its position while the layout
@@ -407,7 +487,7 @@ fun ProgressionFullScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = space.pickerBottom, bottom = space.actionBottom),
+                        .padding(top = space.actionGap, bottom = space.actionBottom),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -825,7 +905,6 @@ private fun ProgressionWheel(
     initialIndex: Int,
     recommendedIndex: Int,
     height: Dp,
-    bandTop: Dp = WHEEL_BAND_TOP,
     onSelected: (Int) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -834,7 +913,7 @@ private fun ProgressionWheel(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val top = minOf(bandTop, ((height - BAND_HEIGHT) / 2).coerceAtLeast(0.dp))
+    val top = WHEEL_TOP_ROOM.coerceAtMost(((height - BAND_HEIGHT) / 2).coerceAtLeast(0.dp))
     val bandBottom = (height - top - BAND_HEIGHT).coerceAtLeast(0.dp)
     val rowHeightPx = with(density) { BAND_HEIGHT.toPx() }
 
