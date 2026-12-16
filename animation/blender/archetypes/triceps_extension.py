@@ -90,6 +90,8 @@ def _arm_dirs(st, s, sx, a):
     if P["mode"] == "overhead":
         u = V((sx * 0.07, -0.10, 1.0)).normalized()
         b = V((0, 1, 0)) - u * u.y                       # forearm folds back behind the head
+        if st["shared"]:
+            b = b + V((-sx * 0.6, 0, 0))                 # one dumbbell in both hands: the forearms converge on the handle
     elif P["mode"] == "lying":
         u = V((sx * 0.03, 0.21, 1.0)).normalized()       # tilted toward the head
         b = V((0, 1, 0)) - u * u.y                       # forearm folds toward the forehead
@@ -129,7 +131,7 @@ def _body(st, a):
         elbow = sh + u * st["lu"]
         wrist = elbow + f * st["lf"]
         if st["shared"]:                                 # one dumbbell / kettlebell held in both hands
-            axis, bar_axis = V((0, 0, 1)) if P["mode"] != "lying" else f, f
+            axis, bar_axis = (V((1, 0, 0)), V((-sx, 0, 0))) if P["mode"] != "lying" else (f, f)     # overhead: both hands side by side on the one handle
         elif st["kind"] in ("barbell", "ez_bar"):
             axis, bar_axis = V((1, 0, 0)), V((-sx, 0, 0))
         elif P["mode"] == "kickback":                    # neutral grip, handle across the forearm
@@ -140,6 +142,8 @@ def _body(st, a):
             axis, bar_axis = V((1, 0, 0)), V((-sx, 0, 0))
         EXT = 0.0 if st["shared"] else 0.0               # cupped under the plate: the wrists bend back, not 120 deg
         c = wrist + f * 0.08
+        if st["shared"] and P["mode"] != "lying":
+            c.x = sx * 0.05
         if P["mode"] in ("overhead", "lying") and not st["shared"]:
             c.x = sx * max(abs(c.x), P["grip_half"]) if st["kind"] in ("barbell", "ez_bar") else c.x
         for _ in range(3):                               # place the grip so the wrist lands on the arm
@@ -154,7 +158,7 @@ def _body(st, a):
         st["grip"][s] = (c, axis)
     if P["single"]:                                      # free hand on the hip / bench side
         T["elbow.R"].location = X.joint(rig, "upperarm.R") + V((-0.4, 0.3, -0.3))
-        mm = (rig.matrix_world @ rig.pose.bones["hand.R"].matrix).copy()
+        mm = ((rig.matrix_world @ rig.pose.bones["hand.R"].matrix).copy() if P["mode"] == "kickback" else (rig.matrix_world @ rig.data.bones["hand.R"].matrix_local).to_3x3().to_4x4())      # relaxed free hand
         mm.translation = X.joint(rig, "thigh.R") + V((-0.12, 0.0, 0.08))
         X.set_hand(T, "R", mm)
     if st["loads"]:
@@ -162,7 +166,7 @@ def _body(st, a):
             cl, cr = st["grip"]["L"][0], st["grip"]["R"][0]
             mid = (cl + cr) / 2
             if st["shared"]:
-                X.place_load(st["loads"][0], mid - st["grip"]["L"][1] * 0.0, st["grip"]["L"][1], (0, -1, 0))
+                X.place_load(st["loads"][0], mid, (1, 0, 0), (0, 0, 1)) if P["mode"] != "lying" else X.place_load(st["loads"][0], mid, st["grip"]["L"][1], (0, -1, 0))
             else:
                 X.place_load(st["loads"][0], mid, (1, 0, 0), (0, 0, 1))
         else:

@@ -29,7 +29,7 @@ ROM = {
     "neck":     ((-55, 50), (-70, 70), (-40, 40)),     # cervical: flexion 50, extension 55
     "clavicle": ((-30, 30), (-30, 30), (-30, 30)),     # shoulder girdle
     "forearm":  ((-150, 5), (-90, 90), (-6, 6)),       # elbow hinge (+ pronation / supination)
-    "hand":     ((-80, 75), (-100, 100), (-50, 50)),     # wrist flex / ext, radial / ulnar; twist = forearm
+    "hand":     ((-80, 75), (-125, 125), (-50, 50)),     # wrist flex / ext, radial / ulnar; twist = forearm (90 supination + ~35 shoulder rotation)
     "thigh":    ((-135, 25), (-55, 55), (-45, 45)),    # hip: flexion ~135 (pelvis tilts in a deep hinge), extension 25
     "shin":     ((-5, 155), (-12, 12), (-4, 4)),       # knee hinge (+X flexes), a little twist when bent
     # ankle + subtalar: the foot bone points down at ~40 deg, so turning the foot out / in about the

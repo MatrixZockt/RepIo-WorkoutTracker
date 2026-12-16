@@ -58,7 +58,7 @@ def _body(st, a):
         sh = X.joint(rig, f"upperarm.{s}")
         if P["front"]:
             half = 0.20 if st["bar"] else 0.0
-            d = V((sx * (0.30 if not st["bar"] else 0.05), -math.sin(th), -math.cos(th))).normalized()
+            d = V((sx * (0.30 if not st["bar"] else 0.05), -math.sin(th) - (0.30 * max(0.0, 1.0 - math.degrees(th) / 25.0) if st["bar"] else 0.0), -math.cos(th))).normalized()   # hanging bar rests in front of the thighs
             axis, idx = V((1, 0, 0)), V((-sx, 0, 0))     # palms down
         else:
             ps = math.radians(P["scap_deg"])
