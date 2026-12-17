@@ -15,11 +15,11 @@ import exlib as X
 
 V = Vector
 DEFAULTS = dict(mode=None)
-SPINE_REV = 6.0
-PELVIS_REV = -30.0
+SPINE_REV = 0.0
+PELVIS_REV = 0.0
 PALM = lambda sx: (-sx, 0.0, 0.3)
 FDIR = lambda sx: (-sx * 0.3, 0.9, 0.3)
-ELB = (0.45, 0.30, 0.55)      # elbow pole: outward, away from the floor, toward the feet
+ELB = (0.60, 0.40, 0.0)      # elbow pole: outward, away from the floor, toward the feet
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, -0.10, 0.25], azimuth=-75, elevation=14, distance=3.2, lens=55)
 
@@ -72,7 +72,7 @@ def _hands_behind(st):
     neck = X.joint(rig, "neck")
     for s, sx in (("L", 1), ("R", -1)):
         side = lat * (1 if lat.x >= 0 else -1) * sx
-        c = neck + up * 0.11 + back * 0.04 + side * 0.105
+        c = neck + up * 0.09 + back * 0.00 + side * 0.15
         T[f"elbow.{s}"].location = neck + side * ELB[0] + back * ELB[1] - up * ELB[2]     # elbows flare out and stay clear of the floor
         X.set_hand(T, s, X.hand_on_bar(rig, s, c, m3 @ V(FDIR(sx)), m3 @ V(PALM(sx)), radius=0.02))
 
@@ -127,7 +127,7 @@ def pose(st, a):
         X.pose.set_local(rig.pose.bones["neck"], ("X", 8 * e))
     elif mode == "reverse":                              # knees to the chest, hips curl up
         for s, sg in (("L", 1), ("R", -1)):
-            X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(60 + 55 * e)), ("Z", -sg * 6.0))  # -X = hip flexion, knees a little apart
+            X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(50 + 42 * e)), ("Z", -sg * 6.0))  # -X = hip flexion, knees a little apart
             X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", 95))
         pv = rig.data.bones["pelvis"].matrix_local.copy()            # curl the pelvis up off the floor, the chest stays down
         pivot = rig.data.bones["chest"].head_local.copy()
