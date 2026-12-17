@@ -15,6 +15,11 @@ import exlib as X
 
 V = Vector
 DEFAULTS = dict(mode=None)
+SPINE_REV = 6.0
+PELVIS_REV = -30.0
+PALM = lambda sx: (-sx, 0.0, 0.3)
+FDIR = lambda sx: (-sx * 0.3, 0.9, 0.3)
+ELB = (0.50, 0.55, 0.05)      # elbow pole: outward, away from the floor, toward the feet
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, -0.10, 0.25], azimuth=-75, elevation=14, distance=3.2, lens=55)
 
@@ -44,7 +49,7 @@ def build(spec, rig):
         rest = rig.data.bones
         for s, sx in (("L", 1), ("R", -1)):
             rf = rest[f"foot.{s}"].matrix_local.to_3x3().to_4x4()
-            rf.translation = V((sx * 0.13, -0.42, rest[f"foot.{s}"].head_local.z))
+            rf.translation = V((sx * 0.13, -0.42, rest[f"foot.{s}"].head_local.z + 0.012))
             st["T"][f"foot.{s}"].matrix_world = rf
             st["T"][f"knee.{s}"].location = V((sx * 0.18, -0.25, 1.2))
     pose(st, 0.3)
@@ -63,9 +68,9 @@ def _hands_behind(st):
     neck = X.joint(rig, "neck")
     for s, sx in (("L", 1), ("R", -1)):
         side = lat * (1 if lat.x >= 0 else -1) * sx
-        c = neck + up * 0.09 - back * 0.085 + side * 0.085
-        X.set_hand(T, s, X.hand_on_bar(rig, s, c, m3 @ V((-sx * 0.3, 0.9, 0.3)), m3 @ V((0, 0.3, 1)), radius=0.02))
-        T[f"elbow.{s}"].location = neck + side * 0.55 + up * 0.05
+        c = neck + up * 0.11 + back * 0.04 + side * 0.105
+        T[f"elbow.{s}"].location = neck + side * ELB[0] + back * ELB[1] - up * ELB[2]     # elbows flare out and stay clear of the floor
+        X.set_hand(T, s, X.hand_on_bar(rig, s, c, m3 @ V(FDIR(sx)), m3 @ V(PALM(sx)), radius=0.02))
 
 
 def _arms(st, a):
@@ -120,7 +125,13 @@ def pose(st, a):
         for s, sg in (("L", 1), ("R", -1)):
             X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(60 + 55 * e)), ("Z", -sg * 6.0))  # -X = hip flexion, knees a little apart
             X.pose.set_local(rig.pose.bones[f"shin.{s}"], ("X", 95))
-        X.pose.set_local(rig.pose.bones["spine"], ("X", -18 * e))
+        pv = rig.data.bones["pelvis"].matrix_local.copy()            # curl the pelvis up off the floor, the chest stays down
+        pivot = rig.data.bones["chest"].head_local.copy()
+        rig.pose.bones["pelvis"].matrix = Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(PELVIS_REV * e), 4, "X") @ \
+            Matrix.Translation(-pivot) @ pv
+        X.update()
+        X.pose.set_local(rig.pose.bones["spine"], ("X", SPINE_REV * e))
+        X.pose.set_local(rig.pose.bones["chest"], ("X", (-PELVIS_REV - SPINE_REV) * e))
     else:                                                # v-up: straight legs and arms meet over the hips
         for s in "LR":
             X.pose.set_local(rig.pose.bones[f"thigh.{s}"], ("X", -(5 + 60 * e)))

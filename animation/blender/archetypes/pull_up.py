@@ -26,7 +26,7 @@ def _p(spec):
     i = spec["id"]
     P["under"] = "chin-up" in i
     if P["grip_half"] is None:
-        P["grip_half"] = 0.40 if "wide" in i else 0.17 if ("close" in i or P["under"] or "neutral" in i) else 0.30
+        P["grip_half"] = 0.40 if "wide" in i else 0.09 if "close" in i else 0.17 if (P["under"] or "neutral" in i) else 0.30
     P["behind"] = "behind-the-neck" in i
     return P
 

@@ -170,7 +170,7 @@ def _body(st, a):
             else:
                 X.place_load(st["loads"][0], mid, (1, 0, 0), (0, 0, 1))
         else:
-            up = (0, 0, -1) if (st["kind"] == "kettlebell" and P["mode"] == "lying") else (0, 0, 1)   # bottoms-up: the bell never hangs through the forearm
+            up = (0, 0, 1)                                                                          # gravity: the bell always hangs below the handle
             for o, s in zip(st["loads"], st["grip"]):
                 X.place_load(o, st["grip"][s][0], st["grip"][s][1], up)
     X.update()

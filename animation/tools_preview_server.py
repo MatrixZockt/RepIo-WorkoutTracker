@@ -65,6 +65,7 @@ def state():
             if it.get(k):
                 it[k] = {"url": "/" + it[k], "t": _stamp(it[k]), "ok": (A / it[k]).exists()}
         items.append(it)
+    fbs = json.loads(FEEDBACK.read_text()) if FEEDBACK.exists() else {}
     gallery, hidden = [], 0
     for g in m.get("gallery", []):
         row = {"id": g["id"], "title": g.get("title", g["id"])}
@@ -72,6 +73,11 @@ def state():
         for ch in ("male", "female"):
             rel = f"output/{ch}/{g['id']}/preview.mp4"
             ok = verified(ch, g["id"])
+            f = fbs.get(f"{ch}/{g['id']}")
+            if ok and f and f.get("verdict") == "broken":
+                rj = A / "output" / ch / g["id"] / "render.json"
+                if not rj.exists() or rj.stat().st_mtime < f.get("t", 0):
+                    ok = False                      # marked broken and not re-rendered since: hidden until the fix lands
             any_ok |= ok
             row[ch] = {"url": "/" + rel, "t": _stamp(rel), "ok": ok}
         if any_ok:
@@ -150,17 +156,28 @@ async function tick(){
 let lastg='',laste='';
 function fbui(id,ch,fb){const k=ch+'/'+id,f=fb[k]||{};const c=f.verdict==='ok'?'#00bfa5':f.verdict==='broken'?'#ff6b6b':'#a39b90';
  return `<div style="margin-top:4px;font-size:12px"><span style="color:${c}">${ch}: ${f.verdict||'no feedback'}</span> <button onclick="sendfb('${k}','ok')">looks good</button> <button onclick="sendfb('${k}','broken')">broken</button> <input id="n_${k}" placeholder="what is wrong?" value="${(f.note||'').replace(/"/g,'&quot;')}" style="width:40%;background:#121212;color:#ece7df;border:1px solid #2c2826;border-radius:4px"></div>`}
-async function sendfb(k,v){const n=document.getElementById('n_'+k);await fetch('/api/feedback',{method:'POST',body:JSON.stringify({key:k,verdict:v,note:n?n.value:''})});lastg='';gtick()}
+async function sendfb(k,v){const n=document.getElementById('n_'+k);await fetch('/api/feedback',{method:'POST',body:JSON.stringify({key:k,verdict:v,note:n?n.value:''})});gtick()}
 async function gtick(){
  const d=await (await fetch('/api/state')).json();
  const ek=JSON.stringify(d.early);if(ek!==laste){laste=ek;
   document.getElementById('etitle').textContent=d.early.length?'Early look (male, from the running render) - '+d.early.length+' clips, not yet fully verified; each shows its check result':'';
   document.getElementById('early').innerHTML=d.early.map(e=>`<div class="clip">${e.ok?`<video src="${e.url}?t=${e.t}" poster="${e.url.replace('preview.mp4','poster.webp')}?t=${e.t}" autoplay loop muted playsinline controls></video>`:'<div class="na">packaging...</div>'}<div class="cap"><b>${e.id}</b><br><span style="color:var(--muted)">${e.note}</span></div></div>`).join('')}
- const key=JSON.stringify([d.gallery,d.hidden,d.feedback]);if(key===lastg)return;lastg=key;
- document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering or failing a check)';
- document.getElementById('gallery').innerHTML=d.gallery.map(g=>`<div class="clip"><div class="two">${['male','female'].map(ch=>g[ch].ok?
-  `<video src="${g[ch].url}?t=${g[ch].t}" poster="${g[ch].url.replace('preview.mp4','poster.webp')}?t=${g[ch].t}" autoplay loop muted playsinline controls></video>`:`<div class="na">${ch}: not verified</div>`).join('')}</div>
-  <div class="cap"><b>${g.title}</b> ${['male','female'].map(ch=>fbui(g.id,ch,d.feedback)).join('')}</div></div>`).join('');
+ document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering, failing a check, or marked broken and waiting for the fix)';
+ const root=document.getElementById('gallery');const want=new Set(d.gallery.map(g=>'c_'+g.id));
+ [...root.children].forEach(el=>{if(!want.has(el.id))el.remove()});
+ let prev=null;
+ d.gallery.forEach(g=>{
+  let el=document.getElementById('c_'+g.id);
+  const sig=JSON.stringify(['male','female'].map(ch=>[g[ch].ok,g[ch].t]));
+  if(!el){el=document.createElement('div');el.className='clip';el.id='c_'+g.id;el.innerHTML='<div class="two"></div><div class="cap"></div>';root.insertBefore(el,prev?prev.nextSibling:root.firstChild)}
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;
+   el.firstChild.innerHTML=['male','female'].map(ch=>g[ch].ok?
+    `<video src="${g[ch].url}?t=${g[ch].t}" poster="${g[ch].url.replace('preview.mp4','poster.webp')}?t=${g[ch].t}" autoplay loop muted playsinline controls></video>`:`<div class="na">${ch}: not verified</div>`).join('')}
+  const fsig=JSON.stringify(['male','female'].map(ch=>d.feedback[ch+'/'+g.id]||null));
+  const cap=el.lastChild;
+  if(cap.dataset.fsig!==fsig && !cap.contains(document.activeElement)){cap.dataset.fsig=fsig;
+   cap.innerHTML=`<b>${g.title}</b> ${['male','female'].map(ch=>fbui(g.id,ch,d.feedback)).join('')}`}
+  prev=el});
 }
 tick();setInterval(tick,3000);gtick();setInterval(gtick,5000);
 </script></body></html>"""

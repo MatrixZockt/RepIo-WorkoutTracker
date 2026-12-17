@@ -56,6 +56,8 @@ BODYWEIGHT = False
 def scene(res=1080, samples=16, adaptive_threshold=0.05, fps=FPS, character="male"):
     """adaptive_threshold=None leaves Cycles' own adaptive-sampling defaults (the curl's setting)."""
     style.reset()
+    global CHARACTER
+    CHARACTER = character
     rig = pose.load_character(f"{A}/assets/character/mannequin_{character}.blend")
     joints.apply(rig)                                  # anatomical range of motion on every joint
     style.render_settings(res=res, samples=samples)
@@ -192,6 +194,9 @@ def load_kind(spec):
     return next((e for e in spec["equipment"] if e in GRIP_R), None)
 
 
+CHARACTER = "male"
+
+
 def spawn_load(kind, count=1):
     """count objects of a load kind; every one has its origin at the grip and the grip along local X."""
     import equipment
@@ -200,7 +205,11 @@ def spawn_load(kind, count=1):
         if kind == "dumbbell":
             out.append(equipment.dumbbell(f"Dumbbell.{i}"))
         elif i == 0:
-            out.append(library_object(kind))
+            o = library_object(kind)
+            if kind == "barbell" and CHARACTER == "female":          # women's bar: 2.01 m instead of 2.2 m
+                o.data = o.data.copy()
+                o.data.transform(Matrix.Scale(2.01 / 2.2, 4, Vector((1, 0, 0))))
+            out.append(o)
         else:
             o = out[0].copy()
             bpy.context.collection.objects.link(o)
