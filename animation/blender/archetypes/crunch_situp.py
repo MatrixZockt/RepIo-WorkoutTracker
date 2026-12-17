@@ -19,6 +19,7 @@ SPINE_REV = 0.0
 PELVIS_REV = 0.0
 PALM = lambda sx: (-sx, 0.0, 0.3)
 FDIR = lambda sx: (-sx * 0.3, 0.9, 0.3)
+FORCE_VOLUME = True            # volume-preserving skinning: no folded wedge at the armpit
 ELB = (0.60, 0.40, 0.0)      # elbow pole: outward, away from the floor, toward the feet
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, -0.10, 0.25], azimuth=-75, elevation=14, distance=3.2, lens=55)

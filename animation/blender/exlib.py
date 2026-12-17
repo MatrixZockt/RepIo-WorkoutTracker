@@ -1052,6 +1052,8 @@ def auto_volume(mod, st, rig):
             u = (joint(rig, f"upperarm.{s}", "tail") - joint(rig, f"upperarm.{s}")).normalized()
             top = max(top, math.degrees(u.angle(V((0, 0, -1)))))
     on = top < 115.0
+    if getattr(mod, "FORCE_VOLUME", None) is not None:
+        on = bool(mod.FORCE_VOLUME)                      # an exercise can insist (the crunch armpit folds without it)
     for m in body().modifiers:
         if m.type == "ARMATURE":
             m.use_deform_preserve_volume = on
