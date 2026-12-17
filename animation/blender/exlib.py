@@ -411,6 +411,9 @@ def lie_supine(rig, hip_y=0.0, back=0.118):
     update()
 
 
+SMOOTH_ITERS = 60
+
+
 def reweight_armpit(shift=0.6, below=0.02):
     """Skin under the arm follows the trunk instead of being dragged by the raised arm: part of the
     upper-arm weight of the vertices around the armpit is handed to the chest (this exercise only)."""
@@ -437,6 +440,34 @@ def reweight_armpit(shift=0.6, below=0.02):
                     b.vertex_groups[g.group].add([v.index], g.weight * (1.0 - k), "REPLACE")
             cw = next((g.weight for g in v.groups if g.group == chest), 0.0)
             cvg.add([v.index], cw + take, "REPLACE")
+    # melt the remaining folds: a smoothing pass limited to the armpit zone (render only)
+    sm = b.vertex_groups.get("armpit_smooth") or b.vertex_groups.new(name="armpit_smooth")
+    for s in "LR":
+        ids = {gi[k] for k in (f"upperarm.{s}", f"upperarm_twist.{s}", f"clavicle.{s}") if k in gi}
+        sh_z = arm.data.bones[f"upperarm.{s}"].head_local.z
+        for v in b.data.vertices:
+            if v.co.z > sh_z + 0.10:
+                continue
+            wa = sum(g.weight for g in v.groups if g.group in ids)
+            wt = sum(g.weight for g in v.groups if g.group in trunk)
+            if wa > 0.01 and wt > 0.01:
+                sm.add([v.index], 1.0, "REPLACE")
+    m = b.modifiers.get("ArmpitSmooth") or b.modifiers.new("ArmpitSmooth", "SMOOTH")
+    m.vertex_group, m.factor, m.iterations = "armpit_smooth", 1.0, SMOOTH_ITERS
+    m.show_viewport, m.show_render = False, True
+
+
+def drive_twist(rig, upper=0.0):
+    """Spread the wrist's twist over the forearm (pronation / supination happens along the whole forearm,
+    not in the hand alone): the two forearm twist bones take 1/3 and 2/3 of the hand's twist, so the
+    skin winds up gradually instead of wringing at the wrist."""
+    for s in "LR":
+        tw = joints.angles(rig.pose.bones[f"hand.{s}"])[1]
+        for name, k in ((f"forearm_twist1.{s}", 1.0 / 3.0), (f"forearm_twist2.{s}", 2.0 / 3.0)):
+            pb = rig.pose.bones.get(name)
+            if pb is not None:
+                pose.set_local(pb, ("Y", tw * k))
+    update()
 
 
 def floor_snap(rig, clearance=0.002):

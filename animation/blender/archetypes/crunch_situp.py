@@ -147,6 +147,8 @@ def pose(st, a):
     X.update()
     _arms(st, e)
     X.update()
+    if mode in ("crunch", "situp", "bicycle"):
+        X.drive_twist(rig)                                   # the wrist twist is spread along the forearm
     if mode == "reverse" and "z0" in st:                 # the upper back stays on the floor for either body
         rig.location.z = st["z0"]
         X.update()
