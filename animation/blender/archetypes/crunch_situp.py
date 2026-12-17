@@ -17,8 +17,8 @@ V = Vector
 DEFAULTS = dict(mode=None)
 SPINE_REV = 0.0
 PELVIS_REV = 0.0
-PALM = lambda sx: (-0.5 * sx, 0.0, -1.0)
-FDIR = lambda sx: (0.6 * sx, 0.3, 0.3)
+PALM = lambda sx: (-sx, 0.0, -0.6)
+FDIR = lambda sx: (-0.6 * sx, 0.5, 0.0)
 FORCE_VOLUME = True            # volume-preserving skinning: no folded wedge at the armpit
 ELB = (0.60, 0.40, 0.0)      # elbow pole: outward, away from the floor, toward the feet
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
