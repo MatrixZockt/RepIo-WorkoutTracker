@@ -42,6 +42,8 @@ def phase(t):
 def build(spec, rig):
     P = _p(spec)
     X.lie_supine(rig)
+    if _p(spec)["mode"] in ("crunch", "situp", "bicycle"):
+        X.reweight_armpit()                                   # skin under the raised arms stays with the trunk
     st = {"rig": rig, "P": P}
     st["hands"] = P["mode"] in ("crunch", "situp", "bicycle")
     st["T"] = X.add_ik(rig, arms=st["hands"], legs=P["mode"] in ("crunch", "situp"))

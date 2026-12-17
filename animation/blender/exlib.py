@@ -411,6 +411,34 @@ def lie_supine(rig, hip_y=0.0, back=0.118):
     update()
 
 
+def reweight_armpit(shift=0.6, below=0.02):
+    """Skin under the arm follows the trunk instead of being dragged by the raised arm: part of the
+    upper-arm weight of the vertices around the armpit is handed to the chest (this exercise only)."""
+    b = body()
+    arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
+    gi = {g.name: g.index for g in b.vertex_groups}
+    chest = gi["chest"]
+    trunk = {gi[k] for k in ("chest", "spine") if k in gi}
+    for s in "LR":
+        ids = {gi[k] for k in (f"upperarm.{s}", f"upperarm_twist.{s}") if k in gi}
+        sh_z = arm.data.bones[f"upperarm.{s}"].head_local.z
+        cvg = b.vertex_groups[chest]
+        for v in b.data.vertices:
+            if v.co.z > sh_z + below:
+                continue
+            wa = sum(g.weight for g in v.groups if g.group in ids)
+            wt = sum(g.weight for g in v.groups if g.group in trunk)
+            if wa < 0.03 or wa > 0.97 or wt < 0.03:
+                continue                                   # only where arm and trunk blend
+            k = shift * min(1.0, wt / 0.5) * min(1.0, (1.0 - wa) / 0.3)      # fades out toward the pure-arm and pure-trunk skin
+            take = wa * k
+            for g in v.groups:
+                if g.group in ids:
+                    b.vertex_groups[g.group].add([v.index], g.weight * (1.0 - k), "REPLACE")
+            cw = next((g.weight for g in v.groups if g.group == chest), 0.0)
+            cvg.add([v.index], cw + take, "REPLACE")
+
+
 def floor_snap(rig, clearance=0.002):
     """Lower or raise the lying body so its lowest skin point rests on the floor (z = 0)."""
     import numpy as np
