@@ -412,46 +412,67 @@ def lie_supine(rig, hip_y=0.0, back=0.118):
 
 
 SMOOTH_ITERS = 60
+ARMPIT_R0 = 0.16
+ARMPIT_R1 = 0.30
 
 
-def reweight_armpit(shift=0.6, below=0.02):
-    """Skin under the arm follows the trunk instead of being dragged by the raised arm: part of the
-    upper-arm weight of the vertices around the armpit is handed to the chest (this exercise only)."""
+def _in_group(v, g):
+    return any(x.group == g for x in v.groups)
+
+
+def reweight_armpit(iters=80, alpha=0.7):
+    """The skin weights jump from 'trunk' to 'arm' across a single edge in the armpit web, so a raised
+    arm tears that edge apart (a sharp wedge). Spread the transition over many edges: the weights of the
+    skin around each armpit are blurred over the mesh (this exercise only)."""
+    import numpy as np
     b = body()
+    me = b.data
+    n = len(me.vertices)
     arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
-    gi = {g.name: g.index for g in b.vertex_groups}
-    chest = gi["chest"]
-    trunk = {gi[k] for k in ("chest", "spine") if k in gi}
-    for s in "LR":
-        ids = {gi[k] for k in (f"upperarm.{s}", f"upperarm_twist.{s}") if k in gi}
-        sh_z = arm.data.bones[f"upperarm.{s}"].head_local.z
-        cvg = b.vertex_groups[chest]
-        for v in b.data.vertices:
-            if v.co.z > sh_z + below:
-                continue
-            wa = sum(g.weight for g in v.groups if g.group in ids)
-            wt = sum(g.weight for g in v.groups if g.group in trunk)
-            if wa < 0.03 or wa > 0.97 or wt < 0.03:
-                continue                                   # only where arm and trunk blend
-            k = shift * min(1.0, wt / 0.5) * min(1.0, (1.0 - wa) / 0.3)      # fades out toward the pure-arm and pure-trunk skin
-            take = wa * k
-            for g in v.groups:
-                if g.group in ids:
-                    b.vertex_groups[g.group].add([v.index], g.weight * (1.0 - k), "REPLACE")
-            cw = next((g.weight for g in v.groups if g.group == chest), 0.0)
-            cvg.add([v.index], cw + take, "REPLACE")
-    # melt the remaining folds: a smoothing pass limited to the armpit zone (render only)
+    names = [g.name for g in b.vertex_groups]
+    mov = [i for i, nm in enumerate(names) if nm.startswith(("chest", "spine", "upperarm", "clavicle"))]
+    W = np.zeros((n, len(mov)), np.float32)
+    col = {g: c for c, g in enumerate(mov)}
+    for v in me.vertices:
+        for g in v.groups:
+            c = col.get(g.group)
+            if c is not None:
+                W[v.index, c] = g.weight
+    total0 = W.sum(axis=1)
+    co = np.empty(n * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    ed = np.empty(len(me.edges) * 2, dtype=np.int32)
+    me.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+    sh = np.array([arm.data.bones[f"upperarm.{s}"].head_local for s in "LR"], np.float32)
+    d = np.minimum(np.linalg.norm(co - sh[0], axis=1), np.linalg.norm(co - sh[1], axis=1))
+    reg = np.clip(1.0 - (d - ARMPIT_R0) / (ARMPIT_R1 - ARMPIT_R0), 0.0, 1.0).astype(np.float32)
+    deg = np.bincount(ed[:, 0], minlength=n) + np.bincount(ed[:, 1], minlength=n)
+    deg = np.maximum(deg, 1).astype(np.float32)
+    for _ in range(iters):
+        acc = np.zeros_like(W)
+        for c in range(W.shape[1]):
+            acc[:, c] = (np.bincount(ed[:, 0], W[ed[:, 1], c], minlength=n)
+                         + np.bincount(ed[:, 1], W[ed[:, 0], c], minlength=n))
+        W += (alpha * reg / 1.0)[:, None] * (acc / deg[:, None] - W)
+    tot = W.sum(axis=1)
+    keep = np.nonzero(reg > 0.01)[0]
+    scale = np.where(tot > 1e-6, total0 / np.maximum(tot, 1e-6), 1.0)
+    for vi in keep.tolist():
+        for c, g in enumerate(mov):
+            w = float(W[vi, c] * scale[vi])
+            if w > 1e-4:
+                b.vertex_groups[g].add([vi], w, "REPLACE")
+            elif _in_group(me.vertices[vi], g):
+                b.vertex_groups[g].remove([vi])
     sm = b.vertex_groups.get("armpit_smooth") or b.vertex_groups.new(name="armpit_smooth")
-    for s in "LR":
-        ids = {gi[k] for k in (f"upperarm.{s}", f"upperarm_twist.{s}", f"clavicle.{s}") if k in gi}
-        sh_z = arm.data.bones[f"upperarm.{s}"].head_local.z
-        for v in b.data.vertices:
-            if v.co.z > sh_z + 0.10:
-                continue
-            wa = sum(g.weight for g in v.groups if g.group in ids)
-            wt = sum(g.weight for g in v.groups if g.group in trunk)
-            if wa > 0.01 and wt > 0.01:
-                sm.add([v.index], 1.0, "REPLACE")
+    w = reg.copy()
+    idx = np.nonzero(w > 0.01)[0].tolist()
+    for lvl in (1.0, 0.75, 0.5, 0.25):
+        sel = [i for i in idx if lvl - 0.13 < w[i] <= lvl + 0.13] if lvl < 1.0 else [i for i in idx if w[i] > 0.87]
+        if sel:
+            sm.add(sel, lvl, "REPLACE")
     m = b.modifiers.get("ArmpitSmooth") or b.modifiers.new("ArmpitSmooth", "SMOOTH")
     m.vertex_group, m.factor, m.iterations = "armpit_smooth", 1.0, SMOOTH_ITERS
     m.show_viewport, m.show_render = False, True
