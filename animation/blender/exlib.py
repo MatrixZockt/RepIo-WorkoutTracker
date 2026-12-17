@@ -1014,6 +1014,7 @@ def flex(rig):
             m.strength = top * act[g] ** 1.2
 
 
+
 def effort(a, eccentric_up=True):
     """How hard the working muscle is working at phase a (0..1): the load is felt most where the
     muscle is stretched under it (lowering) or pushing through the middle of the lift."""
@@ -1029,7 +1030,7 @@ def tension(rig, amount, t):
     m = b.modifiers.get("Tension")
     if m is not None:
         m.strength = b.get("max_bulge", 0.0055) * (amount ** 1.2)
-    k = max(0.0, amount - 0.45) / 0.55                         # tremor only when really working
+    k = 0.0                                                    # effort tremor removed: it read as a fake vibration
     if k > 0:
         tr = k * k
         for name, axis, deg, cyc, ph in (("chest", "X", 0.30, 7, 0.0), ("chest", "Z", 0.25, 11, 1.3),

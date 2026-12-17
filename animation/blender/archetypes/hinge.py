@@ -27,7 +27,7 @@ MODES = {   # grip half-width, hip drop at the bottom, how far the load travels 
     "deadlift": dict(grip_half=0.33, drop=0.24, bottom="floor"),
     "back": dict(grip_half=0.36, drop=0.04, lean_max=78.0),
 }
-SQUASH = 0.04               # deep hinge: the buttocks flatten more, no swelling
+SQUASH = 0.0                # the buttocks keep their shape in a deep hinge (no implosion)
 ECCENTRIC_UP = True          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, 0.0, 0.80], azimuth=-62, elevation=8, distance=3.9, lens=55)
 

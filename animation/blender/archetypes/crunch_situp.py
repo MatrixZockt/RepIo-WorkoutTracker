@@ -19,7 +19,7 @@ SPINE_REV = 6.0
 PELVIS_REV = -30.0
 PALM = lambda sx: (-sx, 0.0, 0.3)
 FDIR = lambda sx: (-sx * 0.3, 0.9, 0.3)
-ELB = (0.50, 0.55, 0.05)      # elbow pole: outward, away from the floor, toward the feet
+ELB = (0.60, 0.15, 0.15)      # elbow pole: outward, away from the floor, toward the feet
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, -0.10, 0.25], azimuth=-75, elevation=14, distance=3.2, lens=55)
 

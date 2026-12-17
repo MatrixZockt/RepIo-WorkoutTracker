@@ -66,6 +66,8 @@ def state():
                 it[k] = {"url": "/" + it[k], "t": _stamp(it[k]), "ok": (A / it[k]).exists()}
         items.append(it)
     fbs = json.loads(FEEDBACK.read_text()) if FEEDBACK.exists() else {}
+    rp = A / "renders/review/released.json"
+    released = json.loads(rp.read_text()) if rp.exists() else {}
     gallery, hidden = [], 0
     for g in m.get("gallery", []):
         row = {"id": g["id"], "title": g.get("title", g["id"])}
@@ -75,9 +77,10 @@ def state():
             ok = verified(ch, g["id"])
             f = fbs.get(f"{ch}/{g['id']}")
             if ok and f and f.get("verdict") == "broken":
+                rel_t = released.get(f"{ch}/{g['id']}", 0)
                 rj = A / "output" / ch / g["id"] / "render.json"
-                if not rj.exists() or rj.stat().st_mtime < f.get("t", 0):
-                    ok = False                      # marked broken and not re-rendered since: hidden until the fix lands
+                if not (rel_t > f.get("t", 0) and rj.exists() and rj.stat().st_mtime <= rel_t + 1):
+                    ok = False                      # marked broken: hidden until the fix is released (renders/review/released.json)
             any_ok |= ok
             row[ch] = {"url": "/" + rel, "t": _stamp(rel), "ok": ok}
         if any_ok:
@@ -101,7 +104,9 @@ def state():
         early.append({"id": cid, "note": note, "url": "/" + rel, "t": _stamp(rel), "ok": (A / rel).exists()})
     status = (A / "renders/status.txt").read_text().strip() if (A / "renders/status.txt").exists() else ""
     fb = json.loads(FEEDBACK.read_text()) if FEEDBACK.exists() else {}
-    return {"feedback": fb, "status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden, "early": early,
+    pending = sorted(({"key": k, "note": v.get("note", ""), "t": v.get("t", 0)} for k, v in fb.items()
+                      if v.get("verdict") == "broken" and released.get(k, 0) <= v.get("t", 0)), key=lambda r: -r["t"])
+    return {"pending": pending, "feedback": fb, "status": status, "next_steps": m.get("next_steps", ""), "items": items, "gallery": gallery, "hidden": hidden, "early": early,
             "gallery_title": m.get("gallery_title", "Clips"), "now": time.time()}
 
 
@@ -137,6 +142,7 @@ h1{font-size:20px;margin:0}
 <div id="items"></div>
 <h2 id="etitle" style="font-size:16px;margin:8px 0 0;color:#ffb347"></h2>
 <div id="early" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
+<div id="pending" class="box" style="display:none;border-left:4px solid #ff6b6b;font-size:13px"></div>
 <h2 id="gtitle" style="font-size:16px;margin:8px 0 0;color:var(--muted)"></h2>
 <div id="gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px"></div>
 </main><script>
@@ -163,6 +169,8 @@ async function gtick(){
   document.getElementById('etitle').textContent=d.early.length?'Early look (male, from the running render) - '+d.early.length+' clips, not yet fully verified; each shows its check result':'';
   document.getElementById('early').innerHTML=d.early.map(e=>`<div class="clip">${e.ok?`<video src="${e.url}?t=${e.t}" poster="${e.url.replace('preview.mp4','poster.webp')}?t=${e.t}" autoplay loop muted playsinline controls></video>`:'<div class="na">packaging...</div>'}<div class="cap"><b>${e.id}</b><br><span style="color:var(--muted)">${e.note}</span></div></div>`).join('')}
  document.getElementById('gtitle').textContent=d.gallery_title+' - verified clips only: '+d.gallery.length+' shown, '+d.hidden+' not shown (still rendering, failing a check, or marked broken and waiting for the fix)';
+ const pe=document.getElementById('pending');pe.style.display=d.pending.length?'block':'none';
+ pe.innerHTML=d.pending.length?'<b>Your reports - received and saved ('+d.pending.length+' waiting for a fix; the clips are hidden until fixed)</b><br>'+d.pending.map(r=>r.key+(r.note?': '+r.note:'')).join('<br>'):'';
  const root=document.getElementById('gallery');const want=new Set(d.gallery.map(g=>'c_'+g.id));
  [...root.children].forEach(el=>{if(!want.has(el.id))el.remove()});
  let prev=null;
