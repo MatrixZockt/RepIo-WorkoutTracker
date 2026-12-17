@@ -411,16 +411,17 @@ def lie_supine(rig, hip_y=0.0, back=0.118):
     update()
 
 
-SMOOTH_ITERS = 60
-ARMPIT_R0 = 0.16
-ARMPIT_R1 = 0.30
+SMOOTH_ITERS = 250
+MEDIAL_X = 0.20
+ARMPIT_R0 = 0.20
+ARMPIT_R1 = 0.40
 
 
 def _in_group(v, g):
     return any(x.group == g for x in v.groups)
 
 
-def reweight_armpit(iters=80, alpha=0.7):
+def reweight_armpit(iters=300, alpha=0.8):
     """The skin weights jump from 'trunk' to 'arm' across a single edge in the armpit web, so a raised
     arm tears that edge apart (a sharp wedge). Spread the transition over many edges: the weights of the
     skin around each armpit are blurred over the mesh (this exercise only)."""
@@ -438,6 +439,19 @@ def reweight_armpit(iters=80, alpha=0.7):
             c = col.get(g.group)
             if c is not None:
                 W[v.index, c] = g.weight
+    # the inner face of the upper arm (the sheet that touches the ribs) belongs to the trunk, otherwise the
+    # arm drags it away and the groove between arm and ribs opens into a sharp lip
+    cc = [col[i] for i in mov if names[i] == "chest"][0]
+    arm_cols = [col[i] for i in mov if names[i].startswith("upperarm")]
+    vx = np.empty(n * 3, np.float32)
+    me.vertices.foreach_get("co", vx)
+    vx = vx.reshape(n, 3)
+    shz = max(arm.data.bones["upperarm.L"].head_local.z, arm.data.bones["upperarm.R"].head_local.z)
+    ax = np.abs(vx[:, 0])
+    k = np.clip((MEDIAL_X - ax) / 0.05, 0.0, 1.0) * (vx[:, 2] < shz + 0.02) * (ax > 0.05)
+    moved = W[:, arm_cols].sum(axis=1) * k
+    W[:, arm_cols] *= (1.0 - k)[:, None]
+    W[:, cc] += moved
     total0 = W.sum(axis=1)
     co = np.empty(n * 3, np.float32)
     me.vertices.foreach_get("co", co)
@@ -448,14 +462,21 @@ def reweight_armpit(iters=80, alpha=0.7):
     sh = np.array([arm.data.bones[f"upperarm.{s}"].head_local for s in "LR"], np.float32)
     d = np.minimum(np.linalg.norm(co - sh[0], axis=1), np.linalg.norm(co - sh[1], axis=1))
     reg = np.clip(1.0 - (d - ARMPIT_R0) / (ARMPIT_R1 - ARMPIT_R0), 0.0, 1.0).astype(np.float32)
-    deg = np.bincount(ed[:, 0], minlength=n) + np.bincount(ed[:, 1], minlength=n)
-    deg = np.maximum(deg, 1).astype(np.float32)
+    sel = np.nonzero(reg > 0.001)[0]                       # only the skin around the armpits is blurred
+    loc = -np.ones(n, np.int64)
+    loc[sel] = np.arange(len(sel))
+    e_in = (loc[ed[:, 0]] >= 0) & (loc[ed[:, 1]] >= 0)
+    e0, e1 = loc[ed[e_in, 0]], loc[ed[e_in, 1]]
+    m = len(sel)
+    deg = np.maximum(np.bincount(e0, minlength=m) + np.bincount(e1, minlength=m), 1).astype(np.float32)
+    Wl = W[sel].copy()
+    rl = (alpha * reg[sel])[:, None]
     for _ in range(iters):
-        acc = np.zeros_like(W)
-        for c in range(W.shape[1]):
-            acc[:, c] = (np.bincount(ed[:, 0], W[ed[:, 1], c], minlength=n)
-                         + np.bincount(ed[:, 1], W[ed[:, 0], c], minlength=n))
-        W += (alpha * reg / 1.0)[:, None] * (acc / deg[:, None] - W)
+        acc = np.empty_like(Wl)
+        for c in range(Wl.shape[1]):
+            acc[:, c] = np.bincount(e0, Wl[e1, c], minlength=m) + np.bincount(e1, Wl[e0, c], minlength=m)
+        Wl += rl * (acc / deg[:, None] - Wl)
+    W[sel] = Wl
     tot = W.sum(axis=1)
     keep = np.nonzero(reg > 0.01)[0]
     scale = np.where(tot > 1e-6, total0 / np.maximum(tot, 1e-6), 1.0)
