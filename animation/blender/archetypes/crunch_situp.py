@@ -19,7 +19,7 @@ SPINE_REV = 6.0
 PELVIS_REV = -30.0
 PALM = lambda sx: (-sx, 0.0, 0.3)
 FDIR = lambda sx: (-sx * 0.3, 0.9, 0.3)
-ELB = (0.60, 0.15, 0.15)      # elbow pole: outward, away from the floor, toward the feet
+ELB = (0.45, 0.30, 0.55)      # elbow pole: outward, away from the floor, toward the feet
 ECCENTRIC_UP = False          # a rising 0 -> 1 is the lowering (slow) part
 CAMERA = dict(target=[0, -0.10, 0.25], azimuth=-75, elevation=14, distance=3.2, lens=55)
 
@@ -49,9 +49,13 @@ def build(spec, rig):
         rest = rig.data.bones
         for s, sx in (("L", 1), ("R", -1)):
             rf = rest[f"foot.{s}"].matrix_local.to_3x3().to_4x4()
-            rf.translation = V((sx * 0.13, -0.42, rest[f"foot.{s}"].head_local.z + 0.012))
+            rf.translation = V((sx * 0.13, -0.42, rest[f"foot.{s}"].head_local.z + 0.006))
             st["T"][f"foot.{s}"].matrix_world = rf
             st["T"][f"knee.{s}"].location = V((sx * 0.18, -0.25, 1.2))
+    pose(st, 0.0)
+    X.floor_snap(rig)
+    st["z0"] = rig.location.z
+    X.floor_snap(rig)                                     # rests exactly on the floor for either body
     pose(st, 0.3)
     X.calibrate_poles(rig, st["T"])
     pose(st, 0.3)
@@ -141,3 +145,7 @@ def pose(st, a):
     X.update()
     _arms(st, e)
     X.update()
+    if mode == "reverse" and "z0" in st:                 # the upper back stays on the floor for either body
+        rig.location.z = st["z0"]
+        X.update()
+        X.floor_snap(rig)

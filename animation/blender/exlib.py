@@ -411,6 +411,21 @@ def lie_supine(rig, hip_y=0.0, back=0.118):
     update()
 
 
+def floor_snap(rig, clearance=0.002):
+    """Lower or raise the lying body so its lowest skin point rests on the floor (z = 0)."""
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = body().evaluated_get(dg)
+    me = ev.to_mesh()
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    mw = np.array(ev.matrix_world)
+    z = (co.reshape(-1, 3) @ mw[2, :3] + mw[2, 3]).min()
+    ev.to_mesh_clear()
+    rig.location.z -= float(z) - clearance
+    update()
+
+
 def world_aim(rig, bone, world_dir):
     """Aim a bone along a WORLD direction (pose.aim works in armature space)."""
     pose.aim(rig, bone, rig.matrix_world.inverted().to_3x3() @ V(world_dir))
